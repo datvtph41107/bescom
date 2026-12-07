@@ -1,0 +1,6 @@
+.members{width:100%}
+.invite{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:12px;align-items:end;margin:24px 0}
+.sensitive{display:grid;gap:16px;margin-top:24px;max-width:600px;border:1px solid var(--border);padding:18px;border-radius:6px}
+@media(max-width:600px){
+.invite{grid-template-columns:1fr}
+}

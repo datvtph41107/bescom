@@ -1,0 +1,10 @@
+import { routePublic, routePrivate } from '../../config/routes.config.ts';
+
+// Auth shell presentation only. No access, proof or navigation policy.
+export const compactPageIds = Object.freeze([routePrivate.switchAccount.id,routePublic.signInTimeout.id, routePublic.signIn.id, routePublic.continueAccount.id, routePublic.resetPassword.id, routePublic.signUp.id, routePublic.forgotPassword.id]);
+const compactFrames = new Set([routePrivate.switchAccount.id,routePublic.signInTimeout.id, routePublic.signIn.id, routePublic.continueAccount.id, routePublic.loading.id]);
+
+const compactPages = new Set(compactPageIds);
+export const isCompactPage = page => compactPages.has(page);
+export const isCompactFrame = page => compactFrames.has(page);
+export const hasSignupIntro = page => page === routePublic.signUp.id;

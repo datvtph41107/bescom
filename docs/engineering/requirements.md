@@ -1,0 +1,27 @@
+# Engineering requirements and evidence register
+
+Status: Research / migration checkpoint. Requirements below are proposed; no completed runtime acceptance.
+
+| ID | Requirement | Action / acceptance evidence |
+|---|---|---|
+| ENG-01 | Independent repository | Pinned source and path inventory, separate dev history, no old business docs/backend database or secrets. |
+| ENG-02 | Root Go + app | go.mod at root, cmd/bescom entry, app package; no backend/frontend root split. |
+| ENG-03 | Reproducible build | Generate npm lock via registry, review dependencies/licenses, npm ci, typecheck/lint/test/build; Go version verify, gofmt, go test ./..., compile. |
+| ENG-04 | Contract inventory | Map actual services/schemas to retained Bescom requirements; document request, response, authorization and stable error codes before implementing. |
+| ENG-05 | Identity & sessions | Threat model: fixation, CSRF, expiry, rotation, revocation, account switching, proof replay, browser context. Server authoritative; no plaintext secrets; independent cookies/OAuth. |
+| ENG-06 | Workspace scope | Personal/shared hypothesis; account, workspace ID, membership and permission checked for every protected action. URL per-tab, no global active workspace. Concurrent tests across two tabs and revoked membership. |
+| ENG-07 | Data model | R02 identity, ownership, access, source provenance, lifecycle and portability before migrations. PostgreSQL constraints validated with real invariants; parameterized SQL; transactions. |
+| ENG-08 | Code ownership | Router -> handler -> operation -> DB; app route -> view -> service -> transport; one canonical owner, local form state, typed contracts, no speculative wrapper. Inspect callers, remove dead code only with evidence. |
+| ENG-09 | Runtime safety | Request size/time limits, cancellation, structured errors and request IDs; graceful shutdown; readiness reflects dependencies. Rate limits and quotas tied to actual workload. |
+| ENG-10 | Resource isolation | Scoped cache keys, stale response guards, correct drafts, optimistic version checks where needed; concurrent edits must not silently overwrite. |
+| ENG-11 | Human value | No default focus/mode management UI, no automatic cognitive replacement, no usage metrics treated as proficiency; compare actual user behavior with existing tools. |
+| ENG-12 | Deployment | Build only artifacts, same origin ingress, TLS, static cache, API fallback exclusions, non-root container if used, secret injection, rollback/version compatibility. |
+| ENG-13 | Data governance | Source rights, consent, personal/shared visibility, export/deletion, backup/restore and AI scope; audit sensitive access. |
+| ENG-14 | Evidence | Record exact commit, commands, outcomes and known gaps. No invented benchmark, tests, CI, security or production acceptance. |
+
+## Development order
+1. Confirm R02–R05 domain boundaries and minimal product use cases.
+2. Audit imported frontend end-to-end, remove irrelevant account fields and adapt routes only against accepted requirements.
+3. Establish backend configuration, HTTP contract, DB migration and identity/access design.
+4. Implement smallest complete vertical slices with verified UI and API behavior.
+5. Establish build and deployment pipeline once build/runtime contract is proven.

@@ -1,0 +1,92 @@
+.showcase{
+  width:100%;text-align:center;
+  --scene-transition:280ms;--scene-easing:cubic-bezier(.22,.8,.25,1);
+  --scene-play-state:running;
+}
+.rotationControl{margin-bottom:var(--space-2)}
+.stage{display:grid;gap:var(--space-2)}
+.artwork{display:block;width:100%;height:auto;overflow:visible}
+.backplate{fill:var(--accent-soft);stroke:var(--border)}
+.card{fill:var(--surface);stroke:var(--border)}
+.tile{fill:var(--surface-subtle);stroke:var(--border)}
+.soft,.navHighlight{fill:var(--accent-soft)}
+.navHighlight{transition:transform 320ms var(--scene-easing)}
+.dot{fill:var(--border)}
+.paper{fill:var(--surface)}
+.brandFill{fill:var(--accent-brand)}
+.onBrandStroke{stroke:var(--accent-brand-text);stroke-width:1}
+.divider{stroke:var(--border)}
+.chart{stroke:var(--accent-brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.success{fill:var(--notice-bg)}
+.successMark{stroke:var(--notice-text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.navText,.detailText{fill:var(--muted);font-size:7px}
+.navIcon{stroke:var(--muted);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.navItem[data-selected=true] .navText{fill:var(--ui-secondary-text);font-weight:650}
+.navItem[data-selected=true] .navIcon{stroke:var(--accent-brand)}
+.headingText,.noticeText{fill:var(--text);font-size:8px;font-weight:650}
+.onBrandText{fill:var(--accent-brand-text);font-size:7px;font-weight:650}
+.cursor{fill:var(--accent-brand);stroke:var(--surface);stroke-width:1.2;stroke-linejoin:round;opacity:0}
+.clickRing{stroke:var(--accent-brand);stroke-width:1.5;opacity:0}
+.scene,.sceneCopy{
+  opacity:0;visibility:hidden;transform:translateY(4px);
+  transition:opacity var(--scene-transition) var(--scene-easing),transform var(--scene-transition) var(--scene-easing),visibility 0s linear var(--scene-transition);
+}
+.scene[data-active=true],.sceneCopy[data-active=true]{opacity:1;visibility:visible;transform:translateY(0);transition-delay:0s}
+.copyStack{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--radius)}
+.copyStack:focus-visible{outline:2px solid var(--ui-control-focus);outline-offset:4px}
+.sceneCopy{grid-area:1/1}
+.sceneCopy h3{font-size:var(--font-heading);font-weight:650;margin:0 0 var(--space-1)}
+.sceneCopy p{font-size:var(--font-small);color:var(--muted);margin:0;overflow-wrap:anywhere}
+.preview{display:block;font-size:var(--font-xs);color:var(--muted);margin-top:var(--space-2)}
+.controls{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin-top:var(--space-1)}
+.indicator{--ui-ghost-text:var(--muted)}
+.track{display:block;position:relative;width:22px;height:3px;border-radius:var(--radius);background:var(--border);overflow:hidden}
+.indicator[aria-current=true] .track{background:var(--accent-soft);outline:1px solid var(--accent-brand)}
+.progress{position:absolute;inset:0;background:var(--accent-brand);transform:scaleX(0);transform-origin:left center}
+.showcase[data-motion=static] .indicator[aria-current=true] .track{background:var(--accent-brand)}
+.showcase[data-motion=static] .progress{visibility:hidden}
+.showcase[data-motion=static] :is(.scene,.sceneCopy,.navHighlight){transition:none}
+.showcase[data-motion=static] :is(.scene,.sceneCopy){transform:none}
+.showcase[data-motion=paused]{--scene-play-state:paused}
+
+/* All phases use the controller's interval; only active content animates. */
+.showcase:not([data-motion=static]) .scene[data-active=true] :is(.workspaceCard,.accessCard,.activity,.chart,.invitedRow,.memberRow,.notice,.action,.cursor,.clickRing){
+  animation-duration:var(--scene-duration);
+  animation-timing-function:linear;
+  animation-fill-mode:both;
+  animation-play-state:var(--scene-play-state);
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.scene[data-active=true] .workspaceCard{animation-name:workspace-create}
+.scene[data-active=true] .accessCard{animation-name:access-reveal}
+.scene[data-active=true] .activity{animation-name:activity-reveal}
+.scene[data-active=true] .chart{animation-name:chart-draw;stroke-dasharray:1}
+.scene[data-active=true] .memberRow{animation-name:initial-reveal}
+.scene[data-active=true] .invitedRow{animation-name:invite-reveal}
+.scene[data-active=true] .notice{animation-name:notice-reveal}
+.scene[data-active=true] .action{animation-name:action-press}
+.scene[data-active=true] .cursor{animation-name:cursor-action}
+.scene[data-active=true] .cursor[data-scene=learning]{animation-name:cursor-learning}
+.scene[data-active=true] .clickRing{animation-name:click-ripple}
+
+@keyframes initial-reveal{0%{opacity:0;transform:translateY(6px)}10%,100%{opacity:1;transform:translateY(0)}}
+@keyframes workspace-create{0%,29%{opacity:0;transform:translateY(12px) scale(.94)}41%{opacity:1;transform:translateY(-2px) scale(1.02)}49%,100%{opacity:1;transform:none}}
+@keyframes access-reveal{0%,39%{opacity:0;transform:translateX(9px)}53%,100%{opacity:1;transform:none}}
+@keyframes activity-reveal{0%,47%{opacity:0;transform:translateY(6px)}58%,100%{opacity:1;transform:none}}
+@keyframes chart-draw{0%,49%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+@keyframes invite-reveal{0%,30%{opacity:0;transform:translateY(-10px) scale(.96)}45%,100%{opacity:1;transform:none}}
+@keyframes notice-reveal{0%,68%{opacity:0;transform:translate(10px,7px) scale(.96)}79%{opacity:1;transform:translate(-1px,-1px)}85%,100%{opacity:1;transform:none}}
+@keyframes action-press{0%,27%,34%,100%{transform:none}30%{transform:scale(.9)}}
+@keyframes cursor-action{0%,6%{opacity:0;transform:translate(-72px,45px)}12%{opacity:1;transform:translate(-64px,39px)}27%{opacity:1;transform:translate(0,0)}30%{opacity:1;transform:scale(.78)}34%{opacity:1;transform:translate(0,0)}57%{opacity:1;transform:translate(-48px,35px)}68%,100%{opacity:0;transform:translate(-48px,35px)}}
+@keyframes cursor-learning{0%,6%{opacity:0;transform:translate(42px,53px)}12%{opacity:1;transform:translate(35px,45px)}27%{opacity:1;transform:none}30%{opacity:1;transform:scale(.78)}34%{opacity:1;transform:none}55%{opacity:1;transform:translate(96px,27px)}68%,100%{opacity:0;transform:translate(96px,27px)}}
+@keyframes click-ripple{0%,28%{opacity:0;transform:scale(.45)}31%{opacity:.85;transform:scale(.55)}43%,100%{opacity:0;transform:scale(1.5)}}
+
+/* Static fallback displays completed content, never a half-entered scene. */
+.showcase[data-motion=static] .scene *{animation:none;stroke-dasharray:none}
+@media(prefers-reduced-motion:reduce){
+  .showcase :is(.scene,.sceneCopy,.navHighlight){transition:none}
+  .showcase :is(.scene,.sceneCopy){transform:none}
+  .showcase .scene *{animation:none!important;stroke-dasharray:none}
+}
+@media(forced-colors:active){.indicator[aria-current=true] .track{outline:2px solid Highlight}.progress{background:Highlight}}

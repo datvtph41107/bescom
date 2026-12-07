@@ -1,0 +1,5 @@
+.compact{display:grid;justify-items:center;flex-basis:100%;gap:6px}
+.languages{display:flex;justify-content:center;gap:14px;align-items:center;flex-wrap:wrap}
+.languages :global(.ui-button){color:var(--muted);font-size:12px;padding:4px 0;border-bottom:2px solid transparent;border-radius:0}
+.languages :global(.ui-button)[aria-pressed=true]{border-bottom-color:var(--accent-brand);color:var(--text)}
+.feedback{display:block;color:var(--muted);font-size:12px;margin-top:4px}

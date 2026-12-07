@@ -1,0 +1,92 @@
+import { selectBusy } from '~/redux/slices/operation.slice.ts';
+import PageHeading from '~/components/ui/PageHeading';
+import { PageFeedback, usePageCopy } from '~/layouts/PageFrame';
+import React, { useState } from 'react';
+import { staleOperation } from '~/hooks/useAction.ts';
+import { useRouteAction } from '~/hooks/useRouteAction.ts';
+import { useSession, useFieldErrors, useAppSelector } from '~/redux/hooks.ts';
+import { useSessionActions } from '~/app/context.js';
+import { publicProfileHref } from '~/routes/publicEntry.ts';
+import { routePrivate } from '~/config/routes.config.ts';
+import { useResources } from '../../../core/i18n/index.js';
+import { Button } from '../../../components/ui/Button/index.js';
+import { InputField, Checkbox, Radio } from '../../../components/ui/Input/index.js';
+import { Form, FormActions } from '../../../components/ui/Form/index.js';
+import styles from './Profile.module.css';
+import ProfileCover from '../components/ProfileCover/index.js';
+import { occupations as occupationValues, onboardingRules, profileRules, bioLength, BIO_MAX_LENGTH } from '../../../core/validation/profile.js';
+import { useFormValidation } from '../../../hooks/useFormValidation.js';
+
+export default function Profile() {
+  const heading = usePageCopy();
+  const page = useAppSelector(state => state.navigation.page);
+  const onboarding = page === routePrivate.onboarding.id;
+  const { profile } = useSession();
+  const { onProfileSaved } = useSessionActions();
+  const busy = useAppSelector(selectBusy);
+  const { serverErrors, clearFieldError } = useFieldErrors();
+  const run = useRouteAction();
+  const saveProfile = input => run(async ({record, current, page: origin}) => {
+    const { submitProfile } = await import('~/app/actions/accountActions.ts');
+    if (!current()) return staleOperation;
+    const data = await submitProfile(record, input, current);
+    if (data && current()) return onProfileSaved(record, data, origin);
+    return staleOperation;
+  }, onboarding || profile?.user?.username ? undefined : 'save-editable-username');
+  const profileHref = profile?.details?.isPublic && profile?.user?.username
+    ? publicProfileHref(profile.user.username) : null;
+  const copy=useResources($ => $.account.Profile);
+  const {user,details:savedDetails}=profile;
+  const [displayName,setDisplayName]=useState(user.displayName||'');
+  const [username,setUsername]=useState(user.username||'');
+  const [occupation,setOccupation]=useState(profile.occupation||'');
+  const [details,setDetails]=useState(savedDetails);
+
+  const form=useFormValidation({displayName,username,occupation,...details},onboarding ? onboardingRules : profileRules,serverErrors,clearFieldError);
+
+  async function submit(event){
+    event.preventDefault();
+    if(busy||!form.validate(event.currentTarget))return;
+    const result=await saveProfile({displayName,occupation,...(!onboarding ? {username,details} : {})});
+    if(result.status==='completed'&&result.value){
+      const canonical=result.value;
+      setDisplayName(canonical.user.displayName);setUsername(canonical.user.username||'');
+      setOccupation(canonical.occupation);setDetails(canonical.details);form.reset();
+    }
+  }
+  const occupations=occupationValues.map(id=>[id,copy[id]]);
+  const occupationError = form.message('occupation');
+  const field=(key,value)=>setDetails(previous=>({...previous,[key]:value}));
+  const changed=occupation!==profile.occupation || displayName.trim()!==user?.displayName || username.trim()!==(user?.username||'') || details.isPublic!==savedDetails.isPublic || details.bio!==savedDetails.bio || details.website!==savedDetails.website || details.twitterUsername!==savedDetails.twitterUsername || details.githubUsername!==savedDetails.githubUsername;
+  // Occupation is retained from onboarding. It is not a public role or permission.
+  return <>
+    <PageHeading {...heading}/>
+    <PageFeedback/>
+    {onboarding ? <Form noValidate onSubmit={submit} className="stack" aria-busy={busy}>
+    <InputField label={copy.what_is_your_name} required disabled={busy} {...form.field('displayName', e=>setDisplayName(e.target.value))}/>
+    <fieldset className={styles.occupation}><legend>{copy.what_best_describes_your_role}</legend><div>{occupations.map(([value,label])=><label key={value} className={occupation===value?styles.selected:''}><Radio name="occupation" value={value} checked={occupation===value} disabled={busy} onChange={()=>setOccupation(value)} required/>{label}</label>)}</div>{occupationError&&<p role="alert" className="error">{occupationError}</p>}</fieldset>
+    <FormActions submitLabel={copy.continue} busy={busy}/>
+    </Form> : <div className={styles.profile}>
+    <div className={styles.toolbar}><Button variant="outline" disabled={busy||!profileHref} onClick={()=>{if(profileHref)window.open(profileHref,'_blank','noopener,noreferrer')}}>{copy.view_your_profile}</Button></div>
+    <section><h3>{copy.profile_picture_and_cover}</h3><ProfileCover name={user?.displayName||displayName||username}/></section>
+    <Form noValidate className={styles.form} onSubmit={submit}>
+      <section><h3>{copy.profile_details}</h3>
+        <InputField label={copy.name} description={copy.your_name_as_you_d} required disabled={busy} {...form.field('displayName', e=>setDisplayName(e.target.value))}/>
+        <InputField label={copy.username} description={copy.your_username_can_be_used} required={details.isPublic} autoComplete="username" readOnly={Boolean(user?.username)} disabled={busy} {...form.field('username',e=>setUsername(e.target.value))}/>
+      </section>
+      <section><h3>{copy.public_profile}</h3>
+        <label className={styles.choice}><Checkbox checked={details.isPublic} disabled={busy} onChange={e=>field('isPublic',e.target.checked)}/><span>{copy.make_my_profile_public}<small>{copy.this_will_allow_others_to}</small></span></label>
+        {!savedDetails.isPublic&&<small>{copy.save_your_public_profile_to}</small>}
+      </section>
+      <section><h3>{copy.tell_people_more_about_you}</h3><p>{copy.let_people_know_who_you}</p>
+        <InputField as="textarea" label={copy.bio} counter={`${bioLength(details.bio)}/${BIO_MAX_LENGTH}`} rows={4} disabled={busy} {...form.field('bio', e=>field('bio',e.target.value))}/>
+        <InputField label={copy.website} type="url" placeholder={copy.https} disabled={busy} {...form.field('website', e=>field('website',e.target.value))}/>
+        <InputField label={copy.twitter_username} disabled={busy} {...form.field('twitterUsername', e=>field('twitterUsername',e.target.value))}/>
+        <InputField label={copy.github_username} disabled={busy} {...form.field('githubUsername', e=>field('githubUsername',e.target.value))}/>
+      </section>
+      {!occupation&&<InputField as="select" label={copy.occupation} {...form.field('occupation', e=>setOccupation(e.target.value))} required disabled={busy}><option value="">{copy.select_your_role}</option>{occupations.map(([id,label])=><option key={id} value={id}>{label}</option>)}</InputField>}
+      <Button type="submit" disabled={busy||!changed}>{copy.update_profile}</Button>
+    </Form>
+    </div>}
+  </>;
+}

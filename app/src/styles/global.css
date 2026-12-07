@@ -1,0 +1,8 @@
+/* Document reset and defaults only. */
+:root{font-family:var(--font-ui);font-size:var(--font-body);line-height:1.5;color:var(--text);background:var(--surface);font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:var(--link-action);text-underline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
