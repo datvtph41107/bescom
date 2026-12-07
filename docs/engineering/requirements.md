@@ -18,7 +18,6 @@ Status: Research / migration checkpoint. Requirements below are proposed; no com
 | ENG-12 | Deployment | Build only artifacts, same origin ingress, TLS, static cache, API fallback exclusions, non-root container if used, secret injection, rollback/version compatibility. |
 | ENG-13 | Data governance | Source rights, consent, personal/shared visibility, export/deletion, backup/restore and AI scope; audit sensitive access. |
 | ENG-14 | Evidence | Record exact commit, commands, outcomes and known gaps. No invented benchmark, tests, CI, security or production acceptance. |
-
 | ENG-15 | Agent continuity | New agent resolves current branch/revision, requirements/decisions/queue and scoped skills; handoff/evidence updates atomically; no account-memory dependency; verify AE-01–10. |
 
 ## Development order
