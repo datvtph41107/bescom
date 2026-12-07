@@ -11,7 +11,6 @@
 | BC-D06 | PROPOSED | R02 resource role vs learning records; explicit context and selective portability, no automatic history sharing. Revisit with rights/lifecycle cases. |
 | BC-D07 | PROPOSED workflow, source present | Repo-local skills and canonical TODO/HANDOFF on dev; different agents read same revision. No cross-account automatic sync. Evaluate AE-01–10 before claiming compatibility. |
 | BC-D08 | DEFERRED | Physical schema, full backend IAM and inherited API contracts until domain/requirements and security reviewed. |
-
 | BC-D09 | PROPOSED | Resource identity, representation/edition, source and use distinguished; optional independent classification facets, no mandatory cataloging or global deduplication. R02.02 compares bookmark/document baseline, rich catalog and minimal capture; revisit on real retrieval, version and rights cases. |
 
 See docs/research and docs/engineering for evidence, alternatives and open questions. New material decision must include scope, source, status, alternatives, failure/ops and revisit trigger; supersede rather than silently overwrite.
