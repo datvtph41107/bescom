@@ -1,6 +1,6 @@
 # Bescom research baseline
 
-R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01 draft available; R02.02–R09 remain research work; R04/R05 have preliminary analysis only.
+R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–02 drafts available; R02.03–R09 remain research work; R04/R05 have preliminary analysis only.
 
 - D01 Language: knowledge and communication capabilities.
 - D02 Data & Resource: sources, references, content, activity history, sharing and portability.
