@@ -22,8 +22,8 @@ One active bounded task; research and implementation states separate. No implied
 | R02.12 | External resources and integrations | PROPOSED draft; docs/research/R02-data-resource/R02.12-external-resources-integrations.md |
 | R02.13 | AI data and context | PROPOSED draft; docs/research/R02-data-resource/R02.13-ai-data-context.md |
 | R02.14 | Privacy, retention and deletion | PROPOSED draft; docs/research/R02-data-resource/R02.14-privacy-retention-deletion.md |
-| R02.15 | Business scenarios and invariants | READY — next research |
-| R02.16 | Domain consolidation | OPEN; see R02 index |
+| R02.15 | Business scenarios and invariants | PROPOSED review; docs/research/R02-data-resource/R02.15-business-scenarios-invariants.md; static exact-ID coverage 77/77, acceptance NOT_RUN |
+| R02.16 | Domain consolidation | READY — next research |
 | R03–R09 | Kit, Workspace, Human, relationships, business rules, UX, technical architecture | OPEN; see research roadmap |
 | BC-07 | Full inherited frontend/API semantic audit | OPEN |
 | BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
@@ -31,4 +31,4 @@ One active bounded task; research and implementation states separate. No implied
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.15 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.16 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
