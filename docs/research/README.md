@@ -1,6 +1,6 @@
 # Bescom research baseline
 
-Start with [product context](product-context.md) and [claim/evidence map](claims.md). These are navigation and rationale, not substitute definitions or approval. R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–09 drafts available; R02.10–R09 remain research work; R04/R05 have preliminary analysis only.
+Start with [product context](product-context.md) and [claim/evidence map](claims.md). These are navigation and rationale, not substitute definitions or approval. R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–10 drafts available; R02.11–R09 remain research work; R04/R05 have preliminary analysis only.
 
 - D01 Language: knowledge and communication capabilities.
 - D02 Data & Resource: sources, references, content, activity history, sharing and portability.
