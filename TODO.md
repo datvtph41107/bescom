@@ -13,8 +13,9 @@ One active bounded task; research and implementation states separate. No implied
 | R02.04 | Ownership, authority and data scope | PROPOSED draft; docs/research/R02-data-resource/R02.04-ownership-authority-scope.md |
 | UX-04 | Workspace interaction preview and Figma | SOURCE_PRESENT; browser/build NOT RUN; docs/engineering/workspace-preview.md |
 | R02.05 | Reference and content granularity | PROPOSED draft; docs/research/R02-data-resource/R02.05-reference-content-granularity.md |
-| R02.06 | Organization and discovery | READY — next research |
-| R02.07–16 | Lifecycle, evidence, sharing, portability, concurrency, integrations, AI, retention, consolidation | OPEN; see R02 index |
+| R02.06 | Organization and discovery | PROPOSED draft; docs/research/R02-data-resource/R02.06-organization-discovery.md |
+| R02.07 | Lifecycle and version history | READY — next research |
+| R02.08–16 | Evidence, sharing, portability, concurrency, integrations, AI, retention, consolidation | OPEN; see R02 index |
 | R03–R09 | Kit, Workspace, Human, relationships, business rules, UX, technical architecture | OPEN; see research roadmap |
 | BC-07 | Full inherited frontend/API semantic audit | OPEN |
 | BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
@@ -22,4 +23,4 @@ One active bounded task; research and implementation states separate. No implied
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.06 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.07 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
