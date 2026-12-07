@@ -19,8 +19,9 @@ One active bounded task; research and implementation states separate. No implied
 | R02.09 | Sharing and resource access | PROPOSED draft; docs/research/R02-data-resource/R02.09-sharing-resource-access.md |
 | R02.10 | Cross-workspace portability | PROPOSED draft; docs/research/R02-data-resource/R02.10-cross-workspace-portability.md |
 | R02.11 | Concurrent operations | PROPOSED draft; docs/research/R02-data-resource/R02.11-concurrent-operations.md |
-| R02.12 | External resources and integrations | READY — next research |
-| R02.13–16 | AI, retention, scenarios, consolidation | OPEN; see R02 index |
+| R02.12 | External resources and integrations | PROPOSED draft; docs/research/R02-data-resource/R02.12-external-resources-integrations.md |
+| R02.13 | AI data and context | READY — next research |
+| R02.14–16 | Retention, scenarios, consolidation | OPEN; see R02 index |
 | R03–R09 | Kit, Workspace, Human, relationships, business rules, UX, technical architecture | OPEN; see research roadmap |
 | BC-07 | Full inherited frontend/API semantic audit | OPEN |
 | BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
@@ -28,4 +29,4 @@ One active bounded task; research and implementation states separate. No implied
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.12 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.13 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
