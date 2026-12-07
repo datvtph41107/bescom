@@ -7,7 +7,7 @@ One active bounded task; research and implementation states separate. No implied
 | BC-03 | Brand/domain cleanup | SOURCE_PRESENT partial; full semantic review OPEN |
 | R0/R01 | Domain map and Language baseline | PROPOSED drafts, research v0.1 |
 | R02.01 | Resource vs Data | PROPOSED draft; docs/research/R02-data-resource/R02.01-resource-vs-data.md |
-| AG-01 | Portable agent continuity | SOURCE_PRESENT docs and four skills; live eval NOT RUN |
+| AG-01 | Portable agent continuity | SOURCE_PRESENT; context map, claim/evidence links, bootstrap gate, skill baseline 1.1.0; static audit only |
 | R02.02 | Resource identity/classification | PROPOSED draft; docs/research/R02-data-resource/R02.02-resource-identity-classification.md |
 | R02.03 | Personal data and learning data | PROPOSED draft; docs/research/R02-data-resource/R02.03-personal-learning-data.md |
 | R02.04 | Ownership, authority and data scope | PROPOSED draft; docs/research/R02-data-resource/R02.04-ownership-authority-scope.md |
@@ -19,6 +19,6 @@ One active bounded task; research and implementation states separate. No implied
 | BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
 | BC-11/12 | Backend contract, security, persistence design and implementation | OPEN; health scaffold only |
 | BC-13/14 | Product experience, deployment | OPEN |
-| AG-02 | Agent handoff behavioral evals | OPEN; cases AE-01–10, no runner required |
+| AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.05 only unless explicitly redirected.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.05 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.

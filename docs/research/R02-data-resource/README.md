@@ -11,3 +11,15 @@ Status: R02.01–04 drafts available; no accepted physical schema. Purpose: inde
 Next: R02.05 Reference & Content Granularity.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
+
+## Requirement navigation (definitions remain in chapters)
+All 31 definitions currently PROPOSED, acceptance scenarios NOT_RUN. Index inspected at e3c89b3: no duplicate definitions or missing parent IDs. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
+
+| Canonical chapter | IDs |
+|---|---|
+| [R02.01](R02.01-resource-vs-data.md) §7 | DR-01, DR-02, DR-03, DR-04, DR-05, DR-06, DR-07, DR-08, DR-09, DR-10 |
+| [R02.02](R02.02-resource-identity-classification.md) §8 | DR-01.1, DR-01.2, DR-01.3, DR-02.1, DR-03.1, DR-09.1, DR-10.1 |
+| [R02.03](R02.03-personal-learning-data.md) §8 | DR-02.2, DR-03.2, DR-04.1, DR-05.1, DR-07.1, DR-08.1, DR-08.2, DR-09.2, DR-10.2 |
+| [R02.04](R02.04-ownership-authority-scope.md) Requirements | DR-04.2, DR-06.1, DR-07.2, DR-10.3, DR-09.3 |
+
+Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.05 next: business analysis of reference granularity; not a new UI or database task by default.

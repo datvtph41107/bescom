@@ -1,6 +1,6 @@
 # Bescom research baseline
 
-R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–04 drafts available; R02.05–R09 remain research work; R04/R05 have preliminary analysis only.
+Start with [product context](product-context.md) and [claim/evidence map](claims.md). These are navigation and rationale, not substitute definitions or approval. R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–04 drafts available; R02.05–R09 remain research work; R04/R05 have preliminary analysis only.
 
 - D01 Language: knowledge and communication capabilities.
 - D02 Data & Resource: sources, references, content, activity history, sharing and portability.
@@ -10,6 +10,6 @@ R0 identifies five domains. R01.01–13 have a conceptual draft, not user accept
 
 [R01 consolidation](R01-language.md) · [Research roadmap](roadmap.md) · [Human reality](human-reality.md)
 
-Research process: observed behavior → problem → responsibility → smallest solution → validation. Distinguish external research, user-provided testimony, business hypotheses and tested product behavior. Do not treat the conceptual catalog as a database schema.
+Research process: actor/intent → observed or reported behavior → problem → bounded claim/evidence → alternatives → requirement and denial/failure cases → decision → validation. Keep definitions in primary chapters, IDs/links in domain indexes. Research-only continuation does not imply prototype changes. Distinguish external research, user-provided testimony, business hypotheses and tested product behavior. Do not treat the conceptual catalog as a database schema.
 
 [R02 — Data & Resource](R02-data-resource/README.md). Current task is routed by root TODO.md and HANDOFF.md.

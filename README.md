@@ -9,6 +9,6 @@ Repository target: one Go module at root, entry point under cmd/bescom, server p
 Development: Go server and Vite dev server are separate processes. Production target: built browser assets and Go API behind same-origin ingress. No deployment has been validated.
 
 ## Agent continuity
-Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md), [DECISIONS.md](DECISIONS.md) at current dev HEAD. See [repo skills](.agents/skills/README.md) and [agent workflow](docs/engineering/agent-workflow.md). No previous chat required; repo access still required.
+Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md), [DECISIONS.md](DECISIONS.md) at current dev HEAD. See [repo skills](.agents/skills/README.md) and [agent workflow](docs/engineering/agent-workflow.md). Start business reasoning from [product context](docs/research/product-context.md) and [claim/evidence map](docs/research/claims.md). For a fresh account or agent, use [portable bootstrap](docs/engineering/agent-bootstrap.md) and demonstrate context reconstruction before continuing. Repository access is required; independent transfer not yet evaluated.
 
 Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
