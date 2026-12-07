@@ -1,6 +1,6 @@
 # R02 — Data & Resource Domain
 
-Status: R02.01–10 drafts available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
+Status: R02.01–11 drafts available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
 
 [R02.01 Resource vs Data](R02.01-resource-vs-data.md) · [R02.02 Resource Identity & Classification](R02.02-resource-identity-classification.md)
 
@@ -20,12 +20,14 @@ Status: R02.01–10 drafts available; no accepted physical schema. Purpose: inde
 
 [R02.10 Cross-workspace Portability](R02.10-cross-workspace-portability.md)
 
-Next: R02.11 Concurrent Operations.
+[R02.11 Concurrent Operations](R02.11-concurrent-operations.md)
+
+Next: R02.12 External Resources & Integrations.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
 ## Requirement navigation (definitions remain in chapters)
-All 59 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 55 prior definitions verified at 27cc2ab; R02.10 adds 4 refinements. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
+All 64 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 59 prior definitions verified at cfe4fe7; R02.11 adds 5 refinements. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
 
 | Canonical chapter | IDs |
 |---|---|
@@ -39,5 +41,6 @@ All 59 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 55 prior de
 | [R02.08](R02.08-personal-knowledge-evidence.md) §7 | DR-08.3, DR-08.4, DR-05.2, DR-09.6 |
 | [R02.09](R02.09-sharing-resource-access.md) §7 | DR-06.2, DR-06.3, DR-06.4, DR-06.5, DR-09.7 |
 | [R02.10](R02.10-cross-workspace-portability.md) §7 | DR-05.3, DR-05.4, DR-05.5, DR-05.6 |
+| [R02.11](R02.11-concurrent-operations.md) §8 | DR-04.4, DR-07.7, DR-07.8, DR-07.9, DR-10.7 |
 
-Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.11 next: business analysis of concurrent operations; not a new UI or database task by default.
+Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.12 next: business analysis of external resources and integrations; not a new UI or database task by default.
