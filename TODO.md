@@ -10,8 +10,10 @@ One active bounded task; research and implementation states separate. No implied
 | AG-01 | Portable agent continuity | SOURCE_PRESENT docs and four skills; live eval NOT RUN |
 | R02.02 | Resource identity/classification | PROPOSED draft; docs/research/R02-data-resource/R02.02-resource-identity-classification.md |
 | R02.03 | Personal data and learning data | PROPOSED draft; docs/research/R02-data-resource/R02.03-personal-learning-data.md |
-| R02.04 | Ownership, authority and data scope | READY — next research |
-| R02.05–16 | Reference, organization, lifecycle, evidence, sharing, concurrency, AI, retention, consolidation | OPEN; see R02 index |
+| R02.04 | Ownership, authority and data scope | PROPOSED draft; docs/research/R02-data-resource/R02.04-ownership-authority-scope.md |
+| UX-04 | Workspace interaction preview and Figma | SOURCE_PRESENT; browser/build NOT RUN; docs/engineering/workspace-preview.md |
+| R02.05 | Reference and content granularity | READY — next research |
+| R02.06–16 | Reference, organization, lifecycle, evidence, sharing, concurrency, AI, retention, consolidation | OPEN; see R02 index |
 | R03–R09 | Kit, Workspace, Human, relationships, business rules, UX, technical architecture | OPEN; see research roadmap |
 | BC-07 | Full inherited frontend/API semantic audit | OPEN |
 | BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
@@ -19,4 +21,4 @@ One active bounded task; research and implementation states separate. No implied
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; cases AE-01–10, no runner required |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.04 only unless explicitly redirected.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.05 only unless explicitly redirected.

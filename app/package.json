@@ -16,9 +16,9 @@
     "build:inspect": "node scripts/check-dist.mjs",
     "ui:trace": "node scripts/trace-ui.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src dev/components tests",
-    "format": "prettier --write src dev/components tests",
-    "format:check": "prettier --check src dev/components tests"
+    "lint": "eslint src dev/components dev/workspace tests",
+    "format": "prettier --write src dev/components dev/workspace tests",
+    "format:check": "prettier --check src dev/components dev/workspace tests"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",

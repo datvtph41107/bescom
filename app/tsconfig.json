@@ -32,6 +32,7 @@
   "include": [
     "src/**/*",
     "dev/components/**/*",
+    "dev/workspace/**/*",
     "resources/lang/*.json",
     "vite.config.ts"
   ],

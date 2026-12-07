@@ -2,7 +2,7 @@
 
 Bescom is an independent language-learning and working platform. English first, multilingual-ready. Its purpose is to help people understand, practice and use language with less operational friction and more continuity, not to maximize time spent managing tools.
 
-**Status:** research baseline R01 v0.1; R02.01–03 drafts; R02.04 next. The implementation and acceptance of learning features are not established. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
+**Status:** research baseline R01 v0.1; R02.01–04 drafts; R02.05 next. The implementation and acceptance of learning features are not established. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
 
 Repository target: one Go module at root, entry point under cmd/bescom, server packages under internal, browser application under app, migrations under db when needed. No separate backend/ directory.
 
@@ -10,3 +10,5 @@ Development: Go server and Vite dev server are separate processes. Production ta
 
 ## Agent continuity
 Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md), [DECISIONS.md](DECISIONS.md) at current dev HEAD. See [repo skills](.agents/skills/README.md) and [agent workflow](docs/engineering/agent-workflow.md). No previous chat required; repo access still required.
+
+Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
