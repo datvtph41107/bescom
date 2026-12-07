@@ -12,5 +12,6 @@
 | BC-D07 | PROPOSED workflow, source present | Repo-local skills and canonical TODO/HANDOFF on dev; different agents read same revision. No cross-account automatic sync. Evaluate AE-01–10 before claiming compatibility. |
 | BC-D08 | DEFERRED | Physical schema, full backend IAM and inherited API contracts until domain/requirements and security reviewed. |
 | BC-D09 | PROPOSED | Resource identity, representation/edition, source and use distinguished; optional independent classification facets, no mandatory cataloging or global deduplication. R02.02 compares bookmark/document baseline, rich catalog and minimal capture; revisit on real retrieval, version and rights cases. |
+| BC-D10 | PROPOSED | Distinguish personal/learning data from legal privacy classification, origin from audience, observed records from inferred ability; minimal task-native capture and selective continuity over blanket telemetry/dashboard. R02.03 compares existing document/error log with rich metrics and task-native records; revisit with user observation, authority/retention and evidence cases. |
 
 See docs/research and docs/engineering for evidence, alternatives and open questions. New material decision must include scope, source, status, alternatives, failure/ops and revisit trigger; supersede rather than silently overwrite.

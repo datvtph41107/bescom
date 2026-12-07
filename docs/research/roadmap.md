@@ -8,4 +8,4 @@ Validation backlog: resource continuity, integrated workspace vs existing/minima
 
 Candidate first scope: personal English learning; not yet an approved MVP. Prioritize actual behavior over speculative features.
 
-2026-12-07: [R02.01 draft](R02-data-resource/R02.01-resource-vs-data.md) prepared; [R02.02 draft](R02-data-resource/R02.02-resource-identity-classification.md) prepared; R02.03 next. Agent continuity and eval backlog tracked in root TODO/HANDOFF. No empirical acceptance.
+2026-12-07: [R02.01 draft](R02-data-resource/R02.01-resource-vs-data.md) prepared; [R02.02 draft](R02-data-resource/R02.02-resource-identity-classification.md) prepared; [R02.03 draft](R02-data-resource/R02.03-personal-learning-data.md) prepared; R02.04 next. Agent continuity and eval backlog tracked in root TODO/HANDOFF. No empirical acceptance.
