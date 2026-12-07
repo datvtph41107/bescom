@@ -1,0 +1,9 @@
+.git
+**/node_modules
+app/dist
+**/.env
+**/.env.*
+**/*.log
+bin
+.data
+.cache

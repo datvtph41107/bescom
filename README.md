@@ -1,7 +1,9 @@
 # Bescom
 
-Initial project setup.
+Bescom is an independent language-learning and working platform. English first, multilingual-ready. Its purpose is to help people understand, practice and use language with less operational friction and more continuity, not to maximize time spent managing tools.
 
-## Status
+**Status:** research baseline R01 v0.1; R02 pending. The implementation and acceptance of learning features are not established. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
 
-init.
+Repository target: one Go module at root, entry point under cmd/bescom, server packages under internal, browser application under app, migrations under db when needed. No separate backend/ directory.
+
+Development: Go server and Vite dev server are separate processes. Production target: built browser assets and Go API behind same-origin ingress. No deployment has been validated.
