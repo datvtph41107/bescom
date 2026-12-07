@@ -1,6 +1,6 @@
 # R02 — Data & Resource Domain
 
-Status: R02.01–04 drafts available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
+Status: R02.01–05 drafts available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
 
 [R02.01 Resource vs Data](R02.01-resource-vs-data.md) · [R02.02 Resource Identity & Classification](R02.02-resource-identity-classification.md)
 
@@ -8,12 +8,14 @@ Status: R02.01–04 drafts available; no accepted physical schema. Purpose: inde
 
 [R02.04 Ownership, Authority & Data Scope](R02.04-ownership-authority-scope.md)
 
-Next: R02.05 Reference & Content Granularity.
+[R02.05 Reference & Content Granularity](R02.05-reference-content-granularity.md)
+
+Next: R02.06 Organization & Discovery.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
 ## Requirement navigation (definitions remain in chapters)
-All 31 definitions currently PROPOSED, acceptance scenarios NOT_RUN. Index inspected at e3c89b3: no duplicate definitions or missing parent IDs. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
+All 36 definitions currently PROPOSED, acceptance scenarios NOT_RUN. Prior 31 definitions inspected at e3c89b3; R02.05 adds 5 refinements. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
 
 | Canonical chapter | IDs |
 |---|---|
@@ -21,5 +23,6 @@ All 31 definitions currently PROPOSED, acceptance scenarios NOT_RUN. Index inspe
 | [R02.02](R02.02-resource-identity-classification.md) §8 | DR-01.1, DR-01.2, DR-01.3, DR-02.1, DR-03.1, DR-09.1, DR-10.1 |
 | [R02.03](R02.03-personal-learning-data.md) §8 | DR-02.2, DR-03.2, DR-04.1, DR-05.1, DR-07.1, DR-08.1, DR-08.2, DR-09.2, DR-10.2 |
 | [R02.04](R02.04-ownership-authority-scope.md) Requirements | DR-04.2, DR-06.1, DR-07.2, DR-10.3, DR-09.3 |
+| [R02.05](R02.05-reference-content-granularity.md) §7 | DR-01.4, DR-02.3, DR-03.3, DR-09.4, DR-10.4 |
 
-Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.05 next: business analysis of reference granularity; not a new UI or database task by default.
+Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.06 next: business analysis of organization and discovery; not a new UI or database task by default.
