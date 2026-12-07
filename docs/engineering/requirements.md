@@ -19,9 +19,13 @@ Status: Research / migration checkpoint. Requirements below are proposed; no com
 | ENG-13 | Data governance | Source rights, consent, personal/shared visibility, export/deletion, backup/restore and AI scope; audit sensitive access. |
 | ENG-14 | Evidence | Record exact commit, commands, outcomes and known gaps. No invented benchmark, tests, CI, security or production acceptance. |
 
+| ENG-15 | Agent continuity | New agent resolves current branch/revision, requirements/decisions/queue and scoped skills; handoff/evidence updates atomically; no account-memory dependency; verify AE-01–10. |
+
 ## Development order
 1. Confirm R02–R05 domain boundaries and minimal product use cases.
 2. Audit imported frontend end-to-end, remove irrelevant account fields and adapt routes only against accepted requirements.
 3. Establish backend configuration, HTTP contract, DB migration and identity/access design.
 4. Implement smallest complete vertical slices with verified UI and API behavior.
 5. Establish build and deployment pipeline once build/runtime contract is proven.
+
+Agent workflow: [lifecycle](agent-workflow.md) and [evaluation cases](agent-evaluation.md). No live agent eval run yet.

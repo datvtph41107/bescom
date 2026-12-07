@@ -7,3 +7,5 @@ R03 Kit & Package; R04 Workspace; R05 Human & Collaboration; R06 relationships; 
 Validation backlog: resource continuity, integrated workspace vs existing/minimal tools, kit value, separate workspace need, knowledge reuse, AI assistance and independent performance, evidence use, first-time experience, collaboration, attention preservation. None empirically accepted.
 
 Candidate first scope: personal English learning; not yet an approved MVP. Prioritize actual behavior over speculative features.
+
+2026-12-07: [R02.01 draft](R02-data-resource/R02.01-resource-vs-data.md) prepared; R02.02 next. Agent continuity and eval backlog tracked in root TODO/HANDOFF. No empirical acceptance.
