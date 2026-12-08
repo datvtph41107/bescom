@@ -12,17 +12,14 @@ ifneq ($(filter migrateup migrateup1 migratedown migratedown1 migratev,$(MAKECMD
 endif
 
 # Backend
-server: sqlc
+server:
 	go run .
 
-build: sqlc
+build:
 	go build -o $(BINARY) .
 
 sqlc:
-	bash scripts/sqlc.sh generate
-
-sqlc-check:
-	bash scripts/sqlc.sh check
+	sqlc generate
 
 # Database
 migrate:
@@ -65,4 +62,4 @@ infra-up:
 infra-down:
 	docker compose down
 
-.PHONY: server build sqlc sqlc-check migrate migrateup migrateup1 migratedown migratedown1 migratev app-dev app-build install infra-up infra-down
+.PHONY: server build sqlc migrate migrateup migrateup1 migratedown migratedown1 migratev app-dev app-build install infra-up infra-down

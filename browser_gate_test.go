@@ -21,7 +21,7 @@ import (
 // TLS loopback origin. Fixture endpoints exist only in this test binary.
 func TestBrowserAuthGate(t *testing.T) {
 	if os.Getenv("BESCOM_AUTH_GATE") != "1" || os.Getenv("BESCOM_BROWSER_GATE") != "1" {
-		t.Skip("requires isolated scripts/auth-gate.sh --browser")
+		t.Skip("requires manually provisioned disposable browser gate environment")
 	}
 	dsn := os.Getenv("BESCOM_AUTH_GATE_URL")
 	u, err := url.Parse(dsn)

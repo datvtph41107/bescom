@@ -59,7 +59,7 @@ func gateString(t *testing.T, body map[string]any,key string) string {
 }
 
 func TestAuthenticationIntegrationGate(t *testing.T) {
-	if os.Getenv("BESCOM_AUTH_GATE") != "1" { t.Skip("requires isolated scripts/auth-gate.sh") }
+	if os.Getenv("BESCOM_AUTH_GATE") != "1" { t.Skip("requires manually provisioned disposable auth gate database") }
 	dsn := os.Getenv("BESCOM_AUTH_GATE_URL")
 	u,err:=url.Parse(dsn)
 	if err!=nil || u.Scheme!="postgres" || u.Hostname()!="127.0.0.1" || u.Path!="/bescom_auth_gate" || u.Query().Get("sslmode")!="disable" {

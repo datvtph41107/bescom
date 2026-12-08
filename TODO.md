@@ -35,3 +35,8 @@ One active bounded task; research and implementation states separate. No implied
 | M01-R | Restore BDSPro V2 executable and runtime contract | SOURCE_PRESENT; root main package, source normalized parity, profile contract alignment; local build/start and end-to-end verification OPEN; current priority |
 
 Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.16 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.
+
+## DB01.02 — Source cleanup
+
+- DB01.02-A: Remove standalone db/checks and root scripts, simplify Makefile (source change; local verification pending).
+- DB01.02-B: Remove MFA end-to-end, including schema transition, API callers, frontend and generated bindings; pending implementation/verification.
