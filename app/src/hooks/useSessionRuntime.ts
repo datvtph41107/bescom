@@ -72,7 +72,7 @@ export function useSessionRuntime({ sessionRuntime, page, pageRef, routeRevision
     return isSelectionCurrent(record, revision);
   }
 
-  function choose(record: SessionRecord | null, nextPage: string = record ? routePrivate.account.id : routePublic.signIn.id, snapshot: ConfirmedProfile | null = null, routeOptions?: SelectionOptions) {
+  function choose(record: SessionRecord | null, nextPage: string = record ? routePrivate.home.id : routePublic.signIn.id, snapshot: ConfirmedProfile | null = null, routeOptions?: SelectionOptions) {
     // A new selection/chooser visit must not reuse an earlier UI inspection.
     if (!mounted.current) return;
     candidateRevision.current++;

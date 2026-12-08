@@ -379,7 +379,7 @@ export function useSessionController({
 
   function onProfileSaved(record: SessionRecord | null, data: ConfirmedProfile, origin: string) {
     if (!record || !currentVisit() || !applyProfile(record, data, restoreRevision)) return;
-    commitRoute(origin === routePrivate.profile.id ? routePrivate.profile.id : routePrivate.account.id);
+    commitRoute(origin === routePrivate.profile.id ? routePrivate.profile.id : origin === routePrivate.onboarding.id ? routePrivate.home.id : routePrivate.account.id);
     setNotice(message('feedback.account-actions.profile_saved'));
     return data;
   }
