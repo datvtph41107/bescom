@@ -21,3 +21,7 @@ The local user reported `go run .` failed because the inherited root files had b
 ## DB01.02-A — Development tooling cleanup
 
 User requested removal of MFA, db/checks and root scripts. First isolated checkpoint removes 31 standalone SQL checks and 3 root scripts; Makefile uses direct `sqlc generate`, server/build do not regenerate. Historical test sources retained, script-driven gates are no longer provisioned automatically. MFA removal is a separate cross-layer change, not accepted or implemented by this checkpoint. Product/domain checkpoint unchanged. No database operations executed.
+
+## DB01.02-B — Two-factor retirement source candidate
+
+Removed the optional authenticator feature throughout backend, SQL query source, frontend, and translations; preserved email registration OTP, Google OAuth and password checks for sensitive mutations. Migration 25 is guarded against active enrolled accounts. Historical versions 10–14 remain immutable; final schema has 19 application tables. Regenerate SQLC locally, then compile and exercise primary authentication, recovery, profile/session and workspace operations. No live database changes or runtime verification. The product/domain checkpoint is unchanged.

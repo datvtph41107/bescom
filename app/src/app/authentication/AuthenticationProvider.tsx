@@ -6,9 +6,9 @@ import { selectRestoreRevision } from '~/redux/slices/session.slice.ts';
 import { useSessionActions, useOperation } from '~/app/context.js';
 import { AuthenticationContext } from './context.ts';
 import type { AuthenticationProviderProps, AuthenticationValue } from './context.ts';
-import { useVerification, useVerificationCleanup } from './verification.ts';
+import { useVerificationCleanup } from './verification.ts';
 import { useLocalClock } from '../../hooks/useCountdown.js';
-import { errorMessage, requestErrorMessage } from '../../core/i18n/index.js';
+import { requestErrorMessage } from '../../core/i18n/index.js';
 import { staleOperation } from '../../hooks/useAction.ts';
 import { decodeRegistrationStart } from '../../schemas/auth.schema.ts';
 import { ApiError } from '../../core/http/error.ts';
@@ -19,17 +19,16 @@ import { useGoogleConnection } from '../../hooks/useGoogleConnection.js';
 
 export default function AuthenticationProvider({ children, startup }: AuthenticationProviderProps) {
   const auth = useAuth();
-  const { page, pageRef, revision, revisionRef, navigate, commitRoute } = useNavigation();
+  const { page, pageRef, revision, revisionRef, commitRoute } = useNavigation();
   const { selectedRef } = useSession();
   const restoreRevision = useAppSelector(selectRestoreRevision);
   const { acceptSession, signInMethodChanged } = useSessionActions();
   const { email, setEmail, staySignedIn } = auth;
-  const { busy, perform } = useOperation();
+  const { perform } = useOperation();
   const { setNotice, setFailure } = useFeedbackActions();
   const clock = useClock();
   const { cooldown } = clock;
   const { initialRegistrationLink, initialCallback } = startup;
-  const { clear: clearProof } = useVerification();
   const registration = useRegistration({
     initialToken: initialRegistrationLink?.token, pageRef, routeRevision: revision, revisionRef, selectedRef, restoreRevision,
     cooldown, perform,
@@ -49,14 +48,8 @@ export default function AuthenticationProvider({ children, startup }: Authentica
   }, []);
 
   const primaryLogin = usePrimaryLogin({
-    page, pageRef, routeRevision: revision, revisionRef, selectedRef, restoreRevision, email, staySignedIn, busy, perform,
+    page, pageRef, routeRevision: revision, revisionRef, selectedRef, restoreRevision, email, staySignedIn, perform,
     onSession: acceptSession,
-    onMFARequired: clearProof,
-    onExpired: () => {
-      navigate(page === routePrivate.switchAccount.id ? routePrivate.switchAccount.id : routePublic.signIn.id, {restart:true});
-      setFailure(errorMessage('invalid_or_expired_mfa_proof'));
-    },
-    onInvalidProof: () => { navigate(page === routePrivate.switchAccount.id ? routePrivate.switchAccount.id : routePublic.signIn.id, {restart:true}); setFailure(errorMessage('invalid_or_expired_mfa_proof')); },
   });
 
   const google = useGoogleConnection({
@@ -67,7 +60,7 @@ export default function AuthenticationProvider({ children, startup }: Authentica
 
   function register(input: Parameters<AuthenticationValue['register']>[0]) {
     const current = () => revisionRef.current === revision && selectedRef.restoreRevision === restoreRevision &&
-      pageRef.current === routePublic.signUp.id && !selectedRef.current && registration.canRegister() && primaryLogin.canStart();
+      pageRef.current === routePublic.signUp.id && !selectedRef.current && registration.canRegister();
     const address = email.trim().toLowerCase();
     return perform(async () => {
       try {
@@ -100,8 +93,6 @@ export default function AuthenticationProvider({ children, startup }: Authentica
 
   const value: AuthenticationValue = {
     signInWithPassword: primaryLogin.signIn,
-    verifyFactor: primaryLogin.verifyFactor,
-    mfaLogin: primaryLogin.proof ? { deadline: primaryLogin.proof.deadline } : null,
     registration: {
       stage: registration.stage,
       code: registration.code,
@@ -117,8 +108,8 @@ export default function AuthenticationProvider({ children, startup }: Authentica
       resend: registration.resend,
     },
     register,
-    startGoogle: intent => !primaryLogin.canStart() || (page === routePublic.signUp.id && !registration.canRegister()) ? staleOperation : google.start(intent),
-    now: primaryLogin.proof ? primaryLogin.now : now,
+    startGoogle: intent => (page === routePublic.signUp.id && !registration.canRegister()) ? staleOperation : google.start(intent),
+    now,
     seconds,
   };
 

@@ -62,7 +62,7 @@ export const api = Object.freeze({
     issuance: Object.freeze({
         post: (path: IssuancePath, body?: unknown, options?: RequestOptions) =>
             browserAuth(async () => {
-                // Establish the opaque context before password, Google or MFA issuance.
+                // Establish the opaque context before password or Google issuance.
                 await discoverBrowser(options);
                 return send(issuanceTransport, 'POST', path, body, options);
             }, options?.signal),

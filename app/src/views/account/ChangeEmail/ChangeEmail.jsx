@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { useResources } from '~/core/i18n/index.js';
 import EmailSent from '~/views/account/EmailSent';
 import EmailMailboxSent from '~/views/account/EmailMailboxSent';
-import { useSensitiveAction } from '~/views/security/components/StepUpFields';
 import { useFieldErrors } from '~/redux/hooks.ts';
 import { useEmailVerification } from '~/app/authentication/context.ts';
 import ChangeEmailForm from './ChangeEmailForm.jsx';
@@ -25,15 +24,12 @@ function ChangeEmailRequest() {
   const heading = usePageCopy();
   const { serverErrors, clearFieldError } = useFieldErrors();
   const { changeEmail } = useEmailVerification();
-  const stepUp = useSensitiveAction();
   return (
     <>
       <PageHeading {...heading}/>
       <PageFeedback/>
       <ChangeEmailForm
-        changeEmail={input => changeEmail(input, stepUp.proof)}
-        stepUp={stepUp.fields}
-        stepUpDisabled={stepUp.disabled}
+        changeEmail={changeEmail}
         serverErrors={serverErrors}
         clearFieldError={clearFieldError}
       />

@@ -1,11 +1,11 @@
 -- name: CreateSession :one
-INSERT INTO sessions (user_id, token_hash, expires_at, auth_method, user_agent, created_at, authenticated_at, last_seen_at, idle_expires_at, session_mode, second_factor, idle_timeout_seconds)
+INSERT INTO sessions (user_id, token_hash, expires_at, auth_method, user_agent, created_at, authenticated_at, last_seen_at, idle_expires_at, session_mode, idle_timeout_seconds)
 VALUES (sqlc.arg(user_id), sqlc.arg(token_hash),
     statement_timestamp() + CASE WHEN sqlc.arg(session_mode)::text = 'remembered' THEN interval '2160 hours' ELSE interval '12 hours' END,
     sqlc.arg(auth_method), sqlc.arg(user_agent), statement_timestamp(), statement_timestamp(),
     statement_timestamp(),
     statement_timestamp() + CASE WHEN sqlc.arg(session_mode)::text = 'remembered' THEN interval '720 hours' ELSE interval '30 minutes' END,
-    sqlc.arg(session_mode)::text, sqlc.arg(second_factor)::text,
+    sqlc.arg(session_mode)::text,
     CASE WHEN sqlc.arg(session_mode)::text = 'remembered' THEN 2592000 ELSE 1800 END)
 RETURNING *;
 

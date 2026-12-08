@@ -19,3 +19,5 @@ Source: app/src/services/*.ts, app/src/core/http/api.ts and app/src/config/http.
 | public profile | GET /profiles/{username} |
 
 Review each against actual requirements, request and response schemas, authorization, transactions, error codes, idempotency, storage lifecycle and tests. Occupation options and legacy team wire kind are provisional; do not design server schemas solely to accommodate old UI. Do not connect to the source project's backend or reuse credentials.
+
+DB01.02-B supersedes any historical MFA route inventory. The feature and its live contracts are removed; email OTP, Google OAuth, password recovery and password-based reauthentication remain. Verify current routes against router.go.

@@ -12,8 +12,8 @@ import styles from './RegistrationCode.module.css';
 import { formatCopy, useResources } from '../../../core/i18n/index.js';
 import React, { useEffect, useRef } from 'react';
 import { Button } from '../../../components/ui/Button/index.js';
-import FactorField from '../../../components/security/FactorField/index.js';
-import { factorIssue } from '../../../core/security/mfaFactor.ts';
+import { InputField } from '../../../components/ui/Input/index.js';
+import { emailCodeIssue, normalizeEmailCode } from '../../../core/security/emailCode.ts';
 import { useFormValidation } from '../../../hooks/useFormValidation.js';
 import { Form, FormActions } from '../../../components/ui/Form/index.js';
 import { localMailbox, localMailboxURL } from '../../../config/runtime.config.ts';
@@ -29,7 +29,7 @@ export default function RegistrationCode() {
   const resendExpired=!challenge||now>=challenge.until;
   const codeExpired=!challenge||now>=challenge.expiresAt;
 
-  const form=useFormValidation({code},{code:value=>factorIssue('totp',value)});
+  const form=useFormValidation({code},{code:emailCodeIssue});
   function handleSubmit(event) {
     event.preventDefault();
     if (!busy && !codeExpired && Date.now() < challenge.expiresAt && form.validate()) {
@@ -49,7 +49,7 @@ export default function RegistrationCode() {
     <div className="stack">
                 <span className={styles.recipient}>{copy.we_have_sent_a_verification}<strong>{challenge?.email}</strong></span>
                 {Number.isFinite(challenge?.expiresAt)&&<small>{now>=challenge.expiresAt?copy.code_and_link_expired_request:formatCopy(copy.expirationCountdown,{seconds:Math.ceil((challenge.expiresAt-now)/1000)})}{copy.server_verifies_the_actual_deadline}</small>}
-                <FactorField factor="totp" label={copy.verificationCode} placeholder={copy.enter_6_digit_code} disabled={busy||codeExpired} onChange={setCode} {...form.field('code')}/>
+                <InputField label={copy.verificationCode} placeholder={copy.enter_6_digit_code} disabled={busy||codeExpired} type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required {...form.field('code', event => setCode(normalizeEmailCode(event.target.value)))}/>
               </div>
     <FormActions submitLabel={copy.verify_account} busy={busy} disabled={codeExpired}>
 

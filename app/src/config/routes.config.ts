@@ -88,19 +88,6 @@ export const routePrivate = Object.freeze({
         id: 'notifications',
         path: '/account/notifications',
     }),
-    mfaSettings: privateRoute({
-        id: 'mfa-settings',
-        path: '/account/security',
-    }),
-    mfaEnrollment: privateRoute({
-        id: 'mfa-enrollment',
-    }),
-    mfaRegenerate: privateRoute({
-        id: 'mfa-regenerate',
-    }),
-    mfaDisable: privateRoute({
-        id: 'mfa-disable',
-    }),
     googleUnlink: privateRoute({
         id: 'unlink-google',
     }),

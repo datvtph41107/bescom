@@ -51,8 +51,6 @@ func (a *authService) reauthenticate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Purpose string `json:"purpose"`
 		CurrentPassword string `json:"currentPassword"`
-		Factor string `json:"factor"`
-		Code string `json:"code"`
 	}
 	if !readAuthJSON(w,r,&req) { return }
 	if (req.Purpose != changePasswordPurpose && req.Purpose != changeEmailPurpose && req.Purpose != unlinkGooglePurpose) || !validCurrentPassword(req.CurrentPassword) {
@@ -62,8 +60,6 @@ func (a *authService) reauthenticate(w http.ResponseWriter, r *http.Request) {
 	hash,ok:=a.securityActor(w,r,"reauthenticate")
 	if !ok { return }
 	defer func(){ <-a.work }()
-	generation,err:=a.reserveSessionMFA(r,hash,req.Factor,req.Code)
-	if err!=nil { if !writeMFALoginError(w,err) { authFailure(w,"reserve reauth MFA",err) }; return }
 	token,err:=newToken()
 	if err!=nil { authFailure(w,"reauthentication token",err); return }
 	proofHash,_:=tokenHash(token)
@@ -76,17 +72,16 @@ func (a *authService) reauthenticate(w http.ResponseWriter, r *http.Request) {
 			return nil
 		}
 		if !verifyPassword(req.CurrentPassword,user.PasswordHash.String) { return nil }
-		if err:=a.consumeSessionMFA(ctx,q,user.ID,generation,req.Factor,req.Code);err!=nil { return err }
 		n,err:=q.IssueReauthenticationProof(ctx,db.IssueReauthenticationProofParams{
 			SessionID:s.ID, Purpose:req.Purpose, TokenHash:proofHash,
 			ExpiresAt:dbTime(time.Now().Add(reauthenticationTTL)),
 		})
 		if err!=nil { return err }
-		if n!=1 { return errMFAProofInvalid }
+		if n!=1 { status,message=http.StatusUnauthorized,"invalid_session";return nil }
 		status,message=http.StatusOK,"reauthenticated"
 		return nil
 	})
-	if err!=nil { if !writeMFALoginError(w,err) { authFailure(w,"reauthenticate",err) }; return }
+	if err!=nil { authFailure(w,"reauthenticate",err); return }
 	if !active { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	if status!=http.StatusOK { writeStatus(w,status,message); return }
 	authJSON(w,status,map[string]any{"status":message,"reauthToken":token,"expiresIn":int(reauthenticationTTL/time.Second)})
@@ -170,12 +165,6 @@ func invalidateAccountProofs(ctx context.Context, q *db.Queries, userID int64) e
 		return err
 	}
 	if err := q.DeleteUserReauthenticationProofs(ctx, userID); err != nil {
-		return err
-	}
-	if _, err := q.DeleteUserMFALoginProofs(ctx, userID); err != nil {
-		return err
-	}
-	if _, err := q.DeleteUserPendingTOTPEnrollments(ctx, userID); err != nil {
 		return err
 	}
 	return q.DeleteUserEmailChangeRequests(ctx, userID)

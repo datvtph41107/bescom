@@ -66,27 +66,6 @@
       "action": "",
       "notice": "Nếu không phải bạn, hãy liên hệ bộ phận hỗ trợ Bescom."
     },
-    "mfa_enabled": {
-      "subject": "Cảnh báo Bescom: Đã bật 2FA",
-      "title": "Đã bật xác thực hai yếu tố",
-      "intro": "Xác thực hai yếu tố đã được bật trên tài khoản Bescom. Các phiên khác đã kết thúc.",
-      "action": "",
-      "notice": "Nếu bạn không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Bescom."
-    },
-    "mfa_disabled": {
-      "subject": "Cảnh báo Bescom: Đã tắt 2FA",
-      "title": "Đã tắt xác thực hai yếu tố",
-      "intro": "Xác thực hai yếu tố đã bị tắt và tất cả phiên trước đó đã kết thúc.",
-      "action": "",
-      "notice": "Nếu bạn không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Bescom."
-    },
-    "recovery_replaced": {
-      "subject": "Cảnh báo Bescom: Đã thay mã khôi phục",
-      "title": "Đã thay thế mã khôi phục",
-      "intro": "Mã khôi phục Bescom đã được thay thế và các phiên khác đã kết thúc.",
-      "action": "",
-      "notice": "Nếu bạn không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Bescom."
-    },
     "google_connected": {
       "subject": "Cảnh báo Bescom: Đã cập nhật phương thức đăng nhập",
       "title": "Đã kết nối Google",

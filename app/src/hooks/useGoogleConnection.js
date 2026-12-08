@@ -47,7 +47,7 @@ export function useGoogleConnection({
         const { authService } = await import('../services/authService.ts');
         if (!scope.current() || (scope.record && scope.page !== routePrivate.switchAccount.id)) return staleOperation;
         const result = await authService.googleComplete(callbackBody(proof));
-        return onPrimaryLogin(result, proof.browserToken, scope.current);
+        return onPrimaryLogin(result, scope.current);
       } catch (error) {
         if (scope.current()) throw error;
         return staleOperation;
@@ -80,7 +80,7 @@ export function useGoogleConnection({
     }
   }
 
-  function change(password, stepUp) {
+  function change(password) {
     const { page, record, current } = capture();
     const proof = callback.current;
     return perform(async () => {
@@ -91,12 +91,11 @@ export function useGoogleConnection({
           if (proof?.intent !== 'link' || !record) throw new Error('invalid_google_link_session');
           if (callback.current !== proof) return staleOperation;
           // An attempted completion is never replayed by a stale screen.
-          const body = stepUp.body();
           callback.current = null;
-          await submitGoogleLink(record, callbackBody(proof, password), body);
+          await submitGoogleLink(record, callbackBody(proof, password));
           await onConnectionChanged(record, 'google_linked', current);
         } else if (page === routePrivate.googleUnlink.id) {
-          if (!await submitGoogleUnlink(record, password, stepUp.body(), current)) return staleOperation;
+          if (!await submitGoogleUnlink(record, password, current)) return staleOperation;
           await onConnectionChanged(record, 'google_unlinked', current);
         }
       } catch (error) {
@@ -112,7 +111,7 @@ export function useGoogleConnection({
         if (page === routePrivate.googleLink.id) {
           if (callback.current === proof) callback.current = null;
           if (current()) onLinkFinished();
-        } else if (current()) stepUp?.clearCode();
+        }
       }
     }, undefined, { isCurrent: current });
   }

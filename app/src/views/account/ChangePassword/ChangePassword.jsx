@@ -5,7 +5,6 @@ import { routePublic } from '~/config/routes.config.ts';
 import React, { useState } from 'react';
 import { staleOperation } from '~/hooks/useAction.ts';
 import { useRouteAction } from '~/hooks/useRouteAction.ts';
-import { useSensitiveAction } from '~/views/security/components/StepUpFields';
 import { useSession, useFieldErrors, useAppSelector } from '~/redux/hooks.ts';
 import { useDispatch } from 'react-redux';
 import { setEmail } from '~/redux/slices/authentication.slice.ts';
@@ -26,20 +25,16 @@ export default function ChangePassword() {
   const { onPasswordChanged } = useSessionActions();
   const busy = useAppSelector(selectBusy);
   const dispatch = useDispatch();
-  const stepUp = useSensitiveAction();
   const run = useRouteAction();
   const { serverErrors, clearFieldError } = useFieldErrors();
   const changePassword = input => run(async ({record, current}) => {
     if (!user?.hasPassword) throw new Error('password_not_set');
-    try {
-      const { submitPasswordChange } = await import('~/app/actions/accountActions.ts');
+    const { submitPasswordChange } = await import('~/app/actions/accountActions.ts');
       if (!current()) return staleOperation;
-      if (await submitPasswordChange(record, input, stepUp.proof.body(), current)) {
+      if (await submitPasswordChange(record, input, current)) {
         await onPasswordChanged(record, current);
       } else return staleOperation;
-    } finally {
-      if (current()) stepUp.proof.clearCode();
-    }
+
   }, 'change-password');
   function forgot() {
     navigate(routePublic.forgotPassword.id);
@@ -57,7 +52,7 @@ export default function ChangePassword() {
 
   async function submit(event) {
     event.preventDefault();
-    if (busy || stepUp.disabled || !user?.hasPassword || !form.validate(event.currentTarget)) return;
+    if (busy || !user?.hasPassword || !form.validate(event.currentTarget)) return;
     const result = await changePassword({ currentPassword, password, confirmPassword, signOutOthers });
     if (result?.status === 'completed') {
       setCurrentPassword('');
@@ -78,8 +73,7 @@ export default function ChangePassword() {
     <label className="choice-label"><Checkbox checked={signOutOthers} disabled={busy} onChange={e => setSignOutOthers(e.target.checked)} />{copy.sign_out_from_all_other}</label>
     <small>{copy.your_current_session_will_always}</small>
     <Button type="button" variant="link" disabled={busy} onClick={forgot}>{copy.forgot_current_password}</Button>
-    {stepUp.fields}
-    <FormActions submitLabel={copy.update_password} busy={busy} disabled={stepUp.disabled || !user?.hasPassword} onBack={backToAccount}/>
+    <FormActions submitLabel={copy.update_password} busy={busy} disabled={!user?.hasPassword} onBack={backToAccount}/>
     </Form>
   </>;
 }

@@ -5,5 +5,5 @@ export const httpConfig = Object.freeze({
   sessionHeader: 'X-Bescom-Session',
   transportHeader: 'X-Bescom-Transport',
   discoveryPath: '/auth/browser-sessions',
-  issuancePaths: Object.freeze(['/auth/login', '/auth/google/complete', '/auth/mfa/complete'] as const),
+  issuancePaths: Object.freeze(['/auth/login', '/auth/google/complete'] as const),
 });

@@ -28,10 +28,7 @@ func sessionUserAgent(r *http.Request) string {
 
 // Both authentication paths use this single issuance operation. PostgreSQL
 // owns issued/idle/absolute timestamps; only a boolean request selects policy.
-func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID int64, hash []byte, method string, staySignedIn bool, factors ...string) (db.Session, error) {
-	factor := "none"
-	if len(factors)>0 { factor=factors[0] }
-	if factor!="none" && factor!="totp" && factor!="recovery" { return db.Session{},errors.New("invalid session factor evidence") }
+func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID int64, hash []byte, method string, staySignedIn bool) (db.Session, error) {
 	mode := "short"
 	if staySignedIn { mode = "remembered" }
 	// The random hash is a second namespace, always acquired after identity.
@@ -54,7 +51,7 @@ func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID in
 	}
 	s, err := q.CreateSession(ctx, db.CreateSessionParams{
 		UserID: userID, TokenHash: hash, SessionMode: mode,
-		AuthMethod: method, UserAgent: sessionUserAgent(r), SecondFactor:factor,
+		AuthMethod: method, UserAgent: sessionUserAgent(r),
 	})
 	if err != nil { return db.Session{}, err }
 	if browser.issue {
@@ -67,7 +64,6 @@ func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID in
 type sessionResponse struct {
 	ID int64 `json:"id,string"`
 	AuthMethod string `json:"authMethod"`
-	SecondFactor string `json:"secondFactor"`
 	IdleTimeoutSeconds int32 `json:"idleTimeoutSeconds"`
 	Mode string `json:"mode"`
 	UserAgent string `json:"userAgent"`
@@ -81,7 +77,7 @@ type sessionResponse struct {
 
 func sessionView(s db.Session, current bool) sessionResponse {
 	return sessionResponse{
-		ID: s.ID, AuthMethod: s.AuthMethod, SecondFactor:s.SecondFactor, IdleTimeoutSeconds:s.IdleTimeoutSeconds, Mode: s.SessionMode, UserAgent: s.UserAgent, Current: current,
+		ID: s.ID, AuthMethod: s.AuthMethod, IdleTimeoutSeconds:s.IdleTimeoutSeconds, Mode: s.SessionMode, UserAgent: s.UserAgent, Current: current,
 		CreatedAt: s.CreatedAt.Time, AuthenticatedAt: s.AuthenticatedAt.Time,
 		LastSeenAt: s.LastSeenAt.Time, IdleExpiresAt: s.IdleExpiresAt.Time, ExpiresAt: s.ExpiresAt.Time,
 	}

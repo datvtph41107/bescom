@@ -28,10 +28,10 @@ test('notification update must confirm the requested topic and channel value',()
 });
 
 test('sign-in-required mutation cannot issue another credential',()=>{
-  const response={status:'mfa_disabled',signInRequired:true};
-  assert.deepEqual(decodeSignInRequired(response,'mfa_disabled'),response);
+  const response={status:'google_unlinked',signInRequired:true};
+  assert.deepEqual(decodeSignInRequired(response,'google_unlinked'),response);
   for(const field of ['session','user','accessToken','tokenType']){
-    assert.throws(()=>decodeSignInRequired({...response,[field]:null},'mfa_disabled'),/unexpected_response/);
+    assert.throws(()=>decodeSignInRequired({...response,[field]:null},'google_unlinked'),/unexpected_response/);
   }
-  assert.throws(()=>decodeSignInRequired({...response,signInRequired:false},'mfa_disabled'),/unexpected_response/);
+  assert.throws(()=>decodeSignInRequired({...response,signInRequired:false},'google_unlinked'),/unexpected_response/);
 });

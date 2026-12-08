@@ -39,4 +39,4 @@ Follow docs/engineering/requirements.md; research acceptance by user and executi
 ## DB01.02 — Source cleanup
 
 - DB01.02-A: Remove standalone db/checks and root scripts, simplify Makefile (source change; local verification pending).
-- DB01.02-B: Remove MFA end-to-end, including schema transition, API callers, frontend and generated bindings; pending implementation/verification.
+- DB01.02-B: Two-factor source removal and guarded schema transition implemented; generated bindings must be regenerated locally and build/runtime verification remains open.

@@ -18,8 +18,6 @@ type ReauthRequest = { reauthToken: string };
 type DeleteAccountRequest = {
     currentPassword: string;
     confirmEmail: string;
-    factor?: string;
-    code?: string;
 };
 type EmailChangeRequest = ReauthRequest & { newEmail: string };
 type EmailChangeVerification = { newEmail: string; linkToken: string };

@@ -2,8 +2,6 @@ import { z } from 'zod';
 import { decodeSchema, isDate, isObject } from '../core/http/contract.ts';
 import { sessionSchema } from './session.schema.ts';
 import { userSchema } from './account.schema.ts';
-import { decodeMFALoginProof } from '../core/security/mfaLogin.ts';
-import type { MFALoginProof } from '../core/security/mfaLogin.ts';
 
 const nonnegativeInteger = z.number().refine(value => Number.isInteger(value) && value >= 0);
 const positiveInteger = z.number().refine(value => Number.isInteger(value) && value > 0);
@@ -101,20 +99,17 @@ const cookieLoginSchema = z.object({
 // The shared proof decoder validates the response. Only the active login
 // owner may bind it to the transient browser token and establish a deadline.
 export type CookieLogin = z.infer<typeof cookieLoginSchema>;
-export type LoginResponse = CookieLogin | MFALoginProof;
+export type LoginResponse = CookieLogin;
 
 export function decodeCookieLogin(data: unknown): CookieLogin {
-    if (!isObject(data) || data.status === 'mfa_required' ||
-        ['accessToken', 'tokenType', 'loginProof'].some(key => Object.hasOwn(data, key))) {
+    if (!isObject(data) || ['accessToken', 'tokenType', 'loginProof'].some(key => Object.hasOwn(data, key))) {
         throw new Error('unexpected_response');
     }
     return decodeSchema(data, cookieLoginSchema);
 }
 
 export function decodePrimaryLogin(data: unknown): LoginResponse {
-    return isObject(data) && data.status === 'mfa_required'
-        ? decodeMFALoginProof(data)
-        : decodeCookieLogin(data);
+    return decodeCookieLogin(data);
 }
 
 const googleStartSchema = z.object({

@@ -5,7 +5,7 @@ import { decodeSecurityHistory, decodeAccountExport, decodeEmailChangeRequest, d
 import { decodeReauthentication, decodeResetLink, decodePasswordReset, decodeRegistrationTiming } from '../../src/schemas/auth.schema.ts';
 
 const date='2026-01-01T00:00:00Z';
-const session={id:'42',mode:'short',authMethod:'password',secondFactor:'',userAgent:'',current:true,idleTimeoutSeconds:1800,createdAt:date,authenticatedAt:date,lastSeenAt:date,idleExpiresAt:date,expiresAt:date};
+const session={id:'42',mode:'short',authMethod:'password',userAgent:'',current:true,idleTimeoutSeconds:1800,createdAt:date,authenticatedAt:date,lastSeenAt:date,idleExpiresAt:date,expiresAt:date};
 const reject=(decoder,values)=>{for(const value of values)assert.throws(()=>decoder(value),{message:'unexpected_response'})};
 
 test('session endpoints validate fields consumed by UI and exact identity',()=>{
@@ -19,7 +19,7 @@ test('session endpoints validate fields consumed by UI and exact identity',()=>{
 });
 
 test('history and export reject malformed events before rendering or downloading',()=>{
-  const event={event:'mfa.enabled',occurredAt:date};
+  const event={event:'authentication.succeeded',occurredAt:date};
   const history={events:[event]};
   assert.deepEqual(decodeSecurityHistory(history),history);
   reject(decodeSecurityHistory,[{events:[null]},{events:[{...event,event:12}]},{events:[{...event,occurredAt:12}]}]);

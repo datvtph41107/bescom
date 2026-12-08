@@ -27,8 +27,6 @@ type authService struct {
 	passwordBlocklist map[string]struct{}
 	mail *mailer
 	key []byte
-	totpKey totpKeyConfig
-	mfaEnrollmentEnabled bool
 	timeout time.Duration
 	dummyPassword string
 	work chan struct{}
@@ -52,8 +50,6 @@ func newAuth(pool *pgxpool.Pool, cfg config) (*authService, error) {
 		cookieOnly: cfg.Environment == "dev" || cfg.Environment == "production",
 		mail: &mailer{cfg: cfg.SMTP},
 		key: cfg.AuthKey,
-		totpKey: cfg.TOTPKey,
-		mfaEnrollmentEnabled: cfg.MFAEnrollmentEnabled,
 		timeout: cfg.DBQueryTimeout,
 		dummyPassword: dummy,
 		passwordBlocklist: blocklist,
@@ -66,7 +62,6 @@ type loginRequest struct {
 	Email string `json:"email"`
 	Password string `json:"password"`
 	StaySignedIn bool `json:"staySignedIn"`
-	BrowserToken string `json:"browserToken"`
 }
 
 type userResponse struct {
@@ -208,7 +203,6 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 	}
 	hash,_ := tokenHash(token)
 	var result userResponse
-	var mfaProof string
 	status := http.StatusUnauthorized
 	var issued db.Session
 	err = a.emailTx(r.Context(),candidate.Email,func(ctx context.Context,tx pgx.Tx) error {
@@ -236,10 +230,6 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 			status = http.StatusForbidden
 			return nil
 		}
-		browserHash,_ := tokenHash(req.BrowserToken)
-		mfaProof,err = a.beginMFALogin(ctx,q,r,user.ID,"password","",browserHash,req.StaySignedIn)
-		if err != nil { return err }
-		if mfaProof != "" { status=http.StatusAccepted; return nil }
 		issued, err = issueSession(ctx, q, r, user.ID, hash, "password", req.StaySignedIn)
 		if err != nil { return err }
 		result = toUserResponse(user)
@@ -247,10 +237,9 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 		return nil
 	})
 	if err != nil {
-		if !writeMFALoginError(w,err) { authFailure(w,"login",err) }
+		authFailure(w,"login",err)
 		return
 	}
-	if status==http.StatusAccepted { writeMFARequired(w,mfaProof); return }
 	if status != http.StatusOK {
 		if status == http.StatusForbidden {
 			writeStatus(w,status,"email_not_verified")

@@ -16,7 +16,7 @@
       "download_your_account_information_and": "Download your account information and review recent security activity.",
       "account_export_contains_your_iam": "Account export contains your IAM profile, saved notification preferences, sign-in methods, session metadata, workspace roles and up to 100 recent security events. It does not include credentials or other members' private information. The file contains personal information; store it securely.",
       "download_account_data": "Download account data",
-      "export_requires_a_new_sign": "Export requires a new sign-in within five minutes, including MFA when enabled.",
+      "export_requires_a_new_sign": "Export requires a new sign-in within five minutes.",
       "recent_security_activity": "Recent security activity",
       "activity_not_loaded": "Activity not loaded.",
       "no_recorded_activity_in_the": "No recorded activity in the last 30 days.",
@@ -28,7 +28,6 @@
       "export_your_data": "Export your data"
     },
     "AccountSettings": {
-      "mfaTitle": "Two-factor authentication",
       "exportTitle": "Export your data",
       "exportDescription": "Take offline backups of your account data.",
       "deleteTitle": "Delete your account",
@@ -41,19 +40,10 @@
       "viewTeamsAction": "View Teams",
       "teamMembershipLoading": "Checking team membership…",
       "teamMembershipError": "Could not check team membership. ",
-      "mfaStatusError": "Could not load two-factor authentication status.",
-      "mfaStatusLoading": "Checking two-factor authentication status…",
-      "mfaEnabled": "Two-factor authentication is enabled.",
-      "mfaPasswordRequired": "Set a Bescom password before enabling two-factor authentication.",
-      "mfaDescription": "Add an extra layer of security to your account by enabling two-factor authentication.",
-      "mfaUnavailable": "Authenticator setup is currently unavailable.",
       "passwordDescription": "Change your password.",
       "passwordMissingDescription": "Set a password to sign in with your email or username.",
       "changePasswordAction": "Change Password",
       "setPasswordAction": "Set Password",
-      "manageMFAAction": "Manage 2FA",
-      "enableMFAAction": "Enable 2FA",
-      "viewMFAAction": "View 2FA Settings",
       "googleTitle": "Google sign-in",
       "googleLoading": "Checking sign-in methods…",
       "googleReadError": "Could not load Google sign-in methods.",
@@ -119,7 +109,7 @@
       "verificationTitle": "Verification and account recovery",
       "verificationDescription": "Registration verification, password reset and email change verification.",
       "accountActivityTitle": "Account activity and security changes",
-      "accountActivityDescription": "Welcome emails, unfamiliar-browser sign-in alerts, and notices about password, email, Google connection or two-factor authentication changes."
+      "accountActivityDescription": "Welcome emails, unfamiliar-browser sign-in alerts, and notices about password, email or Google connection changes."
     },
     "Profile": {
       "continue": "Continue",
@@ -180,7 +170,6 @@
       "return_to_bescom": "Return to Bescom",
       "the_request_could_not_be": "The request could not be authenticated. Please retry.",
       "session_expired_sign_in_again": "Session expired. Sign in again.",
-      "two_factor_authentication_was_disabled": "Two-factor authentication was disabled. Sign in again.",
       "signed_out_everywhere": "Signed out everywhere.",
       "session_revoked": "Session revoked.",
       "a_ang_xuat": "Signed out.",
@@ -236,16 +225,6 @@
     },
     "GoogleSignInButton": {
       "or": "or"
-    },
-    "MFALogin": {
-      "title": "Two-factor authentication",
-      "subtitle": "Verify your authenticator or use an unused recovery code.",
-      "cancel_and_sign_in_again": "Cancel and sign in again",
-      "refreshing_or_leaving_this_page": "Refreshing or leaving this page ends this local verification attempt. Start sign-in again if the proof expires.",
-      "enter_the_six_digit_code": "Enter the six-digit code from your authenticator app.",
-      "use_one_of_the_recovery": "Use one of the recovery codes you saved when setting up MFA.",
-      "verify_and_sign_in": "Verify and sign in",
-      "verifying": "Verifying…"
     },
     "RegistrationCode": {
       "title": "Verify your account",
@@ -311,8 +290,6 @@
       "emailConfirmationMismatch": "Please enter the email address of this account.",
       "codeRequired": "Please enter a verification code.",
       "codeInvalid": "Enter a 6-digit verification code.",
-      "recoveryCodeRequired": "Please enter a recovery code.",
-      "recoveryCodeInvalid": "Enter a valid recovery code in its original format.",
       "nameRequired": "Please enter a name.",
       "nameLength": "Use a name of at most 100 characters.",
       "nameInvalid": "Please enter a valid name.",
@@ -378,9 +355,6 @@
       "verificationExpired": "The verification code and link have expired. Request a new verification email.",
       "notVerified": "Your account is not verified yet. Enter the latest code or open the verification link.",
       "codeResent": "A new verification code has been sent. Use the latest email."
-    },
-    "stepUp": {
-      "statusUnavailable": "Cannot determine MFA status. Return to Account and retry."
     }
   },
   "layout": {
@@ -463,15 +437,12 @@
     "email_changed": "Your email address was changed. Sign in with your updated address.",
     "idle_timeout": "Your session timed out due to inactivity.",
     "absolute_timeout": "Your session has reached its maximum lifetime.",
-    "unknown_or_invalid": "Your session is no longer valid.",
-    "mfa_disabled": "Two-factor authentication was disabled. Sign in again."
+    "unknown_or_invalid": "Your session is no longer valid."
   },
   "errors": {
     "email_not_verified": "Verify your email address before signing in.",
     "invalid_intent": "This sign-in request is invalid. Start again.",
     "invalid_google_request": "The Google sign-in request is invalid. Start again.",
-    "mfa_already_enabled": "Two-factor authentication is already enabled. Review your security settings.",
-    "mfa_not_enabled": "Two-factor authentication is not enabled. Review your security settings.",
     "invalid_session_id": "The selected session is invalid.",
     "session_not_found": "This session no longer exists. Refresh the session list.",
     "cookie_transport_required": "A secure browser session is required. Sign in again.",
@@ -486,7 +457,6 @@
     "invalid_member_role": "Choose a valid member role.",
     "invalid_workspace_action": "This workspace action is not valid.",
     "invalid_ingress": "The request could not be accepted by the server.",
-    "mfa_status_unavailable": "Security status could not be confirmed. Refresh and try again.",
     "invalid_new_password": "Use at least 7 characters and at most 256 UTF-8 bytes.",
     "invalid_team_profile": "Check team name, tagline and logo color.",
     "team_name_or_membership_changed": "The team name or membership changed. Return to the team list and try again.",
@@ -512,7 +482,6 @@
     "leave_teams_before_deletion": "Leave every team or transfer ownership before deleting your account.",
     "confirmation_email_mismatch": "Type your current account email to confirm.",
     "account_recently_deleted": "This account was recently deleted. Start a new Google sign-up after ten minutes.",
-    "mfa_required": "Account security changed or a second factor is required. Return to settings and try again.",
     "invalid_request": "Invalid request data.",
     "invalid_proof": "Invalid email, OTP or proof token format.",
     "email_already_exists": "An account already uses this email. Sign in or recover your password.",
@@ -524,10 +493,6 @@
     "reset_already_verified": "The OTP is already verified. Finish setting your password or start again when the proof expires.",
     "invalid_or_expired_reset_token": "Password reset authorization is no longer valid.",
     "invalid_session": "Your session expired. Sign in again.",
-    "invalid_mfa_code": "The verification code is incorrect or has already been used.",
-    "invalid_or_expired_mfa_proof": "Verification expired or was replaced. Sign in again.",
-    "mfa_browser_proof_required": "Restart sign-in in this browser.",
-    "mfa_unavailable": "Two-factor authentication is temporarily unavailable. Contact support if this persists.",
     "browser_session_limit": "Too many browser sessions. Sign out of unused accounts or revoke expired sessions before signing in again.",
     "invalid_request_origin": "Open Bescom at its configured frontend URL and try again.",
     "cookie_transport_unavailable": "Cookie sign-in is unavailable. Check the backend and configured frontend origin.",
@@ -649,22 +614,6 @@
       "title": "Notifications",
       "subtitle": "Manage saved notification preferences and understand account emails."
     },
-    "mfa-settings": {
-      "title": "Two-factor authentication settings",
-      "subtitle": "Review the security status of this account."
-    },
-    "mfa-enrollment": {
-      "title": "Set up authenticator",
-      "subtitle": "Protect your Bescom account with an authenticator app."
-    },
-    "mfa-regenerate": {
-      "title": "Regenerate recovery codes",
-      "subtitle": "Verify your password and existing factor."
-    },
-    "mfa-disable": {
-      "title": "Disable two-factor authentication",
-      "subtitle": "Verify your password and existing factor."
-    },
     "unlink-google": {
       "title": "Disconnect Google",
       "subtitle": "Verify your current Bescom password. All existing sessions will end."
@@ -710,7 +659,6 @@
       "revoke": "Revoke",
       "session_details": "Session details",
       "sign_in": "Sign-in: ",
-      "second_factor": "Second factor: ",
       "expires": "Expires: ",
       "revoke_all_other_sessions": "Revoke All Other Sessions",
       "sign_out_everywhere": "Revoke All Sessions For This Account",
@@ -725,82 +673,16 @@
       "policy": "Policy: {mode}",
       "idleExpires": "Idle expires: {date}"
     },
-    "AuthenticatorQR": {
-      "authenticator_setup_qr_code": "Authenticator setup QR code",
-      "qr_unavailable_use_the_manual": "QR unavailable. Use the manual setup key."
-    },
     "GoogleConnection": {
       "this_disconnects_google_from_this": "This disconnects Google from this Bescom account, not from your Google Account. Reconnecting requires verified matching email and current Bescom password.",
       "xac_nhan_lien_ket": "Confirm connection",
       "disconnect_google_and_sign_out": "Disconnect Google and sign out"
-    },
-    "MFAEnrollment": {
-      "verify_your_bescom_password_before": "Verify your Bescom password before creating a new authenticator setup.",
-      "continue_to_setup": "Continue to setup",
-      "cancel_setup": "Cancel setup",
-      "in_your_authenticator_app_add": "In your authenticator app, add a time-based account named Bescom (",
-      "scan_the_qr_or_enter": "). Scan the QR or enter the setup key below manually.",
-      "setup_key": "Setup key",
-      "time_based_sha_1_6": "Time based, SHA-1, 6 digits, 30 seconds. This key is confidential.",
-      "setup_expires_in": "Setup expires in ",
-      "seconds": " seconds.",
-      "authenticator_code": "Authenticator code",
-      "enable_two_factor_authentication": "Enable two-factor authentication",
-      "review_mfa_settings": "Review MFA settings",
-      "setup_expired_start_a_new": "Setup expired. Start a new setup from settings.",
-      "confirmation_could_not_be_verified": "Confirmation could not be verified. Review the current MFA status before trying again. If activation committed but the response was lost, the original recovery codes cannot be displayed again.",
-      "enabledMessage": "Two-factor authentication is enabled. Other sessions have ended."
-    },
-    "MFAManagement": {
-      "the_outcome_could_not_be": "The outcome could not be confirmed. Check your account security status before trying again. If recovery codes were replaced, the lost response cannot be displayed again.",
-      "review_mfa_settings": "Review MFA settings",
-      "i_understand_the_consequences": " I understand the consequences",
-      "cancel": "Cancel",
-      "disabling_two_factor_authentication_removes": "Disabling two-factor authentication removes your authenticator and recovery codes and signs you out of every session.",
-      "generating_a_new_recovery_set": "Generating a new recovery set invalidates all previous recovery codes and signs out your other sessions.",
-      "disable_and_sign_out": "Disable and sign out",
-      "generate_new_recovery_codes": "Generate new recovery codes",
-      "replacedMessage": "Recovery codes were replaced. Previous codes are invalid and other sessions have ended."
-    },
-    "MFASettings": {
-      "could_not_determine_your_two": "Could not determine your two-factor authentication status yet. Select Refresh to check again.",
-      "authenticator_app": "Authenticator app",
-      "unused_recovery_codes": "Unused recovery codes",
-      "no_unused_recovery_codes_remain": "No unused recovery codes remain. Keep access to your authenticator.",
-      "set_a_bescom_password_before": "Set a Bescom password before configuring two-factor authentication.",
-      "enable_2fa": "Enable 2FA",
-      "new_authenticator_setup_is_currently": "New authenticator setup is currently unavailable for this account or deployment. Contact your administrator to check whether MFA enrollment is enabled and an active encryption key is configured.",
-      "regenerate_recovery_codes": "Regenerate recovery codes",
-      "disable_two_factor_authentication": "Disable two-factor authentication",
-      "recovery_code_regeneration_and_disabling": "Recovery code regeneration and disabling MFA are currently unavailable for this account or deployment. Contact your administrator.",
-      "back_to_account": "Back to account",
-      "two_factor_authentication_is_enabled": "Two-factor authentication is enabled",
-      "two_factor_authentication_is_not": "Two-factor authentication is not enabled"
-    },
-    "RecoveryCodes": {
-      "downloadHeader": "Bescom recovery codes\nKeep these codes private. Each code can be used once.",
-      "recovery_codes": "Recovery codes",
-      "save_your_recovery_codes": "Save your recovery codes",
-      "these_codes_are_shown_once": " These codes are shown once; each can be used once. Store them securely before continuing.",
-      "download_recovery_codes": "Download recovery codes",
-      "the_downloaded_file_contains_secret": "The downloaded file contains secret codes in plaintext. Keep it in a private location, preferably a password manager.",
-      "i_have_saved_my_recovery": " I have saved my recovery codes",
-      "done": "Done"
     },
     "SessionExpiredDialog": {
       "session_expired": "Session ended",
       "sign_in": "Sign In Again",
       "back_to_accounts": "Back to Accounts",
       "use_another_account": "Use Another Account"
-    },
-    "FactorField": {
-      "authenticator_code": "Authenticator code",
-      "recovery_code": "Recovery code",
-      "use_a_recovery_code": "Use a recovery code",
-      "use_authenticator_code": "Use authenticator code"
-    },
-    "StepUpFields": {
-      "reading_account_security_status": "Reading account security status…"
     }
   },
   "teams": {

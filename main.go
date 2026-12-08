@@ -21,8 +21,7 @@ func main() {
 }
 
 func run() error {
-	rotateKeys := len(os.Args) == 2 && os.Args[1] == "mfa-rotate"
-	if len(os.Args) > 1 && !rotateKeys {
+	if len(os.Args) > 1 {
 		return errors.New("unknown command")
 	}
 
@@ -68,12 +67,6 @@ func run() error {
 	}
 	log.Printf("PostgreSQL schema verified: version=%d", expected)
 
-	if rotateKeys {
-		return rotateMFAKeys(ctx, pool, cfg.TOTPKey)
-	}
-	if err := validateStoredMFAKeys(ctx, pool, cfg.TOTPKey); err != nil {
-		return err
-	}
 	auth, err := newAuth(pool, cfg)
 	if err != nil {
 		return fmt.Errorf("initialize authentication: %w", err)

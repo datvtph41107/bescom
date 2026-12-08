@@ -7,7 +7,7 @@ const normal = {visible:true,online:true,effectiveType:'4g'};
 test('optional warming only targets durable protected routes',()=>{
     assert.equal(canWarmRoute(routePrivate.notifications.id,normal),true);
     assert.equal(canWarmRoute(routePrivate.teamProfile.id,normal),true);
-    for(const page of [routePublic.signIn.id,routePublic.resetPassword.id,routePrivate.mfaEnrollment.id,routePrivate.deleteAccount.id,'unknown'])
+    for(const page of [routePublic.signIn.id,routePublic.resetPassword.id,routePrivate.deleteAccount.id,'unknown'])
         assert.equal(canWarmRoute(page,normal),false);
 });
 test('warming is skipped when bandwidth or visibility is constrained',()=>{

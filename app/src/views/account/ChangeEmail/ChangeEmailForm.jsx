@@ -11,7 +11,7 @@ import { Form, FormActions } from '../../../components/ui/Form/index.js';
 
 export default function ChangeEmailForm({
   emailChangeAuthorization, emailChangeLink, changeEmail,
-  stepUp = null, stepUpDisabled = false, serverErrors, clearFieldError,
+  serverErrors, clearFieldError,
 }) {
   const page = useAppSelector(state => state.navigation.page);
   const { backToAccount } = useNavigationActions();
@@ -28,7 +28,7 @@ export default function ChangeEmailForm({
   const form = useFormValidation({ newEmail, currentPassword, currentEmail }, rules, serverErrors, clearFieldError);
 
 
-  const disabled = stepUpDisabled ||
+  const disabled =
     (page === routePublic.emailChangeVerify.id && (!emailChangeLink?.available || !available.some(item => item.id === emailChangeLink.id))) ||
     (page === routePublic.emailChangeAuthorize.id && (!emailChangeAuthorization?.available || !available.some(item => item.id === emailChangeAuthorization.id)));
   async function submit(event){
@@ -54,7 +54,6 @@ export default function ChangeEmailForm({
                 <p>{copy.new_email_2}<strong>{emailChangeLink?.email || copy.linkUnavailable}</strong></p>
                 <small>{copy.use_the_latest_link_in}</small>
               </>}
-    {stepUp}
     <FormActions submitLabel={page===routePrivate.changeEmailMailbox.id?copy.send_security_link:page===routePublic.emailChangeVerify.id?copy.confirm_and_update_email:copy.send_verification_link} busy={busy} disabled={disabled} onBack={backToAccount}/>
   </Form>;
 }

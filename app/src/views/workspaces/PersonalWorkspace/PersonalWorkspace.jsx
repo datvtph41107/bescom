@@ -1,21 +1,18 @@
 import LoadingIndicator from '~/components/ui/LoadingIndicator';
 import { Form } from '../../../components/ui/Form/index.js';
-import { factorIssue } from '../../../core/security/mfaFactor.ts';
 import { useLocale, renderMessage } from '../../../core/i18n/index.js';
 import { useScopedRead } from '../../../hooks/useScopedRead.ts';
 import { useWorkspaceList } from '~/hooks/useWorkspaceList.ts';
-import { useAppDispatch } from '~/redux/hooks.ts';
+import { useAppDispatch, useSession } from '~/redux/hooks.ts';
 import { workspaceApi } from '~/redux/api/workspace.api.ts';
 import { staleOperation } from '~/hooks/useAction.ts';
 import { isSessionInvalid, isMutationOutcomeUnknown, requestErrorCode } from '~/core/http/error.ts';
 import { Button } from '../../../components/ui/Button/index.js';
 import { InputField, Checkbox } from '../../../components/ui/Input/index.js';
-import FactorField, { FactorSwitch } from '../../../components/security/FactorField/index.js';
 import { workspaceNameIssue } from '../../../core/validation/workspace.js';
 import { currentPasswordIssue } from '../../../core/validation/identity.js';
 import { useFormValidation } from '../../../hooks/useFormValidation.js';
 import { workspaceService } from '../../../services/workspaceService.ts';
-import { mfaService } from '../../../services/mfaService.ts';
 import PageHeading from '~/components/ui/PageHeading';
 import { PageFeedback, usePageCopy } from '~/layouts/PageFrame';
 import { routePrivate } from '~/config/routes.config.ts';
@@ -31,6 +28,7 @@ export default function PersonalWorkspace() {
   const heading=usePageCopy();
   const {navigate,workspaceId:detailID}=useNavigation();
   const scope=useAccountScope();
+  const { user }=useSession();
   const {busy,perform}=useOperation();
   const sessionId=scope.record.id,onInvalidSession=scope.onInvalidSession,isRouteCurrent=scope.current;
   const dispatch=useAppDispatch();
@@ -42,8 +40,6 @@ export default function PersonalWorkspace() {
   const [renameDraft,setRenameDraft]=useState(null);
   const [deleting,setDeleting]=useState(false);
   const [password,setPassword]=useState('');
-  const [factor,setFactor]=useState('totp');
-  const [code,setCode]=useState('');
   const [confirmed,setConfirmed]=useState(false);
   const current=isRouteCurrent;
   const listRead=useWorkspaceList({...scope,current:()=>current()&&!detailID},!detailID);
@@ -64,21 +60,14 @@ export default function PersonalWorkspace() {
   // A draft belongs to the exact server snapshot it edits. A reload supplies
   // a new baseline without a separate effect copying server data into state.
   const rename=renameDraft?.detail===detail?renameDraft.value:detail?.workspace.name??'';
-  const securityRead=useScopedRead({
-    scopeKey:deleting&&detailID&&scope.key?JSON.stringify([scope.key,detailID]):null,
-    isCurrent:current,
-    read:({signal})=>mfaService.mfaStatus(sessionId,{signal}),
-    onInvalidSession,
-  });
-  const {data:security,failure:securityFailure}=securityRead;
   const createForm=useFormValidation({name},{name:workspaceNameIssue});
   const renameForm=useFormValidation({rename},{rename:workspaceNameIssue});
-  const sensitiveForm=useFormValidation({password,code},security?.enabled?{password:currentPasswordIssue,code:value=>factorIssue(factor,value)}:{password:currentPasswordIssue});
+  const sensitiveForm=useFormValidation({password},{password:currentPasswordIssue});
 
   // Route identity alone is insufficient: commands belong to the ready
-  // list/detail attempt, and destructive commands to its security read.
+  // list/detail attempt; the server revalidates destructive commands.
   const ready = () => current()&&workspaceRead.isReady();
-  const sensitiveReady = () => ready() && securityRead.isReady();
+  const sensitiveReady = () => ready() && Boolean(user?.hasPassword);
   function run(isCurrent, action) {
     return perform(async () => {
       if (!isCurrent()) return staleOperation;
@@ -101,25 +90,20 @@ export default function PersonalWorkspace() {
   function beginSensitive(){
     if (!ready() || detail?.role !== 'owner' || detail.members.length !== 1) return;
     sensitiveForm.reset();
-    setPassword('');setCode('');setConfirmed(false);setFactor('totp');
+    setPassword('');setConfirmed(false);
     setDeleting(true);
   }
   function cancelSensitive(){
-    setDeleting(false);setPassword('');setCode('');setConfirmed(false);
-  }
-  function retrySecurity(){
-    setPassword('');setCode('');setConfirmed(false);
-    sensitiveForm.reset();
-    securityRead.refresh();
+    setDeleting(false);setPassword('');setConfirmed(false);
   }
   function submitSensitive(event) {
     event.preventDefault();
-    if(busy||!deleting||!detail||!confirmed||!security?.passwordConfigured||!sensitiveReady()||!sensitiveForm.validate(event.currentTarget))return;
+    if(busy||!deleting||!detail||!confirmed||!user?.hasPassword||!sensitiveReady()||!sensitiveForm.validate(event.currentTarget))return;
     const id=detail.workspace.id;
     return run(sensitiveReady, async()=>{
       let listChanged=false;
       try {
-        await workspaceService.changeWorkspace(id,{action:'delete',currentPassword:password,...(security.enabled?{factor,code}:{})},sessionId);
+        await workspaceService.changeWorkspace(id,{action:'delete',currentPassword:password},sessionId);
         listChanged=true;
         if(!sensitiveReady())return staleOperation;
         closeDetail();
@@ -132,10 +116,9 @@ export default function PersonalWorkspace() {
         throw error;
       } finally {
         if(current()){
-          setPassword('');setCode('');setConfirmed(false);sensitiveForm.reset();
+          setPassword('');setConfirmed(false);sensitiveForm.reset();
         }
         if(listChanged)invalidateList();
-        dispatch(workspaceApi.util.invalidateTags([{type:'MFAStatus',id:sessionId}]));
       }
     });
   }
@@ -176,15 +159,11 @@ export default function PersonalWorkspace() {
   if(deleting&&detail) return <Form noValidate className="stack" aria-busy={busy} onSubmit={submitSensitive}>
     <h3>{copy.delete_workspace}</h3>
     <p>{copy.this_permanently_deletes_the_empty}</p>
-    {!security?<><p role={securityFailure?'alert':'status'}>{securityFailure?renderMessage(securityFailure,snapshot):copy.account_security_status_unavailable_or}</p>{securityFailure&&<Button variant="secondary" disabled={busy} onClick={retrySecurity}>{common.retry}</Button>}</>:!security.passwordConfigured?<p>{copy.set_a_bescom_password_in}</p>:<>
+    {!user?.hasPassword?<p>{copy.set_a_bescom_password_in}</p>:<>
       <InputField label={common.currentPassword} required type="password" autoComplete="current-password" disabled={busy} {...sensitiveForm.field('password', e=>setPassword(e.target.value))}/>
-      {security.enabled&&<>
-        <FactorField factor={factor} disabled={busy} onChange={setCode} {...sensitiveForm.field('code')}/>
-        <FactorSwitch factor={factor} disabled={busy} onChange={next=>{setFactor(next);setCode('');sensitiveForm.reset()}}/>
-      </>}
       <label><Checkbox disabled={busy} checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>{copy.i_understand_the_consequences}</label>
     </>}
-    <Button type="submit" variant="danger" disabled={busy||loading||!security?.passwordConfigured||!confirmed}>{copy.confirmDelete}</Button>
+    <Button type="submit" variant="danger" disabled={busy||loading||!user?.hasPassword||!confirmed}>{copy.confirmDelete}</Button>
     <Button type="button" variant="secondary" disabled={busy} onClick={cancelSensitive}>{common.cancel}</Button>
   </Form>;
   if(loading||readFailure){

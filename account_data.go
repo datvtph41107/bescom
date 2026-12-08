@@ -23,7 +23,7 @@ func(a *authService) securityHistory(w http.ResponseWriter,r *http.Request) {
 	}{Events: json.RawMessage(data)})
 }
 
-// A new sign-in is required, including the account's current MFA policy.
+// A new sign-in is required.
 // This export is a deliberately limited IAM-data view, not a legal assertion
 // that every data-subject request has been fulfilled.
 func(a *authService) exportAccountData(w http.ResponseWriter,r *http.Request) {

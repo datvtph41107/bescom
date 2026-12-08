@@ -235,21 +235,6 @@ export function useSessionController({
     setStaySignedIn(false);
   }
 
-  async function afterMFADisabled(record: SessionRecord, current: Current) {
-    // A committed mutation needs reconciliation even if its view unmounted.
-    // Only its originating visit may choose the success destination.
-    forgetInvalid(record);
-    if (current()) {
-      choose(null, routePublic.signIn.id);
-      setEmail(record.user.email);
-      setNotice(message('app.App.two_factor_authentication_was_disabled'));
-    } else if (sameRecord(selectedRef.current, record)) {
-      await checkSelected(record, true);
-    }
-    publishSessionChange();
-    await verifyCandidates();
-  }
-
   // Only a confirmed server mutation and an admitted visit may use this
   // transition. Individual commands still own their session reconciliation.
   function requireSignIn(email: string, noticeKey: string) {
@@ -407,7 +392,7 @@ export function useSessionController({
     choose: chooseForVisit, checkSelected, verifyCandidates,
     retrySelection: () => { if (canChangeAccount()) retrySelection(); },
     switchAccount, startAccountSwitch, resumeWorkspace, resolveExpiredSession,
-    retryCandidateCheck, acceptSession, logout, afterMFADisabled, revokeAction, signInMethodChanged,
+    retryCandidateCheck, acceptSession, logout, revokeAction, signInMethodChanged,
     onPasswordReset, onPasswordChanged, onAccountDeleted, onEmailChanged, onProfileSaved,
   };
 

@@ -21,11 +21,9 @@ type CreateWorkspaceRequest =
 
 type Reauthentication = {
     currentPassword: string;
-    factor?: string;
-    code?: string;
 };
 
-// A command declares the fields required by its action. Password and factor
+// A command declares the fields required by its action. Password
 // proofs remain transient arguments, never server-state cache entries.
 type WorkspaceChangeRequest =
     | { action: 'rename'; name: string }

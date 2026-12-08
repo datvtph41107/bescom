@@ -2,7 +2,6 @@ import { lazyFeature } from '../app/lazyFeature.ts';
 import { RouteCollection } from '../config/route.constants.ts';
 import { pages, routeCollection, routePublic } from '../config/routes.config.ts';
 import { visiblePage } from './location.ts';
-import { deferredModuleForPage } from './deferredViews.ts';
 import { providerForPage } from '../app/authentication/providerModules.ts';
 import { canWarmRoute } from './routePreload.ts';
 
@@ -29,7 +28,7 @@ export function routeModuleForPage(page: string) {
 }
 
 // Runtime and build diagnostics must describe the same route dependencies.
-// Only start the requested collection, provider and explicitly deferred view.
+// Only start the requested collection, and provider.
 type PreloadModule = { readonly entry: string; load: () => Promise<unknown> };
 
 export function routeModulesForPage(page: string): PreloadModule[] {
@@ -38,8 +37,6 @@ export function routeModulesForPage(page: string): PreloadModule[] {
     const modules: PreloadModule[] = [routeModuleForPage(page)];
     const provider = providerForPage(page);
     if (provider) modules.push(provider);
-    const deferred = deferredModuleForPage(page);
-    if (deferred) modules.push(deferred);
     return modules;
 }
 

@@ -8,7 +8,6 @@ import type { readEmailChangeAuthorization, readEmailChangeLink } from '../../co
 
 type Selection = SessionRecord | null | undefined;
 type Current = () => boolean;
-type StepUp = Pick<Parameters<typeof authService.reauthenticate>[0], 'factor' | 'code'>;
 type PasswordInput = { currentPassword: string };
 type EmailChangeInput = PasswordInput & Pick<Parameters<typeof accountService.requestEmailChange>[0], 'newEmail'>;
 type PasswordChangeInput = PasswordInput & Pick<Parameters<typeof accountService.changePassword>[0], 'signOutOthers'> & { password: string; confirmPassword: string };
@@ -29,9 +28,9 @@ export async function submitEmailAuthorization(record: Selection, link: ReturnTy
   return accountService.requestEmailChange({ newEmail: newEmail.trim().toLowerCase(), reauthToken: link.token }, record.id);
 }
 
-export async function submitEmailChange(record: Selection, input: EmailChangeInput, stepUp: StepUp, isCurrent: Current) {
+export async function submitEmailChange(record: Selection, input: EmailChangeInput, isCurrent: Current) {
   if (!record) throw new Error('invalid_session');
-  const proof = await authService.reauthenticate({ purpose: 'change_email', currentPassword: input.currentPassword, ...stepUp }, record.id);
+  const proof = await authService.reauthenticate({ purpose: 'change_email', currentPassword: input.currentPassword }, record.id);
   if (!isCurrent()) return null;
   return accountService.requestEmailChange({ newEmail: input.newEmail.trim().toLowerCase(), reauthToken: proof.reauthToken }, record.id);
 }
@@ -47,11 +46,11 @@ export async function submitEmailVerification(record: Selection, link: ReturnTyp
   return { record, email: result.email };
 }
 
-export async function submitPasswordChange(record: Selection, input: PasswordChangeInput, stepUp: StepUp, isCurrent: (record: SessionRecord) => boolean) {
+export async function submitPasswordChange(record: Selection, input: PasswordChangeInput, isCurrent: (record: SessionRecord) => boolean) {
   if (!record) throw new Error('invalid_session');
   if (newPasswordIssue(input.password)) throw new Error('invalid_new_password');
   if (input.password !== input.confirmPassword) throw new Error('password_confirmation_mismatch');
-  const proof = await authService.reauthenticate({ purpose: 'change_password', currentPassword: input.currentPassword, ...stepUp }, record.id);
+  const proof = await authService.reauthenticate({ purpose: 'change_password', currentPassword: input.currentPassword }, record.id);
   if (!isCurrent(record)) return false;
   await accountService.changePassword({ reauthToken: proof.reauthToken, newPassword: input.password, signOutOthers: input.signOutOthers }, record.id);
   return true;
@@ -66,9 +65,9 @@ export async function submitProfile(record: Selection, input: Parameters<typeof 
   return accountService.restoreProfile(record.id);
 }
 
-export async function submitAccountDeletion(record: Selection, input: DeleteAccountInput, stepUp: StepUp) {
+export async function submitAccountDeletion(record: Selection, input: DeleteAccountInput) {
   if (!record || !input.confirmed || input.email.trim().toLowerCase() !== record.user.email) {
     throw new Error('confirmation_email_mismatch');
   }
-  await accountService.deleteAccount({ currentPassword: input.currentPassword, confirmEmail: input.email, ...stepUp }, record.id);
+  await accountService.deleteAccount({ currentPassword: input.currentPassword, confirmEmail: input.email }, record.id);
 }

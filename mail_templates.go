@@ -53,7 +53,7 @@ var loadMailRenderer = sync.OnceValues(func()(*mailRenderer,error){
 		}
 		if catalog.Common.Footer==""||catalog.Common.LinkHint==""||catalog.Common.Account==""||catalog.Common.Date==""||catalog.Common.IP==""||catalog.Common.Agent==""||catalog.Common.Method==""||catalog.Common.Unknown=="" {return nil,fmt.Errorf("incomplete common mail resource: %s",locale)}
 		r.catalogs[locale]=catalog;r.entries[locale]=make(map[string]compiledMailCopy)
-		for _,kind:=range []string{"registration","password_reset","email_verify","email_authorize","welcome","sign_in","password_changed","email_changed","mfa_enabled","mfa_disabled","recovery_replaced","google_connected","google_disconnected","account_deleted","code"}{
+		for _,kind:=range []string{"registration","password_reset","email_verify","email_authorize","welcome","sign_in","password_changed","email_changed","google_connected","google_disconnected","account_deleted","code"}{
 			c,ok:=catalog.Messages[kind]
 			if !ok||c.Subject==""||c.Title==""||c.Intro==""||c.Notice==""||strings.ContainsAny(c.Subject,"\r\n"){return nil,fmt.Errorf("invalid mail resource: %s/%s",locale,kind)}
 			notice,err:=texttemplate.New("notice").Option("missingkey=error").Parse(c.Notice);if err!=nil{return nil,err}

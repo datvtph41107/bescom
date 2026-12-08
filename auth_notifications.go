@@ -45,7 +45,7 @@ func (a *authService) notifyAccountChange(ctx context.Context, email, kind strin
 const signInBrowserLifetime = 90 * 24 * time.Hour
 
 // This cookie is recognition metadata only. It cannot authenticate requests,
-// restore sessions, satisfy MFA or authorize any account operation.
+// restore sessions, or authorize any account operation.
 func (a *authService) signInBrowser(r *http.Request) (name, token string, hash []byte, secure bool, err error) {
 	if !cookieSession(r).issue { return }
 	_, secure, ok := a.sessionCookiePolicy()

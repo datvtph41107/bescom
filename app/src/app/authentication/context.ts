@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { ReactNode, FormEvent, Dispatch, SetStateAction } from 'react';
 import type { createVerification } from './verification.ts';
 import type { OperationResult, staleOperation } from '../../hooks/useAction.ts';
-import type { submitRegistration, submitMFA } from '../actions/authActions.ts';
+import type { submitRegistration } from '../actions/authActions.ts';
 import type { submitEmailChange } from '../actions/accountActions.ts';
 import type { authService } from '../../services/authService.ts';
 import type { pendingRegistration } from '../../core/security/registrationProof.ts';
@@ -15,18 +15,11 @@ export type AuthenticationProviderProps = {
 
 type CommandResult = Promise<OperationResult<unknown>> | undefined;
 type RegistrationInput = Omit<Parameters<typeof submitRegistration>[0], 'address'>;
-type MFAInput = Parameters<typeof submitMFA>[1];
 type GoogleIntent = Parameters<typeof authService.googleStart>[0];
 type GoogleStart = (intent: GoogleIntent) => Promise<unknown> | typeof staleOperation;
-type StepUp = {
-    body: () => Parameters<typeof submitEmailChange>[2];
-    clearCode: () => void;
-};
 
 export type AuthenticationValue = {
     signInWithPassword: (password: string) => CommandResult;
-    verifyFactor: (input: MFAInput) => CommandResult;
-    mfaLogin: { deadline: number } | null;
     registration: {
         stage: 'form' | 'code' | 'verified';
         code: string;
@@ -55,12 +48,12 @@ export type EmailVerificationValue = {
     sent: { kind: 'mailbox' | 'verification'; address: string | null } | null;
     emailChangeLink: { id: string; email: string; available: boolean } | null;
     emailChangeAuthorization: { id: string; available: boolean } | null;
-    changeEmail: (input: Parameters<typeof submitEmailChange>[1], stepUp?: StepUp) => CommandResult;
+    changeEmail: (input: Parameters<typeof submitEmailChange>[1]) => CommandResult;
 };
 
 export type GoogleAccountValue = {
     startGoogle: GoogleStart;
-    changeGoogleConnection: (password: string, stepUp: StepUp) => CommandResult;
+    changeGoogleConnection: (password: string) => CommandResult;
 };
 
 export const AuthenticationContext = createContext<AuthenticationValue | null>(null);

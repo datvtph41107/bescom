@@ -62,7 +62,7 @@ func writeBrowserContext(w http.ResponseWriter, secure bool, token string) {
 func isSessionIssuance(r *http.Request) bool {
 	if r.Method != http.MethodPost { return false }
 	switch r.URL.Path {
-	case "/api/v1/auth/login", "/api/v1/auth/google/complete", "/api/v1/auth/mfa/complete": return true
+	case "/api/v1/auth/login", "/api/v1/auth/google/complete": return true
 	default: return false
 	}
 }

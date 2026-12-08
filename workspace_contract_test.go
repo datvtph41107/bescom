@@ -89,9 +89,7 @@ func testWorkspaceDeletionGuard(t *testing.T, ctx context.Context, pool *pgxpool
         if n, err := q.DeleteCanonicalUser(ctx,id); err!=nil || n!=0 { t.Fatal("identity with team reference must survive") }
     }
     if n,err := q.RemoveWorkspaceMember(ctx,db.RemoveWorkspaceMemberParams{WorkspaceID:team,UserID:member}); err!=nil || n!=1 { t.Fatal("remove member") }
-    if _, err := tx.Exec(ctx,"INSERT INTO mfa_verification_budgets(user_id,attempts,window_ends_at) VALUES ($1,1,statement_timestamp()+interval '5 minutes')",member); err!=nil { t.Fatal("seed orphan budget") }
     if n,err := q.DeleteCanonicalUser(ctx,member); err!=nil || n!=1 { t.Fatal("delete unreferenced identity") }
     var count int64
-    if err := tx.QueryRow(ctx,"SELECT count(*) FROM mfa_verification_budgets WHERE user_id=$1",member).Scan(&count);err!=nil || count!=0 { t.Fatal("orphan budget survives deletion") }
     if err := tx.QueryRow(ctx,"SELECT count(*) FROM workspaces WHERE id=$1 AND owner_user_id=$2",team,owner).Scan(&count);err!=nil || count!=1 { t.Fatal("team ownership changed on member deletion") }
 }

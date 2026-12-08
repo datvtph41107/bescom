@@ -38,7 +38,7 @@ export function useEmailChange({
     setEmailChangeAuthorization(null);
   }
 
-  function changeEmail(input, stepUp) {
+  function changeEmail(input) {
     const scope = captureVerificationRequest({revision,revisionRef,pageRef,selectedRef,page, routeRevision, restoreRevision });
     const record = scope.record;
     const current = () => revisionRef.current === routeRevision && scope.current();
@@ -76,7 +76,7 @@ export function useEmailChange({
           result = await actions.submitEmailAuthorization(issuingRecord, emailChangeAuthorization, input.newEmail, requestCurrent);
         } else if (page === routePrivate.changeEmail.id) {
           if (!record || !user?.hasPassword) throw new Error('password_not_set');
-          result = await actions.submitEmailChange(record, input, stepUp.body(), current);
+          result = await actions.submitEmailChange(record, input, current);
         }
         if (!result || !current()) return staleOperation;
         setNewEmail(result.newEmail);
@@ -102,7 +102,6 @@ export function useEmailChange({
           if (page === routePublic.emailChangeAuthorize.id) setEmailChangeAuthorization(null);
           else setEmailChangeLink(null);
         }
-        if (current()) stepUp?.clearCode();
       }
     }, 'change-email', { isCurrent: ready });
   }

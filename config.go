@@ -31,8 +31,6 @@ type config struct {
 
 	SMTP smtpConfig
 	AuthKey []byte
-	TOTPKey totpKeyConfig
-	MFAEnrollmentEnabled bool
 	PasswordBlocklistFile string
 	Google googleConfig
 	FrontendURL string
@@ -193,17 +191,6 @@ func loadConfig() (config, error) {
 	if err != nil || len(cfg.AuthKey) != 32 {
 		return config{}, errors.New("AUTH_OTP_KEY must contain 32 random bytes encoded as 64 hex characters")
 	}
-
-	cfg.TOTPKey, err = parseTOTPKey(os.Getenv("MFA_TOTP_KEY"), os.Getenv("MFA_TOTP_KEY_ID"), cfg.AuthKey)
-	if err != nil {
-		return config{}, err
-	}
-	if err := cfg.TOTPKey.loadPrevious(os.Getenv("MFA_TOTP_PREVIOUS_KEYS"), cfg.AuthKey); err != nil { return config{}, err }
-	if raw := os.Getenv("MFA_ENROLLMENT_ENABLED"); raw != "" {
-		if raw != "true" && raw != "false" { return config{}, errors.New("MFA_ENROLLMENT_ENABLED must be true or false") }
-		cfg.MFAEnrollmentEnabled = raw == "true"
-	}
-	if cfg.MFAEnrollmentEnabled && cfg.TOTPKey.ID == 0 { return config{}, errors.New("MFA enrollment requires an active encryption key") }
 
 	cfg.Google = googleConfig{
 		ClientID: os.Getenv("GOOGLE_CLIENT_ID"),

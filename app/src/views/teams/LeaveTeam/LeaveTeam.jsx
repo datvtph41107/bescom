@@ -5,13 +5,13 @@ import { formatCopy, useResources } from '../../../core/i18n/index.js';
 import { Button } from '../../../components/ui/Button/index.js';
 import { InputField, Radio } from '../../../components/ui/Input/index.js';
 import { Breadcrumb } from '../../../components/ui/Breadcrumb/index.js';
-import { useMFAStatus } from '../../../hooks/useMFAStatus.ts';
 import TeamReauthentication,{canReauthenticate} from '../components/TeamReauthentication/index.js';
 import styles from './LeaveTeam.module.css';
 import teamStyles from '../../../components/team/TeamLayout/index.js';
 import { PageFeedback } from '~/layouts/PageFrame';
 import { routePrivate } from '~/config/routes.config.ts';
 import React,{useState} from 'react';
+import { useSession } from '~/redux/hooks.ts';
 import TeamPage from '~/views/teams/TeamPage';
 
 export default function LeaveTeam() {
@@ -30,15 +30,14 @@ function LeaveTeamForm({team,detail,busy,leave,back,manageMembers}){
   const copy = useResources($ => $.teams.LeaveTeam);
   const owner=team.role==='owner',soleOwner=owner&&detail?.members?.length===1;
   const [confirmation,setConfirmation]=useState(''),[choice,setChoice]=useState('');
-  const [password,setPassword]=useState(''),[factor,setFactor]=useState('totp'),[code,setCode]=useState('');
-  const {data:security,failure:securityError,refresh:retry,isReady:securityReady}=useMFAStatus({enabled:soleOwner,scopeKey:team.id});
-  function retrySecurity(){setPassword('');setCode('');setFactor('totp');retry()}
+  const [password,setPassword]=useState('');
+  const {user}=useSession();
   const form=useFormValidation({confirmation,teamName:team.name},teamConfirmationRules);
-  const allowed=owner?soleOwner&&choice==='delete'&&form.valid&&canReauthenticate(security,password,factor,code):form.valid;
+  const allowed=owner?soleOwner&&choice==='delete'&&form.valid&&canReauthenticate(user?.hasPassword,password):form.valid;
   async function submit(event){
-    event.preventDefault();if(!allowed||busy||(owner&&!securityReady()))return;
-    const result=await leave(owner?{action:'leave_and_delete',name:confirmation,currentPassword:password,...(security.enabled?{factor,code}:{})}:{action:'leave'},owner?securityReady:undefined);
-    if(result.status==='completed'||result.status==='failed'){setPassword('');setCode('')}
+    event.preventDefault();if(!allowed||busy)return;
+    const result=await leave(owner?{action:'leave_and_delete',name:confirmation,currentPassword:password}:{action:'leave'});
+    if(result.status==='completed'||result.status==='failed'){setPassword('')}
   }
   return <section className={styles.leave}>
     <Breadcrumb busy={busy} items={[{label:copy.your_team,onClick:back},{label:copy.leave_team}]}/>
@@ -52,7 +51,7 @@ function LeaveTeamForm({team,detail,busy,leave,back,manageMembers}){
           <label><Radio name="workspace-disposition" value="delete" checked={choice==='delete'} onChange={()=>setChoice('delete')} disabled={busy}/><span>{copy.delete_workspace}<small>{copy.only_this_team_and_its}</small></span></label>
         </fieldset></>}
       <InputField label={copy.enter_team_name_to_confirm} required disabled={busy} {...form.field('confirmation', e=>setConfirmation(e.target.value))}/>
-      {soleOwner&&<TeamReauthentication {...{security,password,setPassword,factor,setFactor,code,setCode,busy,securityError}} retry={retrySecurity}/>}
+      {soleOwner&&<TeamReauthentication {...{password,setPassword,busy}} hasPassword={user?.hasPassword}/>}
       <div className={teamStyles.actions}><Button type="submit" variant="destructive" disabled={busy||!allowed}>{soleOwner?copy.leave_and_delete_team:copy.leave_team_2}</Button><Button variant="secondary" disabled={busy} onClick={back}>{common.cancel}</Button></div>
     </Form>}
   </section>;

@@ -20,7 +20,7 @@
       "refresh_activity": "Làm mới hoạt động",
       "download_your_account_information_and": "Tải thông tin tài khoản và xem hoạt động bảo mật gần đây.",
       "account_export_contains_your_iam": "Dữ liệu xuất gồm hồ sơ IAM, tùy chọn thông báo đã lưu, phương thức đăng nhập, thông tin phiên, vai trò trong không gian làm việc và tối đa 100 sự kiện bảo mật gần đây. Không bao gồm thông tin xác thực hoặc thông tin riêng tư của thành viên khác. Tệp chứa thông tin cá nhân; hãy lưu trữ an toàn.",
-      "export_requires_a_new_sign": "Việc xuất dữ liệu yêu cầu đăng nhập mới trong vòng năm phút, bao gồm MFA nếu đã bật.",
+      "export_requires_a_new_sign": "Để xuất dữ liệu, bạn cần đăng nhập lại trong vòng năm phút.",
       "recent_committed_security_changes_only": "Chỉ hiển thị các thay đổi bảo mật gần đây đã được ghi nhận thành công. Các lần thử thất bại và lỗi yêu cầu được máy chủ ghi riêng. Không khôi phục lịch sử trước khi tính năng được bật."
     },
     "AccountDataDialog": {
@@ -28,7 +28,6 @@
       "export_your_data": "Xuất dữ liệu của bạn"
     },
     "AccountSettings": {
-      "mfaTitle": "Xác thực hai yếu tố",
       "exportTitle": "Xuất dữ liệu của bạn",
       "exportDescription": "Tạo bản sao lưu ngoại tuyến cho dữ liệu tài khoản.",
       "deleteTitle": "Xóa tài khoản của bạn",
@@ -41,19 +40,10 @@
       "viewTeamsAction": "Xem nhóm",
       "teamMembershipLoading": "Đang kiểm tra tư cách thành viên…",
       "teamMembershipError": "Không thể kiểm tra tư cách thành viên. ",
-      "mfaStatusError": "Không thể tải trạng thái xác thực hai yếu tố.",
-      "mfaStatusLoading": "Đang kiểm tra trạng thái xác thực hai yếu tố…",
-      "mfaEnabled": "Xác thực hai yếu tố đã được bật.",
-      "mfaPasswordRequired": "Đặt mật khẩu Bescom trước khi bật xác thực hai yếu tố.",
-      "mfaDescription": "Tăng cường bảo mật tài khoản bằng xác thực hai yếu tố.",
-      "mfaUnavailable": "Hiện chưa thể thiết lập ứng dụng xác thực.",
       "passwordDescription": "Thay đổi mật khẩu của bạn.",
       "passwordMissingDescription": "Đặt mật khẩu để đăng nhập bằng email hoặc tên người dùng.",
       "changePasswordAction": "Đổi mật khẩu",
       "setPasswordAction": "Đặt mật khẩu",
-      "manageMFAAction": "Quản lý 2FA",
-      "enableMFAAction": "Bật 2FA",
-      "viewMFAAction": "Xem cài đặt 2FA",
       "googleTitle": "Đăng nhập bằng Google",
       "googleLoading": "Đang kiểm tra phương thức đăng nhập…",
       "googleReadError": "Không thể tải phương thức đăng nhập Google.",
@@ -119,7 +109,7 @@
       "verificationTitle": "Xác minh và khôi phục tài khoản",
       "verificationDescription": "Xác minh đăng ký, đặt lại mật khẩu và xác minh thay đổi email.",
       "accountActivityTitle": "Hoạt động tài khoản và thay đổi bảo mật",
-      "accountActivityDescription": "Email chào mừng, cảnh báo đăng nhập từ trình duyệt chưa được nhận diện và thông báo thay đổi mật khẩu, email, kết nối Google hoặc xác thực hai yếu tố."
+      "accountActivityDescription": "Email chào mừng, cảnh báo đăng nhập từ trình duyệt lạ và thông báo thay đổi mật khẩu, email hoặc kết nối Google."
     },
     "Profile": {
       "continue": "Tiếp tục",
@@ -182,7 +172,6 @@
       "return_to_bescom": "Quay lại Bescom",
       "the_request_could_not_be": "Không thể xác thực yêu cầu. Vui lòng thử lại.",
       "session_expired_sign_in_again": "Phiên đã hết hạn. Hãy đăng nhập lại.",
-      "two_factor_authentication_was_disabled": "Đã tắt xác thực hai yếu tố. Hãy đăng nhập lại.",
       "signed_out_everywhere": "Đã đăng xuất ở mọi nơi.",
       "session_revoked": "Đã thu hồi phiên.",
       "linkingSessionMissing": "Thiếu phiên liên kết. Hãy đăng nhập và thử liên kết lại.",
@@ -236,16 +225,6 @@
     },
     "GoogleSignInButton": {
       "or": "hoặc"
-    },
-    "MFALogin": {
-      "title": "Xác thực hai yếu tố",
-      "subtitle": "Xác minh bằng ứng dụng xác thực hoặc dùng mã khôi phục chưa sử dụng.",
-      "cancel_and_sign_in_again": "Hủy và đăng nhập lại",
-      "refreshing_or_leaving_this_page": "Tải lại hoặc rời trang sẽ kết thúc lần xác minh này. Đăng nhập lại nếu bằng chứng xác minh hết hạn.",
-      "enter_the_six_digit_code": "Nhập mã sáu chữ số từ ứng dụng xác thực.",
-      "use_one_of_the_recovery": "Dùng một mã khôi phục đã lưu khi thiết lập MFA.",
-      "verify_and_sign_in": "Xác minh và đăng nhập",
-      "verifying": "Đang xác minh…"
     },
     "RegistrationCode": {
       "title": "Xác minh tài khoản",
@@ -311,8 +290,6 @@
       "emailConfirmationMismatch": "Vui lòng nhập địa chỉ email của tài khoản này.",
       "codeRequired": "Vui lòng nhập mã xác minh.",
       "codeInvalid": "Vui lòng nhập mã xác minh gồm 6 chữ số.",
-      "recoveryCodeRequired": "Vui lòng nhập mã khôi phục.",
-      "recoveryCodeInvalid": "Vui lòng nhập mã khôi phục đúng định dạng gốc.",
       "nameRequired": "Vui lòng nhập tên.",
       "nameLength": "Tên không được vượt quá 100 ký tự.",
       "nameInvalid": "Vui lòng nhập tên hợp lệ.",
@@ -516,22 +493,6 @@
       "title": "Thông báo",
       "subtitle": "Quản lý tùy chọn thông báo đã lưu và tìm hiểu các email tài khoản."
     },
-    "mfa-settings": {
-      "title": "Cài đặt xác thực hai yếu tố",
-      "subtitle": "Xem lại trạng thái bảo mật của tài khoản này."
-    },
-    "mfa-enrollment": {
-      "title": "Thiết lập ứng dụng xác thực",
-      "subtitle": "Bảo vệ tài khoản Bescom bằng ứng dụng xác thực."
-    },
-    "mfa-regenerate": {
-      "title": "Tạo lại mã khôi phục",
-      "subtitle": "Xác minh mật khẩu và yếu tố xác thực hiện có."
-    },
-    "mfa-disable": {
-      "title": "Tắt xác thực hai yếu tố",
-      "subtitle": "Xác minh mật khẩu và yếu tố xác thực hiện có."
-    },
     "unlink-google": {
       "title": "Ngắt kết nối Google",
       "subtitle": "Xác minh mật khẩu Bescom hiện tại. Tất cả phiên hiện có sẽ kết thúc."
@@ -577,7 +538,6 @@
       "revoke": "Thu hồi",
       "session_details": "Chi tiết phiên",
       "sign_in": "Đăng nhập: ",
-      "second_factor": "Yếu tố thứ hai: ",
       "expires": "Hết hạn: ",
       "revoke_all_other_sessions": "Thu hồi tất cả phiên khác",
       "sign_out_everywhere": "Thu hồi tất cả phiên của tài khoản này",
@@ -597,77 +557,11 @@
       "disconnect_google_and_sign_out": "Ngắt kết nối Google và đăng xuất",
       "this_disconnects_google_from_this": "Thao tác này ngắt Google khỏi tài khoản Bescom này, không phải khỏi tài khoản Google. Kết nối lại yêu cầu email đã xác minh trùng khớp và mật khẩu Bescom hiện tại."
     },
-    "MFAEnrollment": {
-      "continue_to_setup": "Tiếp tục thiết lập",
-      "cancel_setup": "Hủy thiết lập",
-      "setup_key": "Khóa thiết lập",
-      "authenticator_code": "Mã xác thực",
-      "enable_two_factor_authentication": "Bật xác thực hai yếu tố",
-      "review_mfa_settings": "Xem lại cài đặt MFA",
-      "verify_your_bescom_password_before": "Xác minh mật khẩu Bescom trước khi thiết lập ứng dụng xác thực mới.",
-      "in_your_authenticator_app_add": "Trong ứng dụng xác thực, thêm tài khoản theo thời gian tên Bescom (",
-      "scan_the_qr_or_enter": "). Quét mã QR hoặc nhập khóa thiết lập bên dưới theo cách thủ công.",
-      "time_based_sha_1_6": "Theo thời gian, SHA-1, 6 chữ số, 30 giây. Khóa này là thông tin bí mật.",
-      "setup_expires_in": "Thiết lập hết hạn sau ",
-      "seconds": " giây.",
-      "setup_expired_start_a_new": "Thiết lập đã hết hạn. Bắt đầu thiết lập mới từ cài đặt.",
-      "confirmation_could_not_be_verified": "Không thể xác nhận kết quả. Xem lại trạng thái MFA hiện tại trước khi thử lại. Nếu đã kích hoạt thành công nhưng mất phản hồi, không thể hiển thị lại mã khôi phục ban đầu.",
-      "enabledMessage": "Đã bật xác thực hai yếu tố. Các phiên khác đã kết thúc."
-    },
-    "MFAManagement": {
-      "review_mfa_settings": "Xem lại cài đặt MFA",
-      "i_understand_the_consequences": " Tôi hiểu các hệ quả",
-      "cancel": "Hủy",
-      "disable_and_sign_out": "Tắt và đăng xuất",
-      "generate_new_recovery_codes": "Tạo mã khôi phục mới",
-      "the_outcome_could_not_be": "Không thể xác nhận kết quả. Kiểm tra trạng thái bảo mật tài khoản trước khi thử lại. Nếu mã khôi phục đã được thay thế, không thể hiển thị lại phản hồi bị mất.",
-      "disabling_two_factor_authentication_removes": "Tắt xác thực hai yếu tố sẽ xóa ứng dụng xác thực và mã khôi phục, đồng thời đăng xuất khỏi mọi phiên.",
-      "generating_a_new_recovery_set": "Tạo bộ mã khôi phục mới làm mất hiệu lực tất cả mã trước đó và đăng xuất các phiên khác.",
-      "replacedMessage": "Đã thay thế mã khôi phục. Mã cũ không còn hợp lệ và các phiên khác đã kết thúc."
-    },
-    "MFASettings": {
-      "authenticator_app": "Ứng dụng xác thực",
-      "unused_recovery_codes": "Mã khôi phục chưa sử dụng",
-      "enable_2fa": "Bật 2FA",
-      "regenerate_recovery_codes": "Tạo lại mã khôi phục",
-      "disable_two_factor_authentication": "Tắt xác thực hai yếu tố",
-      "back_to_account": "Quay lại tài khoản",
-      "two_factor_authentication_is_enabled": "Xác thực hai yếu tố đã bật",
-      "two_factor_authentication_is_not": "Xác thực hai yếu tố chưa bật",
-      "could_not_determine_your_two": "Chưa xác định được trạng thái xác thực hai yếu tố. Chọn Làm mới để kiểm tra lại.",
-      "no_unused_recovery_codes_remain": "Không còn mã khôi phục chưa sử dụng. Hãy giữ quyền truy cập ứng dụng xác thực.",
-      "set_a_bescom_password_before": "Đặt mật khẩu Bescom trước khi cấu hình xác thực hai yếu tố.",
-      "new_authenticator_setup_is_currently": "Hiện chưa thể thiết lập ứng dụng xác thực mới cho tài khoản hoặc môi trường này. Liên hệ quản trị viên để kiểm tra việc bật đăng ký MFA và cấu hình khóa mã hóa đang hoạt động.",
-      "recovery_code_regeneration_and_disabling": "Hiện chưa thể tạo lại mã khôi phục hoặc tắt MFA cho tài khoản hoặc môi trường này. Liên hệ quản trị viên."
-    },
-    "RecoveryCodes": {
-      "downloadHeader": "Mã khôi phục Bescom\nHãy giữ bí mật các mã này. Mỗi mã chỉ được sử dụng một lần.",
-      "recovery_codes": "Mã khôi phục",
-      "save_your_recovery_codes": "Lưu mã khôi phục",
-      "download_recovery_codes": "Tải xuống mã khôi phục",
-      "done": "Hoàn tất",
-      "these_codes_are_shown_once": " Các mã này chỉ hiển thị một lần; mỗi mã chỉ dùng một lần. Hãy lưu an toàn trước khi tiếp tục.",
-      "the_downloaded_file_contains_secret": "Tệp tải xuống chứa mã bí mật ở dạng văn bản thuần. Lưu ở nơi riêng tư, tốt nhất là trình quản lý mật khẩu.",
-      "i_have_saved_my_recovery": " Tôi đã lưu mã khôi phục"
-    },
     "SessionExpiredDialog": {
       "session_expired": "Phiên đăng nhập đã kết thúc",
       "sign_in": "Đăng nhập lại",
       "back_to_accounts": "Quay lại danh sách tài khoản",
       "use_another_account": "Dùng tài khoản khác"
-    },
-    "FactorField": {
-      "authenticator_code": "Mã xác thực",
-      "recovery_code": "Mã khôi phục",
-      "use_a_recovery_code": "Dùng mã khôi phục",
-      "use_authenticator_code": "Dùng mã xác thực"
-    },
-    "StepUpFields": {
-      "reading_account_security_status": "Đang đọc trạng thái bảo mật tài khoản…"
-    },
-    "AuthenticatorQR": {
-      "authenticator_setup_qr_code": "Mã QR thiết lập ứng dụng xác thực",
-      "qr_unavailable_use_the_manual": "Không thể hiển thị QR. Sử dụng khóa thiết lập thủ công."
     }
   },
   "teams": {
@@ -837,8 +731,6 @@
     "email_not_verified": "Hãy xác minh địa chỉ email trước khi đăng nhập.",
     "invalid_intent": "Yêu cầu đăng nhập không hợp lệ. Hãy bắt đầu lại.",
     "invalid_google_request": "Yêu cầu đăng nhập Google không hợp lệ. Hãy bắt đầu lại.",
-    "mfa_already_enabled": "Xác thực hai yếu tố đã được bật. Hãy kiểm tra cài đặt bảo mật.",
-    "mfa_not_enabled": "Xác thực hai yếu tố chưa được bật. Hãy kiểm tra cài đặt bảo mật.",
     "invalid_session_id": "Phiên đăng nhập được chọn không hợp lệ.",
     "session_not_found": "Phiên đăng nhập này không còn tồn tại. Hãy tải lại danh sách phiên.",
     "cookie_transport_required": "Cần phiên đăng nhập trình duyệt an toàn. Hãy đăng nhập lại.",
@@ -853,7 +745,6 @@
     "invalid_member_role": "Hãy chọn vai trò thành viên hợp lệ.",
     "invalid_workspace_action": "Thao tác không gian làm việc này không hợp lệ.",
     "invalid_ingress": "Máy chủ không thể chấp nhận yêu cầu này.",
-    "mfa_status_unavailable": "Không thể xác nhận trạng thái bảo mật. Hãy tải lại và thử lại.",
     "invalid_new_password": "Mật khẩu phải có ít nhất 7 ký tự và tối đa 256 byte UTF-8.",
     "network_error": "Không thể kết nối với máy chủ.",
     "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
@@ -882,7 +773,6 @@
     "leave_teams_before_deletion": "Rời tất cả các nhóm hoặc chuyển quyền sở hữu trước khi xóa tài khoản.",
     "confirmation_email_mismatch": "Nhập email hiện tại của tài khoản để xác nhận.",
     "account_recently_deleted": "Tài khoản này vừa bị xóa. Bắt đầu đăng ký Google mới sau mười phút.",
-    "mfa_required": "Bảo mật tài khoản đã thay đổi hoặc cần yếu tố xác thực thứ hai. Quay lại cài đặt và thử lại.",
     "invalid_request": "Dữ liệu không hợp lệ.",
     "invalid_proof": "Email, mã OTP hoặc token không đúng định dạng.",
     "email_already_exists": "Email đã có tài khoản. Hãy đăng nhập hoặc khôi phục mật khẩu.",
@@ -894,10 +784,6 @@
     "reset_already_verified": "OTP đã được xác minh. Hoàn tất đặt mật khẩu hoặc bắt đầu lại khi proof hết hạn.",
     "invalid_or_expired_reset_token": "Quyền đặt lại mật khẩu không còn hiệu lực.",
     "invalid_session": "Phiên đăng nhập hết hạn. Hãy đăng nhập lại.",
-    "invalid_mfa_code": "Mã xác minh không đúng hoặc đã được sử dụng.",
-    "invalid_or_expired_mfa_proof": "Bằng chứng xác minh đã hết hạn hoặc bị thay thế. Hãy đăng nhập lại.",
-    "mfa_browser_proof_required": "Bắt đầu lại đăng nhập trong trình duyệt này.",
-    "mfa_unavailable": "Xác thực hai yếu tố tạm thời không khả dụng. Liên hệ hỗ trợ nếu tình trạng tiếp diễn.",
     "browser_session_limit": "Quá nhiều phiên trình duyệt. Đăng xuất khỏi tài khoản không sử dụng hoặc thu hồi phiên hết hạn trước khi đăng nhập lại.",
     "invalid_request_origin": "Mở Bescom tại URL frontend đã cấu hình và thử lại.",
     "cookie_transport_unavailable": "Không thể đăng nhập bằng cookie. Kiểm tra backend và origin frontend đã cấu hình.",
@@ -947,9 +833,6 @@
       "verificationExpired": "Mã và liên kết xác minh đã hết hạn. Hãy yêu cầu email xác minh mới.",
       "notVerified": "Tài khoản chưa được xác minh. Nhập mã mới nhất hoặc mở liên kết xác minh.",
       "codeResent": "Đã gửi mã xác minh mới. Sử dụng email mới nhất."
-    },
-    "stepUp": {
-      "statusUnavailable": "Không xác định được trạng thái MFA. Quay lại Tài khoản và thử lại."
     }
   },
   "sessionReasons": {
@@ -963,8 +846,7 @@
     "email_changed": "Địa chỉ email đã thay đổi. Hãy đăng nhập bằng địa chỉ mới.",
     "idle_timeout": "Phiên hết hạn do không hoạt động.",
     "absolute_timeout": "Phiên đã đạt thời gian tồn tại tối đa.",
-    "unknown_or_invalid": "Phiên của bạn không còn hợp lệ.",
-    "mfa_disabled": "Xác thực hai yếu tố đã được tắt. Hãy đăng nhập lại."
+    "unknown_or_invalid": "Phiên của bạn không còn hợp lệ."
   },
   "roles": {
     "owner": "Chủ sở hữu",

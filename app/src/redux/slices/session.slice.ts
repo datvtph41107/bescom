@@ -50,7 +50,6 @@ function profileData({ user, occupation, onboardingCompleted, details, session }
             createdAt: session.createdAt,
             mode: session.mode,
             authMethod: session.authMethod,
-            secondFactor: session.secondFactor,
             idleTimeoutSeconds: session.idleTimeoutSeconds,
             userAgent: session.userAgent,
             current: session.current,

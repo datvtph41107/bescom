@@ -9,7 +9,6 @@ import { Form, FormActions } from '../../../components/ui/Form/index.js';
 import styles from './SignUp.module.css';
 import { useResources } from '../../../core/i18n/index.js';
 import React, { useEffect, useState } from 'react';
-import MFALogin from '~/views/auth/MFALogin';
 import RegistrationCode from '~/views/auth/RegistrationCode';
 import RegistrationVerified from '~/views/auth/RegistrationVerified';
 import NewPasswordField from '../../../components/security/NewPasswordField/index.js';
@@ -20,11 +19,10 @@ import { signUpRules } from '../../../core/validation/identity.js';
 import { useFormValidation } from '../../../hooks/useFormValidation.js';
 
 export default function SignUp() {
-  const { mfaLogin, registration: { stage } } = useAuthentication();
-  const title = useResources($ => mfaLogin ? $.auth.MFALogin.title : stage === 'code' ? $.auth.RegistrationCode.title
+  const { registration: { stage } } = useAuthentication();
+  const title = useResources($ => stage === 'code' ? $.auth.RegistrationCode.title
     : stage === 'verified' ? $.auth.RegistrationVerified.title : $.routes[routePublic.signUp.id].title);
   useEffect(() => { document.title = title + ' | Bescom'; }, [title]);
-  if (mfaLogin) return <MFALogin/>;
   if (stage === 'code') return <RegistrationCode/>;
   if (stage === 'verified') return <RegistrationVerified/>;
   return <RegistrationForm/>;

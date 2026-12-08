@@ -94,13 +94,13 @@ func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,ope
 	a.workspaceTransaction(w, r, hash, fn)
 }
 
-// Called after admission; sensitive changes reserve their factor before this transaction.
+// Called after rate-limit admission. Sensitive operations recheck the password inside the transaction.
 func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.Session)(any,error)) {
 	var result any
 	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
 		var err error;result,err=fn(ctx,q,s);return err
 	})
-	if err!=nil {if !writeMFALoginError(w,err){writeWorkspaceError(w,err)};return}
+	if err!=nil {writeWorkspaceError(w,err);return}
 	if !active {writeStatus(w,401,"invalid_session");return}
 	authJSON(w,200,result)
 }
@@ -167,8 +167,6 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 		Role string `json:"role"`
 		TargetID string `json:"targetID"`
 		CurrentPassword string `json:"currentPassword"`
-		Factor string `json:"factor"`
-		Code string `json:"code"`
 	}
 	if !readAuthJSON(w,r,&req){return}
 	sensitive:=req.Action=="transfer"||req.Action=="delete"||req.Action=="leave_and_delete"
@@ -179,12 +177,6 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 	hash, ok := a.securityActor(w, r, "workspace_change")
 	if !ok { return }
 	defer func(){ <-a.work }()
-	var generation []byte
-	if sensitive {
-		var err error
-		generation,err=a.reserveSessionMFA(r,hash,req.Factor,req.Code)
-		if err!=nil{if !writeMFALoginError(w,err){authFailure(w,"workspace MFA reservation",err)};return}
-	}
 	a.workspaceTransaction(w,r,hash,func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
 		permission:="admin"
 		if req.Action=="rename" {permission="edit"}
@@ -194,7 +186,6 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 			u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return nil,err}
 			if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}
 			if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
-			if err:=a.consumeSessionMFA(ctx,q,u.ID,generation,req.Factor,req.Code);err!=nil{return nil,err}
 		}
 		target,targetOK:=workspaceID(req.TargetID)
 		var n int64

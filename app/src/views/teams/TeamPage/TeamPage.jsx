@@ -239,8 +239,6 @@ export default function TeamPage({children}){
         throw error;
       }finally{
         if(listChanged)invalidateList();
-        // A sensitive ownership transfer may consume a recovery factor.
-        if(body.action==='transfer')dispatch(workspaceApi.util.invalidateTags([{type:'MFAStatus',id:sessionId}]));
       }
     },actionReady);
   }
@@ -260,7 +258,6 @@ export default function TeamPage({children}){
         throw error;
       }finally{
         if(listChanged)invalidateList();
-        if(body.action==='leave_and_delete')dispatch(workspaceApi.util.invalidateTags([{type:'MFAStatus',id:sessionId}]));
       }
     },actionReady);
   }

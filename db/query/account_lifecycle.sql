@@ -35,8 +35,6 @@ WITH deleted AS (
     DELETE FROM reauthentication_proofs WHERE session_id IN (SELECT id FROM deleted)
 ), changes AS (
     DELETE FROM email_change_requests WHERE session_id IN (SELECT id FROM deleted)
-), pending AS (
-    DELETE FROM pending_totp_enrollments WHERE session_id IN (SELECT id FROM deleted)
 ), contexts AS (
     DELETE FROM browser_contexts WHERE session_id IN (SELECT id FROM deleted)
 )
@@ -57,10 +55,6 @@ WITH deleted AS (
     DELETE FROM workspace_invitations WHERE user_id IN (SELECT id FROM deleted)
 ), preferences AS (
     DELETE FROM notification_preferences WHERE user_id IN (SELECT id FROM deleted)
-), budgets AS (
-    -- Normally removed with the MFA generation; also clean an orphaned
-    -- per-user budget when no active credential remains.
-    DELETE FROM mfa_verification_budgets WHERE user_id IN (SELECT id FROM deleted)
 )
 INSERT INTO security_events (user_id, event)
 SELECT id, 'account.deleted' FROM deleted;

@@ -83,12 +83,6 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 	}
 	t.Run("workspace deletion guard", func(t *testing.T) { testWorkspaceDeletionGuard(t, ctx, pool) })
 	t.Run("workspace invitation contract", func(t *testing.T) { testWorkspaceInvitationContract(t, ctx, pool) })
-	t.Run("pending TOTP persistence", func(t *testing.T) { testPendingTOTPEnrollment(t, ctx, pool) })
-	t.Run("active TOTP replay persistence", func(t *testing.T) { testActiveTOTPReplay(t, ctx, pool) })
-	t.Run("TOTP recovery persistence", func(t *testing.T) { testTOTPRecoveryPersistence(t, ctx, pool) })
-	t.Run("MFA login proof and budget persistence", func(t *testing.T) { testMFALoginPersistence(t, ctx, pool) })
-	t.Run("MFA runtime authentication", func(t *testing.T) { testMFARuntimeLogin(t,ctx,pool) })
-	t.Run("MFA enrollment candidate", func(t *testing.T) { testMFAEnrollmentRuntime(t,ctx,pool) })
 	// Deliberately fail SMTP before any network dial. Exercise committed
 	// mutation behavior under delivery failure; delivery itself is NOT tested.
 	a,err:=newAuth(pool,config{
@@ -133,7 +127,7 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 		// Bypass only Google's network exchange. The actual local Google
 		// identity transaction and session issuance still run.
 		w:=httptest.NewRecorder()
-		a.loginGoogle(w,httptest.NewRequest("POST","/synthetic-google",nil),profile,true,nil)
+		a.loginGoogle(w,httptest.NewRequest("POST","/synthetic-google",nil),profile,true)
 		var body map[string]any
 		_ = json.Unmarshal(w.Body.Bytes(),&body)
 		return gateResponse{code:w.Code,body:body}
@@ -349,7 +343,7 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 	// Local link transaction only; external OAuth code/state/PKCE is pending.
 	w:=httptest.NewRecorder()
 	h,_:=tokenHash(googleToken)
-	a.linkGoogle(w,httptest.NewRequest("POST","/synthetic-link",nil),googleProfileFixture,h,gateResetPassword,"","")
+	a.linkGoogle(w,httptest.NewRequest("POST","/synthetic-link",nil),googleProfileFixture,h,gateResetPassword)
 	if w.Code!=200 { t.Fatalf("local link HTTP %d",w.Code) }
 	invalid(googleToken,"google_linked")
 	g=googleLogin(googleProfileFixture)

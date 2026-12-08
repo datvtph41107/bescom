@@ -26,7 +26,7 @@ WHERE p.is_public AND u.id = (SELECT id FROM users WHERE username = sqlc.arg(use
 SELECT u.id AS user_id, COALESCE(u.username, '')::text AS username,
     u.display_name, u.email, (u.email_verified_at IS NOT NULL)::boolean AS email_verified,
     (u.password_hash IS NOT NULL)::boolean AS has_password,
-    s.id AS session_id, s.auth_method, s.second_factor, s.idle_timeout_seconds,
+    s.id AS session_id, s.auth_method, s.idle_timeout_seconds,
     s.session_mode, s.user_agent, s.created_at, s.authenticated_at, s.last_seen_at,
     s.idle_expires_at, s.expires_at,
     COALESCE(p.occupation, '')::text AS occupation,

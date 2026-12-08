@@ -38,23 +38,6 @@ WITH active_sessions AS (
 )
 DELETE FROM email_change_requests WHERE session_id IN (SELECT session_id FROM email_change_requests WHERE expires_at<=statement_timestamp() OR session_id NOT IN (SELECT id FROM active_sessions) LIMIT 500 FOR UPDATE SKIP LOCKED);
 
--- name: PurgePendingTOTPEnrollments :execrows
-WITH active_sessions AS (
-    SELECT s.id, s.user_id, s.token_hash
-    FROM sessions s JOIN users u ON u.id = s.user_id
-    WHERE s.revoked_at IS NULL
-      AND s.expires_at > statement_timestamp()
-      AND s.idle_expires_at > statement_timestamp()
-      AND u.email_verified_at IS NOT NULL
-)
-DELETE FROM pending_totp_enrollments WHERE session_id IN (SELECT session_id FROM pending_totp_enrollments WHERE expires_at<=statement_timestamp() OR session_id NOT IN (SELECT id FROM active_sessions) LIMIT 500 FOR UPDATE SKIP LOCKED);
-
--- name: PurgeMFALoginProofs :execrows
-DELETE FROM mfa_login_proofs WHERE token_hash IN (SELECT token_hash FROM mfa_login_proofs WHERE expires_at<=statement_timestamp() ORDER BY expires_at LIMIT 500 FOR UPDATE SKIP LOCKED);
-
--- name: PurgeMFAVerificationBudgets :execrows
-DELETE FROM mfa_verification_budgets WHERE user_id IN (SELECT user_id FROM mfa_verification_budgets WHERE window_ends_at<=statement_timestamp() LIMIT 500 FOR UPDATE SKIP LOCKED);
-
 -- name: PurgeAuthRateLimits :execrows
 DELETE FROM auth_rate_limits WHERE bucket_hash IN (SELECT bucket_hash FROM auth_rate_limits WHERE window_ends_at<=statement_timestamp() ORDER BY window_ends_at LIMIT 500 FOR UPDATE SKIP LOCKED);
 
@@ -66,8 +49,6 @@ WITH deleted AS (
     DELETE FROM reauthentication_proofs WHERE session_id IN (SELECT id FROM deleted)
 ), changes AS (
     DELETE FROM email_change_requests WHERE session_id IN (SELECT id FROM deleted)
-), pending AS (
-    DELETE FROM pending_totp_enrollments WHERE session_id IN (SELECT id FROM deleted)
 ), grants AS (
     DELETE FROM workspace_session_grants WHERE session_id IN (SELECT id FROM deleted)
 ), contexts AS (

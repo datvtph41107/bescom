@@ -168,7 +168,7 @@ func canAutoLinkGoogle(user db.User, p googleProfile) bool {
 // explicit unlink/email change. Recover eligibility only with affirmative
 // account-creation evidence inside the complete retained audit window.
 // Older/ambiguous accounts remain explicit-link only. Caller holds the
-// provider and email locks; re-evaluate this decision at MFA completion.
+// provider and email locks.
 func canAssociateGoogle(ctx context.Context, q *db.Queries, user db.User, p googleProfile) (bool, error) {
 	if canAutoLinkGoogle(user, p) {
 		return true, nil
@@ -186,8 +186,6 @@ func (a *authService) googleComplete(w http.ResponseWriter,r *http.Request) {
 		State string `json:"state"`
 		BrowserToken string `json:"browserToken"`
 		Password string `json:"password"`
-		Factor string `json:"factor"`
-		CodeMFA string `json:"mfaCode"`
 	}
 	if !readAuthJSON(w,r,&req) { return }
 	state,ok := tokenHash(req.State)
@@ -219,10 +217,10 @@ func (a *authService) googleComplete(w http.ResponseWriter,r *http.Request) {
 	if flow.Intent=="link" {
 		if !a.acquire(w) { return }
 		defer func(){ <-a.work }()
-		a.linkGoogle(w,r,profile,sessionHash,req.Password,req.Factor,req.CodeMFA)
+		a.linkGoogle(w,r,profile,sessionHash,req.Password)
 		return
 	}
-	a.loginGoogle(w,r,profile,flow.StaySignedIn,browser)
+	a.loginGoogle(w,r,profile,flow.StaySignedIn)
 }
 
 // Acquire the provider lock first; then the same email lock used by password
@@ -239,7 +237,17 @@ func (a *authService) googleTx(ctx context.Context, subject string, fn func(cont
 	})
 }
 
-func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p googleProfile,staySignedIn bool,browserHash []byte) {
+func associateGoogleSignIn(ctx context.Context, q *db.Queries, userID int64, subject string) error {
+	if err := q.CreateOAuthAccount(ctx, db.CreateOAuthAccountParams{UserID: userID, Provider: googleProvider, ProviderUserID: subject}); err != nil {
+		return err
+	}
+	if err := q.DisableGoogleAutoLink(ctx, userID); err != nil {
+		return err
+	}
+	return invalidateSignInChange(ctx, q, userID, "google_linked")
+}
+
+func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p googleProfile,staySignedIn bool) {
 	token,err := newToken()
 	if err != nil { authFailure(w,"google session",err); return }
 	hash,_ := tokenHash(token)
@@ -250,7 +258,6 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 	created := false
 	linkedNow := false
 	associationPending := false
-	var mfaProof string
 	err = a.googleTx(r.Context(),p.Sub,func(ctx context.Context,q *db.Queries) error {
 		linked,err := q.GetOAuthAccount(ctx,db.GetOAuthAccountParams{Provider:googleProvider,ProviderUserID:p.Sub})
 		switch {
@@ -308,11 +315,6 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 			status,message=http.StatusForbidden,"email_not_verified"
 			return nil
 		}
-		method := "google"
-		if associationPending { method="google_association" }
-		mfaProof,err=a.beginMFALogin(ctx,q,r,user.ID,method,p.Sub,browserHash,staySignedIn)
-		if err!=nil { return err }
-		if mfaProof!="" { status=http.StatusAccepted; return nil }
 		if associationPending {
 			if err:=associateGoogleSignIn(ctx,q,user.ID,p.Sub);err!=nil { return err }
 			linkedNow=true
@@ -322,10 +324,9 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 	})
 	if err != nil {
 		// Account creation, mapping and session are rolled back together.
-		if !writeMFALoginError(w,err) { authFailure(w,"google login",err) }
+		authFailure(w,"google login",err)
 		return
 	}
-	if status==http.StatusAccepted { writeMFARequired(w,mfaProof); return }
 	if status!=http.StatusOK { writeStatus(w,status,message); return }
 	// Welcome belongs to account creation, not routine session issuance.
 	// A newly associated Google identity remains an account security change.
@@ -338,13 +339,11 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 	a.writeLoginSession(w,r,toUserResponse(user),issued,token,accountEvent)
 }
 
-func (a *authService) linkGoogle(w http.ResponseWriter,r *http.Request,p googleProfile,sessionHash []byte,password,factor,code string) {
-	generation,err:=a.reserveSessionMFA(r,sessionHash,factor,code)
-	if err!=nil { if !writeMFALoginError(w,err) { authFailure(w,"reserve Google link MFA",err) }; return }
+func (a *authService) linkGoogle(w http.ResponseWriter,r *http.Request,p googleProfile,sessionHash []byte,password string) {
 	status := http.StatusOK
 	message := "google_linked"
 	var email string
-	err = a.googleTx(r.Context(),p.Sub,func(ctx context.Context,q *db.Queries) error {
+	err := a.googleTx(r.Context(),p.Sub,func(ctx context.Context,q *db.Queries) error {
 		user,err := q.GetSessionUser(ctx,sessionHash)
 		if errors.Is(err,pgx.ErrNoRows) { status,message=http.StatusUnauthorized,"invalid_session"; return nil }
 		if err != nil { return err }
@@ -377,7 +376,6 @@ func (a *authService) linkGoogle(w http.ResponseWriter,r *http.Request,p googleP
 		if !user.PasswordHash.Valid || !verifyPassword(password,user.PasswordHash.String) {
 			status,message=http.StatusUnauthorized,"invalid_credentials"; return nil
 		}
-		if err:=a.consumeSessionMFA(ctx,q,user.ID,generation,factor,code);err!=nil { return err }
 		if err := q.CreateOAuthAccount(ctx,db.CreateOAuthAccountParams{UserID:user.ID,Provider:googleProvider,ProviderUserID:p.Sub}); err != nil { return err }
 		if err := q.DisableGoogleAutoLink(ctx,user.ID); err != nil { return err }
 		if err := invalidateSignInChange(ctx,q,user.ID,"google_linked"); err != nil { return err }
@@ -385,7 +383,7 @@ func (a *authService) linkGoogle(w http.ResponseWriter,r *http.Request,p googleP
 		return nil
 	})
 	if err != nil {
-		if !writeMFALoginError(w,err) { authFailure(w,"google link",err) }
+		authFailure(w,"google link",err)
 		return
 	}
 	if status != http.StatusOK { writeStatus(w,status,message); return }

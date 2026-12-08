@@ -11,7 +11,6 @@ import { Form, FormActions } from '../../../components/ui/Form/index.js';
 import styles from './SignIn.module.css';
 import { useResources } from '../../../core/i18n/index.js';
 import React, { useEffect, useState } from 'react';
-import MFALogin from '~/views/auth/MFALogin';
 import { Button } from '../../../components/ui/Button/index.js';
 import { InputField, Checkbox } from '../../../components/ui/Input/index.js';
 import GoogleSignInButton from '../components/GoogleSignInButton/index.js';
@@ -19,11 +18,10 @@ import { signInRules } from '../../../core/validation/identity.js';
 import { useFormValidation } from '../../../hooks/useFormValidation.js';
 
 export default function SignIn() {
-  const { mfaLogin } = useAuthentication();
   const {page} = useNavigation();
-  const title = useResources($ => mfaLogin ? $.auth.MFALogin.title : $.routes[page].title);
+  const title = useResources($ => $.routes[page].title);
   useEffect(() => { document.title = title + ' | Bescom'; }, [title]);
-  return mfaLogin ? <MFALogin/> : <SignInForm/>;
+  return <SignInForm/>;
 }
 
 function SignInForm() {

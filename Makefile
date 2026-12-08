@@ -12,14 +12,15 @@ ifneq ($(filter migrateup migrateup1 migratedown migratedown1 migratev,$(MAKECMD
 endif
 
 # Backend
-server:
+server: sqlc
 	go run .
 
-build:
+build: sqlc
 	go build -o $(BINARY) .
 
 sqlc:
 	sqlc generate
+	rm -f db/sqlc/mfa_key_lifecycle.sql.go db/sqlc/mfa_login_proofs.sql.go db/sqlc/mfa_verification_budgets.sql.go db/sqlc/pending_totp_enrollments.sql.go db/sqlc/totp_recovery_codes.sql.go db/sqlc/user_totp_credentials.sql.go
 
 # Database
 migrate:

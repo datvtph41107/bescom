@@ -5,7 +5,7 @@ import { resolveRouteTarget, sameRouteTarget, normalizeRouteTarget, readRoute, p
 const profile={page:'profile',teamId:null};
 const team={page:'team-profile',teamId:'17'};
 test('guest routes preserve the exact authenticated page and team',()=>{
-  for(const current of [profile,team,{page:'mfa-enrollment',teamId:null},{page:'onboarding',teamId:null}]) {
+  for(const current of [profile,team,{page:'onboarding',teamId:null}]) {
     for(const target of ['login','register','sign-in-timeout']) {
       assert.deepEqual(resolveRouteTarget(target,null,current,true,true),current);
     }

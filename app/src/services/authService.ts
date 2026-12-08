@@ -5,7 +5,7 @@ import {
     decodeRecoveryRequest,
     decodeResetLink,
     decodePasswordReset,
-    decodePrimaryLogin,
+    decodeCookieLogin,
     decodeGoogleStart,
     decodeRegistrationStart,
     decodeRegistrationDelivery,
@@ -15,22 +15,18 @@ import {
 import { decodeSignInRequired } from '../schemas/account.schema.ts';
 
 type RegisterRequest = { username: string; email: string; password: string };
-type LoginRequest = { identifier: string; password: string; staySignedIn: boolean; browserToken: string };
+type LoginRequest = { identifier: string; password: string; staySignedIn: boolean };
 type RegistrationProof = { email: string; browserToken: string };
 type ResetLink = { email: string; resetToken: string };
 type ReauthenticateRequest = {
     purpose: 'change_password' | 'change_email' | 'unlink_google';
     currentPassword: string;
-    factor?: string;
-    code?: string;
 };
 type GoogleCallback = {
     code: string;
     state: string;
     browserToken: string;
     password?: string;
-    factor?: string;
-    mfaCode?: string;
 };
 
 // Proof-bearing operations are explicit and never cached in Redux.
@@ -50,7 +46,7 @@ export const authService = {
     registrationStatus: (body: RegistrationProof) =>
         api.public.post('/auth/register/status', body).then(decodeRegistrationStatus),
     login: (body: LoginRequest) =>
-        api.issuance.post('/auth/login', body).then(decodePrimaryLogin),
+        api.issuance.post('/auth/login', body).then(decodeCookieLogin),
     reset: (body: ResetLink & { password: string }) =>
         api.public.post('/auth/password/reset', body).then(decodePasswordReset),
     reauthenticate: (body: ReauthenticateRequest, sessionId: string) =>
@@ -68,5 +64,5 @@ export const authService = {
         sessionId
             ? api.session(sessionId).post('/auth/google/complete', body)
                 .then(data => decodeSignInRequired(data, 'google_linked'))
-            : api.issuance.post('/auth/google/complete', body).then(decodePrimaryLogin),
+            : api.issuance.post('/auth/google/complete', body).then(decodeCookieLogin),
 };

@@ -6,7 +6,6 @@ export const sessionSchema = z.object({
     id: z.string().refine(isBoundedID),
     mode: z.enum(['short', 'remembered']),
     authMethod: z.string(),
-    secondFactor: z.string(),
     userAgent: z.string(),
     current: z.boolean(),
     idleTimeoutSeconds: z.number().refine(value => Number.isInteger(value) && value > 0),

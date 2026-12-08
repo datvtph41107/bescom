@@ -14,15 +14,11 @@ import PersonalWorkspace from '~/views/workspaces/PersonalWorkspace';
 import DeleteAccount from '~/views/account/DeleteAccount';
 import ActiveSessions from '~/views/security/ActiveSessions';
 import Notifications from '~/views/account/Notifications';
-import MFASettings from '~/views/security/MFASettings';
 import ChangeEmail from '~/views/account/ChangeEmail';
 import ChangePassword from '~/views/account/ChangePassword';
 import { routePrivate } from '~/config/routes.config.ts';
-import { mfaEnrollmentModule, mfaManagementModule } from './deferredViews.ts';
 import type { RouteBinding } from './route.types.ts';
 
-const MFAEnrollment = mfaEnrollmentModule.Component;
-const MFAManagement = mfaManagementModule.Component;
 
 export const privateRoutes: RouteBinding[] = [
     { path: routePrivate.switchAccount.renderPath, component: SignIn, layout: AuthLayout },
@@ -106,28 +102,6 @@ export const privateRoutes: RouteBinding[] = [
     {
         path: routePrivate.changePassword.renderPath,
         component: ChangePassword,
-        layout: WorkspaceLayout,
-    },
-
-    // Multi-factor authentication
-    {
-        path: routePrivate.mfaSettings.renderPath,
-        component: MFASettings,
-        layout: WorkspaceLayout,
-    },
-    {
-        path: routePrivate.mfaEnrollment.renderPath,
-        component: MFAEnrollment,
-        layout: WorkspaceLayout,
-    },
-    {
-        path: routePrivate.mfaRegenerate.renderPath,
-        component: MFAManagement,
-        layout: WorkspaceLayout,
-    },
-    {
-        path: routePrivate.mfaDisable.renderPath,
-        component: MFAManagement,
         layout: WorkspaceLayout,
     },
 

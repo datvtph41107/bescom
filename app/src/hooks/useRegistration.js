@@ -6,7 +6,7 @@ import { captureVerificationRequest } from './verification-request.js';
 import { staleOperation } from './useAction.ts';
 import { decodeRegistrationDelivery } from '../schemas/auth.schema.ts';
 import { pendingRegistration, savePendingRegistration } from '../core/security/registrationProof.ts';
-import { isValidFactorCode } from '../core/security/mfaFactor.ts';
+import { isValidEmailCode } from '../core/security/emailCode.ts';
 import { message } from '../core/i18n/index.js';
 
 // One registration attempt. Proofs stay within the existing browser-proof policy.
@@ -82,7 +82,7 @@ export function useRegistration({ initialToken, pageRef, routeRevision, revision
   }
 
   function submitCode() {
-    if (!challenge || activeChallenge.current !== challenge || !isValidFactorCode('totp', code)) return;
+    if (!challenge || activeChallenge.current !== challenge || !isValidEmailCode(code)) return;
     const current = capture(routePublic.signUp.id, 'code');
     const ready = () => current() && activeChallenge.current === challenge && Date.now() < challenge.expiresAt;
     const payload = { ...proof(), code };

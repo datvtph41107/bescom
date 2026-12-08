@@ -66,27 +66,6 @@
       "action": "",
       "notice": "If this was not you, contact Bescom support."
     },
-    "mfa_enabled": {
-      "subject": "Bescom security alert: two-factor authentication enabled",
-      "title": "Two-factor authentication enabled",
-      "intro": "Two-factor authentication was enabled on your Bescom account. Other sessions ended.",
-      "action": "",
-      "notice": "If you did not make this change, contact Bescom support."
-    },
-    "mfa_disabled": {
-      "subject": "Bescom security alert: two-factor authentication disabled",
-      "title": "Two-factor authentication disabled",
-      "intro": "Two-factor authentication was disabled and all previous sessions ended.",
-      "action": "",
-      "notice": "If you did not make this change, contact Bescom support."
-    },
-    "recovery_replaced": {
-      "subject": "Bescom security alert: recovery codes replaced",
-      "title": "Recovery codes replaced",
-      "intro": "Your Bescom recovery codes were replaced and other sessions ended.",
-      "action": "",
-      "notice": "If you did not make this change, contact Bescom support."
-    },
     "google_connected": {
       "subject": "Bescom security alert: sign-in methods updated",
       "title": "Google sign-in connected",
