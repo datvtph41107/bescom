@@ -1,4 +1,6 @@
-# RDB.03.01-B — Fresh development migration baseline
+# RDB.03.01-B — Fresh development migration baseline (historical v19)
+
+Current development schema is v21, see [team and workspace foundation](team-workspace-foundation.md). Do not use this older order for the current branch.
 Date 2026-12-08; source base [7d61124](https://github.com/datvtph41107/bescom/commit/7d61124aa03dcc8bef7a4475115fa550d0e3cc4f). User explicitly requests direct migration directory cleanup. This supersedes migration 26 as active source, not the prior naming map.
 
 ## Active order

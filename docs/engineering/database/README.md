@@ -16,3 +16,5 @@ Current active task: RDB.03.00 / baseline runtime and dependency inventory, then
 Static preparation: [RDB.03.01 User foundation dossier](user-foundation.md), partial, at 3323ba6; runtime baseline remains open.
 
 Current source: [RDB.03.01-B fresh baseline](fresh-baseline.md), 19 migration pairs. [RDB.03.01-N naming transition](naming-transition.md) is historical reference. Runtime remains unverified; use new empty DB only.
+
+Current source: [RDB.03.05 Team and Workspace foundation](team-workspace-foundation.md), 21 fresh create/drop pairs, canonical Team APIs. Supersedes v19 active source. [Application ecosystem](../../research/R02-data-resource/workspace-application-ecosystem.md) connects future resource/kit/package responsibilities. Runtime gate open.

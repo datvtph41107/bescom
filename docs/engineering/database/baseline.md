@@ -36,3 +36,6 @@ The v25 inventory above is historical evidence, not the current naming contract.
 
 ## Current fresh v19 baseline
 The v25/v26 sections above are historical only. [Fresh baseline](fresh-baseline.md) replaces active migration files with 19 create/drop pairs. Do not apply new history to old DB. Actual catalog remains unverified.
+
+## Current v21 baseline
+See [Team/Workspace foundation](team-workspace-foundation.md). v19 and v25/v26 are historical only. 21 create/drop pairs; independent Teams, exclusive Workspace owner and reverse membership indexes. No actual catalog verification yet.

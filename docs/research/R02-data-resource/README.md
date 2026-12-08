@@ -55,3 +55,5 @@ All 77 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 77 definiti
 | [R02.14](R02.14-privacy-retention-deletion.md) §7 | DR-10.10, DR-10.11, DR-07.12, DR-10.12 |
 
 Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.16 next: consolidate domain and resolve R02.15 review items; not a new UI or database task by default.
+
+[Workspace & Application Ecosystem](workspace-application-ecosystem.md) — current product direction, nine scenarios, ten reference apps, app/kit/package boundaries and connected evidence. Complement to R02.16, not closure of all R02.15 review items. Source slice tracked in engineering database queue.

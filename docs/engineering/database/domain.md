@@ -29,3 +29,6 @@ work/evidence: notes, artifacts, artifact_revisions, submissions, feedback, acti
 
 ## Review gates
 BC-OBJ-01–10 / DB-ARC-01–12 consolidated in this document: actor vs collective vs environment; shared capabilities; independent language and history; authorized resource reuse/version; kit/work separation; evidence vs state; individual attribution; no double counting; constraints from invariants, indexes from queries, measured optimization. These are working design directions, not approved DDL. Physical candidates in physical-design.md. Open: ownership model, team owner invariant and access inheritance, language periods/support, resource grant and revision semantics, kit/package composition, retention and progress criteria.
+
+## Bounded initial implementation — Team and Workspace
+BC-D30 authorizes first creation API slice. See [team/workspace foundation](team-workspace-foundation.md) for physical decisions: one canonical Team owner column; Team member relation for other users; exclusive Workspace owner User or Team; no blanket permission inheritance. Legacy kind=team remains shared-access compatibility, not Team identity. [Application ecosystem](../../research/R02-data-resource/workspace-application-ecosystem.md) documents Resource/Kit/Package/Workspace relationships; learning families remain candidates, not active DDL.

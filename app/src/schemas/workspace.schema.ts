@@ -35,6 +35,7 @@ const workspaceSchema = z.object({
     kind: z.enum(['personal', 'team']),
     tagline: z.string(),
     logoColor: z.string(),
+    ownerTeamID: id.nullable().optional(),
 });
 
 const memberSchema = z.object({

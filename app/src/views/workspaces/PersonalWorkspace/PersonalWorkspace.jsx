@@ -141,7 +141,7 @@ export default function PersonalWorkspace() {
   }
   function create(event) {
     event.preventDefault();
-    if (busy || !ready() || list?.length !== 0 || !createForm.validate(event.currentTarget)) return;
+    if (busy || !ready() || list === null || !createForm.validate(event.currentTarget)) return;
     return run(ready, async () => {
       let listChanged=false;
       try{
@@ -195,7 +195,7 @@ export default function PersonalWorkspace() {
     <h3>{copy.your_workspaces}</h3>
     {list===null?<p>{copy.workspace_list_not_loaded}</p>:list.length===0?<p>{copy.no_workspaces_yet}</p>:list.map(w=><div className="surface-row" key={w.id}><Button variant="secondary" layout="multiline" disabled={busy} onClick={()=>open(w.id)}>{w.name}<small>{kinds[w.kind]||w.kind} · {roles[w.role]||w.role}</small></Button>
     </div>)}
-    {list?.length===0&&<><h3>{copy.create_workspace}</h3>
+    {list!==null&&<><h3>{copy.create_workspace}</h3>
     <Form noValidate className="stack" aria-busy={busy} onSubmit={create}>
       <InputField label={copy.workspace_name} required disabled={busy} {...createForm.field('name', e=>setName(e.target.value))}/>
       <Button type="submit" disabled={busy}>{copy.create_workspace}</Button>

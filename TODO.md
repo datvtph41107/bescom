@@ -53,3 +53,6 @@ SOURCE_PRESENT: migration 26, query source and Go caller naming synchronized; se
 
 ### RDB.03.01-B — Fresh migration baseline (current)
 SOURCE_PRESENT: user requested direct cleanup of db/migrations; 19 create/drop pairs, no MFA/rename migration. Supersedes RDB.03.01-N forward transition as active source. [Fresh baseline](docs/engineering/database/fresh-baseline.md). RDB.03.00 runtime gate ACTIVE: use new empty DB, verify v19, SQLC/build and disposable up/down/up. Do not apply new history to old DB. Integrity/column review remains partial; no learning-domain expansion.
+
+### CURRENT — RDB.03.05 first Team/Workspace slice
+SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Workspace owner, multiple personal workspaces, create/list/detail Team and team-owned workspace creation, empty Team deletion, guarded existing workspace access/deletion/export. Fresh 21 pairs. [Foundation](docs/engineering/database/team-workspace-foundation.md). [Application ecosystem](docs/research/R02-data-resource/workspace-application-ecosystem.md) and CL-22–26 documented; no learning-family migrations. RDB.03.00 runtime gate remains ACTIVE: fresh disposable DB v21, SQLC/build, contract gate and HTTP smoke tests. Next: canonical Team membership/invite/transfer and UI transition after verification; no production acceptance.

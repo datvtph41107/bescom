@@ -13,6 +13,6 @@ Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md),
 
 Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
 
-### Development schema — fresh baseline
+### Development schema — fresh v21 baseline
 
-The active `db/migrations` contains 19 consecutive create/drop pairs, starting at 000001; no MFA or rename migration. Use only a new empty Bescom development database with this history. An existing database created with the old 1–26 history must not be migrated or rolled back using these files, even if its version happens to be 19. Preserve it and use the matching historical source or plan a verified data transition. No reset or data deletion authorized. On a confirmed empty database run `make migrateup` (expected version 19), `make sqlc` (v1.31.1), `make server`. See [fresh baseline](docs/engineering/database/fresh-baseline.md). Runtime verification pending.
+The active migrations have 21 create/drop pairs. Teams and team_members precede workspaces; a Workspace references exactly one User or Team. Use only a confirmed empty development database with this baseline. Historical v19 and older v1–26 histories are incompatible; do not run up/down/force against them. No existing database reset or data deletion is authorized. On the intended empty DB: `make migrateup` (v21), `make sqlc` (v1.31.1), `make build`, `make server`. [Foundation and API contracts](docs/engineering/database/team-workspace-foundation.md); [Workspace application library](docs/research/R02-data-resource/workspace-application-ecosystem.md). Runtime verification pending.

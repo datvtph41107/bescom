@@ -60,3 +60,6 @@ Current target version 26. Stop older backend before migration; inspect existing
 
 ## CURRENT — RDB.03.01-B fresh baseline
 The preceding v25/v26 commands are historical, not instructions for current source. Active migration directory has new v1–19 history. Use a new empty Bescom DB; do not run up/down/force on an old-history database. Preserve old data and matching source; no automatic conversion. Check intended DATABASE_URL before running make migrateup; then make sqlc, make build and local checks. See [fresh baseline](database/fresh-baseline.md).
+
+## CURRENT — RDB.03.05 v21 fresh baseline
+Supersedes older migration instructions. New 1–21 history; only new empty Bescom DB. Do not run new files on v19 or legacy v1–26 databases. Preserve existing data and matching revision. `make migrateup` on confirmed empty DB, `make sqlc`, `make build`, `make server`; see [Team/Workspace foundation](database/team-workspace-foundation.md). NOT RUN remotely.

@@ -42,18 +42,16 @@ func rawObjects(values [][]byte) []json.RawMessage {
 }
 
 // All workspace mutations use the actor's active session, then the workspace
-// row lock. Owner is canonical in workspaces; members are editor/viewer only.
+// row lock. Ownership is canonical in workspaces/teams; members are editor/viewer only.
 // Check access in the same transaction as each read/write, not in React.
 func workspaceMembership(ctx context.Context,q *db.Queries,id,userID int64) (string,error) {
-	ownerID, err := q.LockWorkspace(ctx, id)
-	if err != nil { return "", err }
-	if ownerID == userID {
-		return "owner", nil
+	if _, err := q.LockWorkspace(ctx, id); err != nil {
+		return "", err
 	}
 	role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID:id, UserID:userID})
 	if err != nil { return "", err }
-	// Only workspaces.owner_user_id can confer ownership.
-	if !memberRole(role) { return "", requestProblem(http.StatusNotFound, "workspace_not_found") }
+	// Ownership is resolved from the canonical User or Team owner.
+	if role != "owner" && !memberRole(role) { return "", requestProblem(http.StatusNotFound, "workspace_not_found") }
 	return role, nil
 }
 func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.UserSession, action string) (role, kind string, err error) {
@@ -120,13 +118,8 @@ func (a *authService) createWorkspace(w http.ResponseWriter,r *http.Request) {
 	if req.LogoColor==""{req.LogoColor="pink"}
 	if !validTeamLogo(req.LogoColor)||!workspaceName(req.Name)||(req.Kind!="personal"&&req.Kind!="team"){writeStatus(w,400,"invalid_workspace");return}
 	a.workspaceRequest(w,r,"workspace_create",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		id,err:=q.CreateWorkspace(ctx,db.CreateWorkspaceParams{UserID:s.UserID,Kind:req.Kind,Name:req.Name})
-		if errors.Is(err,pgx.ErrNoRows) && req.Kind=="personal" {return nil,requestProblem(409,"personal_workspace_exists")}
+		id,err:=q.CreateWorkspace(ctx,db.CreateWorkspaceParams{UserID:s.UserID,Kind:req.Kind,Name:req.Name,LogoColor:req.LogoColor})
 		if err!=nil{return nil,err}
-		if req.Kind=="team" {
-			n,err:=q.UpdateTeamProfile(ctx,db.UpdateTeamProfileParams{ID:id,Name:req.Name,LogoColor:req.LogoColor})
-			if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
-		}
 		return map[string]string{"id":strconv.FormatInt(id,10),"status":"workspace_created"},nil
 	})
 }
@@ -182,6 +175,11 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 		if req.Action=="rename" {permission="edit"}
 		if req.Action=="leave"||req.Action=="revoke_team_sessions" {permission="exit"}
 		current,kind,err:=workspaceAccess(ctx,q,id,s,permission);if err!=nil{return nil,err}
+		if req.Action == "transfer" || req.Action == "leave_and_delete" {
+			teamOwned, err := q.IsTeamOwnedWorkspace(ctx, id)
+			if err != nil { return nil, err }
+			if teamOwned { return nil, requestProblem(http.StatusConflict, "team_owned_workspace") }
+		}
 		if sensitive {
 			u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return nil,err}
 			if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}

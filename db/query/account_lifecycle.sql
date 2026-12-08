@@ -48,6 +48,8 @@ WITH deleted AS (
     DELETE FROM users u WHERE u.id = sqlc.arg(id)::bigint
       AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.owner_user_id = u.id)
       AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.user_id = u.id)
+      AND NOT EXISTS (SELECT 1 FROM teams t WHERE t.owner_user_id = u.id)
+      AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.user_id = u.id)
     RETURNING id
 ), verifications AS (
     DELETE FROM user_registrations WHERE verified_user_id IN (SELECT id FROM deleted)

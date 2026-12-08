@@ -82,13 +82,16 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 		return fmt.Errorf("schema incompatible: expected=%d actual=%d dirty=%t; inspect migration state before starting", expected, version, dirty)
 	}
 	// The new baseline reuses version numbers from retired migration history.
-	// Reject an old version-19 database even if the numeric version matches.
+	// Reject retired histories even if the numeric version matches.
 	var canonical bool
 	if err := pool.QueryRow(ctx, `
 		SELECT to_regclass('public.user_registrations') IS NOT NULL
 		   AND to_regclass('public.user_sessions') IS NOT NULL
 		   AND to_regclass('public.workspace_members') IS NOT NULL
 		   AND to_regclass('public.user_security_events') IS NOT NULL
+		   AND to_regclass('public.teams') IS NOT NULL
+		   AND to_regclass('public.team_members') IS NOT NULL
+		   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='workspaces' AND column_name='owner_team_id')
 	`).Scan(&canonical); err != nil {
 		return fmt.Errorf("verify canonical schema names: %w", databaseError(err))
 	}
