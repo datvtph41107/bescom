@@ -388,48 +388,23 @@
       "stopRotation": "Stop automatic preview",
       "startRotation": "Start automatic preview",
       "label": "Discover Bescom",
-      "preview": "Illustrative product preview",
-      "workspace": {
-        "title": "Your English, your workspace.",
-        "description": "Create a personal space for your goals, resources and daily practice.",
-        "navigation": "My space",
-        "panel": "My workspace",
-        "create": "+ New",
-        "workspaceName": "My English",
-        "personal": "Personal workspace",
-        "focus": "Skills to practice",
-        "reading": "Reading",
-        "listening": "Listening",
-        "writing": "Writing",
-        "speaking": "Speaking"
+      "preview": "Illustrative learning concept",
+      "inspect": "Learning illustration. Hover or focus to pause the preview.",
+      "discover": {
+        "title": "Every word opens a world.",
+        "description": "Discover English through the things you love."
       },
-      "collaboration": {
-        "title": "Learn better, together.",
-        "description": "Practice with a partner or group, and share the resources you choose.",
-        "navigation": "Together",
-        "panel": "Shared workspace",
-        "invite": "+ Invite",
-        "group": "English practice",
-        "shared": "Study group",
-        "partner": "Partner",
-        "material": "Weekly reading",
-        "share": "Shared resource"
+      "build": {
+        "title": "Make knowledge yours.",
+        "description": "Turn everyday learning into something that stays with you."
       },
-      "inspect": "Product preview description. Hover or focus here to temporarily stop motion.",
-      "learning": {
-        "title": "Turn what you read into what you know.",
-        "description": "Read real English, capture useful vocabulary and keep your own notes.",
-        "navigation": "Resources",
-        "panel": "Reading desk",
-        "wordbook": "My vocabulary",
-        "saved": "Saved"
+      "connect": {
+        "title": "Language brings us together.",
+        "description": "Learn independently, grow through meaningful connections."
       }
     },
     "AuthLayout": {
-      "signupTitle": "Make English part of your everyday life.",
-      "signupIdentity": "Build knowledge in your own learning space.",
-      "signupWorkspace": "Read, listen, write and speak at your own pace.",
-      "signupTeams": "Share resources and practice with others.",
+      "signupTitle": "A space to learn.",
       "b": "B",
       "bescom": " Bescom",
       "local_development": "LOCAL DEVELOPMENT",

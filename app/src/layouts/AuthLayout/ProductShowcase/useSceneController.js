@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-export const sceneDuration = 4000;
+export const sceneDuration = 7000;
 const motionPreference = '(prefers-reduced-motion: reduce)';
 
 // The progress animation is the only rotation clock. Manual stop displays
@@ -97,7 +97,7 @@ export function useSceneController(count, blocked) {
     setStopped(value => !value);
   }
 
-  // Inspection belongs to the caption, not the moving artwork or controls.
+  // Inspection covers the illustration and caption, never the navigation controls.
   function inspect(value) {
     if (value) clock.current?.pause();
     setInspecting(value);

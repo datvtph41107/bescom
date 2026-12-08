@@ -363,48 +363,23 @@
       "stopRotation": "Dừng tự động chuyển cảnh",
       "startRotation": "Bật tự động chuyển cảnh",
       "label": "Khám phá Bescom",
-      "preview": "Minh họa trải nghiệm sản phẩm",
-      "workspace": {
-        "title": "Tiếng Anh, theo cách của bạn.",
-        "description": "Tạo không gian riêng cho mục tiêu, học liệu và hoạt động mỗi ngày.",
-        "navigation": "Cá nhân",
-        "panel": "Không gian học",
-        "create": "+ Tạo",
-        "workspaceName": "My English",
-        "personal": "Không gian cá nhân",
-        "focus": "Kỹ năng luyện tập",
-        "reading": "Đọc",
-        "listening": "Nghe",
-        "writing": "Viết",
-        "speaking": "Nói"
+      "preview": "Minh họa ý tưởng học tập",
+      "inspect": "Minh họa học tập. Rê chuột hoặc đặt tiêu điểm để tạm dừng.",
+      "discover": {
+        "title": "Mỗi từ mở ra một thế giới.",
+        "description": "Khám phá tiếng Anh qua những điều bạn yêu thích."
       },
-      "collaboration": {
-        "title": "Học tốt hơn khi có nhau.",
-        "description": "Luyện tập với bạn học hoặc nhóm, chia sẻ học liệu bạn lựa chọn.",
-        "navigation": "Cùng học",
-        "panel": "Không gian chung",
-        "invite": "+ Mời",
-        "group": "English practice",
-        "shared": "Nhóm học tập",
-        "partner": "Bạn học",
-        "material": "Bài đọc tuần",
-        "share": "Học liệu chia sẻ"
+      "build": {
+        "title": "Biến kiến thức thành của bạn.",
+        "description": "Tích lũy từ những điều học mỗi ngày, để kiến thức ở lại lâu hơn."
       },
-      "inspect": "Mô tả sản phẩm. Rê chuột hoặc đặt tiêu điểm tại đây để tạm dừng chuyển động.",
-      "learning": {
-        "title": "Biến điều bạn đọc thành kiến thức.",
-        "description": "Đọc tiếng Anh thực tế, lưu từ mới hữu ích và ghi chú theo cách riêng.",
-        "navigation": "Học liệu",
-        "panel": "Góc đọc",
-        "wordbook": "Từ vựng của tôi",
-        "saved": "Đã lưu"
+      "connect": {
+        "title": "Ngôn ngữ đưa ta đến gần nhau.",
+        "description": "Học theo cách riêng và cùng tiến bộ qua những kết nối ý nghĩa."
       }
     },
     "AuthLayout": {
-      "signupTitle": "Đưa tiếng Anh vào mỗi ngày.",
-      "signupIdentity": "Tích lũy kiến thức trong không gian học riêng.",
-      "signupWorkspace": "Nghe, nói, đọc, viết theo nhịp độ của bạn.",
-      "signupTeams": "Chia sẻ học liệu và luyện tập cùng nhau.",
+      "signupTitle": "Không gian dành cho việc học.",
       "b": "B",
       "bescom": " Bescom",
       "local_development": "MÔI TRƯỜNG LOCAL",

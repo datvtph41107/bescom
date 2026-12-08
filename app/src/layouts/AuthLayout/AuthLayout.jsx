@@ -102,8 +102,7 @@ export default function AuthLayout({ children } = {}) {
     <section className={registration ? styles.registration : styles.panel} inert={blocked}>
       {registration && <aside className={styles.intro}>
         {brand}
-        <h2>{copy.signupTitle}</h2>
-        <ul><li>{copy.signupIdentity}</li><li>{copy.signupWorkspace}</li><li>{copy.signupTeams}</li></ul>
+        <p className={styles.signupEyebrow}>{copy.signupTitle}</p>
         <ShowcaseSlot blocked={blocked} />
       </aside>}
       {content}

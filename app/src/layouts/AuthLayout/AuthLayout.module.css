@@ -3,19 +3,16 @@
 .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.3px}
 .brandMark{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-brand);color:var(--accent-brand-text);font-size:26px;font-weight:750}
 .panel{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(24px,4vh,44px) 16px 32px;min-width:0}
-.registration{flex:1;display:grid;grid-template-columns:minmax(0,400px) minmax(0,var(--auth-card-width));gap:clamp(40px,7vw,110px);align-content:start;justify-content:center;padding:clamp(24px,4vh,44px) 24px 32px;min-width:0}
+.registration{flex:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,var(--auth-card-width));gap:clamp(32px,6vw,100px);align-content:start;justify-content:center;padding:clamp(24px,4vh,44px) 24px 32px;min-width:0}
 .intro{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:16px 0 0}
-.intro h2{font-size:var(--font-title);margin:32px 0 12px;font-weight:650}
-.intro ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.intro li{display:flex;gap:10px;align-items:baseline}
-.intro li::before{content:'✦';color:var(--accent-brand)}
-.showcase{width:100%;max-width:400px;min-height:300px;margin-top:clamp(24px,5vh,48px)}
+.signupEyebrow{margin:24px 0 0;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:1.5px;text-transform:uppercase}
+.showcase{width:100%;max-width:440px;min-height:360px;margin-top:16px}
 .footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;padding:16px 20px;color:var(--muted);font-size:11px}
 .version{font-size:10px;letter-spacing:.6px;color:var(--muted)}
 .system{display:flex;align-items:center;gap:6px}
 .dot{height:7px;width:7px;border-radius:50%;background:var(--status-pending)}
 .dot.ready{background:var(--status-ready)}.dot.unavailable{background:var(--status-error)}
-@media(max-width:760px){.registration{grid-template-columns:minmax(0,var(--auth-card-width));gap:24px;padding:20px 16px 32px}.intro{align-items:center;padding:0}.intro h2,.intro ul,.showcase{display:none}}
+@media(max-width:760px){.registration{grid-template-columns:minmax(0,var(--auth-card-width));gap:24px;padding:20px 16px 32px}.intro{align-items:center;padding:0}.signupEyebrow,.showcase{display:none}}
 
 /* Route metadata selects compact presentation, not a duplicate page list. */
 .markOnly .brandMark{width:64px;height:64px;font-size:30px}
