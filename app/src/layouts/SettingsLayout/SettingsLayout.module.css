@@ -1,7 +1,7 @@
-/* Workspace-only theme, dimensions and layout. Auth keeps its own visual style. */
+/* Settings-only shell. Keep shared visual tokens; working screens have no layout yet. */
 .workspace-shell {
   --workspace-header-height: 44px;
-  --workspace-sidebar-width: clamp(220px, 16vw, 312px);
+  --workspace-sidebar-width: clamp(208px, 18vw, 260px);
   --workspace-content-width: 1140px;
   --ui-soft: var(--workspace-secondary);
   --ui-soft-hover: var(--workspace-secondary-hover);
@@ -72,7 +72,7 @@ a.workspace-nav:focus-visible{outline:2px solid var(--link-action);outline-offse
 .workspace-sidebar .workspace-nav[aria-current=page]{background:var(--workspace-selected);font-weight:500}
 .workspace-sidebar .workspace-nav[aria-current=page]:hover:not(:disabled){background:var(--workspace-selected)}
 .workspace-sidebar .workspace-nav[aria-current=page] svg{color:var(--text)}
-.workspace-content{width:100%;min-width:0;padding:44px clamp(24px,4vw,72px) 56px;overflow-wrap:anywhere}
+.workspace-content{width:100%;min-width:0;padding:28px clamp(24px,4vw,56px) 56px;overflow-wrap:anywhere}
 .workspace-content :global(.stack){max-width:680px}
 .workspace-content :global(.stack)>:global(.ui-button){justify-self:start;max-width:100%}
 .workspace-content :global(.stack)>:global(.ui-button)[data-block=true]{justify-self:stretch}
@@ -87,3 +87,31 @@ a.workspace-nav:focus-visible{outline:2px solid var(--link-action);outline-offse
 
 .workspace-user-menu summary[aria-disabled=true]{cursor:not-allowed;opacity:.55}
 @media(max-width:360px){.workspace-top-link svg{display:none}.workspace-header-left,.workspace-header-right{gap:0}.workspace-header :global(.ui-button)[data-variant=ghost]{padding-inline:3px}}
+
+.settings-main{min-width:0}
+.settings-breadcrumb{display:flex;align-items:center;gap:8px;padding:13px clamp(24px,4vw,56px);border-bottom:1px solid var(--border);color:var(--muted);font-size:var(--font-label);flex-wrap:wrap}
+.settings-breadcrumb strong{font-weight:600;color:var(--text)}
+.settings-breadcrumb svg{width:12px;height:12px}
+.workspace-sidebar-identity>div{min-width:0;display:grid;gap:3px}
+.workspace-sidebar-identity small{font-size:11px;color:var(--muted)}
+.scope-icon{width:24px;height:24px;border:1px solid var(--border);border-radius:5px;display:grid;place-items:center;background:var(--surface);flex:none;color:var(--muted)}
+.scope-menu{position:relative;min-width:0;max-width:100%}
+.scope-menu summary{display:flex;align-items:center;gap:7px;list-style:none;cursor:pointer;padding:3px 6px;border-radius:5px;min-width:0}
+.scope-menu summary::-webkit-details-marker{display:none}
+.scope-menu summary:hover{background:var(--workspace-hover)}
+.scope-menu summary[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.scope-menu summary:focus-visible,.scope-choice:focus-visible{outline:2px solid var(--link-action);outline-offset:1px}
+.scope-current{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.scope-popover{position:absolute;left:0;top:calc(100% + 7px);width:min(336px,calc(100vw - 55px));max-height:min(72dvh,580px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow-popover);padding:5px;z-index:12}
+.scope-heading{padding:10px 8px 6px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.045em;text-transform:uppercase}
+.scope-choice{display:flex;align-items:center;width:100%;gap:9px;padding:8px;border:0;border-radius:5px;background:transparent;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.scope-choice:hover:not(:disabled),.scope-choice[aria-current=true]{background:var(--workspace-selected)}
+.scope-choice:disabled{opacity:.5;cursor:not-allowed}
+.scope-choice[data-indent=true]{padding-left:30px}
+.scope-description{display:grid;gap:3px;flex:1;min-width:0}
+.scope-description strong{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope-description small,.scope-empty{color:var(--muted);font-size:11px}
+.scope-empty{padding:7px 9px;margin:0}
+.scope-footer{border-top:1px solid var(--border);margin-top:6px;padding:5px 0}
+.scope-footer :global(.ui-button){width:100%;justify-content:flex-start}
+@media(max-width:600px){.settings-breadcrumb{padding:10px 16px}.scope-current{max-width:36vw}.workspace-sidebar nav{align-items:center}}

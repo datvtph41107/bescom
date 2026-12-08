@@ -64,3 +64,6 @@ Implement independent Team and Workspace ownership now, not the entire conceptua
 
 ## BC-D31 — Team is the collaboration boundary (USER-DIRECTION)
 Personal Workspace is exclusive to its User. Collaboration, including two people, requires Team creation/invitation and Team Workspace. No independent workspace membership or invitations in target model. Supersedes conflicting BC-D30 and research assumptions, not existing runtime source. Single Team Workspace per Team is proposed, not yet accepted. See [RDB.03.05-B](docs/engineering/database/team-collaboration.md).
+
+## BC-D32 — Settings boundary (user-authorized implementation; verification pending)
+Current interface is settings only. One SettingsLayout, route-owned context, native fetch/RTK Query session-scoped catalog. No automatic working grant on Settings navigation; metadata read and owner-only rename separate from working grant. Team workspace selection carries both IDs. No working layout or learning capability implied.

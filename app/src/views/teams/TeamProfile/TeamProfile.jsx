@@ -19,9 +19,9 @@ export default function TeamProfile() {
         <>
             <PageFeedback />
             <TeamPage>
-                {({ teamId, revision, detail, busy, change, back }) => (
+                {({ teamId, detail, busy, change, back }) => (
                     <TeamProfileForm
-                        key={teamId + ':' + revision}
+                        key={teamId}
                         detail={detail}
                         teamHref={location.origin + pagePath(routePrivate.teamProfile.id, teamId)}
                         busy={busy}

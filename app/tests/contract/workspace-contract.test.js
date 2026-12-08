@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeWorkspace, decodeWorkspaceList } from '../../src/schemas/workspace.schema.ts';
+import { decodeWorkspace, decodeWorkspaceList, decodeWorkspaceSettings } from '../../src/schemas/workspace.schema.ts';
 import { teamMembersSchema } from '../../src/schemas/team.schema.ts';
 
 const personal = { id:'1',name:'Private',kind:'personal',tagline:'',logoColor:'pink',ownerUserID:'2',ownerTeamID:null };
@@ -30,4 +30,11 @@ test('team members have collective roles, not workspace roles',()=>{
     const member={userID:'3',username:'',displayName:'Member',role:'member'};
     assert.equal(teamMembersSchema.safeParse({members:[owner,member],invitations:[]}).success,true);
     assert.equal(teamMembersSchema.safeParse({members:[owner,{...member,role:'editor'}],invitations:[]}).success,false);
+});
+
+test('settings metadata may be read without a working grant; working detail still requires it',()=>{
+  const settings={workspace:shared,role:'member'};
+  assert.deepEqual(decodeWorkspaceSettings(settings,'8'),settings);
+  assert.throws(()=>decodeWorkspaceSettings(settings,'7'),/unexpected_response/);
+  assert.throws(()=>decodeWorkspace(settings,'8'),/unexpected_response/);
 });

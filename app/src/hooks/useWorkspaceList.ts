@@ -6,7 +6,7 @@ import type { useAccountScope } from './useAccountScope.ts';
 type WorkspaceScope = Pick<ReturnType<typeof useAccountScope>,
     'record' | 'cacheKey' | 'current' | 'onInvalidSession'>;
 
-// The membership endpoint is shared by AccountSettings, TeamPage and PersonalWorkspace.
+// One session-scoped catalog is shared by SettingsLayout and management views.
 export function useWorkspaceList(scope: WorkspaceScope, enabled = true) {
     const args = enabled && scope.record && scope.cacheKey !== null
         ? { sessionId: scope.record.id, scopeKey: scope.cacheKey }

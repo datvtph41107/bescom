@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { records, selectedRecord, selectRecord, saveRecord, removeRecord, sameRecord, matchesSession, discardLegacy, publishSessionChange, readLastRoute, writeLastRoute } from '../../src/core/session/sessionStorage.ts';
 
-import { readTeamSelection, writeTeamSelection } from '../../src/core/session/teamSelection.ts';
 
 class MemoryStorage {
   constructor() { this.data = new Map(); this.writes = 0; }
@@ -133,19 +132,7 @@ test('unchanged metadata and last route do not repeat storage writes',()=>{
 });
 
 
-test('team preference is tab/session scoped and identical writes are skipped',()=>{
-  reset();
-  const start=sessionStorage.writes;
-  writeTeamSelection(a.id,'17');
-  writeTeamSelection(a.id,'17');
-  assert.equal(sessionStorage.writes,start+1);
-  assert.equal(readTeamSelection(a.id),'17');
-  assert.equal(readTeamSelection(b.id),null);
-  writeTeamSelection(b.id,'18');
-  writeTeamSelection(a.id,null);
-  assert.equal(readTeamSelection(a.id),null);
-  assert.equal(readTeamSelection(b.id),'18');
-});
+
 
 test('missing shared metadata preserves exact tab restoration hint, not another account',()=>{
   reset(); saveRecord(a); saveRecord(b); selectRecord(a);

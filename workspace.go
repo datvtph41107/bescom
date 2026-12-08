@@ -158,8 +158,9 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
     if req.Action!="rename"&&req.Action!="delete"{writeStatus(w,400,"invalid_workspace_action");return}
     if req.Action=="delete"&&!validCurrentPassword(req.CurrentPassword){writeStatus(w,400,"invalid_request");return}
     a.workspaceRequest(w,r,"workspace_change",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-        permission:="edit";if req.Action=="delete"{permission="admin"}
-        _,kind,err:=workspaceAccess(ctx,q,id,s,permission);if err!=nil{return nil,err}
+        role,err:=workspaceMembership(ctx,q,id,s.UserID);if err!=nil{return nil,err}
+        if role!="owner"{return nil,requestProblem(403,"workspace_forbidden")}
+        kind,err:=q.GetWorkspaceKind(ctx,id);if err!=nil{return nil,err}
         var n int64
         switch req.Action {
         case "rename":
@@ -202,4 +203,24 @@ func (a *authService) enterWorkspace(w http.ResponseWriter,r *http.Request) {
 		if err!=nil{return nil,err}
 		return map[string]any{"status":"workspace_access_active","teamAccessExpiresAt":deadline.Time},nil
 	})
+}
+
+ // Workspace settings expose foundation metadata only, not working content.
+func (a *authService) getWorkspaceSettings(w http.ResponseWriter,r *http.Request) {
+    id,ok:=workspaceID(r.PathValue("id"));if !ok{writeStatus(w,400,"invalid_workspace");return}
+    a.workspaceRequest(w,r,"workspace_settings_read",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        role,err:=workspaceMembership(ctx,q,id,s.UserID);if err!=nil{return nil,err}
+        kind,err:=q.GetWorkspaceKind(ctx,id);if err!=nil{return nil,err}
+        view,err:=q.GetWorkspaceView(ctx,id);if err!=nil{return nil,err}
+        result:=struct{
+            Workspace json.RawMessage `json:"workspace"`
+            Role string `json:"role"`
+            TeamAccessExpiresAt *time.Time `json:"teamAccessExpiresAt,omitempty"`
+        }{Workspace:json.RawMessage(view),Role:role}
+        if kind=="team" {
+            deadline,err:=q.GetActiveWorkspaceGrantDeadline(ctx,db.GetActiveWorkspaceGrantDeadlineParams{WorkspaceID:id,SessionID:s.ID})
+            if err==nil{result.TeamAccessExpiresAt=&deadline.Time}else if !errors.Is(err,pgx.ErrNoRows){return nil,err}
+        }
+        return result,nil
+    })
 }

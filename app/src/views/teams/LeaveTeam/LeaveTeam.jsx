@@ -18,8 +18,8 @@ export default function LeaveTeam() {
   return (
     <>
       <PageFeedback/>
-      <TeamPage>{({teamId,revision,team,detail,busy,leave,back,navigate}) =>
-    <LeaveTeamForm key={teamId+':'+revision} {...{team,detail,busy,leave,back}}
+      <TeamPage>{({teamId,team,detail,busy,leave,back,navigate}) =>
+    <LeaveTeamForm key={teamId} {...{team,detail,busy,leave,back}}
       manageMembers={()=>navigate(routePrivate.teamMembers.id, { teamId })}/>}</TeamPage>
     </>
   );

@@ -424,6 +424,60 @@
       "add_account": "Add account",
       "sign_out": "Sign out",
       "api_keys_are_not_available": "API keys are not available yet"
+    },
+    "SettingsLayout": {
+      "switch_team_or_account": "Switch team or account",
+      "switch_account_browser_notice": "Switching accounts signs out the current account in all Bescom tabs in this browser. Save your work before continuing.",
+      "accountMenu": "Account menu",
+      "account_home": "Account home",
+      "search_settings": "Search settings",
+      "search": "Search settings",
+      "notification_preferences": "Notification preferences",
+      "account_settings": "Account settings",
+      "team_management": "Team management",
+      "account_settings_content": "Account settings content",
+      "workspaces": "Workspaces ",
+      "no_matching_settings": "No matching settings",
+      "team_management_2": "Team Management",
+      "back_to_teams": "Back to teams",
+      "profile": "Profile",
+      "account": "Account",
+      "notifications": "Notifications",
+      "active_sessions": "Active sessions",
+      "teams": "Teams",
+      "api_keys": "API keys",
+      "members": "Members",
+      "team_profile": "Team profile",
+      "team_access": "Team access",
+      "team_settings": "Team settings",
+      "switch_account": "Switch account",
+      "add_account": "Add account",
+      "sign_out": "Sign out",
+      "api_keys_are_not_available": "API keys are not available yet",
+      "settings": "Settings",
+      "personal_account": "Personal account",
+      "personal_workspace": "Personal workspace",
+      "team_workspace": "Team workspace",
+      "personal_workspaces": "Personal workspaces",
+      "workspace_settings": "Workspace settings",
+      "switch_context": "Switch settings context",
+      "manage_personal": "Manage personal workspaces",
+      "manage_teams": "Manage teams",
+      "no_teams": "No teams yet",
+      "empty_workspaces": "No workspaces yet",
+      "general": "General",
+      "access": "Access",
+      "ownership": "Ownership",
+      "your_role": "Your role",
+      "team_access_description": "Access is derived from current Team membership.",
+      "personal_access_description": "Only the owning user has access.",
+      "session_grant": "Working session grant",
+      "no_grant": "No active working grant in this session.",
+      "team_grants_description": "Grants are specific to each workspace. Review its Access settings. Revoking below applies to all workspaces of this team.",
+      "owner_only": "Only the owner can change workspace settings.",
+      "team_workspaces_description": "Manage the workspaces owned by this team.",
+      "workspace_name": "Workspace name",
+      "create_workspace": "Create workspace"
     }
   },
   "sessionReasons": {
@@ -652,6 +706,22 @@
       "title": "Your request timed out",
       "subtitle": "Please try signing in again.",
       "tryAgain": "Try Again"
+    },
+    "team-workspaces": {
+      "title": "Team workspaces",
+      "subtitle": "Manage workspaces owned by this team."
+    },
+    "team-workspace-detail": {
+      "title": "Workspace settings",
+      "subtitle": "Configure this team workspace."
+    },
+    "team-workspace-access": {
+      "title": "Workspace access",
+      "subtitle": "Review ownership and working session access."
+    },
+    "personal-workspace-access": {
+      "title": "Workspace access",
+      "subtitle": "Review your personal workspace access."
     }
   },
   "security": {

@@ -402,6 +402,60 @@
       "add_account": "Thêm tài khoản",
       "sign_out": "Đăng xuất",
       "api_keys_are_not_available": "Khóa API chưa khả dụng"
+    },
+    "SettingsLayout": {
+      "switch_team_or_account": "Chuyển team hoặc tài khoản",
+      "switch_account_browser_notice": "Chuyển tài khoản sẽ đăng xuất tài khoản hiện tại trên mọi tab Bescom trong trình duyệt này. Hãy lưu công việc trước khi tiếp tục.",
+      "accountMenu": "Menu tài khoản",
+      "account_home": "Trang tài khoản",
+      "search_settings": "Tìm kiếm cài đặt",
+      "search": "Tìm cài đặt",
+      "notification_preferences": "Tùy chọn thông báo",
+      "account_settings": "Cài đặt tài khoản",
+      "team_management": "Quản lý nhóm",
+      "account_settings_content": "Nội dung cài đặt tài khoản",
+      "workspaces": "Không gian làm việc ",
+      "no_matching_settings": "Không tìm thấy cài đặt",
+      "team_management_2": "Quản lý nhóm",
+      "back_to_teams": "Quay lại danh sách nhóm",
+      "profile": "Hồ sơ",
+      "account": "Tài khoản",
+      "notifications": "Thông báo",
+      "active_sessions": "Phiên đang hoạt động",
+      "teams": "Nhóm",
+      "api_keys": "Khóa API",
+      "members": "Thành viên",
+      "team_profile": "Hồ sơ nhóm",
+      "team_access": "Quyền truy cập nhóm",
+      "team_settings": "Cài đặt nhóm",
+      "switch_account": "Chuyển tài khoản",
+      "add_account": "Thêm tài khoản",
+      "sign_out": "Đăng xuất",
+      "api_keys_are_not_available": "Khóa API chưa khả dụng",
+      "settings": "Cài đặt",
+      "personal_account": "Tài khoản cá nhân",
+      "personal_workspace": "Không gian cá nhân",
+      "team_workspace": "Không gian nhóm",
+      "personal_workspaces": "Không gian cá nhân",
+      "workspace_settings": "Cài đặt không gian",
+      "switch_context": "Chuyển ngữ cảnh cài đặt",
+      "manage_personal": "Quản lý không gian cá nhân",
+      "manage_teams": "Quản lý nhóm",
+      "no_teams": "Chưa có nhóm",
+      "empty_workspaces": "Chưa có không gian làm việc",
+      "general": "Chung",
+      "access": "Quyền truy cập",
+      "ownership": "Quyền sở hữu",
+      "your_role": "Vai trò của bạn",
+      "team_access_description": "Quyền truy cập phát sinh từ tư cách thành viên nhóm hiện tại.",
+      "personal_access_description": "Chỉ người sở hữu được truy cập.",
+      "session_grant": "Quyền phiên làm việc",
+      "no_grant": "Phiên này chưa có quyền làm việc đang hoạt động.",
+      "team_grants_description": "Quyền phiên được cấp riêng cho từng không gian. Xem mục Quyền truy cập của từng không gian. Thu hồi bên dưới áp dụng cho tất cả không gian thuộc nhóm.",
+      "owner_only": "Chỉ chủ sở hữu có thể thay đổi cài đặt không gian.",
+      "team_workspaces_description": "Quản lý các không gian thuộc sở hữu của nhóm.",
+      "workspace_name": "Tên không gian",
+      "create_workspace": "Tạo không gian"
     }
   },
   "routes": {
@@ -525,6 +579,22 @@
       "title": "Yêu cầu đã hết thời gian chờ",
       "subtitle": "Vui lòng thử đăng nhập lại.",
       "tryAgain": "Thử lại"
+    },
+    "team-workspaces": {
+      "title": "Không gian nhóm",
+      "subtitle": "Quản lý không gian thuộc sở hữu nhóm."
+    },
+    "team-workspace-detail": {
+      "title": "Cài đặt không gian",
+      "subtitle": "Thiết lập không gian làm việc của nhóm."
+    },
+    "team-workspace-access": {
+      "title": "Quyền truy cập",
+      "subtitle": "Kiểm tra quyền sở hữu và quyền phiên làm việc."
+    },
+    "personal-workspace-access": {
+      "title": "Quyền truy cập",
+      "subtitle": "Kiểm tra quyền truy cập không gian cá nhân."
     }
   },
   "security": {

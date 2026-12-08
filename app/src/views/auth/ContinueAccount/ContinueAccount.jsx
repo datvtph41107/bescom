@@ -52,6 +52,7 @@ function WorkspaceChoices() {
   const workspaces=read.data ? [
      ...read.data.workspaces.filter(item=>item.kind==='personal'),
      ...read.data.teams.map(team=>({...team,kind:'team'})),
+     ...read.data.workspaces.filter(item=>item.kind==='team').map(item=>({...item,kind:'team-workspace',name:(read.data.teams.find(t=>t.id===item.ownerTeamID)?.name||'')+' / '+item.name})),
    ] : [];
   function enter(item) {
     if (busy||!read.isReady()||!scope.current()) return;
@@ -69,10 +70,10 @@ function WorkspaceChoices() {
           <><ReadFailure failure={read.failure}/><Button variant="secondary" disabled={busy} onClick={read.refresh}>{common.retry}</Button></>:
           !workspaces.length?<><p>{copy.noWorkspaces}</p><Button variant="secondary" disabled={busy} onClick={()=>navigate(routePrivate.workspaces.id)}>{copy.manageWorkspaces}</Button></>:
           ['personal','team'].map(kind=>{
-            const rows=workspaces.filter(item=>item.kind===kind);
+            const rows=workspaces.filter(item=>item.kind===kind||(kind==='team'&&item.kind==='team-workspace'));
             return rows.length>0&&<section key={kind} className={styles.workspaceChoices}>
               <h3 className={styles.groupTitle}>{kind==='personal'?copy.personalGroup:copy.teamGroup}</h3>
-              {rows.map(item=><div key={item.id} className={styles.accountRow}>
+              {rows.map(item=><div key={item.kind+':'+item.id} className={styles.accountRow}>
                 <Button variant="ghost" layout="multiline" disabled={busy||read.loading} onClick={()=>enter(item)}>
                   <span className={styles.identity}><TeamAvatar name={item.name} color={item.logoColor} size="xs"/>
                     <span className={styles.details}><strong>{item.name}</strong><small>{roles[item.role]} · {kind==='personal'?copy.personalSettings:copy.teamSettings}</small></span>

@@ -73,3 +73,5 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - RDB.03.05-B.03-C: canonical Team lifecycle and account export SOURCE_PRESENT; verification, FE integration and legacy removal OPEN.
 
 - RDB.03.05-B.04: legacy collaboration cutover source + migration 23 + canonical frontend integration SOURCE_PRESENT. Preflight, SQLC, build, disposable migration and runtime verification OPEN. Multi-workspace chooser and role differentiation remain open.
+
+- ST-01–10 Settings context consolidation: SOURCE_PRESENT, verification OPEN; no working application or learning module. See web-app.md.

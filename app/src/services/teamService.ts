@@ -29,6 +29,11 @@ export const teamService={
         if(value.team.id!==id||value.workspaces.some(w=>w.kind!=='team'||w.ownerTeamID!==id))throw new Error('unexpected_response');
         return value;
     },
+    createWorkspace:(id:string,body:{name:string;logoColor?:string},sessionId:string)=>api.session(sessionId).post(`${teamPath(id)}/workspaces`,body).then(data=>{
+        const result=decodeSchema(data,z.object({id:z.string().refine(isBoundedID),ownerTeamID:z.string().refine(isBoundedID),status:z.literal('workspace_created')}));
+        if(result.ownerTeamID!==id)throw new Error('unexpected_response');
+        return result;
+    }),
     members:(id:string,sessionId:string,options?:RequestOptions)=>api.session(sessionId).get(`${teamPath(id)}/members`,options).then(data=>decodeSchema(data,teamMembersSchema)),
     change:async(id:string,body:TeamCommand,sessionId:string)=>{
         const client=api.session(sessionId),path=teamPath(id);

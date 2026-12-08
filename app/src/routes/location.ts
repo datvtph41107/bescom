@@ -17,6 +17,10 @@ export function readRoute(pathname = location.pathname): MatchedRoute {
 }
 export const readPage = () => readRoute().page;
 function resolvePath(path: string, teamId: string | null, workspaceId: string | null): string {
+  if (path.includes(teamIdParameter) && path.includes(workspaceIdParameter)) {
+    if (!isBoundedID(teamId)) return routePrivate.workspaces.path;
+    return isBoundedID(workspaceId) ? generatePath(path,{teamId,workspaceId}) : generatePath(routePrivate.teamWorkspaces.path,{teamId});
+  }
   if (path.includes(workspaceIdParameter)) return isBoundedID(workspaceId)
     ? generatePath(path, { workspaceId }) : routePrivate.personalWorkspace.path;
   if (!path.includes(teamIdParameter)) return path;
@@ -36,6 +40,10 @@ export function renderPath(page: string, teamId: string | null = null, workspace
 // to the workspace list. Non-team routes never retain a team parameter.
 export function normalizeRouteTarget(page: string, teamId: string | null = null, workspaceId: string | null = null): RouteTarget {
     if (!Object.hasOwn(pages, page)) page = routePublic.signIn.id;
+    if (pages[page]?.path?.includes(teamIdParameter) && pages[page]?.path?.includes(workspaceIdParameter)) {
+        if (!isBoundedID(teamId)) return {page:routePrivate.workspaces.id,teamId:null};
+        return isBoundedID(workspaceId) ? {page,teamId,workspaceId} : {page:routePrivate.teamWorkspaces.id,teamId};
+    }
     if (pages[page]?.path?.includes(workspaceIdParameter)) return isBoundedID(workspaceId)
         ? { page, teamId: null, workspaceId }
         : { page: routePrivate.personalWorkspace.id, teamId: null };

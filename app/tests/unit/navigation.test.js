@@ -73,3 +73,14 @@ test('continue is explicitly accessible without changing the session; switch for
 test('retired workspace-id team URLs do not alias a team route',()=>{
     assert.deepEqual(readRoute('/workspaces/17/settings/profile'),{page:null,teamId:null});
 });
+
+test('team workspace settings carry both IDs, never alias personal settings',()=>{
+  const target={page:'team-workspace-detail',teamId:'17',workspaceId:'99'};
+  const path='/teams/17/workspaces/99/settings';
+  assert.deepEqual(readRoute(path),target);
+  assert.equal(pagePath(target.page,target.teamId,target.workspaceId),path);
+  assert.deepEqual(normalizeRouteTarget(target.page,'17','0'),{page:'team-workspaces',teamId:'17'});
+  assert.deepEqual(normalizeRouteTarget(target.page,null,'99'),{page:'workspaces',teamId:null});
+  assert.equal(sameRouteTarget(target,{...target,teamId:'18'}),false);
+  assert.deepEqual(readRoute(path+'/access'),{...target,page:'team-workspace-access'});
+});

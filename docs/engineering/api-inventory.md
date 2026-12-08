@@ -27,3 +27,6 @@ DB01.02-B supersedes any historical MFA route inventory. The feature and its liv
 - GET /api/v1/me/workspaces/{id}: {workspace:{ownerUserID,ownerTeamID,...},role,teamAccessExpiresAt?}; POST supports rename and password-confirmed personal delete only; POST /access checks Team authority plus existing grant rules.
 - GET /api/v1/me/teams/{id}: {team,workspaces,members,invitations}; owner-only outgoing invitations. Team ID independent from Workspace ID.
 - Team create/profile/transfer/delete/membership/invitations/leave endpoints own collective operations; POST /api/v1/me/teams/{id}/sessions/revoke revokes actor's grants for that Team. Retired /me/workspace-invitations/{id} and legacy workspace governance actions are removed. See team-collaboration.md. Source only; runtime not verified.
+
+## Settings boundary (ST-01–10)
+GET /api/v1/me/workspaces/{id}/settings returns authorized metadata and optional current working grant deadline, never issues a grant. Existing POST /me/workspaces/{id} metadata mutations require owner role, personal delete retains password check. Existing GET working workspace and /access retain grant checks. No migration.

@@ -22,7 +22,7 @@ export const workspaceListSchema = z.object({
     new Set(invitations.map(i=>i.id)).size===invitations.length
 );
 
-const workspaceDetailSchema = z.object({
+const workspaceSettingsSchema = z.object({
     workspace: z.object({
         id, name:z.string(), kind:z.enum(['personal','team']), tagline:z.string(), logoColor:z.string(),
         ownerUserID:id.nullable(), ownerTeamID:id.nullable(),
@@ -31,8 +31,15 @@ const workspaceDetailSchema = z.object({
     teamAccessExpiresAt: date.optional(),
 }).refine(({workspace,role,teamAccessExpiresAt}) => workspace.kind==='personal'
     ? workspace.ownerUserID!==null && workspace.ownerTeamID===null && role==='owner' && teamAccessExpiresAt===undefined
-    : workspace.ownerUserID===null && workspace.ownerTeamID!==null && teamAccessExpiresAt!==undefined
+    : workspace.ownerUserID===null && workspace.ownerTeamID!==null
 );
+const workspaceDetailSchema=workspaceSettingsSchema.refine(({workspace,teamAccessExpiresAt})=>workspace.kind!=='team'||teamAccessExpiresAt!==undefined);
+
+export function decodeWorkspaceSettings(data:unknown,requestedId:string) {
+    const result=decodeSchema(data,workspaceSettingsSchema);
+    if(result.workspace.id!==requestedId)throw new Error('unexpected_response');
+    return result;
+}
 
 const createdWorkspaceSchema=z.object({status:z.literal('workspace_created'),id});
 const workspaceAccessSchema=z.object({status:z.literal('workspace_access_active'),teamAccessExpiresAt:date.optional()});

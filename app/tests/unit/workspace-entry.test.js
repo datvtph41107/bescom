@@ -15,3 +15,8 @@ test('unknown kind or malformed ID never becomes a team route',()=>{
         assert.deepEqual(workspaceEntryTarget(entry),{page:routePrivate.workspaces.id,teamId:null});
     }
 });
+
+test('team workspace entry carries owner team and independent workspace ID',()=>{
+  assert.deepEqual(workspaceEntryTarget({kind:'team-workspace',id:'99',ownerTeamID:'17'}),{page:routePrivate.teamWorkspaceDetail.id,teamId:'17',workspaceId:'99'});
+  assert.deepEqual(workspaceEntryTarget({kind:'team-workspace',id:'99'}),{page:routePrivate.workspaces.id,teamId:null});
+});

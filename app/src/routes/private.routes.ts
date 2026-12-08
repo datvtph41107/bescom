@@ -1,6 +1,6 @@
 import AuthLayout from '~/layouts/AuthLayout';
 import SignIn from '~/views/auth/SignIn';
-import WorkspaceLayout from '~/layouts/WorkspaceLayout';
+import SettingsLayout from '~/layouts/SettingsLayout';
 import GoogleConnection from '~/views/security/GoogleConnection';
 import AccountSettings from '~/views/account/AccountSettings';
 import Profile from '~/views/account/Profile';
@@ -10,7 +10,8 @@ import TeamProfile from '~/views/teams/TeamProfile';
 import TeamMembers from '~/views/teams/TeamMembers';
 import TeamAccess from '~/views/teams/TeamAccess';
 import LeaveTeam from '~/views/teams/LeaveTeam';
-import PersonalWorkspace from '~/views/workspaces/PersonalWorkspace';
+import WorkspaceSettings from '~/views/workspaces/WorkspaceSettings';
+import TeamWorkspaces from '~/views/teams/TeamWorkspaces';
 import DeleteAccount from '~/views/account/DeleteAccount';
 import ActiveSessions from '~/views/security/ActiveSessions';
 import Notifications from '~/views/account/Notifications';
@@ -33,97 +34,102 @@ export const privateRoutes: RouteBinding[] = [
     {
         path: routePrivate.account.renderPath,
         component: AccountSettings,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.profile.renderPath,
         component: Profile,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.notifications.renderPath,
         component: Notifications,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
 
     // Workspace and teams
     {
         path: routePrivate.workspaces.renderPath,
         component: TeamList,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.personalWorkspace.renderPath,
-        component: PersonalWorkspace,
-        layout: WorkspaceLayout,
+        component: WorkspaceSettings,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.personalWorkspaceDetail.renderPath,
-        component: PersonalWorkspace,
-        layout: WorkspaceLayout,
+        component: WorkspaceSettings,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.createTeam.renderPath,
         component: CreateTeam,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.teamProfile.renderPath,
         component: TeamProfile,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.teamMembers.renderPath,
         component: TeamMembers,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.teamAccess.renderPath,
         component: TeamAccess,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.leaveTeam.renderPath,
         component: LeaveTeam,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
+
+    { path: routePrivate.teamWorkspaces.renderPath, component: TeamWorkspaces, layout: SettingsLayout },
+    { path: routePrivate.teamWorkspaceDetail.renderPath, component: WorkspaceSettings, layout: SettingsLayout },
+    { path: routePrivate.teamWorkspaceAccess.renderPath, component: WorkspaceSettings, layout: SettingsLayout },
+    { path: routePrivate.personalWorkspaceAccess.renderPath, component: WorkspaceSettings, layout: SettingsLayout },
 
     // Account security
     {
         path: routePrivate.activeSessions.renderPath,
         component: ActiveSessions,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.deleteAccount.renderPath,
         component: DeleteAccount,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.changePassword.renderPath,
         component: ChangePassword,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
 
     // Account connection and email changes
     {
         path: routePrivate.googleLink.renderPath,
         component: GoogleConnection,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.googleUnlink.renderPath,
         component: GoogleConnection,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.changeEmailMailbox.renderPath,
         component: ChangeEmail,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
     {
         path: routePrivate.changeEmail.renderPath,
         component: ChangeEmail,
-        layout: WorkspaceLayout,
+        layout: SettingsLayout,
     },
 ];

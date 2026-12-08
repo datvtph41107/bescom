@@ -3,8 +3,7 @@ import type { SessionQuery } from './baseApi.ts';
 import { workspaceListSchema } from '~/schemas/workspace.schema.ts';
 import type { WorkspaceList } from '~/schemas/workspace.schema.ts';
 
-// Membership/invitation display only. Team detail and grant issuance are
-// explicit operations; a successful list never authorizes a team command.
+// Settings catalog only. A list never authorizes a command or working grant.
 export const workspaceApi = baseApi.injectEndpoints({
     endpoints: builder => ({
         getWorkspaces: builder.query<WorkspaceList, SessionQuery>({

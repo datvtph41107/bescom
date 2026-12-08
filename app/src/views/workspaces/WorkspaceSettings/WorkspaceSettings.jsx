@@ -24,18 +24,20 @@ import { useAccountScope } from '~/hooks/useAccountScope.ts';
 const staleWorkspaceErrors = new Set(['workspace_not_found','workspace_forbidden','workspace_changed']);
 
 // API determines all access; role-based UI is only an affordance.
-export default function PersonalWorkspace() {
+export default function WorkspaceSettings() {
   const heading=usePageCopy();
-  const {navigate,workspaceId:detailID}=useNavigation();
+  const {navigate,page,teamId,workspaceId:detailID}=useNavigation();
+  const teamContext=Boolean(teamId);
+  const accessPage=page===routePrivate.teamWorkspaceAccess.id||page===routePrivate.personalWorkspaceAccess.id;
   const scope=useAccountScope();
   const { user }=useSession();
   const {busy,perform}=useOperation();
   const sessionId=scope.record.id,onInvalidSession=scope.onInvalidSession,isRouteCurrent=scope.current;
   const dispatch=useAppDispatch();
   const invalidateList=()=>dispatch(workspaceApi.util.invalidateTags([{type:'Workspaces',id:sessionId}]));
-  const back=()=>navigate(routePrivate.workspaces.id);
+  const back=()=>navigate(teamContext?routePrivate.teamWorkspaces.id:routePrivate.personalWorkspace.id,{teamId});
   const snapshot=useLocale(),resources=snapshot.resources,common=resources.common,copy=resources.workspaces.PersonalWorkspace;
-  const roles=resources.roles,kinds=resources.workspaceKind;
+  const roles=resources.roles,kinds=resources.workspaceKind,settings=resources.layout.SettingsLayout;
   const [name,setName]=useState('');
   const [renameDraft,setRenameDraft]=useState(null);
   const [deleting,setDeleting]=useState(false);
@@ -47,8 +49,9 @@ export default function PersonalWorkspace() {
     scopeKey:scope.key&&detailID?JSON.stringify([scope.key,detailID]):null,
     isCurrent:current,
     read:async ({signal})=>{
-      const result=await workspaceService.workspace(detailID,sessionId,{signal});
-      if(result.workspace.kind!=='personal'||result.role!=='owner'||result.workspace.ownerUserID!==scope.record.user.id)throw new Error('invalid_workspace');
+      const result=await workspaceService.settings(detailID,sessionId,{signal});
+      if(teamContext ? result.workspace.kind!=='team'||result.workspace.ownerTeamID!==teamId
+        : result.workspace.kind!=='personal'||result.role!=='owner'||result.workspace.ownerUserID!==scope.record.user.id)throw new Error('invalid_workspace');
       return result;
     },
     onInvalidSession,
@@ -85,10 +88,10 @@ export default function PersonalWorkspace() {
   function closeDetail(){
     if (!current()) return;
     cancelSensitive();
-    navigate(routePrivate.personalWorkspace.id);
+    back();
   }
   function beginSensitive(){
-    if (!ready() || detail?.role !== 'owner') return;
+    if (!ready() || teamContext || detail?.role !== 'owner') return;
     sensitiveForm.reset();
     setPassword('');setConfirmed(false);
     setDeleting(true);
@@ -177,13 +180,22 @@ export default function PersonalWorkspace() {
     const {workspace,role:access}=detail;
     const owner=access==='owner';
     const renameReady=!busy&&rename.trim()!==workspace.name;
+    if(accessPage)return <div className="stack">
+      <h3>{workspace.name}</h3>
+      <div className="surface-row"><strong>{settings.ownership}</strong><small>{teamContext?settings.team_workspace:settings.personal_workspace}</small></div>
+      <div className="surface-row"><strong>{settings.your_role}</strong><small>{roles[access]}</small></div>
+      <div className="surface-row"><strong>{settings.access}</strong><small>{teamContext?settings.team_access_description:settings.personal_access_description}</small></div>
+      {teamContext&&<><div className="surface-row"><strong>{settings.session_grant}</strong><small>{detail.teamAccessExpiresAt?new Date(detail.teamAccessExpiresAt).toLocaleString(snapshot.locale):settings.no_grant}</small></div><Button variant="secondary" disabled={busy} onClick={()=>navigate(routePrivate.teamAccess.id,{teamId})}>{settings.team_access}</Button></>}
+    </div>;
     return <div className="stack">
       <h3>{workspace.name}</h3><small>{kinds[workspace.kind]||workspace.kind} · {roles[access]||access}</small>
       {owner&&<Form noValidate className="stack" onSubmit={e=>{e.preventDefault();if(renameReady&&renameForm.validate(e.currentTarget))change({action:'rename',name:rename.trim()})}}>
         <InputField label={copy.workspace_name} required disabled={busy} {...renameForm.field('rename', e=>setRenameDraft({detail,value:e.target.value}))}/>
         <Button type="submit" disabled={!renameReady}>{copy.save_workspace_name}</Button>
       </Form>}
-      {owner&&<Button variant="danger" disabled={busy} onClick={beginSensitive}>{copy.delete_workspace}</Button>}
+      {!owner&&<p>{settings.owner_only}</p>}
+      {teamContext&&<Button variant="secondary" disabled={busy} onClick={()=>navigate(routePrivate.teamProfile.id,{teamId})}>{settings.team_profile}</Button>}
+      {owner&&!teamContext&&<Button variant="danger" disabled={busy} onClick={beginSensitive}>{copy.delete_workspace}</Button>}
       <Button variant="secondary" disabled={busy} onClick={closeDetail}>{copy.back_to_workspaces}</Button>
     </div>;
   }
@@ -197,7 +209,7 @@ export default function PersonalWorkspace() {
       <Button type="submit" disabled={busy}>{copy.create_workspace}</Button>
     </Form></>}
     <Button variant="secondary" disabled={busy} onClick={refresh}>{common.refresh}</Button>
-    <Button variant="link" disabled={busy} onClick={back}>{copy.back_to_teams}</Button>
+    <Button variant="link" disabled={busy} onClick={()=>navigate(routePrivate.workspaces.id)}>{copy.back_to_teams}</Button>
   </div>;
   }
   return <>
