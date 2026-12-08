@@ -25,3 +25,7 @@ WHERE team_id=sqlc.arg(team_id)::bigint AND user_id=sqlc.arg(user_id)::bigint;
 
 -- name: ListOwnedWorkspaceIDs :many
 SELECT id FROM workspaces WHERE owner_team_id=sqlc.arg(team_id)::bigint ORDER BY id;
+
+-- name: AddFormerTeamOwner :execrows
+INSERT INTO team_members(team_id,user_id,role)
+VALUES(sqlc.arg(team_id)::bigint,sqlc.arg(user_id)::bigint,'member');

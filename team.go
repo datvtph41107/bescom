@@ -40,7 +40,11 @@ func (a *authService) createTeam(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
-		return map[string]string{"id": strconv.FormatInt(id, 10), "status": "team_created"}, nil
+		workspace, err := q.CreateTeamWorkspace(ctx, db.CreateTeamWorkspaceParams{
+            TeamID: id, UserID: s.UserID, Name: req.Name, LogoColor: req.LogoColor,
+        })
+        if err != nil { return nil, err }
+        return map[string]string{"id": strconv.FormatInt(id, 10), "workspaceID": strconv.FormatInt(workspace, 10), "status": "team_created"}, nil
 	})
 }
 
@@ -70,7 +74,8 @@ func (a *authService) getTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.workspaceRequest(w, r, "team_read", func(ctx context.Context, q *db.Queries, s db.UserSession) (any, error) {
-		item, err := q.GetUserTeam(ctx, db.GetUserTeamParams{TeamID: id, UserID: s.UserID})
+		if _, err := teamRole(ctx, q, id, s.UserID); err != nil { return nil, err }
+        item, err := q.GetUserTeam(ctx, db.GetUserTeamParams{TeamID: id, UserID: s.UserID})
 		if err != nil {
 			return nil, teamNotFound(err)
 		}
@@ -123,8 +128,9 @@ func (a *authService) createTeamWorkspace(w http.ResponseWriter, r *http.Request
 	})
 }
 
-// Empty-team deletion avoids permanently blocking account closure.
-// Do not cascade through workspaces or other members.
+// Explicit owner-confirmed deletion of a Team with no other members.
+// Only current foundation workspace metadata and grants are removed; future
+// learning-data persistence must add an explicit deletion/retention guard.
 func (a *authService) deleteTeam(w http.ResponseWriter, r *http.Request) {
 	id, ok := workspaceID(r.PathValue("id"))
 	if !ok {
@@ -156,7 +162,12 @@ func (a *authService) deleteTeam(w http.ResponseWriter, r *http.Request) {
 		if !verifyPassword(req.CurrentPassword, u.PasswordHash.String) {
 			return nil, requestProblem(http.StatusUnauthorized, "invalid_credentials")
 		}
-		n, err := q.DeleteEmptyTeam(ctx, db.DeleteEmptyTeamParams{TeamID: id, UserID: s.UserID, Name: req.Name})
+		// The Team row lock serializes membership and workspace operations.
+        eligible, err := q.CanDeleteTeam(ctx, db.CanDeleteTeamParams{TeamID:id, UserID:s.UserID, Name:req.Name})
+        if err != nil { return nil, err }
+        if !eligible { return nil, requestProblem(http.StatusConflict, "team_name_or_membership_changed") }
+        if err := q.DeleteTeamFoundationWorkspaces(ctx,id); err != nil { return nil, err }
+        n, err := q.DeleteEmptyTeam(ctx, db.DeleteEmptyTeamParams{TeamID: id, UserID: s.UserID, Name: req.Name})
 		if err != nil {
 			return nil, err
 		}
@@ -165,4 +176,48 @@ func (a *authService) deleteTeam(w http.ResponseWriter, r *http.Request) {
 		}
 		return map[string]string{"status": "team_deleted"}, nil
 	})
+}
+
+func (a *authService) updateTeamProfile(w http.ResponseWriter, r *http.Request) {
+    id, ok := workspaceID(r.PathValue("id"))
+    if !ok { writeStatus(w,400,"invalid_team"); return }
+    var req teamCreationRequest
+    if !readAuthJSON(w,r,&req) { return }
+    req.Name = strings.TrimSpace(req.Name)
+    req.Tagline = strings.TrimSpace(req.Tagline)
+    if !workspaceName(req.Name) || !validTeamTagline(req.Tagline) || !validTeamLogo(req.LogoColor) {
+        writeStatus(w,400,"invalid_team_profile"); return
+    }
+    a.workspaceRequest(w,r,"team_profile_update",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        if _,err:=q.LockOwnedTeam(ctx,db.LockOwnedTeamParams{TeamID:id,UserID:s.UserID});err!=nil{return nil,teamNotFound(err)}
+        n,err:=q.UpdateCanonicalTeamProfile(ctx,db.UpdateCanonicalTeamProfileParams{TeamID:id,UserID:s.UserID,Name:req.Name,Tagline:req.Tagline,LogoColor:req.LogoColor})
+        if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"team_changed")}
+        return map[string]string{"status":"team_updated"},nil
+    })
+}
+
+func (a *authService) transferTeamOwnership(w http.ResponseWriter,r *http.Request){
+    id,ok:=workspaceID(r.PathValue("id"));if !ok{writeStatus(w,400,"invalid_team");return}
+    var req struct{TargetID string `json:"targetID"`; CurrentPassword string `json:"currentPassword"`}
+    if !readAuthJSON(w,r,&req){return}
+    target,valid:=workspaceID(req.TargetID)
+    if !valid||!validCurrentPassword(req.CurrentPassword){writeStatus(w,400,"invalid_request");return}
+    a.workspaceRequest(w,r,"team_transfer",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        if _,err:=q.LockOwnedTeam(ctx,db.LockOwnedTeamParams{TeamID:id,UserID:s.UserID});err!=nil{return nil,teamNotFound(err)}
+        if target==s.UserID{return nil,requestProblem(400,"invalid_member")}
+        u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return nil,err}
+        if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}
+        if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
+        role,err:=q.GetTeamRole(ctx,db.GetTeamRoleParams{TeamID:id,UserID:target});if err!=nil{return nil,err}
+        if !validTeamMemberRole(role){return nil,requestProblem(404,"member_not_found")}
+        n,err:=q.TransferTeamOwner(ctx,db.TransferTeamOwnerParams{TeamID:id,UserID:s.UserID,TargetID:target});if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"team_changed")}
+        n,err=q.RemoveTeamMember(ctx,db.RemoveTeamMemberParams{TeamID:id,UserID:target});if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"team_changed")}
+        n,err=q.AddFormerTeamOwner(ctx,db.AddFormerTeamOwnerParams{TeamID:id,UserID:s.UserID});if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"team_changed")}
+        // Pending invitations were issued under the previous owner's authority.
+        if err=q.RevokeAllTeamInvitations(ctx,id);err!=nil{return nil,err}
+        for _,userID:=range []int64{s.UserID,target}{
+            if err=q.RecordSecurityEvent(ctx,db.RecordSecurityEventParams{UserID:userID,Event:"workspace.owner_changed"});err!=nil{return nil,err}
+        }
+        return map[string]string{"status":"team_owner_transferred","ownerID":strconv.FormatInt(target,10)},nil
+    })
 }

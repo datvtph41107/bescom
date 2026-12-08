@@ -10,7 +10,11 @@ SELECT jsonb_build_object(
   'signInMethods',COALESCE((SELECT jsonb_agg(jsonb_build_object('provider',o.provider,'connectedAt',o.created_at)) FROM user_oauth_accounts o WHERE o.user_id=u.id),'[]'::jsonb),
   'sessions',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',s.id::text,'method',s.auth_method,'createdAt',s.created_at,'lastSeenAt',s.last_seen_at,'idleExpiresAt',s.idle_expires_at,'expiresAt',s.expires_at,'revokedAt',s.revoked_at,'userAgent',s.user_agent) ORDER BY s.created_at DESC) FROM user_sessions s WHERE s.user_id=u.id),'[]'::jsonb),
   'teams',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id::text,'name',t.name,'role',CASE WHEN t.owner_user_id=u.id THEN 'owner' ELSE tm.role END) ORDER BY t.id) FROM teams t LEFT JOIN team_members tm ON tm.team_id=t.id AND tm.user_id=u.id WHERE t.owner_user_id=u.id OR tm.user_id IS NOT NULL),'[]'::jsonb),
-  'workspaces',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',w.id::text,'name',w.name,'kind',w.kind,'tagline',w.tagline,'logoColor',w.logo_color,'ownerTeamID',w.owner_team_id::text,'role',CASE WHEN COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=u.id THEN 'owner' ELSE m.role END)) FROM workspaces w LEFT JOIN workspace_members m ON m.workspace_id=w.id AND m.user_id=u.id WHERE COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=u.id OR m.user_id IS NOT NULL),'[]'::jsonb),
+  'workspaces',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',w.id::text,'name',w.name,'kind',w.kind,'tagline',w.tagline,'logoColor',w.logo_color,'ownerTeamID',w.owner_team_id::text,'role',CASE WHEN w.owner_user_id=u.id OR t.owner_user_id=u.id THEN 'owner' WHEN w.owner_team_id IS NOT NULL THEN tm.role ELSE m.role END) ORDER BY w.id)
+    FROM workspaces w LEFT JOIN teams t ON t.id=w.owner_team_id
+    LEFT JOIN team_members tm ON tm.team_id=t.id AND tm.user_id=u.id
+    LEFT JOIN workspace_members m ON m.workspace_id=w.id AND w.owner_team_id IS NULL AND m.user_id=u.id
+    WHERE w.owner_user_id=u.id OR t.owner_user_id=u.id OR (w.kind='team' AND ((w.owner_team_id IS NOT NULL AND tm.role IN ('admin','member')) OR (w.owner_team_id IS NULL AND m.role IN ('editor','viewer'))))),'[]'::jsonb),
   'exportedAt',statement_timestamp()
 )::jsonb AS data
 FROM user_sessions current_session JOIN users u ON u.id=current_session.user_id

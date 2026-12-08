@@ -40,3 +40,6 @@ AND user_id=sqlc.arg(user_id)::bigint AND expires_at>statement_timestamp();
 
 -- name: RevokeTeamInvitation :execrows
 DELETE FROM team_invitations WHERE id=sqlc.arg(id)::bigint AND team_id=sqlc.arg(team_id)::bigint;
+
+-- name: RevokeAllTeamInvitations :exec
+DELETE FROM team_invitations WHERE team_id=sqlc.arg(team_id)::bigint;

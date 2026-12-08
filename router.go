@@ -52,6 +52,8 @@ func newRouter(auth *authService, ready http.HandlerFunc) http.Handler {
 	mux.HandleFunc("GET /api/v1/me/teams", auth.listTeams)
 	mux.HandleFunc("POST /api/v1/me/teams", auth.createTeam)
 	mux.HandleFunc("GET /api/v1/me/teams/{id}", auth.getTeam)
+    mux.HandleFunc("PUT /api/v1/me/teams/{id}", auth.updateTeamProfile)
+    mux.HandleFunc("POST /api/v1/me/teams/{id}/transfer", auth.transferTeamOwnership)
     mux.HandleFunc("GET /api/v1/me/teams/{id}/members", auth.listTeamMembers)
     mux.HandleFunc("POST /api/v1/me/teams/{id}/invitations", auth.inviteTeamMember)
     mux.HandleFunc("GET /api/v1/me/team-invitations", auth.listOwnTeamInvitations)

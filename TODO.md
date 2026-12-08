@@ -69,3 +69,5 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - RDB.03.05-B.03-A: canonical Team-owned workspace authorization transition SOURCE_PRESENT; legacy storage and FE remain; SQLC/build/test NOT RUN. Next team invitations/member mutation and common lock review.
 
 - RDB.03.05-B.03-B: Team invitation/member endpoints and additive migration 22 SOURCE_PRESENT; SQLC/build/test NOT RUN; FE, legacy removal, transfer/profile remain OPEN.
+
+- RDB.03.05-B.03-C: canonical Team lifecycle and account export SOURCE_PRESENT; verification, FE integration and legacy removal OPEN.
