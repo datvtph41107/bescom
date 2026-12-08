@@ -56,3 +56,9 @@ SOURCE_PRESENT: user requested direct cleanup of db/migrations; 19 create/drop p
 
 ### CURRENT — RDB.03.05 first Team/Workspace slice
 SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Workspace owner, multiple personal workspaces, create/list/detail Team and team-owned workspace creation, empty Team deletion, guarded existing workspace access/deletion/export. Fresh 21 pairs. [Foundation](docs/engineering/database/team-workspace-foundation.md). [Application ecosystem](docs/research/R02-data-resource/workspace-application-ecosystem.md) and CL-22–26 documented; no learning-family migrations. RDB.03.00 runtime gate remains ACTIVE: fresh disposable DB v21, SQLC/build, contract gate and HTTP smoke tests. Next: canonical Team membership/invite/transfer and UI transition after verification; no production acceptance.
+
+
+## RDB.03.05-B — Collaboration boundary correction (active design)
+- [x] Record user direction and supersession: [TW-01–05](docs/engineering/database/team-collaboration.md).
+- [ ] Trace legacy membership/invitation/grant callers and approve physical design/cardinality.
+- [ ] Implement coherent Team membership/invitation and Workspace authorization slice; verify migration, SQLC, Go, FE and runtime. No retained DB reset.

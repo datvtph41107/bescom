@@ -26,3 +26,7 @@ Table dossier: current DDL and column list, actual queries and callers (path/lin
 
 ## Acceptance
 Inspect actual branch, preserve unrelated local work, no force. Verify tool versions, schema version and actual columns/constraints, generated bindings, Go compile and relevant tests or explicit NOT RUN with blocker. For migration test use disposable DB (up/down/up, retention and guard behavior); no reset retained database without authorization. Validate password/email OTP/OAuth/session/revocation/account switch/profile/workspace/security behavior before declaring refactor safe. Production remains blocked; missing tests/build not self-certified. Benchmarks per physical-design.md only when query/workload available. Record source and execution evidence separately; update TODO/HANDOFF/DECISIONS in same commit. Product research resumes separately at R02.16; R03 conversation proposals not silently accepted.
+
+
+## Active correction RDB.03.05-B
+[Team collaboration boundary](team-collaboration.md) is the current design task before RDB.03.06 integrity review. Existing RDB.03.05 source remains unverified; remove conflicting workspace membership only in coherent cross-layer slice.

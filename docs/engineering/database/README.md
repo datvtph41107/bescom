@@ -18,3 +18,6 @@ Static preparation: [RDB.03.01 User foundation dossier](user-foundation.md), par
 Current source: [RDB.03.01-B fresh baseline](fresh-baseline.md), 19 migration pairs. [RDB.03.01-N naming transition](naming-transition.md) is historical reference. Runtime remains unverified; use new empty DB only.
 
 Current source: [RDB.03.05 Team and Workspace foundation](team-workspace-foundation.md), 21 fresh create/drop pairs, canonical Team APIs. Supersedes v19 active source. [Application ecosystem](../../research/R02-data-resource/workspace-application-ecosystem.md) connects future resource/kit/package responsibilities. Runtime gate open.
+
+
+**Latest target direction (BC-D31):** [Team collaboration and workspace scope](team-collaboration.md) supersedes conflicting earlier model assumptions; v21 remains current source, not target behavior. RDB.03.05-B active design.
