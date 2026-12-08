@@ -26,9 +26,11 @@ One active bounded task; research and implementation states separate. No implied
 | R02.16 | Domain consolidation | READY — next research |
 | R03–R09 | Kit, Workspace, Human, relationships, business rules, UX, technical architecture | OPEN; see research roadmap |
 | BC-07 | Full inherited frontend/API semantic audit | OPEN |
-| BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; NOT RUN |
-| BC-11/12 | Backend contract, security, persistence design and implementation | OPEN; health scaffold only |
+| BC-08/09 | Reproducible lockfile and Go/web build/runtime verification | OPEN; lockfile absent; NOT RUN |
+| BC-11/12 | Backend contract, security, persistence design and implementation | SOURCE_PRESENT inherited IAM/workspace candidate; contract/security/domain review and runtime verification OPEN |
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
+
+| M01 | Full-stack source migration | SOURCE_PRESENT; 66 root Go files, 127 db files byte-identical to pinned source, app retained, Bescom namespace and local tooling adapted; runtime NOT RUN; see migration runbook |
 
 Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.16 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.

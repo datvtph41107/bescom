@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { measureNotificationNavigation } from './navigation-performance.mjs';
 
-const origin=process.env.BDS_BROWSER_ORIGIN;
-const otherOrigin=process.env.BDS_BROWSER_OTHER_ORIGIN;
+const origin=process.env.BESCOM_BROWSER_ORIGIN;
+const otherOrigin=process.env.BESCOM_BROWSER_OTHER_ORIGIN;
 for (const value of [origin,otherOrigin]) {
   const u=new URL(value);
   assert.equal(u.protocol,'https:');
@@ -241,9 +241,9 @@ try {
   await account(a,emailA);
   pass(stage);
 
-  if (process.env.BDS_PERF_ITERATIONS) {
+  if (process.env.BESCOM_PERF_ITERATIONS) {
     stage='optional warm navigation performance observation';
-    await measureNotificationNavigation(a,Number(process.env.BDS_PERF_ITERATIONS));
+    await measureNotificationNavigation(a,Number(process.env.BESCOM_PERF_ITERATIONS));
     pass(stage);
   }
 

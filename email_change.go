@@ -1,0 +1,174 @@
+package bescom
+
+import (
+	"context"
+	"crypto/hmac"
+	"errors"
+	"log"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/jackc/pgx/v5"
+)
+
+const emailChangeLinkTTL = 10 * time.Minute
+
+func emailChangeVerificationMessage(email,link string) mailMessage {
+	return renderMail(context.Background(),"email_verify",email,mailTemplateData{Link:link,Minutes:int(emailChangeLinkTTL/time.Minute)})
+}
+
+// A new address is not reserved while verification is pending. Registration
+// and the final change compete under the same application email locks.
+func (a *authService) requestEmailChange(w http.ResponseWriter,r *http.Request) {
+	var req struct {
+		NewEmail string `json:"newEmail"`
+		ReauthToken string `json:"reauthToken"`
+	}
+	if !readAuthJSON(w,r,&req) { return }
+	req.NewEmail=normalizeEmail(req.NewEmail)
+	proofHash,ok:=tokenHash(req.ReauthToken)
+	if !ok || !validEmail(req.NewEmail) { writeStatus(w,http.StatusBadRequest,"invalid_request"); return }
+	hash,ok:=a.securityActor(w,r,"email_change_request")
+	if !ok { return }
+	defer func(){ <-a.work }()
+	if !a.allow(w,r,"email_change_destination",req.NewEmail,5) { return }
+	token,err:=newToken()
+	if err!=nil { authFailure(w,"email change link",err); return }
+	linkHash,_:=tokenHash(token)
+	status,message:=http.StatusBadRequest,"invalid_or_expired_reauth_proof"
+	var sessionID int64
+	var deadline time.Time
+	retryAfter := int(resendInterval / time.Second)
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+		user,err:=q.GetUserByID(ctx,s.UserID)
+		if err!=nil { return err }
+		allowed,err:=emailChangeAllowed(ctx,q,user)
+		if err!=nil { return err }
+		if !allowed { status,message=http.StatusConflict,"mailbox_reauth_unavailable"; return nil }
+		if req.NewEmail==user.Email { status,message=http.StatusBadRequest,"email_unchanged"; return nil }
+		// Consume proof even on conflict/cooldown: the next request must
+		// reauthenticate; only a successful verification can change email.
+		n,err:=q.ConsumeReauthenticationProof(ctx,db.ConsumeReauthenticationProofParams{
+			SessionID:s.ID,Purpose:changeEmailPurpose,TokenHash:proofHash,
+		})
+		if err != nil || n == 0 { return err }
+		if n != 1 { return errors.New("unexpected reauthentication proof count") }
+		_,err=q.GetUserByEmail(ctx,req.NewEmail)
+		if err==nil { status,message=http.StatusConflict,"email_already_exists"; return nil }
+		if !errors.Is(err,pgx.ErrNoRows) { return err }
+		previous,err:=q.GetEmailChangeRequest(ctx,s.ID)
+		if err == nil {
+			if seconds := remainingSeconds(previous.SentAt.Time.Add(resendInterval)); seconds > 0 {
+				retryAfter = seconds
+				status, message = http.StatusTooManyRequests, "resend_cooldown"
+				return nil
+			}
+		}
+		if err!=nil && !errors.Is(err,pgx.ErrNoRows) { return err }
+		sessionID=s.ID
+		deadline = sessionProofDeadline(s, emailChangeLinkTTL)
+		err=q.UpsertEmailChangeRequest(ctx,db.UpsertEmailChangeRequestParams{
+			SessionID:s.ID,OldEmail:user.Email,NewEmail:req.NewEmail,
+			LinkHash:linkHash,ExpiresAt:dbTime(deadline),
+		})
+		if err==nil { status,message=http.StatusAccepted,"email_change_verification_required" }
+		return err
+	})
+	if err!=nil { authFailure(w,"request email change",err); return }
+	if !active { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
+	if status==http.StatusTooManyRequests { w.Header().Set("Retry-After", strconv.Itoa(retryAfter)) }
+	if status!=http.StatusAccepted { writeStatus(w,status,message); return }
+
+	// The fragment is not sent in the initial HTTP GET. The link alone
+	// cannot authorize a change: verification needs the issuing session.
+	link:=a.frontendURL+"/auth/email/change/verify#"+url.Values{
+		"session":{strconv.FormatInt(sessionID,10)},"email":{req.NewEmail},"token":{token},
+	}.Encode()
+	if err:=a.mail.Send(r.Context(),renderMail(r.Context(),"email_verify",req.NewEmail,mailTemplateData{Link:link,Minutes:int(emailChangeLinkTTL/time.Minute)})); err!=nil {
+		log.Print("email change verification delivery failed")
+		w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+		writeStatus(w,http.StatusServiceUnavailable,"delivery_failed")
+		return
+	}
+	authJSON(w, status, struct {
+		Status     string `json:"status"`
+		NewEmail   string `json:"newEmail"`
+		ExpiresIn  int    `json:"expiresIn"`
+		RetryAfter int    `json:"retryAfter"`
+	}{message, req.NewEmail, max(0, int(time.Until(deadline)/time.Second)), retryAfter})
+}
+
+func (a *authService) verifyEmailChange(w http.ResponseWriter,r *http.Request) {
+	var req struct {
+		NewEmail string `json:"newEmail"`
+		LinkToken string `json:"linkToken"`
+	}
+	if !readAuthJSON(w,r,&req) { return }
+	req.NewEmail=normalizeEmail(req.NewEmail)
+	linkHash,valid:=tokenHash(req.LinkToken)
+	if !validEmail(req.NewEmail) || !valid {
+		writeStatus(w,http.StatusBadRequest,"invalid_request"); return
+	}
+	hash,ok:=a.securityActor(w,r,"email_change_verify")
+	if !ok { return }
+	defer func(){ <-a.work }()
+	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
+	user,err:=db.New(a.pool).GetSessionUser(ctx,hash)
+	cancel()
+	if errors.Is(err,pgx.ErrNoRows) { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
+	if err!=nil { authFailure(w,"email change actor",err); return }
+
+	status,message:=http.StatusBadRequest,"invalid_or_expired_email_change_link"
+	// No provider lock here. The existing provider subject remains attached
+	// to the immutable user ID. Lock both email names before re-reading.
+	err=a.emailsTx(r.Context(),[]string{user.Email,req.NewEmail},func(ctx context.Context,tx pgx.Tx) error {
+		q:=db.New(tx)
+		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
+		s,err:=q.GetActiveSession(ctx,hash)
+		if errors.Is(err,pgx.ErrNoRows) { status,message=http.StatusUnauthorized,"invalid_session"; return nil }
+		if err!=nil { return err }
+		current,err:=q.GetUserByID(ctx,s.UserID)
+		if err!=nil { return err }
+		if current.ID!=user.ID || current.Email!=user.Email {
+			status,message=http.StatusUnauthorized,"invalid_session"; return nil
+		}
+		v,err:=q.GetEmailChangeRequest(ctx,s.ID)
+		if errors.Is(err,pgx.ErrNoRows) { return nil }
+		if err!=nil { return err }
+		if v.OldEmail!=current.Email || v.NewEmail!=req.NewEmail ||
+			!time.Now().Before(v.ExpiresAt.Time) ||
+			!hmac.Equal(v.LinkHash,linkHash) { return nil }
+		allowed,err:=emailChangeAllowed(ctx,q,current)
+		if err!=nil || !allowed { return err }
+
+		_,err=q.GetUserByEmail(ctx,v.NewEmail)
+		if err==nil { status,message=http.StatusConflict,"email_already_exists"; return nil }
+		if !errors.Is(err,pgx.ErrNoRows) { return err }
+		n,err:=q.UpdateUserEmail(ctx,db.UpdateUserEmailParams{ID:current.ID,OldEmail:v.OldEmail,NewEmail:v.NewEmail})
+		if err!=nil { return err }
+		if n!=1 { return errors.New("email change lost identity row") }
+		if err:=q.DeleteEmailVerification(ctx,v.OldEmail);err!=nil { return err }
+		if err:=q.DeleteEmailVerification(ctx,v.NewEmail);err!=nil { return err }
+		if err := invalidateAccountProofs(ctx, q, current.ID); err != nil {
+			return err
+		}
+		if _,err:=q.RevokeUserSessions(ctx,db.RevokeUserSessionsParams{UserID:current.ID,Reason:"email_changed"});err!=nil { return err }
+		status,message=http.StatusOK,"email_changed"
+		return nil
+	})
+	if err!=nil {
+		authFailure(w,"verify email change",err); return
+	}
+	if status!=http.StatusOK { writeStatus(w,status,message); return }
+	// Best-effort notifications after commit. No secrets or new email in
+	// the old mailbox notification; do not expose the replacement address.
+	notifyCtx,notifyCancel:=context.WithTimeout(r.Context(),a.mail.cfg.Timeout)
+	defer notifyCancel()
+	for _,address:=range []string{user.Email,req.NewEmail} {
+		if err:=a.mail.Send(notifyCtx,renderMail(notifyCtx,"email_changed",address,mailTemplateData{}));err!=nil { log.Print("email change notification delivery failed") }
+	}
+	authJSON(w,http.StatusOK,map[string]any{"status":"email_changed","email":req.NewEmail,"signInRequired":true})
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=Bescom Go application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bescom
+Group=bescom
+WorkingDirectory=/opt/bescom
+EnvironmentFile=/etc/bescom/bescom.env
+ExecStart=/opt/bescom/bin/bescom
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

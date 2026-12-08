@@ -29,3 +29,9 @@
 R02.15 review at base 6b6cc25: no new material decision or status promotion. See [RV-01–12](docs/research/R02-data-resource/R02.15-business-scenarios-invariants.md#4-overlap-and-tension-register) for consolidation candidates, conditional continuity/rights and two wording ambiguities. BC-D01–22 remain as individually marked.
 
 See docs/research and docs/engineering for evidence, alternatives and open questions. New material decision must include scope, source, status, alternatives, failure/ops and revisit trigger; supersede rather than silently overwrite.
+
+## Full-stack migration scope amendment
+
+| ID | Status | Decision / rationale / revisit |
+|---|---|---|
+| BC-D23 | USER-AUTHORIZED scope; implementation candidate | Supersede BC-D08 only for inherited IAM/workspace source migration: preserve existing runtime mechanisms from BDSPro V2 dev 9f5362b and adapt Bescom identity, local database and app contract. Do not inherit live records, secrets, production approval or old product intent. Keep the cohesive package at root with cmd/bescom entry rather than speculative internal package splits; revisit after build, dependency audit and domain acceptance. Backend/DB code presence is not schema, security or product acceptance. |
