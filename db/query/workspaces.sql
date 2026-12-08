@@ -246,3 +246,6 @@ SELECT count(*)::bigint AS affected FROM deleted;
 
 -- name: IsTeamOwnedWorkspace :one
 SELECT (owner_team_id IS NOT NULL) AS team_owned FROM workspaces WHERE id = $1;
+
+-- name: GetWorkspaceTeamID :one
+SELECT COALESCE(owner_team_id,0)::bigint FROM workspaces WHERE id=sqlc.arg(id)::bigint;

@@ -19,6 +19,7 @@ func runMaintenance(ctx context.Context, pool *pgxpool.Pool, timeout time.Durati
 	}{
 		{"PurgeSecurityEvents", q.PurgeSecurityEvents},
 		{"PurgeWorkspaceInvitations", q.PurgeWorkspaceInvitations},
+        {"PurgeTeamInvitations", q.PurgeTeamInvitations},
 		{"PurgeAccountDeletionGuards", q.PurgeAccountDeletionGuards},
 		{"PurgeEmailVerifications", q.PurgeEmailVerifications},
 		{"PurgeGoogleOAuthRequests", q.PurgeGoogleOAuthRequests},

@@ -91,6 +91,7 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 		   AND to_regclass('public.user_security_events') IS NOT NULL
 		   AND to_regclass('public.teams') IS NOT NULL
 		   AND to_regclass('public.team_members') IS NOT NULL
+           AND to_regclass('public.team_invitations') IS NOT NULL
 		   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='workspaces' AND column_name='owner_team_id')
 	`).Scan(&canonical); err != nil {
 		return fmt.Errorf("verify canonical schema names: %w", databaseError(err))

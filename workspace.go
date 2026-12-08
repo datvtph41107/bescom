@@ -45,7 +45,12 @@ func rawObjects(values [][]byte) []json.RawMessage {
 // row lock. Ownership is canonical in workspaces/teams; members are editor/viewer only.
 // Check access in the same transaction as each read/write, not in React.
 func workspaceMembership(ctx context.Context,q *db.Queries,id,userID int64) (string,error) {
-	if _, err := q.LockWorkspace(ctx, id); err != nil {
+	teamID, err := q.GetWorkspaceTeamID(ctx,id)
+    if err != nil { return "",err }
+    if teamID != 0 {
+        if _,err=q.LockTeam(ctx,teamID);err!=nil{return "",err}
+    }
+    if _, err := q.LockWorkspace(ctx, id); err != nil {
 		return "", err
 	}
 	role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID:id, UserID:userID})
