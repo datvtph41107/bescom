@@ -87,7 +87,7 @@ function SettingsHeader({context,scopeItems,accountItems,sections,route,read,sco
   const matches=sections.filter(item=>item.label.toLowerCase().includes(search.trim().toLowerCase()));
   return <header className={styles['workspace-header']}>
     <div className={styles['workspace-header-left']}>
-      <Button variant="ghost" type="button" className={styles['workspace-home']} aria-label={copy.account_home} title={copy.account_home} disabled={busy} onClick={()=>go(target(R.account.id))}><Icon name="home"/></Button>
+      <Button variant="ghost" type="button" className={styles['workspace-home']} aria-label={common.home||'Home'} title={common.home||'Home'} disabled={busy} onClick={()=>go(target(R.home.id))}><Icon name="home"/></Button>
       <details ref={scopeMenu} className={styles['scope-menu']} onKeyDown={e=>escape(scopeMenu,e)} onToggle={e=>{if(e.currentTarget.open&&!busy)read.refresh()}}>
         <summary aria-label={copy.switch_context} aria-disabled={busy||undefined} onClick={e=>{if(busy)e.preventDefault()}}>
           <Identity item={context} avatar={avatar}/><span className={styles['scope-current']}>{context.name}</span><Icon name="down"/>

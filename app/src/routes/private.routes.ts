@@ -1,3 +1,8 @@
+import ApplicationLayout from '~/layouts/ApplicationLayout';
+import Home from '~/views/home/Home';
+import Directory from '~/views/workspaces/Directory';
+import Workbench from '~/views/workspaces/Workbench';
+import Library from '~/views/library/Library';
 import AuthLayout from '~/layouts/AuthLayout';
 import SignIn from '~/views/auth/SignIn';
 import SettingsLayout from '~/layouts/SettingsLayout';
@@ -22,6 +27,16 @@ import type { RouteBinding } from './route.types.ts';
 
 
 export const privateRoutes: RouteBinding[] = [
+    { path: routePrivate.home.renderPath, component: Home, layout: ApplicationLayout },
+    { path: routePrivate.workspaceDirectory.renderPath, component: Directory, layout: ApplicationLayout },
+    { path: routePrivate.personalHome.renderPath, component: Directory, layout: ApplicationLayout },
+    { path: routePrivate.teamHome.renderPath, component: Directory, layout: ApplicationLayout },
+    { path: routePrivate.personalWork.renderPath, component: Workbench, layout: ApplicationLayout },
+    { path: routePrivate.teamWork.renderPath, component: Workbench, layout: ApplicationLayout },
+    { path: routePrivate.library.renderPath, component: Library, layout: ApplicationLayout },
+    { path: routePrivate.libraryResources.renderPath, component: Library, layout: ApplicationLayout },
+    { path: routePrivate.libraryKits.renderPath, component: Library, layout: ApplicationLayout },
+    { path: routePrivate.libraryPackages.renderPath, component: Library, layout: ApplicationLayout },
     { path: routePrivate.switchAccount.renderPath, component: SignIn, layout: AuthLayout },
     // Session-bound onboarding
     {

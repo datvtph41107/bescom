@@ -33,6 +33,16 @@ function publicRoute<T extends RouteInput>(route: T, access: RouteAccessValue = 
 
 // Verified session routes.
 export const routePrivate = Object.freeze({
+    home: privateRoute({ id: 'home', path: '/home' }),
+    workspaceDirectory: privateRoute({ id: 'workspace-directory', path: '/spaces' }),
+    personalHome: privateRoute({ id: 'personal-home', path: '/personal' }),
+    teamHome: privateRoute({ id: 'team-home', path: '/teams/:teamId' }),
+    personalWork: privateRoute({ id: 'personal-work', path: '/workspaces/:workspaceId/overview' }),
+    teamWork: privateRoute({ id: 'team-work', path: '/teams/:teamId/workspaces/:workspaceId' }),
+    library: privateRoute({ id: 'library', path: '/library' }),
+    libraryResources: privateRoute({ id: 'library-resources', path: '/library/resources' }),
+    libraryKits: privateRoute({ id: 'library-kits', path: '/library/kits' }),
+    libraryPackages: privateRoute({ id: 'library-packages', path: '/library/packages' }),
     switchAccount: privateRoute({ id: 'switch-account', path: '/switch-account' }, RouteGroup.Auth),
     workspaces: privateRoute({
         id: 'workspaces',

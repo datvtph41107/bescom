@@ -23,7 +23,7 @@ export function resolveInitialPage(runtime: StartupSelection, hasCandidates: boo
   // A selected record is only a restoration candidate. Retain the real
   // destination; rendering remains blocked until its profile is confirmed.
   if (initialRecord) return requestedPage && (protectedPages.includes(requestedPage) || requestedPage === routePublic.continueAccount.id || requestedPage === routePrivate.switchAccount.id)
-    ? requestedPage : routePrivate.account.id;
+    ? requestedPage : routePrivate.home.id;
   if (requestedPage === routePrivate.switchAccount.id) return routePublic.signIn.id;
   // Explicit guest forms remain available without a current browser identity.
   if (requestedPage === routePublic.signIn.id || requestedPage === routePublic.signUp.id) return requestedPage;

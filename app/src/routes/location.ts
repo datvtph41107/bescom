@@ -67,7 +67,7 @@ export function resolveRouteTarget(next: string, teamId: string | null, current:
             return normalizeRouteTarget(current.page, current.teamId, current.workspaceId);
         }
         return normalizeRouteTarget(onboardingCompleted === false
-            ? routePrivate.onboarding.id : routePrivate.account.id);
+            ? routePrivate.onboarding.id : routePrivate.home.id);
     }
     if (access === RouteAccess.Session && !hasSelection) {
         return normalizeRouteTarget(routePublic.continueAccount.id);

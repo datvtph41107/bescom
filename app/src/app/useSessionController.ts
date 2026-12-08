@@ -144,7 +144,7 @@ export function useSessionController({
     const record=candidates.verifiedCandidates[0];
     if (!sameCandidate(recordByID(record.id),record)) return;
     const target=restoreTarget.current;
-    choose(record,target?.page??routePrivate.account.id,null,
+    choose(record,target?.page??routePrivate.home.id,null,
       target?{teamId:target.teamId,workspaceId:target.workspaceId,replace:true}:{replace:true,resetDraft:true});
   }, [browserRestoreReady, page, revision, restoreRevision, store, choose]);
 
@@ -191,7 +191,7 @@ export function useSessionController({
     setStaySignedIn(false);
     setExpired(null);
     // Notify other documents only after the confirmed identity is adopted.
-    choose(record, routePrivate.account.id, snapshot);
+    choose(record, routePrivate.home.id, snapshot);
     publishSessionChange();
     setNotice('');
   }
@@ -219,7 +219,7 @@ export function useSessionController({
     const path = readLastRoute(selection);
     const route = path ? readRoute(path) : null;
     if (route?.page && protectedPages.includes(route.page)) navigate(route.page, {teamId:route.teamId,workspaceId:route.workspaceId});
-    else navigate(routePrivate.account.id);
+    else navigate(routePrivate.home.id);
   }
 
   function resolveExpiredSession(expired: NonNullable<ReturnType<typeof selectExpired>>, action: 'sign-in' | 'another-account') {

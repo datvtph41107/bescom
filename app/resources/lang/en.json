@@ -324,7 +324,8 @@
     "unknown": "Unknown",
     "unavailable": "Unavailable",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "home": "Home"
   },
   "components": {
     "Breadcrumb": {
@@ -722,6 +723,46 @@
     "personal-workspace-access": {
       "title": "Workspace access",
       "subtitle": "Review your personal workspace access."
+    },
+    "home": {
+      "title": "Home",
+      "subtitle": ""
+    },
+    "workspace-directory": {
+      "title": "All workspaces",
+      "subtitle": ""
+    },
+    "personal-home": {
+      "title": "Personal",
+      "subtitle": ""
+    },
+    "team-home": {
+      "title": "Teams",
+      "subtitle": ""
+    },
+    "personal-work": {
+      "title": "Overview",
+      "subtitle": ""
+    },
+    "team-work": {
+      "title": "Overview",
+      "subtitle": ""
+    },
+    "library": {
+      "title": "Library",
+      "subtitle": ""
+    },
+    "library-resources": {
+      "title": "Resources",
+      "subtitle": ""
+    },
+    "library-kits": {
+      "title": "Kits",
+      "subtitle": ""
+    },
+    "library-packages": {
+      "title": "Packages",
+      "subtitle": ""
     }
   },
   "security": {
@@ -953,5 +994,67 @@
     "device": "Device",
     "saved": "Preference saved.",
     "storageUnavailable": "Applied for this page; browser storage is unavailable."
+  },
+  "product": {
+    "home": "Home",
+    "workspaces": "Workspaces",
+    "personal": "Personal",
+    "teams": "Teams",
+    "library": "Library",
+    "discover": "Discover",
+    "resources": "Resources",
+    "kits": "Kits",
+    "packages": "Packages",
+    "welcome": "Welcome back",
+    "tagline": "A little progress every day.",
+    "yourSpaces": "Your workspaces",
+    "start": "Get started",
+    "createPersonal": "Create a personal workspace",
+    "createTeam": "Create a team",
+    "explore": "Explore the Library",
+    "open": "Open",
+    "manage": "Manage",
+    "search": "Find a workspace",
+    "noMatches": "No matching workspaces",
+    "empty": "Your space starts here.",
+    "emptyDescription": "Create a workspace to organize what you want to learn.",
+    "settings": "Settings",
+    "notifications": "Notification preferences",
+    "profile": "Profile",
+    "signOut": "Sign out",
+    "switchAccount": "Switch account",
+    "all": "All workspaces",
+    "name": "Name",
+    "scope": "Owner",
+    "role": "Your role",
+    "grid": "Grid view",
+    "list": "List view",
+    "left": "Toggle navigation",
+    "right": "Toggle details",
+    "focus": "Focus mode",
+    "exitFocus": "Exit focus mode",
+    "details": "Details",
+    "overview": "Overview",
+    "workspaceSettings": "Workspace settings",
+    "teamSettings": "Team settings",
+    "invitations": "Team invitations",
+    "invitationDescription": "Review and respond to your invitations.",
+    "libraryDescription": "Read · Listen · Explore",
+    "notAvailable": "This part of the Library is not available yet.",
+    "notAvailableDescription": "Resources, Kits and Packages will appear here when the content service is connected.",
+    "workEmpty": "Make it your own.",
+    "workDescription": "Your workspace is ready. Learning content will appear here when the content service is connected.",
+    "enter": "Enter workspace",
+    "accessDescription": "Confirm working access to this team workspace.",
+    "noAccess": "Workspace unavailable",
+    "noAccessDescription": "Check your workspace access or return to your directory.",
+    "next": "Your next step",
+    "nextDescription": "Make room for what you want to learn.",
+    "resize": "Resize navigation",
+    "resizeRight": "Resize details",
+    "owner": "Owner",
+    "close": "Close",
+    "teamMembers": "Members",
+    "unavailable": "Not available yet"
   }
 }
