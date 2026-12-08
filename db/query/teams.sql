@@ -45,16 +45,16 @@ DELETE FROM teams t WHERE t.id = sqlc.arg(team_id)::bigint
   AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.team_id = t.id);
 
 -- name: ListTeamWorkspaces :many
--- Team membership alone is not workspace access.
+-- Canonical team membership supplies working access; editor is a temporary wire projection.
 SELECT jsonb_build_object(
     'id', w.id::text, 'name', w.name, 'kind', w.kind,
     'tagline', w.tagline, 'logoColor', w.logo_color,
     'ownerTeamID', w.owner_team_id::text,
-    'role', CASE WHEN t.owner_user_id = sqlc.arg(user_id)::bigint THEN 'owner' ELSE m.role END
+    'role', CASE WHEN t.owner_user_id = sqlc.arg(user_id)::bigint THEN 'owner' ELSE 'editor' END
 )::jsonb AS data
 FROM workspaces w
 JOIN teams t ON t.id = w.owner_team_id
-LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = sqlc.arg(user_id)::bigint
+LEFT JOIN team_members m ON m.team_id = t.id AND m.user_id = sqlc.arg(user_id)::bigint
 WHERE t.id = sqlc.arg(team_id)::bigint
-  AND (t.owner_user_id = sqlc.arg(user_id)::bigint OR m.role IN ('editor', 'viewer'))
+  AND (t.owner_user_id = sqlc.arg(user_id)::bigint OR m.role IN ('admin', 'member'))
 ORDER BY w.id;

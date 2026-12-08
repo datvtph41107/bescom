@@ -6,7 +6,8 @@ VALUES (sqlc.arg(user_id)::bigint, sqlc.arg(kind)::text, sqlc.arg(name)::text,
 RETURNING id;
 
 -- name: ListUserWorkspaces :many
--- User ownership, Team-owner authority and explicit Workspace membership are disjoint.
+-- Canonical Team-owned workspaces derive participation from team_members.
+-- Legacy User-owned shared workspaces remain transitional.
 SELECT jsonb_build_object(
     'id', accessible.id::text, 'name', accessible.name, 'kind', accessible.kind,
     'tagline', accessible.tagline, 'logoColor', accessible.logo_color, 'role', accessible.role,
@@ -25,11 +26,17 @@ FROM (
     UNION ALL
     SELECT w.id, w.name, w.kind, w.tagline, w.logo_color, w.owner_team_id, m.role
     FROM workspace_members m
-    JOIN workspaces w ON w.id = m.workspace_id
+    JOIN workspaces w ON w.id = m.workspace_id AND w.owner_team_id IS NULL
     WHERE m.user_id = sqlc.arg(user_id)::bigint
       AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> sqlc.arg(user_id)::bigint
       AND w.kind = 'team'
       AND m.role IN ('editor', 'viewer')
+    UNION ALL
+    SELECT w.id, w.name, w.kind, w.tagline, w.logo_color, w.owner_team_id, 'editor'::text AS role
+    FROM team_members m JOIN teams t ON t.id = m.team_id
+    JOIN workspaces w ON w.owner_team_id = t.id
+    WHERE m.user_id = sqlc.arg(user_id)::bigint AND t.owner_user_id <> m.user_id
+      AND m.role IN ('admin','member') AND w.kind = 'team'
 ) accessible
 ORDER BY accessible.id;
 
@@ -37,8 +44,9 @@ ORDER BY accessible.id;
 SELECT id FROM workspaces WHERE id=sqlc.arg(id)::bigint FOR UPDATE;
 
 -- name: GetWorkspaceRole :one
-SELECT (CASE WHEN COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=sqlc.arg(user_id)::bigint THEN 'owner' WHEN w.kind = 'team' AND m.role IN ('editor', 'viewer') THEN m.role ELSE '' END)::text AS role
-FROM workspaces w LEFT JOIN workspace_members m ON m.workspace_id=w.id AND m.user_id=sqlc.arg(user_id)::bigint WHERE w.id=sqlc.arg(workspace_id)::bigint;
+SELECT (CASE WHEN COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=sqlc.arg(user_id)::bigint THEN 'owner' WHEN w.kind = 'team' AND w.owner_team_id IS NOT NULL AND tm.role IN ('admin','member') THEN 'editor' WHEN w.kind = 'team' AND w.owner_team_id IS NULL AND m.role IN ('editor', 'viewer') THEN m.role ELSE '' END)::text AS role
+FROM workspaces w LEFT JOIN workspace_members m ON m.workspace_id=w.id AND w.owner_team_id IS NULL AND m.user_id=sqlc.arg(user_id)::bigint
+LEFT JOIN team_members tm ON tm.team_id=w.owner_team_id AND tm.user_id=sqlc.arg(user_id)::bigint WHERE w.id=sqlc.arg(workspace_id)::bigint;
 
 -- name: GetWorkspaceKind :one
 SELECT kind FROM workspaces WHERE id=sqlc.arg(id)::bigint;
@@ -53,11 +61,16 @@ FROM (
     FROM workspaces w WHERE w.id = sqlc.arg(workspace_id)::bigint
     UNION ALL
     SELECT m.user_id, m.role
-    FROM workspace_members m JOIN workspaces w ON w.id = m.workspace_id
+    FROM workspace_members m JOIN workspaces w ON w.id = m.workspace_id AND w.owner_team_id IS NULL
     WHERE m.workspace_id = sqlc.arg(workspace_id)::bigint
       AND w.kind = 'team'
       AND m.user_id <> COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))
       AND m.role IN ('editor', 'viewer')
+    UNION ALL
+    SELECT m.user_id, 'editor'::text AS role
+    FROM team_members m JOIN teams t ON t.id = m.team_id JOIN workspaces w ON w.owner_team_id = t.id
+    WHERE w.id = sqlc.arg(workspace_id)::bigint AND w.kind = 'team'
+      AND m.user_id <> t.owner_user_id AND m.role IN ('admin','member')
 ) x JOIN users u ON u.id = x.user_id
 ORDER BY x.role, u.id;
 
@@ -70,7 +83,7 @@ WITH invitee AS (
     SELECT u.id FROM users u
     JOIN workspaces w ON w.id = sqlc.arg(workspace_id)::bigint
     WHERE u.id = sqlc.arg(user_id)::bigint AND u.email_verified_at IS NOT NULL
-      AND w.kind = 'team' AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> u.id
+      AND w.kind = 'team' AND w.owner_team_id IS NULL AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> u.id
       AND sqlc.arg(role)::text IN ('editor', 'viewer')
       AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.workspace_id = w.id AND m.user_id = u.id)
     FOR UPDATE OF u
@@ -95,7 +108,7 @@ SELECT count(*)::bigint AS affected FROM (
 SELECT (jsonb_build_object('id',i.id::text,'username',COALESCE(u.username,''),'displayName',u.display_name,'role',i.role,'expiresAt',i.expires_at) )::jsonb AS data
 FROM workspace_invitations i JOIN users u ON u.id=i.user_id JOIN workspaces w ON w.id=i.workspace_id
 WHERE i.workspace_id=sqlc.arg(workspace_id)::bigint AND i.expires_at > statement_timestamp()
-  AND w.kind = 'team' AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
+  AND w.kind = 'team' AND w.owner_team_id IS NULL AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
   AND i.role IN ('editor', 'viewer') AND u.email_verified_at IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.workspace_id = w.id AND m.user_id = i.user_id)
 ORDER BY i.id;
@@ -104,7 +117,7 @@ ORDER BY i.id;
 SELECT (jsonb_build_object('id',i.id::text,'workspaceID',w.id::text,'name',w.name,'role',i.role,'expiresAt',i.expires_at) )::jsonb AS data
 FROM workspace_invitations i JOIN workspaces w ON w.id=i.workspace_id JOIN users u ON u.id=i.user_id
 WHERE i.user_id=sqlc.arg(user_id)::bigint AND i.expires_at > statement_timestamp()
-  AND w.kind = 'team' AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
+  AND w.kind = 'team' AND w.owner_team_id IS NULL AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
   AND i.role IN ('editor', 'viewer') AND u.email_verified_at IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.workspace_id = w.id AND m.user_id = i.user_id)
 ORDER BY i.id;
@@ -112,7 +125,7 @@ ORDER BY i.id;
 -- name: GetInvitationWorkspace :one
 SELECT i.workspace_id FROM workspace_invitations i JOIN workspaces w ON w.id=i.workspace_id JOIN users u ON u.id=i.user_id
 WHERE i.id=sqlc.arg(id)::bigint AND i.user_id=sqlc.arg(user_id)::bigint AND i.expires_at > statement_timestamp()
-  AND w.kind = 'team' AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
+  AND w.kind = 'team' AND w.owner_team_id IS NULL AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id)) <> i.user_id
   AND i.role IN ('editor', 'viewer') AND u.email_verified_at IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.workspace_id = w.id AND m.user_id = i.user_id);
 
@@ -120,7 +133,7 @@ WHERE i.id=sqlc.arg(id)::bigint AND i.user_id=sqlc.arg(user_id)::bigint AND i.ex
 WITH changed AS (
     INSERT INTO workspace_members(workspace_id,user_id,role)
 SELECT i.workspace_id,i.user_id,i.role FROM workspace_invitations i JOIN workspaces w ON w.id=i.workspace_id
-WHERE i.id=sqlc.arg(id)::bigint AND i.workspace_id=sqlc.arg(workspace_id)::bigint AND i.user_id=sqlc.arg(user_id)::bigint AND i.expires_at>statement_timestamp() AND w.kind='team' AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))<>sqlc.arg(user_id)::bigint
+WHERE i.id=sqlc.arg(id)::bigint AND i.workspace_id=sqlc.arg(workspace_id)::bigint AND i.user_id=sqlc.arg(user_id)::bigint AND i.expires_at>statement_timestamp() AND w.kind='team' AND w.owner_team_id IS NULL AND COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))<>sqlc.arg(user_id)::bigint
 AND i.role IN ('editor', 'viewer')
 ON CONFLICT(workspace_id,user_id) DO NOTHING
     RETURNING user_id

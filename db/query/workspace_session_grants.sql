@@ -8,7 +8,7 @@ AND s.id=sqlc.arg(session_id)::bigint AND s.revoked_at IS NULL
   AND s.idle_expires_at > statement_timestamp()
   AND u.email_verified_at IS NOT NULL
 AND s.authenticated_at+interval '12 hours'>statement_timestamp()
-AND (COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=s.user_id OR EXISTS(SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.user_id=s.user_id AND m.role IN ('editor', 'viewer')))
+AND (COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=s.user_id OR (w.owner_team_id IS NULL AND EXISTS(SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.user_id=s.user_id AND m.role IN ('editor', 'viewer'))) OR (w.owner_team_id IS NOT NULL AND EXISTS(SELECT 1 FROM team_members m WHERE m.team_id=w.owner_team_id AND m.user_id=s.user_id AND m.role IN ('admin','member'))))
 ON CONFLICT(workspace_id,session_id) DO NOTHING;
 
 -- name: GetActiveWorkspaceGrantDeadline :one
@@ -19,7 +19,7 @@ JOIN workspaces w ON w.id = g.workspace_id
 WHERE g.workspace_id=sqlc.arg(workspace_id)::bigint AND g.session_id=sqlc.arg(session_id)::bigint
 AND g.revoked_at IS NULL AND g.expires_at>statement_timestamp()
 AND w.kind = 'team'
-AND (COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=s.user_id OR EXISTS(SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.user_id=s.user_id AND m.role IN ('editor', 'viewer')))
+AND (COALESCE(w.owner_user_id, (SELECT t.owner_user_id FROM teams t WHERE t.id = w.owner_team_id))=s.user_id OR (w.owner_team_id IS NULL AND EXISTS(SELECT 1 FROM workspace_members m WHERE m.workspace_id=w.id AND m.user_id=s.user_id AND m.role IN ('editor', 'viewer'))) OR (w.owner_team_id IS NOT NULL AND EXISTS(SELECT 1 FROM team_members m WHERE m.team_id=w.owner_team_id AND m.user_id=s.user_id AND m.role IN ('admin','member'))))
 AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
   AND s.idle_expires_at > statement_timestamp()

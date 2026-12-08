@@ -59,11 +59,11 @@ func testTeamFoundation(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: owner}); err != nil || role != "owner" {
 		t.Fatal("owner cannot manage workspace")
 	}
-	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: member}); err != nil || role != "" {
-		t.Fatal("team membership leaked workspace authority")
+	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: member}); err != nil || role != "editor" {
+		t.Fatal("team membership did not supply working authority")
 	}
-	if rows, err := q.ListTeamWorkspaces(ctx, db.ListTeamWorkspacesParams{TeamID: team, UserID: member}); err != nil || len(rows) != 0 {
-		t.Fatal("team membership leaked workspace list")
+	if rows, err := q.ListTeamWorkspaces(ctx, db.ListTeamWorkspacesParams{TeamID: team, UserID: member}); err != nil || len(rows) != 1 {
+		t.Fatal("team membership did not supply workspace list")
 	}
 	if _, err := q.GetUserTeam(ctx, db.GetUserTeamParams{TeamID: team, UserID: outsider}); !errors.Is(err, pgx.ErrNoRows) {
 		t.Fatal("outsider read team")

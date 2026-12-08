@@ -175,10 +175,13 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 		if req.Action=="rename" {permission="edit"}
 		if req.Action=="leave"||req.Action=="revoke_team_sessions" {permission="exit"}
 		current,kind,err:=workspaceAccess(ctx,q,id,s,permission);if err!=nil{return nil,err}
-		if req.Action == "transfer" || req.Action == "leave_and_delete" {
+		// Canonical Team governance is never performed through workspace commands.
+		if kind == "team" {
 			teamOwned, err := q.IsTeamOwnedWorkspace(ctx, id)
 			if err != nil { return nil, err }
-			if teamOwned { return nil, requestProblem(http.StatusConflict, "team_owned_workspace") }
+			if teamOwned && req.Action != "rename" && req.Action != "revoke_team_sessions" {
+				return nil, requestProblem(http.StatusConflict, "team_owned_workspace")
+			}
 		}
 		if sensitive {
 			u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return nil,err}

@@ -65,3 +65,5 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 
 
 - RDB.03.05-B.02: static dependency inventory and candidate physical/authorization design documented; runtime/source replacement OPEN. See team-collaboration.md. Cardinality and retained-data decision pending.
+
+- RDB.03.05-B.03-A: canonical Team-owned workspace authorization transition SOURCE_PRESENT; legacy storage and FE remain; SQLC/build/test NOT RUN. Next team invitations/member mutation and common lock review.
