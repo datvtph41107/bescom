@@ -1,4 +1,4 @@
-package bescom
+package main
 
 import (
 	"bytes"
@@ -247,9 +247,9 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 	googleID:=me(googleToken)
 	assertPolicy(googleToken,"remembered",604800,86400)
 	if googleID==id { t.Fatal("account isolation failed") }
-	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":"gate_local","displayName":"Gate Google","occupation":"broker"}),409,"username_already_exists")
-	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":" Gate_Google ","displayName":"Gate Google","occupation":"broker"}),200,"profile_saved")
-	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":"other_alias","displayName":"Gate Google","occupation":"broker"}),409,"username_immutable")
+	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":"gate_local","displayName":"Gate Google","occupation":"learner"}),409,"username_already_exists")
+	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":" Gate_Google ","displayName":"Gate Google","occupation":"learner"}),200,"profile_saved")
+	gateExpect(t,gateRequest(router,http.MethodPut,"/api/v1/me/profile",googleToken,map[string]string{"username":"other_alias","displayName":"Gate Google","occupation":"learner"}),409,"username_immutable")
 	gateExpect(t,post("auth/reauth",googleToken,map[string]string{"purpose":"unlink_google","currentPassword":gatePassword}),409,"password_not_set")
 
 	session:=get("auth/session",tokenB)

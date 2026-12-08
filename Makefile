@@ -1,11 +1,22 @@
-BINARY := bin/bescom
-MIGRATION_DIR := db/migrations
-# Migration commands may use local .env or an explicitly supplied DATABASE_URL.
-ifneq ($(filter migrateup migrateup1 migratedown1 migratev,$(MAKECMDGOALS)),)
+# Defaults
+.DEFAULT_GOAL := server
+
+BINARY        ?= bin/bescom
+APP_DIR       ?= app
+MIGRATION_DIR ?= db/migrations
+STEPS         ?= 1
+
+# Only database migration commands need Make to read DATABASE_URL.
+ifneq ($(filter migrateup migrateup1 migratedown migratedown1 migratev,$(MAKECMDGOALS)),)
 -include .env
 endif
 
-.DEFAULT_GOAL := server
+# Backend
+server: sqlc
+	go run .
+
+build: sqlc
+	go build -o $(BINARY) .
 
 sqlc:
 	bash scripts/sqlc.sh generate
@@ -13,6 +24,7 @@ sqlc:
 sqlc-check:
 	bash scripts/sqlc.sh check
 
+# Database
 migrate:
 	migrate create -ext sql -dir $(MIGRATION_DIR) -seq $(name)
 
@@ -24,6 +36,10 @@ migrateup1:
 	@test -n "$(DATABASE_URL)" || { echo "DATABASE_URL required" >&2; exit 1; }
 	@migrate -path $(MIGRATION_DIR) -database "$(DATABASE_URL)" -verbose up 1
 
+migratedown:
+	@test -n "$(DATABASE_URL)" || { echo "DATABASE_URL required" >&2; exit 1; }
+	@migrate -path $(MIGRATION_DIR) -database "$(DATABASE_URL)" -verbose down $(STEPS)
+
 migratedown1:
 	@test -n "$(DATABASE_URL)" || { echo "DATABASE_URL required" >&2; exit 1; }
 	@migrate -path $(MIGRATION_DIR) -database "$(DATABASE_URL)" -verbose down 1
@@ -32,22 +48,21 @@ migratev:
 	@test -n "$(DATABASE_URL)" || { echo "DATABASE_URL required" >&2; exit 1; }
 	@migrate -path $(MIGRATION_DIR) -database "$(DATABASE_URL)" version
 
-build:
-	go build -o $(BINARY) ./cmd/bescom
-
-server:
-	go run ./cmd/bescom
-
+# Frontend
 app-dev:
-	cd app && npm run dev
+	cd $(APP_DIR) && npm run dev
 
 app-build:
-	cd app && npm run build
+	cd $(APP_DIR) && npm run build
 
+install:
+	cd $(APP_DIR) && npm install
+
+# Infrastructure
 infra-up:
 	docker compose up -d --wait
 
 infra-down:
 	docker compose down
 
-.PHONY: sqlc sqlc-check migrate migrateup migrateup1 migratedown1 migratev build server app-dev app-build infra-up infra-down
+.PHONY: server build sqlc sqlc-check migrate migrateup migrateup1 migratedown migratedown1 migratev app-dev app-build install infra-up infra-down

@@ -1,4 +1,4 @@
-package bescom
+package main
 
 import (
 	"context"
@@ -16,7 +16,8 @@ import (
 // Occupation is self-reported onboarding information, never an authorization role.
 func validOccupation(value string) bool {
 	switch value {
-	case "broker","investor","property_owner","buyer_renter","business","student","other":
+	case "learner","independent_learner","teacher","professional","business","student","other",
+		"broker","investor","property_owner","buyer_renter": // retain compatibility with existing records
 		return true
 	}
 	return false

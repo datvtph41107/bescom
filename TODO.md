@@ -31,6 +31,7 @@ One active bounded task; research and implementation states separate. No implied
 | BC-13/14 | Product experience, deployment | OPEN |
 | AG-02 | Agent handoff behavioral evals | OPEN; AE-01–14, fresh-account/agent observation NOT_RUN; use bootstrap and human review |
 
-| M01 | Full-stack source migration | SOURCE_PRESENT; 66 root Go files, 127 db files byte-identical to pinned source, app retained, Bescom namespace and local tooling adapted; runtime NOT RUN; see migration runbook |
+| M01 | Full-stack source migration | SOURCE_PRESENT; see M01-R fidelity correction and migration runbook |
+| M01-R | Restore BDSPro V2 executable and runtime contract | SOURCE_PRESENT; root main package, source normalized parity, profile contract alignment; local build/start and end-to-end verification OPEN; current priority |
 
 Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: R02.16 business research only unless explicitly redirected. UX-04 acceptance remains separate; no automatic prototype expansion.

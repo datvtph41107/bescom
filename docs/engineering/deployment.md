@@ -1,7 +1,7 @@
 # Deployment and operational architecture (proposal)
 
 ## Local workflow
-From root: make server (Go 1.27.1 toolchain required by go.mod). Health responds at 127.0.0.1:8080/health; readiness returns 503 because no product backend is implemented. In app/: generate and review package-lock.json first (npm install --package-lock-only --ignore-scripts), npm ci, npm run dev. Vite listens on localhost:3000 and proxies /api, /health and /ready to 8080. Browser client login and learning API not implemented by scaffold. Node >=22.12. No Mailpit/Postgres instance is provisioned yet.
+From root: follow migration.md local development. Start independent PostgreSQL/Mailpit via make infra-up, configure .env, apply migrations, then make server (pinned SQLC and Go 1.27.1; root go run .). Health and readiness must be checked after startup; actual responses not verified. In app/: generate and review package-lock.json first (npm install --package-lock-only --ignore-scripts), npm ci, npm run dev. Vite listens on localhost:3000 and proxies /api, /health and /ready to 8080. Inherited IAM/workspace source exists, learning API not implemented. Node >=22.12. Local Compose definitions present, deployment not executed.
 
 ## Production options
 A. Single origin reverse proxy with app/dist static artifacts and Go binary /api, /health, /ready. Recommended initial target. Independent UI/API build and restart; version compatibility and consistent release manifest required. SPA fallback only for navigation, never for /api or missing assets.

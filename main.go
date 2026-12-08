@@ -1,4 +1,4 @@
-package bescom
+package main
 
 import (
 	"context"
@@ -13,8 +13,12 @@ import (
 	"time"
 )
 
-// Run starts the application or executes the configured maintenance command.
-func Run() error { return run() }
+func main() {
+	if err := run(); err != nil {
+		log.Printf("application failed: %v", err)
+		os.Exit(1)
+	}
+}
 
 func run() error {
 	rotateKeys := len(os.Args) == 2 && os.Args[1] == "mfa-rotate"

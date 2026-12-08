@@ -1,4 +1,4 @@
-package bescom
+package main
 
 import (
 	"context"

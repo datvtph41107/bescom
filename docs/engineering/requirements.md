@@ -4,8 +4,8 @@ Status: Research / migration checkpoint. Requirements below are proposed; no com
 
 | ID | Requirement | Action / acceptance evidence |
 |---|---|---|
-| ENG-01 | Independent repository | Pinned source and path inventory, separate dev history, no old business docs/backend database or secrets. |
-| ENG-02 | Root Go + app | go.mod at root, cmd/bescom entry, app package; no backend/frontend root split. |
+| ENG-01 | Independent repository | Pinned source and path inventory, separate dev history, no old business docs, live database records or secrets; inherited IAM/workspace schema and source allowed under BC-D23/24. |
+| ENG-02 | Root Go + app | go.mod and main.go (package main) at root, app package; no backend/frontend root split. |
 | ENG-03 | Reproducible build | Generate npm lock via registry, review dependencies/licenses, npm ci, typecheck/lint/test/build; Go version verify, gofmt, go test ./..., compile. |
 | ENG-04 | Contract inventory | Map actual services/schemas to retained Bescom requirements; document request, response, authorization and stable error codes before implementing. |
 | ENG-05 | Identity & sessions | Threat model: fixation, CSRF, expiry, rotation, revocation, account switching, proof replay, browser context. Server authoritative; no plaintext secrets; independent cookies/OAuth. |
