@@ -25,3 +25,6 @@ All IDs strings on wire, responses decoded, no automatic mutation replay on unkn
 
 ## Reader UI
 ApplicationLayout retains the actual left and right panel visibility, size and focus controls. React Router outlet composition forwards slot elements only (not business state); ReaderWorkspace renders the resource tree and note inspector through those slots. Document tabs and drafts are scoped to the exact visit and resource. Selecting a unique passage prepares an anchored note; save explicitly persists it. The source is plain text. Navigation away can discard unsaved drafts; browser reload warns, closing a dirty tab asks confirmation. No automatic saving or false completion. Library links must explicitly select a personal workspace. Team reader remains gated. Current source is not browser/build verified.
+
+## Library and Kit boundary
+Library / Resources lists the actual owned resources, with search, grid/list, preview and an explicit personal workspace picker. Attach is reference reuse and does not copy notes. Library / Kits exposes the one working built-in Reader & Annotation capability; no install, version-composition engine or invented package records. Library / Packages remains an explicit unavailable state. The application shell remains the approved V2 design; no theme token changes.

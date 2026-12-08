@@ -27,3 +27,5 @@ Baseline: dev ab40d648162df93a80436ece653aa8a2befd77f0. Existing AuthLayout, Pro
 
 ## W01 — first actual working environment
 See [personal reader vertical slice](../engineering/database/personal-reader.md). Resource identity and workspace binding are independent; note is authored within a binding. No mandatory installation for basic reader. Team content and package composition remain separate gates; no workspace membership reintroduced.
+
+- W01 source implementation: personal text reader, resource tree, multi-document tab strip, exact passage capture, separate persistent notes inspector, create/reuse/detach, private Library list and preview with explicit destination, built-in reader capability. No cross-team copying, fake activity or package installation. Requires v26 schema and generated SQLC; runtime acceptance not run.
