@@ -6,7 +6,7 @@ import { InputField } from '~/components/ui/Input';
 import { LogoPicker } from '~/components/team/TeamAvatar';
 import { useResources } from '~/core/i18n/index.js';
 import { taglineLength, TAGLINE_MAX_LENGTH } from '~/core/validation/workspace.js';
-import { teamProfileSchema } from '~/schemas/workspace.schema.ts';
+import { teamProfileSchema } from '~/schemas/team.schema.ts';
 import { PageFeedback } from '~/layouts/PageFrame';
 import { routePrivate } from '~/config/routes.config.ts';
 import { pagePath } from '~/routes/location.ts';
@@ -37,7 +37,7 @@ export default function TeamProfile() {
 function TeamProfileForm({ detail, teamHref, busy, save, back }) {
     const copy = useResources($ => $.teams.TeamProfile);
     const validation = useResources($ => $.auth.validation);
-    const team = detail.workspace;
+    const team = detail.team;
     const owner = detail.role === 'owner';
     const { register, control, setValue, handleSubmit, formState } = useForm({
         resolver: zodResolver(teamProfileSchema),

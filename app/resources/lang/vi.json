@@ -645,8 +645,8 @@
       "no_pending_invitations": "Không có lời mời đang chờ.",
       "cancel_invitation": "Hủy lời mời",
       "transfer_ownership_to": "Chuyển quyền sở hữu cho ",
-      "you_will_become_an_editor": "Bạn sẽ trở thành người chỉnh sửa.",
-      "remove_this_member": "Xóa thành viên này?"
+      "remove_this_member": "Xóa thành viên này?",
+      "you_will_become_a_member": "Bạn sẽ trở thành thành viên."
     },
     "TeamProfile": {
       "example_learn_together": "Ví dụ: cùng nhau học tiếng Anh",
@@ -741,7 +741,7 @@
     "invalid_workspace": "Hãy kiểm tra thông tin không gian làm việc và thử lại.",
     "invalid_invitation": "Hãy kiểm tra thông tin lời mời và thử lại.",
     "invalid_member": "Thành viên nhóm được chọn không hợp lệ.",
-    "member_not_found": "Thành viên này không còn thuộc không gian làm việc. Hãy tải lại danh sách.",
+    "member_not_found": "Thành viên này không còn thuộc nhóm. Hãy tải lại danh sách.",
     "invalid_member_role": "Hãy chọn vai trò thành viên hợp lệ.",
     "invalid_workspace_action": "Thao tác không gian làm việc này không hợp lệ.",
     "invalid_ingress": "Máy chủ không thể chấp nhận yêu cầu này.",
@@ -811,7 +811,13 @@
     "invalid_google_authorization_url": "URL xác thực Google không hợp lệ.",
     "invalid_google_link_session": "Phiên liên kết Google không hợp lệ.",
     "startup_failed": "Không thể khởi động Bescom. Hãy tải lại trang hoặc kiểm tra quyền lưu trữ của trình duyệt.",
-    "request_timeout": "Yêu cầu đã hết thời gian chờ. Vui lòng thử lại."
+    "request_timeout": "Yêu cầu đã hết thời gian chờ. Vui lòng thử lại.",
+    "team_not_found": "Nhóm này không khả dụng.",
+    "invalid_team": "Hãy kiểm tra thông tin nhóm.",
+    "team_changed": "Nhóm đã thay đổi. Hãy tải lại và thử lại.",
+    "already_team_member": "Tài khoản này đã là thành viên nhóm.",
+    "invitation_not_found": "Lời mời này không khả dụng.",
+    "team_owned_workspace": "Quản lý không gian làm việc này thông qua nhóm."
   },
   "feedback": {
     "account-actions": {
@@ -852,7 +858,8 @@
     "owner": "Chủ sở hữu",
     "editor": "Người chỉnh sửa",
     "viewer": "Người xem",
-    "member": "Thành viên"
+    "member": "Thành viên",
+    "admin": "Quản trị viên"
   },
   "workspaceKind": {
     "personal": "Cá nhân",

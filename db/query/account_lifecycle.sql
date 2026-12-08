@@ -1,15 +1,6 @@
 -- name: DeletePersonalWorkspaces :exec
 WITH deleted AS (
-    DELETE FROM workspaces WHERE owner_user_id=sqlc.arg(user_id)::bigint AND kind='personal'
-    RETURNING id
-), members AS (
-    DELETE FROM workspace_members WHERE workspace_id IN (SELECT id FROM deleted)
-    RETURNING user_id
-), recorded AS (
-    INSERT INTO user_security_events (user_id, event)
-    SELECT user_id, 'workspace.membership_removed' FROM members
-), invitations AS (
-    DELETE FROM workspace_invitations WHERE workspace_id IN (SELECT id FROM deleted)
+    DELETE FROM workspaces WHERE owner_user_id=sqlc.arg(user_id)::bigint AND kind='personal' RETURNING id
 )
 DELETE FROM workspace_session_grants WHERE workspace_id IN (SELECT id FROM deleted);
 
@@ -47,14 +38,11 @@ WITH deleted AS (
     -- Caller already holds the user row lock and has removed personal data.
     DELETE FROM users u WHERE u.id = sqlc.arg(id)::bigint
       AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.owner_user_id = u.id)
-      AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.user_id = u.id)
       AND NOT EXISTS (SELECT 1 FROM teams t WHERE t.owner_user_id = u.id)
       AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.user_id = u.id)
     RETURNING id
 ), verifications AS (
     DELETE FROM user_registrations WHERE verified_user_id IN (SELECT id FROM deleted)
-), invitations AS (
-    DELETE FROM workspace_invitations WHERE user_id IN (SELECT id FROM deleted)
 ), preferences AS (
     DELETE FROM user_notification_preferences WHERE user_id IN (SELECT id FROM deleted)
 )

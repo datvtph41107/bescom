@@ -55,7 +55,7 @@ test('selected startup normalizes guest URL to admitted destination before route
     assert.equal(startupPrivatePath('account',readRoute('/continue'),true,false),'/account');
     assert.equal(startupPrivatePath('account',readRoute('/account/'),true,false),'/account');
     assert.equal(startupPrivatePath('profile',profile,true,false),'/account/profile');
-    assert.equal(startupPrivatePath('team-profile',team,true,false),'/workspaces/17/settings/profile');
+    assert.equal(startupPrivatePath('team-profile',team,true,false),'/teams/17/settings/profile');
     assert.equal(startupPrivatePath(personal.page,personal,true,false),'/workspaces/personal/17');
     assert.equal(startupPrivatePath('account',account,false,false),null);
     assert.equal(startupPrivatePath('account',account,true,true),null);
@@ -68,4 +68,8 @@ test('continue is explicitly accessible without changing the session; switch for
     assert.deepEqual(resolveRouteTarget('switch-account',null,{page:'continue',teamId:null},true,true),{page:'switch-account',teamId:null});
     assert.deepEqual(resolveRouteTarget('switch-account',null,profile,false,undefined),{page:'continue',teamId:null});
     assert.deepEqual(resolveRouteTarget('continue',null,profile,true,false),{page:'onboarding',teamId:null});
+});
+
+test('retired workspace-id team URLs do not alias a team route',()=>{
+    assert.deepEqual(readRoute('/workspaces/17/settings/profile'),{page:null,teamId:null});
 });

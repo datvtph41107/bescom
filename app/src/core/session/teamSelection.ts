@@ -1,6 +1,6 @@
 // A tab-local UI preference, scoped to a verified account session.
 // Never grants access. Every team operation still goes through the server.
-const key = (sessionId: string) => 'bescom.team.selection.'+sessionId;
+const key = (sessionId: string) => 'bescom.team.selection.v2.'+sessionId;
 export function readTeamSelection(sessionId: string): string | null{
   try{return sessionStorage.getItem(key(sessionId))||null}catch{return null}
 }

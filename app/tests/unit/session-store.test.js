@@ -84,8 +84,8 @@ test('last route is tab-local, exact-session scoped, and contains only a pathnam
   selectRecord(b);
   assert.equal(readLastRoute(a),null);
   assert.equal(readLastRoute(b),null);
-  writeLastRoute(b,'/workspaces/17/settings/profile');
-  assert.equal(readLastRoute(b),'/workspaces/17/settings/profile');
+  writeLastRoute(b,'/teams/17/settings/profile');
+  assert.equal(readLastRoute(b),'/teams/17/settings/profile');
   selectRecord(null);
   assert.equal(readLastRoute(b),null);
 });

@@ -21,3 +21,9 @@ Source: app/src/services/*.ts, app/src/core/http/api.ts and app/src/config/http.
 Review each against actual requirements, request and response schemas, authorization, transactions, error codes, idempotency, storage lifecycle and tests. Occupation options and legacy team wire kind are provisional; do not design server schemas solely to accommodate old UI. Do not connect to the source project's backend or reuse credentials.
 
 DB01.02-B supersedes any historical MFA route inventory. The feature and its live contracts are removed; email OTP, Google OAuth, password recovery and password-based reauthentication remain. Verify current routes against router.go.
+
+## RDB.03.05-B.04 — superseding Team/Workspace contract
+- GET /api/v1/me/workspaces: {workspaces, teams, invitations}; invitations refer to Team ID, not Workspace ID. POST creates personal only.
+- GET /api/v1/me/workspaces/{id}: {workspace:{ownerUserID,ownerTeamID,...},role,teamAccessExpiresAt?}; POST supports rename and password-confirmed personal delete only; POST /access checks Team authority plus existing grant rules.
+- GET /api/v1/me/teams/{id}: {team,workspaces,members,invitations}; owner-only outgoing invitations. Team ID independent from Workspace ID.
+- Team create/profile/transfer/delete/membership/invitations/leave endpoints own collective operations; POST /api/v1/me/teams/{id}/sessions/revoke revokes actor's grants for that Team. Retired /me/workspace-invitations/{id} and legacy workspace governance actions are removed. See team-collaboration.md. Source only; runtime not verified.

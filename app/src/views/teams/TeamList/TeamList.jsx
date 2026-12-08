@@ -24,7 +24,7 @@ export default function TeamList() {
 function TeamListPanel({list,currentTeam,busy,loading,create,settings,switchTeam,leave,respond,refresh,personal,signInAgain}){
   const {locale,resources}=useLocale(),common=resources.common,copy=resources.teams.TeamList;
   const formatDate=useDateFormatter(locale),roles=resources.roles;
-  const teams=(list?.workspaces||[]).filter(item=>item.kind==='team');
+  const teams=list?.teams||[];
   const sorted=[...teams].sort((a,b)=>Number(b.id===currentTeam?.id)-Number(a.id===currentTeam?.id));
   return <div className={styles.list}>
     <header className={teamStyles.heading}><div><h2 className={teamStyles.title}>{copy.teams}</h2><p className={teamStyles.subtitle}>{copy.list_of_all_the_teams}</p></div><Button disabled={busy} onClick={create}>{copy.create_team}</Button></header>

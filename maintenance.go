@@ -18,7 +18,6 @@ func runMaintenance(ctx context.Context, pool *pgxpool.Pool, timeout time.Durati
 		run  func(context.Context) (int64, error)
 	}{
 		{"PurgeSecurityEvents", q.PurgeSecurityEvents},
-		{"PurgeWorkspaceInvitations", q.PurgeWorkspaceInvitations},
         {"PurgeTeamInvitations", q.PurgeTeamInvitations},
 		{"PurgeAccountDeletionGuards", q.PurgeAccountDeletionGuards},
 		{"PurgeEmailVerifications", q.PurgeEmailVerifications},

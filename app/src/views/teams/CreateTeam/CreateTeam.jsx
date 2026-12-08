@@ -1,7 +1,7 @@
 import { Form } from '../../../components/ui/Form/index.js';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createTeamSchema } from '~/schemas/workspace.schema.ts';
+import { createTeamSchema } from '~/schemas/team.schema.ts';
 import { useResources } from '../../../core/i18n/index.js';
 import { Button } from '../../../components/ui/Button/index.js';
 import { InputField } from '../../../components/ui/Input/index.js';
@@ -36,7 +36,7 @@ function CreateTeamForm({busy,create,back,teamHrefTemplate}){
   const nameError = formState.errors.name?.message;
   const submit = handleSubmit(async values => {
     if (busy) return;
-    await create({ name: values.name.trim(), kind: 'team', logoColor: values.logoColor });
+    await create({ name: values.name.trim(), logoColor: values.logoColor });
   });
   return <section className={styles.create}>
     <Breadcrumb busy={submitting} items={[{label:copy.teams,onClick:back},{label:copy.create_team}]}/>

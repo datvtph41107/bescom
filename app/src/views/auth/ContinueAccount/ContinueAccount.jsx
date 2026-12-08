@@ -49,7 +49,10 @@ function WorkspaceChoices() {
   const common=useResources($=>$.common);
   const roles=useResources($=>$.roles);
   const name=scope.record.user.displayName||scope.record.user.email;
-  const workspaces=read.data?.workspaces??[];
+  const workspaces=read.data ? [
+     ...read.data.workspaces.filter(item=>item.kind==='personal'),
+     ...read.data.teams.map(team=>({...team,kind:'team'})),
+   ] : [];
   function enter(item) {
     if (busy||!read.isReady()||!scope.current()) return;
     const target=workspaceEntryTarget(item);

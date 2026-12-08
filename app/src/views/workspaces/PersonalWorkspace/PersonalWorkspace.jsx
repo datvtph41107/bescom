@@ -21,7 +21,7 @@ import { useNavigation } from '~/routes/navigation.context.ts';
 import { useOperation } from '~/app/context.js';
 import { useAccountScope } from '~/hooks/useAccountScope.ts';
 
-const staleWorkspaceErrors = new Set(['workspace_not_found','workspace_forbidden','workspace_changed','workspace_has_members']);
+const staleWorkspaceErrors = new Set(['workspace_not_found','workspace_forbidden','workspace_changed']);
 
 // API determines all access; role-based UI is only an affordance.
 export default function PersonalWorkspace() {
@@ -48,7 +48,7 @@ export default function PersonalWorkspace() {
     isCurrent:current,
     read:async ({signal})=>{
       const result=await workspaceService.workspace(detailID,sessionId,{signal});
-      if(result.workspace.kind!=='personal'||result.role!=='owner'||result.workspace.ownerID!==scope.record.user.id)throw new Error('invalid_workspace');
+      if(result.workspace.kind!=='personal'||result.role!=='owner'||result.workspace.ownerUserID!==scope.record.user.id)throw new Error('invalid_workspace');
       return result;
     },
     onInvalidSession,
@@ -88,7 +88,7 @@ export default function PersonalWorkspace() {
     navigate(routePrivate.personalWorkspace.id);
   }
   function beginSensitive(){
-    if (!ready() || detail?.role !== 'owner' || detail.members.length !== 1) return;
+    if (!ready() || detail?.role !== 'owner') return;
     sensitiveForm.reset();
     setPassword('');setConfirmed(false);
     setDeleting(true);
@@ -174,20 +174,16 @@ export default function PersonalWorkspace() {
     </div>;
   }
   if(detail) {
-    const {workspace,role:access,members}=detail;
+    const {workspace,role:access}=detail;
     const owner=access==='owner';
     const renameReady=!busy&&rename.trim()!==workspace.name;
     return <div className="stack">
       <h3>{workspace.name}</h3><small>{kinds[workspace.kind]||workspace.kind} · {roles[access]||access}</small>
-      {(owner||access==='editor')&&<Form noValidate className="stack" onSubmit={e=>{e.preventDefault();if(renameReady&&renameForm.validate(e.currentTarget))change({action:'rename',name:rename.trim()})}}>
+      {owner&&<Form noValidate className="stack" onSubmit={e=>{e.preventDefault();if(renameReady&&renameForm.validate(e.currentTarget))change({action:'rename',name:rename.trim()})}}>
         <InputField label={copy.workspace_name} required disabled={busy} {...renameForm.field('rename', e=>setRenameDraft({detail,value:e.target.value}))}/>
         <Button type="submit" disabled={!renameReady}>{copy.save_workspace_name}</Button>
       </Form>}
-      <h3>{copy.members}</h3>
-      {members.map(m=><div key={m.userID} className="surface-row">
-        <strong>{m.displayName||m.username||roles.member}</strong><small>{m.username} · {roles[m.role]||m.role}</small>
-      </div>)}
-      {owner&&<Button variant="danger" disabled={busy||members.length!==1} onClick={beginSensitive}>{copy.delete_workspace}</Button>}
+      {owner&&<Button variant="danger" disabled={busy} onClick={beginSensitive}>{copy.delete_workspace}</Button>}
       <Button variant="secondary" disabled={busy} onClick={closeDetail}>{copy.back_to_workspaces}</Button>
     </div>;
   }

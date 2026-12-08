@@ -453,7 +453,7 @@
     "invalid_workspace": "Check the workspace information and try again.",
     "invalid_invitation": "Check the invitation information and try again.",
     "invalid_member": "The selected team member is invalid.",
-    "member_not_found": "This member no longer belongs to the workspace. Refresh the list.",
+    "member_not_found": "This member no longer belongs to the team. Refresh the list.",
     "invalid_member_role": "Choose a valid member role.",
     "invalid_workspace_action": "This workspace action is not valid.",
     "invalid_ingress": "The request could not be accepted by the server.",
@@ -523,7 +523,13 @@
     "invalid_google_authorization_url": "Invalid Google authorization URL.",
     "invalid_google_link_session": "Invalid Google linking session.",
     "startup_failed": "Bescom could not start. Reload the page or check that browser storage is available.",
-    "request_timeout": "Your request timed out. Please try again."
+    "request_timeout": "Your request timed out. Please try again.",
+    "team_not_found": "This team is unavailable.",
+    "invalid_team": "Check the team information.",
+    "team_changed": "The team changed. Refresh and try again.",
+    "already_team_member": "This account is already a team member.",
+    "invitation_not_found": "This invitation is unavailable.",
+    "team_owned_workspace": "Manage this workspace through its team."
   },
   "routes": {
     "login": {
@@ -766,8 +772,8 @@
       "no_pending_invitations": "No pending invitations.",
       "cancel_invitation": "Cancel invitation",
       "transfer_ownership_to": "Transfer ownership to ",
-      "you_will_become_an_editor": "You will become an editor.",
-      "remove_this_member": "Remove this member?"
+      "remove_this_member": "Remove this member?",
+      "you_will_become_a_member": "You will become a member."
     },
     "TeamProfile": {
       "example_learn_together": "Example: learn English together",
@@ -852,7 +858,8 @@
     "owner": "Owner",
     "editor": "Editor",
     "viewer": "Viewer",
-    "member": "Member"
+    "member": "Member",
+    "admin": "Admin"
   },
   "workspaceKind": {
     "personal": "Personal",

@@ -1,11 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store.ts';
-import type { WorkspaceDetail } from '~/schemas/workspace.schema.ts';
+import type { TeamSummary } from '~/schemas/team.schema.ts';
 import { commitNavigation } from './navigation.slice.ts';
 import { selectSession, retryProfile } from './session.slice.ts';
 
-type TeamLabel = Pick<WorkspaceDetail['workspace'], 'id' | 'name' | 'logoColor'>;
+type TeamLabel = Pick<TeamSummary, 'id' | 'name' | 'logoColor'>;
 type SelectedTeamLabel = TeamLabel & {
     checkedAt?: number;
     accessExpiresAt?: string;

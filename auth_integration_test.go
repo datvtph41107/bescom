@@ -82,7 +82,7 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 		t.Fatal("refusing nonempty lab")
 	}
 	t.Run("workspace deletion guard", func(t *testing.T) { testWorkspaceDeletionGuard(t, ctx, pool) })
-	t.Run("workspace invitation contract", func(t *testing.T) { testWorkspaceInvitationContract(t, ctx, pool) })
+	t.Run("team invitation contract", func(t *testing.T) { testTeamInvitationContract(t, ctx, pool) })
 	t.Run("independent team foundation", func(t *testing.T) { testTeamFoundation(t, ctx, pool) })
 	// Deliberately fail SMTP before any network dial. Exercise committed
 	// mutation behavior under delivery failure; delivery itself is NOT tested.

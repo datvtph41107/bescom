@@ -125,3 +125,13 @@ func (a *authService) exitTeam(w http.ResponseWriter,r *http.Request,self bool){
         return map[string]string{"status":"team_member_removed"},nil
     })
 }
+
+func (a *authService) revokeTeamSessions(w http.ResponseWriter,r *http.Request){
+    id,ok:=workspaceID(r.PathValue("id"));if !ok{writeStatus(w,400,"invalid_team");return}
+    a.workspaceRequest(w,r,"team_sessions_revoke",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        if _,err:=teamRole(ctx,q,id,s.UserID);err!=nil{return nil,err}
+        ids,err:=q.ListOwnedWorkspaceIDs(ctx,id);if err!=nil{return nil,err}
+        for _,workspace:=range ids{if err=q.RevokeWorkspaceUserGrants(ctx,db.RevokeWorkspaceUserGrantsParams{WorkspaceID:workspace,UserID:s.UserID});err!=nil{return nil,err}}
+        return map[string]string{"status":"team_sessions_revoked"},nil
+    })
+}

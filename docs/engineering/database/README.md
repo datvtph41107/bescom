@@ -21,3 +21,5 @@ Current source: [RDB.03.05 Team and Workspace foundation](team-workspace-foundat
 
 
 **Latest target direction (BC-D31):** [Team collaboration and workspace scope](team-collaboration.md) supersedes conflicting earlier model assumptions; v21 remains current source, not target behavior. RDB.03.05-B active design.
+
+Latest source checkpoint: [RDB.03.05-B.04](team-collaboration.md) targets 20 tables at migration version 23; historical 19/20 retained, removed at 23 only after empty-legacy guard. Current source/FE uses Team-only membership. Runtime unverified.

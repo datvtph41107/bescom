@@ -87,7 +87,8 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 	if err := pool.QueryRow(ctx, `
 		SELECT to_regclass('public.user_registrations') IS NOT NULL
 		   AND to_regclass('public.user_sessions') IS NOT NULL
-		   AND to_regclass('public.workspace_members') IS NOT NULL
+		   AND to_regclass('public.workspace_members') IS NULL
+           AND to_regclass('public.workspace_invitations') IS NULL
 		   AND to_regclass('public.user_security_events') IS NOT NULL
 		   AND to_regclass('public.teams') IS NOT NULL
 		   AND to_regclass('public.team_members') IS NOT NULL

@@ -38,7 +38,7 @@ func testTeamFoundation(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 		t.Fatal("outsider acquired owner authority")
 	}
 	for _, name := range []string{"Personal English", "Technical reading"} {
-		if _, err := q.CreateWorkspace(ctx, db.CreateWorkspaceParams{UserID: owner, Kind: "personal", Name: name}); err != nil {
+		if _, err := q.CreatePersonalWorkspace(ctx, db.CreatePersonalWorkspaceParams{UserID: owner, Name: name}); err != nil {
 			t.Fatal("create multiple personal workspaces", err)
 		}
 	}
@@ -59,7 +59,7 @@ func testTeamFoundation(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: owner}); err != nil || role != "owner" {
 		t.Fatal("owner cannot manage workspace")
 	}
-	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: member}); err != nil || role != "editor" {
+	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: member}); err != nil || role != "member" {
 		t.Fatal("team membership did not supply working authority")
 	}
 	if rows, err := q.ListTeamWorkspaces(ctx, db.ListTeamWorkspacesParams{TeamID: team, UserID: member}); err != nil || len(rows) != 1 {
@@ -77,7 +77,7 @@ func testTeamFoundation(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 	if n, err := q.DeleteCanonicalUser(ctx, member); err != nil || n != 0 {
 		t.Fatal("team member account deletion allowed")
 	}
-	if n, err := q.TransferWorkspaceOwner(ctx, db.TransferWorkspaceOwnerParams{ID: workspace, TargetID: member}); err != nil || n != 0 {
-		t.Fatal("legacy transfer changed team ownership")
-	}
+	if role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID: workspace, UserID: outsider}); err != nil || role != "" {
+        t.Fatal("outsider acquired workspace authority")
+    }
 }

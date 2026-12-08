@@ -109,7 +109,7 @@ function AccountSettingsPanel() {
   const [email,setEmail]=useState(user.email);
   const [exportOpen,setExportOpen]=useState(false);
   const membership=useWorkspaceList({record,cacheKey,current:isRouteCurrent,onInvalidSession});
-  const teams=membership.data?.workspaces.filter(workspace=>workspace.kind==='team') ?? null;
+  const teams=membership.data?.teams ?? null;
   const loadError=Boolean(membership.failure);
   const nextEmail=email.trim().toLowerCase();
   const form=useFormValidation({newEmail:email,currentEmail:user.email},user.hasPassword?mailboxEmailRules:{});

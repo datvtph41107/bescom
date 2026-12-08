@@ -45,12 +45,12 @@ DELETE FROM teams t WHERE t.id = sqlc.arg(team_id)::bigint
   AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.team_id = t.id);
 
 -- name: ListTeamWorkspaces :many
--- Canonical team membership supplies working access; editor is a temporary wire projection.
+-- Team roles are the only source of collective working access.
 SELECT jsonb_build_object(
     'id', w.id::text, 'name', w.name, 'kind', w.kind,
     'tagline', w.tagline, 'logoColor', w.logo_color,
     'ownerTeamID', w.owner_team_id::text,
-    'role', CASE WHEN t.owner_user_id = sqlc.arg(user_id)::bigint THEN 'owner' ELSE 'editor' END
+    'role', CASE WHEN t.owner_user_id = sqlc.arg(user_id)::bigint THEN 'owner' ELSE m.role END
 )::jsonb AS data
 FROM workspaces w
 JOIN teams t ON t.id = w.owner_team_id
@@ -74,8 +74,6 @@ SELECT EXISTS(
     SELECT 1 FROM teams t WHERE t.id=sqlc.arg(team_id)::bigint
     AND t.owner_user_id=sqlc.arg(user_id)::bigint AND t.name=sqlc.arg(name)::text
     AND NOT EXISTS(SELECT 1 FROM team_members m WHERE m.team_id=t.id)
-    AND NOT EXISTS(SELECT 1 FROM workspace_members m JOIN workspaces w ON w.id=m.workspace_id WHERE w.owner_team_id=t.id)
-    AND NOT EXISTS(SELECT 1 FROM workspace_invitations i JOIN workspaces w ON w.id=i.workspace_id WHERE w.owner_team_id=t.id)
 )::boolean;
 
 -- name: DeleteTeamFoundationWorkspaces :exec

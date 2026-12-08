@@ -1,30 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeWorkspace, decodeWorkspaceList } from '../../src/schemas/workspace.schema.ts';
+import { teamMembersSchema } from '../../src/schemas/team.schema.ts';
 
-const workspace = { id: '1', name: 'Workspace', kind: 'personal', tagline: '', logoColor: 'pink', ownerID: '2' };
-const member = { userID: '2', username: '', displayName: 'Owner', role: 'owner' };
-const expiresAt = '2026-12-03T00:00:00Z';
-const detail = { workspace, role: 'owner', members: [member], invitations: [] };
-
-test('personal workspace detail matches the Go and SQL response', () => {
-  assert.deepEqual(decodeWorkspace(detail), detail);
-  assert.throws(() => decodeWorkspace({ ...detail, members: null }), /unexpected_response/);
-  assert.throws(() => decodeWorkspace({ ...detail, members: [{ ...member, userID: 2 }] }), /unexpected_response/);
-  assert.throws(() => decodeWorkspace({ ...detail, invitations: undefined }), /unexpected_response/);
+const personal = { id:'1',name:'Private',kind:'personal',tagline:'',logoColor:'pink',ownerUserID:'2',ownerTeamID:null };
+const team = {id:'7',name:'Group',tagline:'',logoColor:'blue',ownerID:'2',role:'member'};
+const shared = {...personal,id:'8',kind:'team',ownerUserID:null,ownerTeamID:'7'};
+const expiresAt='2026-12-09T00:00:00Z';
+test('personal workspace belongs only to its user',()=>{
+    const detail={workspace:personal,role:'owner'};
+    assert.deepEqual(decodeWorkspace(detail),detail);
+    assert.throws(()=>decodeWorkspace({...detail,role:'member'}),/unexpected_response/);
+    assert.throws(()=>decodeWorkspace({...detail,workspace:{...personal,ownerTeamID:'7'}}),/unexpected_response/);
 });
-test('team detail requires the access deadline and complete invitation records', () => {
-  const team = { ...detail, workspace: { ...workspace, kind: 'team' }, teamAccessExpiresAt: expiresAt };
-  assert.deepEqual(decodeWorkspace(team), team);
-  assert.throws(() => decodeWorkspace({ ...team, teamAccessExpiresAt: undefined }), /unexpected_response/);
-  const invite = { id: '4', username: '', displayName: 'Member', role: 'viewer', expiresAt };
-  assert.deepEqual(decodeWorkspace({ ...team, invitations: [invite] }).invitations[0], invite);
-  assert.throws(() => decodeWorkspace({ ...team, invitations: [{ ...invite, role: 'owner' }] }), /unexpected_response/);
+test('team workspace requires distinct team identity and session grant',()=>{
+    const detail={workspace:shared,role:'member',teamAccessExpiresAt:expiresAt};
+    assert.deepEqual(decodeWorkspace(detail,'8'),detail);
+    assert.throws(()=>decodeWorkspace(detail,'7'),/unexpected_response/);
+    assert.throws(()=>decodeWorkspace({...detail,teamAccessExpiresAt:undefined}),/unexpected_response/);
 });
-test('workspace list checks the records consumed by list views', () => {
-  const { ownerID, ...summary } = workspace;
-  const list = { workspaces: [{ ...summary, role: 'owner' }], invitations: [{ id: '4', workspaceID: '1', name: 'Team', role: 'viewer', expiresAt }] };
-  assert.deepEqual(decodeWorkspaceList(list), list);
-  assert.throws(() => decodeWorkspaceList({ ...list, workspaces: [{}] }), /unexpected_response/);
-  assert.throws(() => decodeWorkspaceList({ ...list, invitations: [{ ...list.invitations[0], expiresAt: 'bad' }] }), /unexpected_response/);
+test('account catalog distinguishes team IDs, workspace IDs, team invitations',()=>{
+    const {ownerUserID,...summary}=personal;
+    const list={workspaces:[{...summary,role:'owner'}],teams:[team],invitations:[{id:'4',teamID:'7',name:'Group',role:'member',expiresAt}]};
+    assert.deepEqual(decodeWorkspaceList(list),list);
+    assert.throws(()=>decodeWorkspaceList({...list,invitations:[{id:'4',workspaceID:'8',name:'Group',role:'member',expiresAt}]}),/unexpected_response/);
+});
+test('team members have collective roles, not workspace roles',()=>{
+    const owner={userID:'2',username:'',displayName:'Owner',role:'owner'};
+    const member={userID:'3',username:'',displayName:'Member',role:'member'};
+    assert.equal(teamMembersSchema.safeParse({members:[owner,member],invitations:[]}).success,true);
+    assert.equal(teamMembersSchema.safeParse({members:[owner,{...member,role:'editor'}],invitations:[]}).success,false);
 });

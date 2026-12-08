@@ -29,7 +29,7 @@ function TeamMembersPanel({detail,busy,change}){
   const roles = useResources($ => $.roles);
   const owner=detail.role==='owner';
   const [removal,setRemoval]=useState(null);
-  const [identifier,setIdentifier]=useState(''),[role,setRole]=useState('viewer'),[target,setTarget]=useState(null);
+  const [identifier,setIdentifier]=useState(''),[role,setRole]=useState('member'),[target,setTarget]=useState(null);
   const [password,setPassword]=useState('');
   const {user}=useSession();
   // Confirmations and password drafts belong to the detail that admitted them.
@@ -40,14 +40,14 @@ function TeamMembersPanel({detail,busy,change}){
   return <section className={styles.members}><h2 className={teamStyles.title}>{copy.members}</h2><p className={teamStyles.subtitle}>{copy.manage_the_people_and_roles}</p>
     {owner&&<Form noValidate className={styles.invite} onSubmit={async e=>{e.preventDefault();if(busy||!inviteForm.validate())return;const result=await change({action:'invite',identifier:identifier.trim(),role});if(result.status==='completed'){setIdentifier('');inviteForm.reset()}}}>
       <InputField label={copy.invite_a_registered_account} required placeholder={copy.username_or_email} disabled={busy} {...inviteForm.field('identifier', e=>setIdentifier(e.target.value))}/>
-      <InputField as="select" name="role" label={copy.role} value={role} disabled={busy} onChange={e=>setRole(e.target.value)}><option value="viewer">{roles.viewer}</option><option value="editor">{roles.editor}</option></InputField><Button type="submit" disabled={busy}>{copy.invite_member}</Button></Form>}
+      <InputField as="select" name="role" label={copy.role} value={role} disabled={busy} onChange={e=>setRole(e.target.value)}><option value="member">{roles.member}</option><option value="admin">{roles.admin}</option></InputField><Button type="submit" disabled={busy}>{copy.invite_member}</Button></Form>}
     {detail.members.map(member=><div className={teamStyles.member} key={member.userID}><div><strong>{member.displayName||member.username||roles.member}</strong><small>{member.username} · {roles[member.role]||member.role}</small></div>{owner&&member.role!=='owner'&&<div className={teamStyles.cardActions}>
-      <Button variant="secondary" disabled={busy} onClick={()=>change({action:'change_role',targetID:member.userID,role:member.role==='editor'?'viewer':'editor'})}>{copy.make}{roles[member.role==='editor'?'viewer':'editor']}</Button>
+      <Button variant="secondary" disabled={busy} onClick={()=>change({action:'change_role',targetID:member.userID,role:member.role==='admin'?'member':'admin'})}>{copy.make}{roles[member.role==='admin'?'member':'admin']}</Button>
       <Button variant="secondary" disabled={busy} onClick={()=>setRemoval({id:member.userID,detail})}>{copy.remove}</Button>
       <Button variant="secondary" disabled={busy} onClick={()=>{close();setTarget({id:member.userID,detail})}}>{copy.transfer_ownership}</Button></div>}</div>)}
     {owner&&<section className={teamStyles.extra}><h3 className={teamStyles.sectionTitle}>{copy.pending_invitations}</h3>{detail.invitations.length===0?<p>{copy.no_pending_invitations}</p>:detail.invitations.map(i=><div className={teamStyles.member} key={i.id}><span>{i.displayName||i.username} · {roles[i.role]||i.role}</span><Button variant="secondary" disabled={busy} onClick={()=>change({action:'revoke_invite',targetID:i.id})}>{copy.cancel_invitation}</Button></div>)}</section>}
     {activeTarget&&owner&&<Form className={styles.sensitive} onSubmit={async e=>{e.preventDefault();if(busy||!canReauthenticate(user?.hasPassword,password))return;const result=await change({action:'transfer',targetID:activeTarget.userID,currentPassword:password});if(result.status==='completed')close();else if(result.status==='failed'){setPassword('')}}}>
-      <h3 className={teamStyles.sectionTitle}>{copy.transfer_ownership_to}{activeTarget.displayName||activeTarget.username}?</h3><p>{copy.you_will_become_an_editor}</p><TeamReauthentication {...{password,setPassword,busy}} hasPassword={user?.hasPassword}/><div className={teamStyles.actions}><Button variant="destructive" type="submit" disabled={busy||!canReauthenticate(user?.hasPassword,password)}>{copy.transfer_ownership}</Button><Button variant="secondary" disabled={busy} onClick={close}>{common.cancel}</Button></div>
+      <h3 className={teamStyles.sectionTitle}>{copy.transfer_ownership_to}{activeTarget.displayName||activeTarget.username}?</h3><p>{copy.you_will_become_a_member}</p><TeamReauthentication {...{password,setPassword,busy}} hasPassword={user?.hasPassword}/><div className={teamStyles.actions}><Button variant="destructive" type="submit" disabled={busy||!canReauthenticate(user?.hasPassword,password)}>{copy.transfer_ownership}</Button><Button variant="secondary" disabled={busy} onClick={close}>{common.cancel}</Button></div>
     </Form>}
     {activeRemoval&&owner&&<ConfirmDialog
       title={copy.remove_this_member}

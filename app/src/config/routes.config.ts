@@ -55,19 +55,19 @@ export const routePrivate = Object.freeze({
     }),
     teamProfile: privateRoute({
         id: 'team-profile',
-        path: '/workspaces/:teamId/settings/profile',
+        path: '/teams/:teamId/settings/profile',
     }),
     teamMembers: privateRoute({
         id: 'team-members',
-        path: '/workspaces/:teamId/settings/members',
+        path: '/teams/:teamId/settings/members',
     }),
     teamAccess: privateRoute({
         id: 'team-access',
-        path: '/workspaces/:teamId/settings/access',
+        path: '/teams/:teamId/settings/access',
     }),
     leaveTeam: privateRoute({
         id: 'team-leave',
-        path: '/workspaces/:teamId/leave',
+        path: '/teams/:teamId/leave',
     }),
     personalWorkspace: privateRoute({
         id: 'personal-workspace',

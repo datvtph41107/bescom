@@ -74,7 +74,8 @@ func (a *authService) getTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.workspaceRequest(w, r, "team_read", func(ctx context.Context, q *db.Queries, s db.UserSession) (any, error) {
-		if _, err := teamRole(ctx, q, id, s.UserID); err != nil { return nil, err }
+		role, err := teamRole(ctx, q, id, s.UserID)
+        if err != nil { return nil, err }
         item, err := q.GetUserTeam(ctx, db.GetUserTeamParams{TeamID: id, UserID: s.UserID})
 		if err != nil {
 			return nil, teamNotFound(err)
@@ -83,10 +84,16 @@ func (a *authService) getTeam(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
-		return struct {
-			Team       json.RawMessage   `json:"team"`
-			Workspaces []json.RawMessage `json:"workspaces"`
-		}{Team: json.RawMessage(item), Workspaces: rawObjects(items)}, nil
+		members, err := q.ListTeamMembers(ctx,id)
+        if err != nil { return nil, err }
+        var invites [][]byte
+        if role=="owner" { invites,err=q.ListTeamInvitations(ctx,id);if err!=nil{return nil,err} }
+        return struct {
+            Team json.RawMessage `json:"team"`
+            Workspaces []json.RawMessage `json:"workspaces"`
+            Members []json.RawMessage `json:"members"`
+            Invitations []json.RawMessage `json:"invitations"`
+        }{json.RawMessage(item),rawObjects(items),rawObjects(members),rawObjects(invites)},nil
 	})
 }
 

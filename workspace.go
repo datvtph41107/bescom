@@ -36,13 +36,12 @@ func validTeamLogo(value string) bool {
 func validTeamTagline(value string) bool {
 	return utf8.ValidString(value)&&utf8.RuneCountInString(value)<=140&&!strings.ContainsRune(value,0)
 }
-func memberRole(value string) bool {return value=="editor" || value=="viewer"}
 func rawObjects(values [][]byte) []json.RawMessage {
 	out:=make([]json.RawMessage,0,len(values));for _,v:=range values {out=append(out,json.RawMessage(v))};return out
 }
 
 // All workspace mutations use the actor's active session, then the workspace
-// row lock. Ownership is canonical in workspaces/teams; members are editor/viewer only.
+// Team row lock (when applicable), then workspace row lock. Membership is canonical in teams.
 // Check access in the same transaction as each read/write, not in React.
 func workspaceMembership(ctx context.Context,q *db.Queries,id,userID int64) (string,error) {
 	teamID, err := q.GetWorkspaceTeamID(ctx,id)
@@ -56,7 +55,7 @@ func workspaceMembership(ctx context.Context,q *db.Queries,id,userID int64) (str
 	role, err := q.GetWorkspaceRole(ctx, db.GetWorkspaceRoleParams{WorkspaceID:id, UserID:userID})
 	if err != nil { return "", err }
 	// Ownership is resolved from the canonical User or Team owner.
-	if role != "owner" && !memberRole(role) { return "", requestProblem(http.StatusNotFound, "workspace_not_found") }
+	if role != "owner" && !validTeamMemberRole(role) { return "", requestProblem(http.StatusNotFound, "workspace_not_found") }
 	return role, nil
 }
 func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.UserSession, action string) (role, kind string, err error) {
@@ -77,7 +76,7 @@ func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.UserSess
 	case "read", "exit":
 		return role, kind, nil
 	case "edit":
-		if role == "owner" || role == "editor" { return role, kind, nil }
+		if role == "owner" || validTeamMemberRole(role) { return role, kind, nil }
 	case "admin":
 		if role == "owner" { return role, kind, nil }
 	}
@@ -107,181 +106,79 @@ func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Reques
 	if !active {writeStatus(w,401,"invalid_session");return}
 	authJSON(w,200,result)
 }
+// One read model for account/workspace selection. IDs retain their domain identity.
 func (a *authService) listWorkspaces(w http.ResponseWriter,r *http.Request) {
-	a.workspaceRequest(w,r,"workspace_list",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		items,err:=q.ListUserWorkspaces(ctx,s.UserID);if err!=nil{return nil,err}
-		invites,err:=q.ListMyInvitations(ctx,s.UserID);if err!=nil{return nil,err}
-		return struct {
-			Workspaces []json.RawMessage `json:"workspaces"`
-			Invitations []json.RawMessage `json:"invitations"`
-		}{Workspaces: rawObjects(items), Invitations: rawObjects(invites)}, nil
-	})
+    a.workspaceRequest(w,r,"workspace_list",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        items,err:=q.ListUserWorkspaces(ctx,s.UserID);if err!=nil{return nil,err}
+        teams,err:=q.ListUserTeams(ctx,s.UserID);if err!=nil{return nil,err}
+        invites,err:=q.ListOwnTeamInvitations(ctx,s.UserID);if err!=nil{return nil,err}
+        return struct {
+            Workspaces []json.RawMessage `json:"workspaces"`
+            Teams []json.RawMessage `json:"teams"`
+            Invitations []json.RawMessage `json:"invitations"`
+        }{rawObjects(items),rawObjects(teams),rawObjects(invites)},nil
+    })
 }
+
 func (a *authService) createWorkspace(w http.ResponseWriter,r *http.Request) {
-	var req struct {Name string `json:"name"`; Kind string `json:"kind"`; LogoColor string `json:"logoColor"`}
-	if !readAuthJSON(w,r,&req){return};req.Name=strings.TrimSpace(req.Name)
-	if req.LogoColor==""{req.LogoColor="pink"}
-	if !validTeamLogo(req.LogoColor)||!workspaceName(req.Name)||(req.Kind!="personal"&&req.Kind!="team"){writeStatus(w,400,"invalid_workspace");return}
-	a.workspaceRequest(w,r,"workspace_create",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		id,err:=q.CreateWorkspace(ctx,db.CreateWorkspaceParams{UserID:s.UserID,Kind:req.Kind,Name:req.Name,LogoColor:req.LogoColor})
-		if err!=nil{return nil,err}
-		return map[string]string{"id":strconv.FormatInt(id,10),"status":"workspace_created"},nil
-	})
+    var req struct {Name string `json:"name"`; Kind string `json:"kind"`; LogoColor string `json:"logoColor"`}
+    if !readAuthJSON(w,r,&req){return};req.Name=strings.TrimSpace(req.Name)
+    if req.LogoColor==""{req.LogoColor="pink"}
+    if !validTeamLogo(req.LogoColor)||!workspaceName(req.Name)||req.Kind!="personal"{writeStatus(w,400,"invalid_workspace");return}
+    a.workspaceRequest(w,r,"workspace_create",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        id,err:=q.CreatePersonalWorkspace(ctx,db.CreatePersonalWorkspaceParams{UserID:s.UserID,Name:req.Name,LogoColor:req.LogoColor})
+        if err!=nil{return nil,err}
+        return map[string]string{"id":strconv.FormatInt(id,10),"status":"workspace_created"},nil
+    })
 }
+
 func (a *authService) getWorkspace(w http.ResponseWriter,r *http.Request) {
-	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
-	a.workspaceRequest(w,r,"workspace_read",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		role,kind,err:=workspaceAccess(ctx,q,id,s,"read");if err!=nil{return nil,err}
-		view,err:=q.GetWorkspaceView(ctx,id);if err!=nil{return nil,err}
-		members,err:=q.ListWorkspaceMembers(ctx,id);if err!=nil{return nil,err}
-		var invites [][]byte
-		if role=="owner" {invites,err=q.ListWorkspaceInvitations(ctx,id);if err!=nil{return nil,err}}
-		result := struct {
-			Workspace json.RawMessage `json:"workspace"`
-			Role string `json:"role"`
-			Members []json.RawMessage `json:"members"`
-			Invitations []json.RawMessage `json:"invitations"`
-			TeamAccessExpiresAt *time.Time `json:"teamAccessExpiresAt,omitempty"`
-		}{
-			Workspace: json.RawMessage(view), Role: role,
-			Members: rawObjects(members), Invitations: rawObjects(invites),
-		}
-		if kind=="team" {
-			deadline,err:=q.GetActiveWorkspaceGrantDeadline(ctx,db.GetActiveWorkspaceGrantDeadlineParams{WorkspaceID:id,SessionID:s.ID})
-			if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(403,"team_access_required")};if err!=nil{return nil,err}
-			result.TeamAccessExpiresAt = &deadline.Time
-		}
-		return result,nil
-	})
+    id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
+    a.workspaceRequest(w,r,"workspace_read",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        role,kind,err:=workspaceAccess(ctx,q,id,s,"read");if err!=nil{return nil,err}
+        view,err:=q.GetWorkspaceView(ctx,id);if err!=nil{return nil,err}
+        result:=struct{
+            Workspace json.RawMessage `json:"workspace"`
+            Role string `json:"role"`
+            TeamAccessExpiresAt *time.Time `json:"teamAccessExpiresAt,omitempty"`
+        }{Workspace:json.RawMessage(view),Role:role}
+        if kind=="team" {
+            deadline,err:=q.GetActiveWorkspaceGrantDeadline(ctx,db.GetActiveWorkspaceGrantDeadlineParams{WorkspaceID:id,SessionID:s.ID})
+            if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(403,"team_access_required")};if err!=nil{return nil,err}
+            result.TeamAccessExpiresAt=&deadline.Time
+        }
+        return result,nil
+    })
 }
+
 func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
-	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
-	var req struct {
-		Action string `json:"action"`
-		Name string `json:"name"`
-		Tagline string `json:"tagline"`
-		LogoColor string `json:"logoColor"`
-		Identifier string `json:"identifier"`
-		Role string `json:"role"`
-		TargetID string `json:"targetID"`
-		CurrentPassword string `json:"currentPassword"`
-	}
-	if !readAuthJSON(w,r,&req){return}
-	sensitive:=req.Action=="transfer"||req.Action=="delete"||req.Action=="leave_and_delete"
-	if sensitive && (req.CurrentPassword == "" || len(req.CurrentPassword) > 256) {
-		writeStatus(w, http.StatusBadRequest, "invalid_request")
-		return
-	}
-	hash, ok := a.securityActor(w, r, "workspace_change")
-	if !ok { return }
-	defer func(){ <-a.work }()
-	a.workspaceTransaction(w,r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		permission:="admin"
-		if req.Action=="rename" {permission="edit"}
-		if req.Action=="leave"||req.Action=="revoke_team_sessions" {permission="exit"}
-		current,kind,err:=workspaceAccess(ctx,q,id,s,permission);if err!=nil{return nil,err}
-		// Canonical Team governance is never performed through workspace commands.
-		if kind == "team" {
-			teamOwned, err := q.IsTeamOwnedWorkspace(ctx, id)
-			if err != nil { return nil, err }
-			if teamOwned && req.Action != "rename" && req.Action != "revoke_team_sessions" {
-				return nil, requestProblem(http.StatusConflict, "team_owned_workspace")
-			}
-		}
-		if sensitive {
-			u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return nil,err}
-			if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}
-			if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
-		}
-		target,targetOK:=workspaceID(req.TargetID)
-		var n int64
-		switch req.Action {
-		case "rename":
-			req.Name=strings.TrimSpace(req.Name);if !workspaceName(req.Name){return nil,requestProblem(400,"invalid_workspace")}
-			n,err=q.RenameWorkspace(ctx,db.RenameWorkspaceParams{ID:id,Name:req.Name})
-		case "update_team_profile":
-			req.Name=strings.TrimSpace(req.Name);req.Tagline=strings.TrimSpace(req.Tagline)
-			if kind!="team"||!workspaceName(req.Name)||!validTeamTagline(req.Tagline)||!validTeamLogo(req.LogoColor){return nil,requestProblem(400,"invalid_team_profile")}
-			n,err=q.UpdateTeamProfile(ctx,db.UpdateTeamProfileParams{ID:id,Name:req.Name,Tagline:req.Tagline,LogoColor:req.LogoColor})
-		case "invite":
-			if kind!="team" || !memberRole(req.Role){return nil,requestProblem(400,"invalid_invitation")}
-			identifier:=strings.TrimSpace(req.Identifier)
-			var user db.User
-			if strings.Contains(identifier,"@") {
-				identifier=normalizeEmail(identifier);if !validEmail(identifier){return nil,requestProblem(400,"invalid_invitation")}
-				user,err=q.GetUserByEmail(ctx,identifier)
-			} else {
-				identifier=normalizeUsername(identifier);if !validUsername(identifier){return nil,requestProblem(400,"invalid_invitation")}
-				user,err=q.GetUserByUsername(ctx,usernameValue(identifier))
-			}
-			if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")};if err!=nil{return nil,err}
-			if !user.EmailVerifiedAt.Valid {return nil,requestProblem(404,"invite_account_not_found")}
-			existing,err:=q.GetWorkspaceRole(ctx,db.GetWorkspaceRoleParams{WorkspaceID:id,UserID:user.ID});if err!=nil{return nil,err}
-			if existing!="" {return nil,requestProblem(409,"already_workspace_member")}
-			n,err=q.PutWorkspaceInvitation(ctx,db.PutWorkspaceInvitationParams{WorkspaceID:id,UserID:user.ID,Role:req.Role})
-		case "revoke_invite":
-			if kind!="team"||!targetOK{return nil,requestProblem(400,"invalid_invitation")}
-			n,err=q.RevokeWorkspaceInvitation(ctx,db.RevokeWorkspaceInvitationParams{ID:target,WorkspaceID:id})
-		case "change_role","remove_member","transfer":
-			if kind!="team"||!targetOK||target==s.UserID{return nil,requestProblem(400,"invalid_member")}
-			targetRole,e:=q.GetWorkspaceRole(ctx,db.GetWorkspaceRoleParams{WorkspaceID:id,UserID:target});if e!=nil{return nil,e}
-			if !memberRole(targetRole){return nil,requestProblem(404,"member_not_found")}
-			switch req.Action {
-			case "change_role":
-				if !memberRole(req.Role){return nil,requestProblem(400,"invalid_member_role")}
-				n,err=q.ChangeWorkspaceMemberRole(ctx,db.ChangeWorkspaceMemberRoleParams{WorkspaceID:id,UserID:target,Role:req.Role})
-			case "remove_member":
-				n,err=q.RemoveWorkspaceMember(ctx,db.RemoveWorkspaceMemberParams{WorkspaceID:id,UserID:target})
-				if err==nil&&n==1{err=q.RevokeWorkspaceUserGrants(ctx,db.RevokeWorkspaceUserGrantsParams{WorkspaceID:id,UserID:target})}
-			case "transfer":
-				n,err=q.RemoveWorkspaceMember(ctx,db.RemoveWorkspaceMemberParams{WorkspaceID:id,UserID:target})
-				if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
-				n,err=q.TransferWorkspaceOwner(ctx,db.TransferWorkspaceOwnerParams{ID:id,TargetID:target})
-				if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
-				n,err=q.AddWorkspaceMember(ctx,db.AddWorkspaceMemberParams{WorkspaceID:id,UserID:s.UserID,Role:"editor"})
-			}
-		case "leave":
-			if kind!="team"||current=="owner"{return nil,requestProblem(409,"transfer_ownership_first")}
-			n,err=q.RemoveWorkspaceMember(ctx,db.RemoveWorkspaceMemberParams{WorkspaceID:id,UserID:s.UserID})
-			if err==nil&&n==1{err=q.RevokeWorkspaceUserGrants(ctx,db.RevokeWorkspaceUserGrantsParams{WorkspaceID:id,UserID:s.UserID})}
-		case "revoke_team_sessions":
-			if kind!="team"{return nil,requestProblem(400,"invalid_workspace_action")}
-			if err:=q.RevokeWorkspaceUserGrants(ctx,db.RevokeWorkspaceUserGrantsParams{WorkspaceID:id,UserID:s.UserID});err!=nil{return nil,err}
-			return map[string]string{"status":"team_sessions_revoked"},nil
-		case "leave_and_delete":
-			if kind!="team"||current!="owner"{return nil,requestProblem(403,"workspace_forbidden")}
-			n,err=q.DeleteConfirmedEmptyTeam(ctx,db.DeleteConfirmedEmptyTeamParams{ID:id,Name:req.Name,OwnerUserID:s.UserID})
-			if err==nil&&n!=1{return nil,requestProblem(409,"team_name_or_membership_changed")}
-		case "delete":
-			count,e:=q.CountWorkspaceMembers(ctx,id);if e!=nil{return nil,e}
-			if count!=0{return nil,requestProblem(409,"workspace_has_members")}
-			n,err=q.DeleteWorkspace(ctx,id)
-		default:return nil,requestProblem(400,"invalid_workspace_action")
-		}
-		if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
-		return map[string]string{"status":"workspace_updated"},nil
-	})
-}
-func (a *authService) respondWorkspaceInvitation(w http.ResponseWriter,r *http.Request) {
-	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_invitation");return}
-	var req struct {Action string `json:"action"`}
-	if !readAuthJSON(w,r,&req){return}
-	if req.Action!="accept"&&req.Action!="decline"{writeStatus(w,400,"invalid_invitation");return}
-	a.workspaceRequest(w,r,"workspace_invitation",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
-		workspace,err:=q.GetInvitationWorkspace(ctx,db.GetInvitationWorkspaceParams{ID:id,UserID:s.UserID});if err!=nil{return nil,err}
-		if _,err=q.LockWorkspace(ctx,workspace);err!=nil{return nil,err}
-		if req.Action=="accept" {
-			n,err:=q.AcceptWorkspaceInvitation(ctx,db.AcceptWorkspaceInvitationParams{ID:id,WorkspaceID:workspace,UserID:s.UserID})
-			if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"invitation_expired_or_changed")}
-		}
-		n,err:=q.RemoveMyInvitation(ctx,db.RemoveMyInvitationParams{ID:id,UserID:s.UserID})
-		if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"invitation_expired_or_changed")}
-		status:="invitation_declined";if req.Action=="accept"{status="invitation_accepted"};return map[string]string{"status":status},nil
-	})
+    id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
+    var req struct {Action string `json:"action"`;Name string `json:"name"`;CurrentPassword string `json:"currentPassword"`}
+    if !readAuthJSON(w,r,&req){return}
+    if req.Action!="rename"&&req.Action!="delete"{writeStatus(w,400,"invalid_workspace_action");return}
+    if req.Action=="delete"&&!validCurrentPassword(req.CurrentPassword){writeStatus(w,400,"invalid_request");return}
+    a.workspaceRequest(w,r,"workspace_change",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+        permission:="edit";if req.Action=="delete"{permission="admin"}
+        _,kind,err:=workspaceAccess(ctx,q,id,s,permission);if err!=nil{return nil,err}
+        var n int64
+        switch req.Action {
+        case "rename":
+            req.Name=strings.TrimSpace(req.Name);if !workspaceName(req.Name){return nil,requestProblem(400,"invalid_workspace")}
+            n,err=q.RenameWorkspace(ctx,db.RenameWorkspaceParams{ID:id,Name:req.Name})
+        case "delete":
+            if kind!="personal"{return nil,requestProblem(409,"team_owned_workspace")}
+            u,e:=q.GetUserByID(ctx,s.UserID);if e!=nil{return nil,e}
+            if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}
+            if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
+            n,err=q.DeletePersonalWorkspace(ctx,db.DeletePersonalWorkspaceParams{ID:id,UserID:s.UserID})
+        }
+        if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
+        return map[string]string{"status":"workspace_updated"},nil
+    })
 }
 
 // Issue once for a team/session, bounded by the original authentication time.
-// Membership, session and grant must all remain valid. No sliding team TTL.
+// Team authority, session and grant must all remain valid. No sliding team TTL.
 func (a *authService) enterWorkspace(w http.ResponseWriter,r *http.Request) {
 	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
 	a.workspaceRequest(w,r,"workspace_enter",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
