@@ -204,7 +204,7 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 	hash,_ := tokenHash(token)
 	var result userResponse
 	status := http.StatusUnauthorized
-	var issued db.Session
+	var issued db.UserSession
 	err = a.emailTx(r.Context(),candidate.Email,func(ctx context.Context,tx pgx.Tx) error {
 		q := db.New(tx)
 		user,err := q.GetUserByID(ctx,candidate.ID)

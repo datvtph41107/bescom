@@ -13,7 +13,7 @@ import (
 func(a *authService) securityHistory(w http.ResponseWriter,r *http.Request) {
 	hash,ok:=bearerHash(r);if !ok{writeStatus(w,401,"invalid_session");return}
 	var data []byte
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session)error{
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)error{
 		var err error;data,err=q.GetOwnSecurityHistory(ctx,s.UserID);return err
 	})
 	if err!=nil{authFailure(w,"read security history",err);return}
@@ -30,7 +30,7 @@ func(a *authService) exportAccountData(w http.ResponseWriter,r *http.Request) {
 	hash,ok:=a.securityActor(w,r,"account_export");if !ok{return};defer func(){<-a.work}()
 	var data,history []byte
 	var expired bool
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session)error{
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)error{
 		var err error
 		data,err=q.GetOwnAccountExport(ctx,s.ID)
 		if errors.Is(err, pgx.ErrNoRows) {

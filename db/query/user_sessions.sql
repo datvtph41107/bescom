@@ -1,5 +1,5 @@
 -- name: CreateSession :one
-INSERT INTO sessions (user_id, token_hash, expires_at, auth_method, user_agent, created_at, authenticated_at, last_seen_at, idle_expires_at, session_mode, idle_timeout_seconds)
+INSERT INTO user_sessions (user_id, token_hash, expires_at, auth_method, user_agent, created_at, authenticated_at, last_seen_at, idle_expires_at, session_mode, idle_timeout_seconds)
 VALUES (sqlc.arg(user_id), sqlc.arg(token_hash),
     statement_timestamp() + CASE WHEN sqlc.arg(session_mode)::text = 'remembered' THEN interval '2160 hours' ELSE interval '12 hours' END,
     sqlc.arg(auth_method), sqlc.arg(user_agent), statement_timestamp(), statement_timestamp(),
@@ -10,28 +10,28 @@ VALUES (sqlc.arg(user_id), sqlc.arg(token_hash),
 RETURNING *;
 
 -- name: GetSessionUser :one
--- Resolve the token across all sessions before checking validity.
+-- Resolve the token across all user_sessions before checking validity.
 -- Ambiguous tokens fail closed even if only one matching session is active.
-SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
-WHERE s.id = (SELECT id FROM sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
+SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id
+WHERE s.id = (SELECT id FROM user_sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
   AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
   AND s.idle_expires_at > statement_timestamp()
   AND u.email_verified_at IS NOT NULL;
 
 -- name: GetActiveSession :one
-SELECT s.* FROM sessions s JOIN users u ON u.id = s.user_id
-WHERE s.id = (SELECT id FROM sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
+SELECT s.* FROM user_sessions s JOIN users u ON u.id = s.user_id
+WHERE s.id = (SELECT id FROM user_sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
   AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
   AND s.idle_expires_at > statement_timestamp()
   AND u.email_verified_at IS NOT NULL;
 
 -- name: GetSessionByToken :one
-SELECT s.* FROM sessions s WHERE s.id = (SELECT id FROM sessions WHERE token_hash = sqlc.arg(token_hash)::bytea);
+SELECT s.* FROM user_sessions s WHERE s.id = (SELECT id FROM user_sessions WHERE token_hash = sqlc.arg(token_hash)::bytea);
 
 -- name: ListActiveSessions :many
-SELECT s.* FROM sessions s JOIN users u ON u.id = s.user_id
+SELECT s.* FROM user_sessions s JOIN users u ON u.id = s.user_id
 WHERE s.user_id = sqlc.arg(user_id)::bigint
   AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
@@ -42,7 +42,7 @@ ORDER BY s.last_seen_at DESC, s.id DESC;
 -- name: RevokeSessionByID :execrows
 -- Apply active conditions to the UPDATE target, not a separate session snapshot.
 WITH changed AS (
-    UPDATE sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = sqlc.arg(reason)::text
+    UPDATE user_sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = sqlc.arg(reason)::text
     WHERE s.id = sqlc.arg(id) AND s.user_id = sqlc.arg(user_id)
       AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
@@ -50,12 +50,12 @@ WITH changed AS (
   AND EXISTS (SELECT 1 FROM users u WHERE u.id = s.user_id AND u.email_verified_at IS NOT NULL)
     RETURNING user_id
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT user_id, 'session.revoked' FROM changed;
 
 -- name: RevokeOtherSessions :execrows
 WITH changed AS (
-    UPDATE sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = 'revoked_by_user'
+    UPDATE user_sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = 'revoked_by_user'
     WHERE s.user_id = sqlc.arg(user_id) AND s.id <> sqlc.arg(current_id)
       AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
@@ -63,23 +63,23 @@ WITH changed AS (
   AND EXISTS (SELECT 1 FROM users u WHERE u.id = s.user_id AND u.email_verified_at IS NOT NULL)
     RETURNING user_id
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT user_id, 'session.revoked' FROM changed;
 
 -- name: RevokeUserSessions :execrows
 WITH changed AS (
-    UPDATE sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = sqlc.arg(reason)::text
+    UPDATE user_sessions AS s SET revoked_at = statement_timestamp(), revoke_reason = sqlc.arg(reason)::text
     WHERE s.user_id = sqlc.arg(user_id) AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
   AND s.idle_expires_at > statement_timestamp()
   AND EXISTS (SELECT 1 FROM users u WHERE u.id = s.user_id AND u.email_verified_at IS NOT NULL)
     RETURNING user_id
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT user_id, 'session.revoked' FROM changed;
 
 -- name: TouchSession :exec
-UPDATE sessions AS s SET last_seen_at = statement_timestamp(),
+UPDATE user_sessions AS s SET last_seen_at = statement_timestamp(),
     idle_expires_at = LEAST(s.expires_at, statement_timestamp() +
         make_interval(secs => s.idle_timeout_seconds))
 WHERE s.id = sqlc.arg(id) AND s.revoked_at IS NULL

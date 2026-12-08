@@ -28,36 +28,36 @@ func sessionUserAgent(r *http.Request) string {
 
 // Both authentication paths use this single issuance operation. PostgreSQL
 // owns issued/idle/absolute timestamps; only a boolean request selects policy.
-func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID int64, hash []byte, method string, staySignedIn bool) (db.Session, error) {
+func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID int64, hash []byte, method string, staySignedIn bool) (db.UserSession, error) {
 	mode := "short"
 	if staySignedIn { mode = "remembered" }
 	// The random hash is a second namespace, always acquired after identity.
-	if len(hash) != 32 { return db.Session{}, errors.New("invalid session token hash") }
-	if err := q.LockIdentity(ctx, "session-token:"+hex.EncodeToString(hash)); err != nil { return db.Session{}, err }
+	if len(hash) != 32 { return db.UserSession{}, errors.New("invalid session token hash") }
+	if err := q.LockIdentity(ctx, "session-token:"+hex.EncodeToString(hash)); err != nil { return db.UserSession{}, err }
 	if _, err := q.GetSessionByToken(ctx, hash); err == nil {
-		return db.Session{}, errors.New("session token collision")
-	} else if !errors.Is(err, pgx.ErrNoRows) { return db.Session{}, err }
+		return db.UserSession{}, errors.New("session token collision")
+	} else if !errors.Is(err, pgx.ErrNoRows) { return db.UserSession{}, err }
 	// All cookie issuance paths already execute inside an identity transaction.
 	// Serialize the established browser context across accounts, not just email.
 	browser := cookieSession(r)
 	if browser.issue {
-		if len(browser.contextHash) != 32 { return db.Session{}, errors.New("missing browser context") }
-		if err := lockBrowserContext(ctx,q,r); err != nil { return db.Session{}, err }
+		if len(browser.contextHash) != 32 { return db.UserSession{}, errors.New("missing browser context") }
+		if err := lockBrowserContext(ctx,q,r); err != nil { return db.UserSession{}, err }
 		prior, err := q.GetBrowserContextSession(ctx, browser.contextHash)
-		if err != nil && !errors.Is(err,pgx.ErrNoRows) { return db.Session{}, err }
+		if err != nil && !errors.Is(err,pgx.ErrNoRows) { return db.UserSession{}, err }
 		if err == nil {
-			if _,err := q.RevokeSessionByID(ctx,db.RevokeSessionByIDParams{ID:prior.ID,UserID:prior.UserID,Reason:"browser_session_replaced"});err!=nil{return db.Session{},err}
+			if _,err := q.RevokeSessionByID(ctx,db.RevokeSessionByIDParams{ID:prior.ID,UserID:prior.UserID,Reason:"browser_session_replaced"});err!=nil{return db.UserSession{},err}
 		}
 	}
 	s, err := q.CreateSession(ctx, db.CreateSessionParams{
 		UserID: userID, TokenHash: hash, SessionMode: mode,
 		AuthMethod: method, UserAgent: sessionUserAgent(r),
 	})
-	if err != nil { return db.Session{}, err }
+	if err != nil { return db.UserSession{}, err }
 	if browser.issue {
-		if err := q.BindBrowserContext(ctx,db.BindBrowserContextParams{ContextHash:browser.contextHash,SessionID:s.ID});err!=nil{return db.Session{},err}
+		if err := q.BindBrowserContext(ctx,db.BindBrowserContextParams{ContextHash:browser.contextHash,SessionID:s.ID});err!=nil{return db.UserSession{},err}
 	}
-	if err := q.RecordSecurityEvent(ctx, db.RecordSecurityEventParams{UserID:userID, Event:"authentication.succeeded"}); err != nil { return db.Session{}, err }
+	if err := q.RecordSecurityEvent(ctx, db.RecordSecurityEventParams{UserID:userID, Event:"authentication.succeeded"}); err != nil { return db.UserSession{}, err }
 	return s, nil
 }
 
@@ -75,7 +75,7 @@ type sessionResponse struct {
 	ExpiresAt time.Time `json:"expiresAt"`
 }
 
-func sessionView(s db.Session, current bool) sessionResponse {
+func sessionView(s db.UserSession, current bool) sessionResponse {
 	return sessionResponse{
 		ID: s.ID, AuthMethod: s.AuthMethod, IdleTimeoutSeconds:s.IdleTimeoutSeconds, Mode: s.SessionMode, UserAgent: s.UserAgent, Current: current,
 		CreatedAt: s.CreatedAt.Time, AuthenticatedAt: s.AuthenticatedAt.Time,
@@ -144,7 +144,7 @@ func (a *authService) listSessions(w http.ResponseWriter, r *http.Request) {
 // All session mutations acquire the same email lock as login, password reset,
 // Google linking and profile writes. Recheck the credential after the lock.
 // Never keep this lock while talking to an external service.
-func (a *authService) sessionTx(r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.Session) error) (bool,error) {
+func (a *authService) sessionTx(r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.UserSession) error) (bool,error) {
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
 	user,err := db.New(a.pool).GetSessionUser(ctx,hash)
 	cancel()
@@ -172,7 +172,7 @@ func (a *authService) logout(w http.ResponseWriter, r *http.Request) {
 	hash,ok := bearerHash(r)
 	if !ok { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	// Idempotent for a syntactically valid bearer, including already-ended sessions.
-	_,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	_,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		_,err := q.RevokeSessionByID(ctx,db.RevokeSessionByIDParams{ID:s.ID,UserID:s.UserID,Reason:"logout"})
 		return err
 	})
@@ -183,7 +183,7 @@ func (a *authService) logout(w http.ResponseWriter, r *http.Request) {
 func (a *authService) sessionActivity(w http.ResponseWriter,r *http.Request) {
 	hash,ok := bearerHash(r)
 	if !ok { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
-	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		return q.TouchSession(ctx,s.ID)
 	})
 	if err != nil { authFailure(w,"session activity",err); return }
@@ -201,7 +201,7 @@ func (a *authService) revokeSession(w http.ResponseWriter,r *http.Request) {
 	}
 	id, _ := strconv.ParseInt(value, 10, 64)
 	var count int64
-	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		reason := "revoked_by_user"
 		if s.ID == id { reason = "logout" }
 		var err error
@@ -226,7 +226,7 @@ func (a *authService) revokeSessions(w http.ResponseWriter,r *http.Request,all b
 	hash,ok := bearerHash(r)
 	if !ok { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	var count int64
-	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err := a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		var err error
 		if all {
 			count,err=q.RevokeUserSessions(ctx,db.RevokeUserSessionsParams{UserID:s.UserID,Reason:"logout_all"})

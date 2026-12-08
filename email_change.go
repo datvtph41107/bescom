@@ -42,7 +42,7 @@ func (a *authService) requestEmailChange(w http.ResponseWriter,r *http.Request) 
 	var sessionID int64
 	var deadline time.Time
 	retryAfter := int(resendInterval / time.Second)
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		user,err:=q.GetUserByID(ctx,s.UserID)
 		if err!=nil { return err }
 		allowed,err:=emailChangeAllowed(ctx,q,user)

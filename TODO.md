@@ -47,3 +47,6 @@ See [canonical database queue](docs/engineering/database/refactor.md). RDB.00–
 
 ### RDB.03.01 static preparation
 [User foundation dossier](docs/engineering/database/user-foundation.md) PARTIAL — source evidence at 3323ba6; all 25 up migrations and selected identity callers read. RDB.03.00 runtime gate remains ACTIVE; no migration/code/build/test. Next: local catalog/runtime and remaining caller review before physical changes.
+
+### RDB.03.01-N — Canonical migration naming
+SOURCE_PRESENT: migration 26, query source and Go caller naming synchronized; see [naming transition](docs/engineering/database/naming-transition.md). Runtime gate RDB.03.00 remains ACTIVE (verify v26, SQLC regeneration, compile and disposable up/down/up). RDB.03.01 integrity/column review remains partial. No reset, no learning-domain implementation.

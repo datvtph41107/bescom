@@ -17,7 +17,7 @@ WITH prior AS (
     WHERE id IN (SELECT id FROM prior)
     RETURNING id, password_hash
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT changed.id, 'password.changed' FROM changed JOIN prior ON prior.id = changed.id
 WHERE changed.password_hash IS DISTINCT FROM prior.password_hash;
 
@@ -42,12 +42,12 @@ SELECT EXISTS (
       AND u.email_verified_at IS NOT NULL
       AND u.created_at >= statement_timestamp() - interval '29 days'
       AND EXISTS (
-          SELECT 1 FROM security_events e
+          SELECT 1 FROM user_security_events e
           WHERE e.user_id = u.id AND e.event = 'account.created'
             AND e.occurred_at >= u.created_at
       )
       AND NOT EXISTS (
-          SELECT 1 FROM security_events e
+          SELECT 1 FROM user_security_events e
           WHERE e.user_id = u.id
             AND e.event IN ('google.linked','google.unlinked','email.changed')
       )

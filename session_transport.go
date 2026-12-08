@@ -147,7 +147,7 @@ func (a *authService) sessionTransport(next http.Handler) http.Handler {
 	})
 }
 
-func (a *authService) writeLoginSession(w http.ResponseWriter,r *http.Request,user userResponse,issued db.Session,token string,accountEvents ...string) {
+func (a *authService) writeLoginSession(w http.ResponseWriter,r *http.Request,user userResponse,issued db.UserSession,token string,accountEvents ...string) {
 	accountEvent:=""
 	if len(accountEvents)>0 { accountEvent=accountEvents[0] }
 	a.notifyLogin(w,r,user,issued,accountEvent)

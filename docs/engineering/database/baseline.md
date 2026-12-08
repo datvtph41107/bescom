@@ -30,3 +30,6 @@ Historical migrations 10–14 create pending_totp_enrollments, user_totp_credent
 Current source-derived lifecycle hypotheses to recheck: normal session 12h absolute/30m idle, persistent 90d/30d, touch interval 60s; browser history 90d, security history 30d, deletion guard 10m, invitation 7d, team grant bounded 12h and session expiry. Existing workspace kind personal/team is not independent Team. Query-created personal workspace limited to one; target multiple is proposed. Notification preferences are not inbox/delivery records. security_events is read by CanRecoverGoogleAutoLink, not just logs. Do not delete any table without callers/authority/lifecycle review.
 
 Local gate: stop old backend, check retained data and active TOTP before migrate; back up as appropriate; inspect dirty state if migration fails, no blind force. make migratev, make migrateup when safe, make sqlc (v1.31.1), make server/build, health/ready and real signup/login/Google/password recovery/session/workspace checks. No commands executed in this documentation task.
+
+## v26 source transition
+The v25 inventory above is historical evidence, not the current naming contract. See [naming transition](naming-transition.md) for all 19 target names; migration 26 renames eight existing tables, no new entities or changed column semantics. Actual catalog remains unverified.

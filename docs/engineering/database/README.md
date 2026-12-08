@@ -14,3 +14,5 @@ Status vocabulary: USER-DIRECTION (explicit user intent), WORKING-STANDARD (engi
 Current active task: RDB.03.00 / baseline runtime and dependency inventory, then RDB.03.01 User Foundation. All migrations remain unchanged in this documentation checkpoint. Resolve dev HEAD before work; read root AGENTS, DECISIONS, TODO, HANDOFF and product context. Do not use conversation memory as a substitute.
 
 Static preparation: [RDB.03.01 User foundation dossier](user-foundation.md), partial, at 3323ba6; runtime baseline remains open.
+
+Current source update: [RDB.03.01-N naming transition](naming-transition.md), migration 26; runtime remains unverified. Historical baseline remains reference evidence.

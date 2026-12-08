@@ -251,7 +251,7 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 	token,err := newToken()
 	if err != nil { authFailure(w,"google session",err); return }
 	hash,_ := tokenHash(token)
-	var issued db.Session
+	var issued db.UserSession
 	status := http.StatusOK
 	message := ""
 	var user db.User

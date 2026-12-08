@@ -1,5 +1,5 @@
 -- name: RecordSignInBrowser :one
--- Only committed, still-active sessions may register recognition metadata.
+-- Only committed, still-active user_sessions may register recognition metadata.
 -- A 24-hour first-sign-in grace applies only without prior retained evidence.
 WITH state AS MATERIALIZED (
     SELECT u.id AS user_id,
@@ -10,10 +10,10 @@ WITH state AS MATERIALIZED (
         ) AS known,
         (
             u.created_at<statement_timestamp()-interval '24 hours'
-            OR EXISTS (SELECT 1 FROM sessions prior WHERE prior.user_id=u.id AND prior.id<s.id)
+            OR EXISTS (SELECT 1 FROM user_sessions prior WHERE prior.user_id=u.id AND prior.id<s.id)
             OR EXISTS (SELECT 1 FROM user_sign_in_browsers b WHERE b.user_id=u.id)
         ) AS prior_sign_in
-    FROM users u JOIN sessions s ON s.user_id=u.id
+    FROM users u JOIN user_sessions s ON s.user_id=u.id
     WHERE u.id=sqlc.arg(user_id)::bigint AND s.id=sqlc.arg(session_id)::bigint
       AND u.email=sqlc.arg(email)::text AND u.email_verified_at IS NOT NULL
       AND s.revoked_at IS NULL AND s.expires_at>statement_timestamp()

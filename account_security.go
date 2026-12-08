@@ -64,7 +64,7 @@ func (a *authService) reauthenticate(w http.ResponseWriter, r *http.Request) {
 	if err!=nil { authFailure(w,"reauthentication token",err); return }
 	proofHash,_:=tokenHash(token)
 	status,message:=http.StatusUnauthorized,"invalid_credentials"
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		user,err:=q.GetUserByID(ctx,s.UserID)
 		if err!=nil { return err }
 		if !user.PasswordHash.Valid {
@@ -113,7 +113,7 @@ func (a *authService) changePassword(w http.ResponseWriter,r *http.Request) {
 	if err!=nil { authFailure(w,"hash change password",err); return }
 	changed:=false
 	var email string
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		user,err:=q.GetUserByID(ctx,s.UserID)
 		if err!=nil { return err }
 		if !user.PasswordHash.Valid { return nil }
@@ -147,7 +147,7 @@ func (a *authService) changePassword(w http.ResponseWriter,r *http.Request) {
 }
 
 // Session-bound proofs must not outlive either session deadline.
-func sessionProofDeadline(s db.Session, ttl time.Duration) time.Time {
+func sessionProofDeadline(s db.UserSession, ttl time.Duration) time.Time {
 	deadline := time.Now().Add(ttl)
 	if s.ExpiresAt.Time.Before(deadline) {
 		deadline = s.ExpiresAt.Time

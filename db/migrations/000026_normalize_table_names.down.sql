@@ -1,0 +1,21 @@
+-- Restore v25 naming without deleting data.
+BEGIN;
+ALTER TABLE workspace_members RENAME CONSTRAINT workspace_members_pkey TO workspace_memberships_pkey;
+ALTER TABLE workspace_members RENAME TO workspace_memberships;
+ALTER TABLE user_notification_preferences RENAME CONSTRAINT user_notification_preferences_pkey TO notification_preferences_pkey;
+ALTER TABLE user_notification_preferences RENAME TO notification_preferences;
+ALTER SEQUENCE user_security_events_id_seq RENAME TO security_events_id_seq;
+ALTER TABLE user_security_events RENAME CONSTRAINT user_security_events_pkey TO security_events_pkey;
+ALTER TABLE user_security_events RENAME TO security_events;
+ALTER TABLE session_reauthentication_proofs RENAME CONSTRAINT session_reauthentication_proofs_pkey TO reauthentication_proofs_pkey;
+ALTER TABLE session_reauthentication_proofs RENAME TO reauthentication_proofs;
+ALTER SEQUENCE user_sessions_id_seq RENAME TO sessions_id_seq;
+ALTER TABLE user_sessions RENAME CONSTRAINT user_sessions_pkey TO sessions_pkey;
+ALTER TABLE user_sessions RENAME TO sessions;
+ALTER TABLE user_email_change_requests RENAME CONSTRAINT user_email_change_requests_pkey TO email_change_requests_pkey;
+ALTER TABLE user_email_change_requests RENAME TO email_change_requests;
+ALTER TABLE user_password_reset_requests RENAME CONSTRAINT user_password_reset_requests_pkey TO password_reset_links_pkey;
+ALTER TABLE user_password_reset_requests RENAME TO password_reset_links;
+ALTER TABLE user_registrations RENAME CONSTRAINT user_registrations_pkey TO email_verifications_pkey;
+ALTER TABLE user_registrations RENAME TO email_verifications;
+COMMIT;

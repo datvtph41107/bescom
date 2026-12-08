@@ -66,7 +66,7 @@ func testGoogleFirstAssociation(t *testing.T,a *authService,router http.Handler,
 	browser:=gateString(t,reg.body,"browserToken")
 	browserHash,ok:=tokenHash(browser)
 	if !ok { t.Fatal("invalid registration fixture") }
-	if _,err:=pool.Exec(ctx,"UPDATE email_verifications SET code_mac=$1 WHERE email=$2",a.registrationCodeMAC(email,code,browserHash),email);err!=nil { t.Fatal("seed registration fixture") }
+	if _,err:=pool.Exec(ctx,"UPDATE user_registrations SET code_mac=$1 WHERE email=$2",a.registrationCodeMAC(email,code,browserHash),email);err!=nil { t.Fatal("seed registration fixture") }
 	res:=post("auth/register/verify","",map[string]string{"email":email,"browserToken":browser,"code":code})
 	gateExpect(t,res,201,"")
 	id:=gateString(t,res.body,"id")
@@ -110,7 +110,7 @@ func testGoogleFirstAssociation(t *testing.T,a *authService,router http.Handler,
 	var count int
 	if err:=pool.QueryRow(ctx,"SELECT count(*) FROM users WHERE email=$1",email).Scan(&count);err!=nil || count!=1 {t.Fatal("duplicate identity")}
 	if err:=pool.QueryRow(ctx,"SELECT google_auto_link_allowed FROM users WHERE email=$1",email).Scan(&allowed);err!=nil || allowed {t.Fatal("first-association permission not consumed")}
-	if err:=pool.QueryRow(ctx,"SELECT count(*) FROM password_reset_links WHERE user_id=(SELECT id FROM users WHERE email=$1)",email).Scan(&count);err!=nil || count!=0 {t.Fatal("old reset proof survived association")}
+	if err:=pool.QueryRow(ctx,"SELECT count(*) FROM user_password_reset_requests WHERE user_id=(SELECT id FROM users WHERE email=$1)",email).Scan(&count);err!=nil || count!=0 {t.Fatal("old reset proof survived association")}
 	old:=get("auth/session",other)
 	gateExpect(t,old,401,"invalid_session")
 	if old.body["reason"]!="google_linked" {t.Fatal("wrong revocation reason")}

@@ -34,7 +34,7 @@ func (a *authService) deleteAccount(w http.ResponseWriter,r *http.Request) {
 	if !validCurrentPassword(req.CurrentPassword)||!validEmail(req.ConfirmEmail){writeStatus(w,400,"invalid_request");return}
 	hash,ok:=a.securityActor(w,r,"delete_account");if !ok{return};defer func(){<-a.work}()
 	var email string
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return err}
 		if u.Email!=req.ConfirmEmail{return requestProblem(400,"confirmation_email_mismatch")}
 		if !u.PasswordHash.Valid{return requestProblem(409,"password_not_set")}

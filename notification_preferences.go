@@ -58,7 +58,7 @@ func (a *authService) notificationPreferences(w http.ResponseWriter,r *http.Requ
 	hash,ok:=bearerHash(r)
 	if !ok {writeStatus(w,401,"invalid_session");return}
 	var items []notificationPreference
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session)error{
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)error{
 		var err error
 		items,err=readNotificationPreferences(ctx,q,s.UserID)
 		return err
@@ -81,7 +81,7 @@ func (a *authService) updateNotificationPreference(w http.ResponseWriter,r *http
 		writeStatus(w,400,"invalid_notification_preference");return
 	}
 	var items []notificationPreference
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session)error{
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)error{
 		if err:=q.UpsertNotificationPreference(ctx,db.UpsertNotificationPreferenceParams{UserID:s.UserID,Topic:req.Topic,Channel:req.Channel,Enabled:*req.Enabled});err!=nil{return err}
 		var err error
 		items,err=readNotificationPreferences(ctx,q,s.UserID)

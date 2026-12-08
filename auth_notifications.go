@@ -72,7 +72,7 @@ func (a *authService) signInBrowser(r *http.Request) (name, token string, hash [
 // must never turn a committed successful login into an authentication failure.
 // The account lock serializes recognition with login and account deletion.
 // SMTP is deliberately outside the transaction.
-func (a *authService) notifyLogin(w http.ResponseWriter, r *http.Request, user userResponse, issued db.Session, accountEvent string) {
+func (a *authService) notifyLogin(w http.ResponseWriter, r *http.Request, user userResponse, issued db.UserSession, accountEvent string) {
 	name, token, hash, secure, err := a.signInBrowser(r)
 	if err != nil { log.Printf("sign-in browser token generation failed session_id=%d", issued.ID) }
 	var notify bool

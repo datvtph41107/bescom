@@ -36,7 +36,7 @@ func (a *authService) requestEmailChangeReauth(w http.ResponseWriter,r *http.Req
 	var email string
 	var sessionID int64
 	var deadline time.Time
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		user,err:=q.GetUserByID(ctx,s.UserID)
 		if err!=nil { return err }
 		if user.PasswordHash.Valid { return nil }

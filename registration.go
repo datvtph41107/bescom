@@ -111,7 +111,7 @@ func (a *authService) register(w http.ResponseWriter, r *http.Request) {
 	linkHash, _ := tokenHash(linkToken)
 	status := http.StatusAccepted
 	conflict := "email_already_exists"
-	var issuedVerification db.EmailVerification
+	var issuedVerification db.UserRegistration
 	retryAfter:=60
 	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, tx pgx.Tx) error {
 		q := db.New(tx)
@@ -206,7 +206,7 @@ func (a *authService) resendRegistration(w http.ResponseWriter, r *http.Request)
 	if err != nil { authFailure(w, "registration link token", err); return }
 	linkHash, _ := tokenHash(linkToken)
 	status := http.StatusAccepted
-	var issuedVerification db.EmailVerification
+	var issuedVerification db.UserRegistration
 	retryAfter:=60
 	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, tx pgx.Tx) error {
 		q := db.New(tx)
@@ -389,7 +389,7 @@ type registrationResponse struct {
 	Status       string    `json:"status"`
 }
 
-func registrationTiming(v db.EmailVerification, status string) registrationResponse {
+func registrationTiming(v db.UserRegistration, status string) registrationResponse {
 	return registrationResponse{
 		Status:      status,
 		ExpiresAt:   v.ExpiresAt.Time,

@@ -15,4 +15,4 @@ Research prototype: [workspace preview](docs/engineering/workspace-preview.md), 
 
 ### Development schema update
 
-DB01.02 removes two-factor authentication. Stop the old backend, back up retained data, confirm no active authenticator credentials, run `make migrateup` (expected version 25), then `make sqlc` and `make server`. Historical migration definitions are preserved. No destructive database reset is required. Generated bindings require sqlc v1.31.1; source-only edits are not runtime acceptance.
+DB01.02 removes two-factor authentication. Stop the old backend, back up retained data, confirm no active authenticator credentials, run `make migrateup` (expected version 26), then `make sqlc` and `make server`. Migration 26 normalizes eight table names and their existing PK/identity sequence names without deleting rows. Historical migration definitions are preserved. See [naming transition](docs/engineering/database/naming-transition.md). No destructive database reset is required. Generated bindings require sqlc v1.31.1; source-only edits are not runtime acceptance.

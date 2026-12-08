@@ -51,3 +51,6 @@ See docs/research and docs/engineering for evidence, alternatives and open quest
 
 ## RDB.03.01 static review
 No decision promoted. Candidate: retain users/user_profiles/user_oauth_accounts, add canonical uniqueness and selected referential constraints only after runtime/catalog/caller review; preserve locks, OAuth transitions and deletion semantics. Alternatives: no change leaves DB integrity gap; credential split adds scope without demonstrated need. See [dossier](docs/engineering/database/user-foundation.md). Revisit after collision/orphan checks and concurrent acceptance; no migration approval implied.
+
+## RDB.03.01-N naming transition
+User-authorized source naming cleanup; runtime verification pending. Choose a forward-only history-preserving rename migration over squashing migration history (local schema/data state unknown, no explicit reset) or maintaining compatibility views/two active schema paths. Eight semantic table names normalized; keep 11 other names, columns, values, lifecycles and API names unchanged. No additional constraints or indexes admitted merely by naming. Revisit fresh baseline only with explicit data/reset decision; verify actual runtime before declaring accepted. See [naming transition](docs/engineering/database/naming-transition.md).

@@ -3,10 +3,10 @@ WITH deleted AS (
     DELETE FROM workspaces WHERE owner_user_id=sqlc.arg(user_id)::bigint AND kind='personal'
     RETURNING id
 ), members AS (
-    DELETE FROM workspace_memberships WHERE workspace_id IN (SELECT id FROM deleted)
+    DELETE FROM workspace_members WHERE workspace_id IN (SELECT id FROM deleted)
     RETURNING user_id
 ), recorded AS (
-    INSERT INTO security_events (user_id, event)
+    INSERT INTO user_security_events (user_id, event)
     SELECT user_id, 'workspace.membership_removed' FROM members
 ), invitations AS (
     DELETE FROM workspace_invitations WHERE workspace_id IN (SELECT id FROM deleted)
@@ -14,14 +14,14 @@ WITH deleted AS (
 DELETE FROM workspace_session_grants WHERE workspace_id IN (SELECT id FROM deleted);
 
 -- name: DeleteAccountOAuthRequests :exec
-DELETE FROM google_oauth_requests WHERE session_hash IN (SELECT token_hash FROM sessions WHERE user_id=sqlc.arg(user_id)::bigint);
+DELETE FROM google_oauth_requests WHERE session_hash IN (SELECT token_hash FROM user_sessions WHERE user_id=sqlc.arg(user_id)::bigint);
 
 -- name: DeleteAccountOAuthMappings :exec
 WITH changed AS (
     DELETE FROM user_oauth_accounts WHERE user_id=sqlc.arg(user_id)::bigint
     RETURNING user_id, provider
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT user_id, 'google.unlinked' FROM changed WHERE provider = 'google';
 
 -- name: DeleteAccountProfile :exec
@@ -29,12 +29,12 @@ DELETE FROM user_profiles WHERE user_id=sqlc.arg(user_id)::bigint;
 
 -- name: DeleteAccountSessions :exec
 WITH deleted AS (
-    DELETE FROM sessions WHERE user_id=sqlc.arg(user_id)::bigint
+    DELETE FROM user_sessions WHERE user_id=sqlc.arg(user_id)::bigint
     RETURNING id
 ), reauth AS (
-    DELETE FROM reauthentication_proofs WHERE session_id IN (SELECT id FROM deleted)
+    DELETE FROM session_reauthentication_proofs WHERE session_id IN (SELECT id FROM deleted)
 ), changes AS (
-    DELETE FROM email_change_requests WHERE session_id IN (SELECT id FROM deleted)
+    DELETE FROM user_email_change_requests WHERE session_id IN (SELECT id FROM deleted)
 ), contexts AS (
     DELETE FROM browser_contexts WHERE session_id IN (SELECT id FROM deleted)
 )
@@ -47,16 +47,16 @@ WITH deleted AS (
     -- Caller already holds the user row lock and has removed personal data.
     DELETE FROM users u WHERE u.id = sqlc.arg(id)::bigint
       AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.owner_user_id = u.id)
-      AND NOT EXISTS (SELECT 1 FROM workspace_memberships m WHERE m.user_id = u.id)
+      AND NOT EXISTS (SELECT 1 FROM workspace_members m WHERE m.user_id = u.id)
     RETURNING id
 ), verifications AS (
-    DELETE FROM email_verifications WHERE verified_user_id IN (SELECT id FROM deleted)
+    DELETE FROM user_registrations WHERE verified_user_id IN (SELECT id FROM deleted)
 ), invitations AS (
     DELETE FROM workspace_invitations WHERE user_id IN (SELECT id FROM deleted)
 ), preferences AS (
-    DELETE FROM notification_preferences WHERE user_id IN (SELECT id FROM deleted)
+    DELETE FROM user_notification_preferences WHERE user_id IN (SELECT id FROM deleted)
 )
-INSERT INTO security_events (user_id, event)
+INSERT INTO user_security_events (user_id, event)
 SELECT id, 'account.deleted' FROM deleted;
 
 -- name: PutAccountDeletionGuard :exec

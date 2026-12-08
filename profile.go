@@ -88,7 +88,7 @@ func (a *authService) getProfile(w http.ResponseWriter, r *http.Request) {
 		ID: p.UserID, Username: p.Username, DisplayName: p.DisplayName,
 		Email: p.Email, EmailVerified: p.EmailVerified, HasPassword: p.HasPassword,
 	}
-	session := sessionView(db.Session{
+	session := sessionView(db.UserSession{
 		ID: p.SessionID, UserID: p.UserID, AuthMethod: p.AuthMethod,
 		IdleTimeoutSeconds: p.IdleTimeoutSeconds,
 		SessionMode: p.SessionMode, UserAgent: p.UserAgent, CreatedAt: p.CreatedAt,

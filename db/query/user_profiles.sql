@@ -36,9 +36,9 @@ SELECT u.id AS user_id, COALESCE(u.username, '')::text AS username,
     COALESCE(p.website, '')::text AS website,
     COALESCE(p.twitter_username, '')::text AS twitter_username,
     COALESCE(p.github_username, '')::text AS github_username
-FROM sessions s JOIN users u ON u.id = s.user_id
+FROM user_sessions s JOIN users u ON u.id = s.user_id
 LEFT JOIN user_profiles p ON p.user_id = u.id
-WHERE s.id = (SELECT id FROM sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
+WHERE s.id = (SELECT id FROM user_sessions WHERE token_hash = sqlc.arg(token_hash)::bytea)
   AND s.revoked_at IS NULL
   AND s.expires_at > statement_timestamp()
   AND s.idle_expires_at > statement_timestamp()

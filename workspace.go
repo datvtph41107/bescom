@@ -56,7 +56,7 @@ func workspaceMembership(ctx context.Context,q *db.Queries,id,userID int64) (str
 	if !memberRole(role) { return "", requestProblem(http.StatusNotFound, "workspace_not_found") }
 	return role, nil
 }
-func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.Session, action string) (role, kind string, err error) {
+func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.UserSession, action string) (role, kind string, err error) {
 	role, err = workspaceMembership(ctx, q, id, s.UserID)
 	if err != nil { return "", "", err }
 	kind, err = q.GetWorkspaceKind(ctx, id)
@@ -80,7 +80,7 @@ func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.Session,
 	}
 	return "", "", requestProblem(http.StatusForbidden, "workspace_forbidden")
 }
-func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,operation string,fn func(context.Context,*db.Queries,db.Session)(any,error)) {
+func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,operation string,fn func(context.Context,*db.Queries,db.UserSession)(any,error)) {
 	var hash []byte
 	var ok bool
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
@@ -95,9 +95,9 @@ func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,ope
 }
 
 // Called after rate-limit admission. Sensitive operations recheck the password inside the transaction.
-func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.Session)(any,error)) {
+func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.UserSession)(any,error)) {
 	var result any
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.Session) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		var err error;result,err=fn(ctx,q,s);return err
 	})
 	if err!=nil {writeWorkspaceError(w,err);return}
@@ -105,7 +105,7 @@ func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Reques
 	authJSON(w,200,result)
 }
 func (a *authService) listWorkspaces(w http.ResponseWriter,r *http.Request) {
-	a.workspaceRequest(w,r,"workspace_list",func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceRequest(w,r,"workspace_list",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		items,err:=q.ListUserWorkspaces(ctx,s.UserID);if err!=nil{return nil,err}
 		invites,err:=q.ListMyInvitations(ctx,s.UserID);if err!=nil{return nil,err}
 		return struct {
@@ -119,7 +119,7 @@ func (a *authService) createWorkspace(w http.ResponseWriter,r *http.Request) {
 	if !readAuthJSON(w,r,&req){return};req.Name=strings.TrimSpace(req.Name)
 	if req.LogoColor==""{req.LogoColor="pink"}
 	if !validTeamLogo(req.LogoColor)||!workspaceName(req.Name)||(req.Kind!="personal"&&req.Kind!="team"){writeStatus(w,400,"invalid_workspace");return}
-	a.workspaceRequest(w,r,"workspace_create",func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceRequest(w,r,"workspace_create",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		id,err:=q.CreateWorkspace(ctx,db.CreateWorkspaceParams{UserID:s.UserID,Kind:req.Kind,Name:req.Name})
 		if errors.Is(err,pgx.ErrNoRows) && req.Kind=="personal" {return nil,requestProblem(409,"personal_workspace_exists")}
 		if err!=nil{return nil,err}
@@ -132,7 +132,7 @@ func (a *authService) createWorkspace(w http.ResponseWriter,r *http.Request) {
 }
 func (a *authService) getWorkspace(w http.ResponseWriter,r *http.Request) {
 	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
-	a.workspaceRequest(w,r,"workspace_read",func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceRequest(w,r,"workspace_read",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		role,kind,err:=workspaceAccess(ctx,q,id,s,"read");if err!=nil{return nil,err}
 		view,err:=q.GetWorkspaceView(ctx,id);if err!=nil{return nil,err}
 		members,err:=q.ListWorkspaceMembers(ctx,id);if err!=nil{return nil,err}
@@ -177,7 +177,7 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
 	hash, ok := a.securityActor(w, r, "workspace_change")
 	if !ok { return }
 	defer func(){ <-a.work }()
-	a.workspaceTransaction(w,r,hash,func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceTransaction(w,r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		permission:="admin"
 		if req.Action=="rename" {permission="edit"}
 		if req.Action=="leave"||req.Action=="revoke_team_sessions" {permission="exit"}
@@ -261,7 +261,7 @@ func (a *authService) respondWorkspaceInvitation(w http.ResponseWriter,r *http.R
 	var req struct {Action string `json:"action"`}
 	if !readAuthJSON(w,r,&req){return}
 	if req.Action!="accept"&&req.Action!="decline"{writeStatus(w,400,"invalid_invitation");return}
-	a.workspaceRequest(w,r,"workspace_invitation",func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceRequest(w,r,"workspace_invitation",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		workspace,err:=q.GetInvitationWorkspace(ctx,db.GetInvitationWorkspaceParams{ID:id,UserID:s.UserID});if err!=nil{return nil,err}
 		if _,err=q.LockWorkspace(ctx,workspace);err!=nil{return nil,err}
 		if req.Action=="accept" {
@@ -278,7 +278,7 @@ func (a *authService) respondWorkspaceInvitation(w http.ResponseWriter,r *http.R
 // Membership, session and grant must all remain valid. No sliding team TTL.
 func (a *authService) enterWorkspace(w http.ResponseWriter,r *http.Request) {
 	id,ok:=workspaceID(r.PathValue("id"));if !ok {writeStatus(w,400,"invalid_workspace");return}
-	a.workspaceRequest(w,r,"workspace_enter",func(ctx context.Context,q *db.Queries,s db.Session)(any,error){
+	a.workspaceRequest(w,r,"workspace_enter",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
 		role, err := workspaceMembership(ctx, q, id, s.UserID)
 		if err != nil { return nil, err }
 		kind, err := q.GetWorkspaceKind(ctx, id)
