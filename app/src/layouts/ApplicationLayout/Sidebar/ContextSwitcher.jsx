@@ -21,31 +21,28 @@ export default function ContextSwitcher({owner,workspace,working,teamId,teams,re
         window.addEventListener('resize',resize);
         return()=>window.removeEventListener('resize',resize);
     },[open]);
-    function toggle(){
+    function position(){
         const el=menu.current,a=trigger.current;
         if(!el||!a||busy)return;
-        if(el.matches(':popover-open')){close(true);return}
+        if(el.matches(':popover-open'))return;
         const rect=a.getBoundingClientRect();
         const width=Math.min(300,window.innerWidth-16);
         el.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-width-8))+'px';
         el.style.top=(rect.bottom+6)+'px';
         el.style.width=width+'px';
         el.style.maxHeight=Math.max(100,window.innerHeight-rect.bottom-14)+'px';
-        el.showPopover();
-        const first=el.querySelector('[aria-current="true"]:not(:disabled),button:not(:disabled)');
-        first?.focus({preventScroll:true});
     }
     function choose(id){if(busy||(id&&!read.isReady()))return;close();onChoose(id)}
     const identity=(item)=>item?<TeamAvatar name={item.name} color={item.logoColor} size="xs"/>:<span className={styles.personalMark}><Icon name="user"/></span>;
     const title=working?(workspace?.name||c.workspaces):(teamId?(owner?.name||c.teams):c.personal);
     const subtitle=working?(teamId?(owner?.name||c.teams):c.personalWorkspaceLabel):(teamId?c.teamLabel:c.personalDescription);
     return <div className={styles.context}>
-        <button ref={trigger} type="button" className={styles.contextTrigger} aria-label={c.context+': '+title} aria-expanded={open} aria-controls={id} disabled={busy} onClick={toggle}>
+        <button ref={trigger} type="button" className={styles.contextTrigger} aria-label={c.context+': '+title} aria-expanded={open} aria-controls={id} disabled={busy} popoverTarget={id} onClick={position}>
             <span className={styles.identity}>{working?<span className={styles.workspaceMark}><Icon name="layers"/></span>:identity(owner)}</span>
             <span className={styles.identityText}><strong title={title}>{title}</strong><small title={subtitle}>{subtitle}</small></span>
             <Icon name="switch"/>
         </button>
-        <div ref={menu} id={id} popover="auto" className={styles.contextPopover} aria-label={c.context} onToggle={e=>setOpen(e.currentTarget.matches(':popover-open'))} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}}}>
+        <div ref={menu} id={id} popover="auto" className={styles.contextPopover} aria-label={c.context} onToggle={e=>{const el=e.currentTarget;const next=el.matches(':popover-open');setOpen(next);if(next)(el.querySelector('[aria-current="true"]:not(:disabled)')||el.querySelector('button:not(:disabled)'))?.focus({preventScroll:true})}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}}}>
             <div className={styles.popoverLabel}>{c.yourSpaces}</div>
             <button className={styles.choice} type="button" disabled={busy} aria-current={!teamId?'true':undefined} onClick={()=>choose(null)}>
                 {identity(null)}<span className={styles.choiceText}>{c.personal}</span>{!teamId&&<Icon name="check"/>}

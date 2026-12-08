@@ -4,7 +4,7 @@ import { useAppSelector } from '~/redux/hooks.ts';
 import { selectWorkspaceVisits } from '~/redux/slices/workspaceVisits.slice.ts';
 import { routePrivate as R } from '~/config/routes.config.ts';
 import { Button } from '~/components/ui/Button';
-import { Icon,NavItem,LibraryNavigation,workTarget } from '~/components/navigation/ProductNavigation.jsx';
+import { Icon,NavItem,LibraryNavigation,libraryPages,workTarget } from '~/components/navigation/ProductNavigation.jsx';
 import ContextSwitcher from './ContextSwitcher.jsx';
 import NavigationSection from './NavigationSection.jsx';
 import styles from './Sidebar.module.css';
@@ -13,7 +13,7 @@ export default function Sidebar({route,read,selected,team,teams,workspaces,busy,
     const c=useResources(r=>r.product),common=useResources(r=>r.common);
     const visits=useAppSelector(selectWorkspaceVisits);
     const teamId=route.teamId??null;
-    const isLibrary=[R.library.id,R.libraryResources.id,R.libraryKits.id,R.libraryPackages.id].includes(route.page);
+    const isLibrary=libraryPages.includes(route.page);
     const personalWork=route.page===R.personalWork.id;
     const teamWork=route.page===R.teamWork.id;
     const working=personalWork||teamWork;
