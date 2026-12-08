@@ -45,3 +45,7 @@ Base 9b9284468287319e810311ba8dd800bf324b2f9c. User requested repository impleme
 
 ## ACTIVE — RDB.03.05-B collaboration correction
 User corrected the business boundary: personal workspace is private; all multi-user work goes through Team and Team invitation. See [canonical correction](docs/engineering/database/team-collaboration.md), BC-D31. Source at 76329a79f5b1937214d426b0e96bec621e32b666 still has conflicting workspace membership and invitation logic. Documentation-only checkpoint; next bounded action is dependency inventory and coherent replacement design, not a destructive migration. Single workspace per Team remains proposed. Runtime gate open.
+
+
+## RDB.03.05-B.02 — dependency audit
+Inspected source at 0bd789e96b97ccc1ba85575205def222a3fd6606; documented SQL/Go/FE/test dependencies and 20-table candidate in team-collaboration.md. No runtime edits or tests. Next coherent source slice requires cardinality and retained-data disposition; preserve session-grant security semantics. Audit remaining export/event callers and lock order.

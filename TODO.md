@@ -62,3 +62,6 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - [x] Record user direction and supersession: [TW-01–05](docs/engineering/database/team-collaboration.md).
 - [ ] Trace legacy membership/invitation/grant callers and approve physical design/cardinality.
 - [ ] Implement coherent Team membership/invitation and Workspace authorization slice; verify migration, SQLC, Go, FE and runtime. No retained DB reset.
+
+
+- RDB.03.05-B.02: static dependency inventory and candidate physical/authorization design documented; runtime/source replacement OPEN. See team-collaboration.md. Cardinality and retained-data decision pending.
