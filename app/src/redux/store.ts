@@ -8,7 +8,10 @@ import authenticationReducer, { initialAuthentication } from './slices/authentic
 import operationReducer, { initialOperation } from './slices/operation.slice.ts';
 import navigationReducer, { initialNavigation } from './slices/navigation.slice.ts';
 
+import workspaceVisitsReducer from './slices/workspaceVisits.slice.ts';
+
 const reducer = combineReducers({
+    workspaceVisits: workspaceVisitsReducer,
     session: sessionReducer,
     authentication: authenticationReducer,
     operation: operationReducer,

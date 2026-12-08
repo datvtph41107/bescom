@@ -14,3 +14,10 @@ Baseline: dev ab40d648162df93a80436ece653aa8a2befd77f0. Existing AuthLayout, Pro
 - Compare against approved HTML V2: recent content, editorial feature, contextual menus, full library search/filter/sort/preview, active document tabs, notes, vocabulary, progress and collaboration. Implement only after real contracts and permission model are validated; no invented data.
 - Audit login/onboarding completion routes, email templates, notification preferences/center, keyboard and screen reader paths, theme and locale.
 - Verify existing settings screens are unchanged except navigation to application Home. Do not introduce workspace_members.
+
+## D06/D05 checkpoint — Home and directory depth
+- Home now follows the approved two-zone layout with editorial artwork, quick actions, actual recent workspaces, invitations and a context rail. Library cards link to category routes; not live learning content.
+- Recent and favorite IDs live in a dedicated Redux presentation slice, cleared on session selection/restore changes; deliberately not synchronized or persisted. Render only intersection with the authoritative workspace catalog; only successful working reads record visits.
+- Directory has name/owner/favorite filtering, sort, list/grid, per-row actions and a native detail dialog. Existing settings remain mutation owners.
+- Header has New, a contextual sidebar picker and local toolbar with focus/inspector controls. No theme token changes.
+- Still required: live content contracts and migrations, rich resource thumbnails and details, working document tabs, reading/notes, durable favorites/recents if approved, notification/email audit, full typecheck/build/runtime visual verification.
