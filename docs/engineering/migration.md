@@ -57,3 +57,6 @@ Migration 000025 preserves historical versions, checks that there are no active 
 
 ## RDB.03.01-N naming transition
 Current target version 26. Stop older backend before migration; inspect existing version/dirty and catalog, back up retained data, honor migration 25 active-credential guard if upgrading from earlier versions. Run make migrateup only on intended Bescom DB. Regenerate with make sqlc (v1.31.1), build, then exercise authentication/account/workspace operations. v26 rollback renames objects back; use matching v25 source after rollback. No force, reset or volume deletion. See [naming transition](database/naming-transition.md). NOT RUN in remote source editing session.
+
+## CURRENT — RDB.03.01-B fresh baseline
+The preceding v25/v26 commands are historical, not instructions for current source. Active migration directory has new v1–19 history. Use a new empty Bescom DB; do not run up/down/force on an old-history database. Preserve old data and matching source; no automatic conversion. Check intended DATABASE_URL before running make migrateup; then make sqlc, make build and local checks. See [fresh baseline](database/fresh-baseline.md).

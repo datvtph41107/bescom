@@ -33,3 +33,6 @@ Local gate: stop old backend, check retained data and active TOTP before migrate
 
 ## v26 source transition
 The v25 inventory above is historical evidence, not the current naming contract. See [naming transition](naming-transition.md) for all 19 target names; migration 26 renames eight existing tables, no new entities or changed column semantics. Actual catalog remains unverified.
+
+## Current fresh v19 baseline
+The v25/v26 sections above are historical only. [Fresh baseline](fresh-baseline.md) replaces active migration files with 19 create/drop pairs. Do not apply new history to old DB. Actual catalog remains unverified.

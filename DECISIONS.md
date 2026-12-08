@@ -54,3 +54,6 @@ No decision promoted. Candidate: retain users/user_profiles/user_oauth_accounts,
 
 ## RDB.03.01-N naming transition
 User-authorized source naming cleanup; runtime verification pending. Choose a forward-only history-preserving rename migration over squashing migration history (local schema/data state unknown, no explicit reset) or maintaining compatibility views/two active schema paths. Eight semantic table names normalized; keep 11 other names, columns, values, lifecycles and API names unchanged. No additional constraints or indexes admitted merely by naming. Revisit fresh baseline only with explicit data/reset decision; verify actual runtime before declaring accepted. See [naming transition](docs/engineering/database/naming-transition.md).
+
+## RDB.03.01-B fresh baseline scope
+User clarified direct migration folder cleanup. Supersede the prior forward-only source decision for the new development baseline: replace active migration history with 19 create/drop pairs, preserve previous source in Git. This does not authorize resetting or relabeling a retained database. Fresh DB only; old version numbers are not interchangeable. Keep canonical table names and existing column semantics; no unreviewed integrity or product changes. Runtime acceptance pending. See [fresh baseline](docs/engineering/database/fresh-baseline.md).

@@ -50,3 +50,6 @@ See [canonical database queue](docs/engineering/database/refactor.md). RDB.00–
 
 ### RDB.03.01-N — Canonical migration naming
 SOURCE_PRESENT: migration 26, query source and Go caller naming synchronized; see [naming transition](docs/engineering/database/naming-transition.md). Runtime gate RDB.03.00 remains ACTIVE (verify v26, SQLC regeneration, compile and disposable up/down/up). RDB.03.01 integrity/column review remains partial. No reset, no learning-domain implementation.
+
+### RDB.03.01-B — Fresh migration baseline (current)
+SOURCE_PRESENT: user requested direct cleanup of db/migrations; 19 create/drop pairs, no MFA/rename migration. Supersedes RDB.03.01-N forward transition as active source. [Fresh baseline](docs/engineering/database/fresh-baseline.md). RDB.03.00 runtime gate ACTIVE: use new empty DB, verify v19, SQLC/build and disposable up/down/up. Do not apply new history to old DB. Integrity/column review remains partial; no learning-domain expansion.

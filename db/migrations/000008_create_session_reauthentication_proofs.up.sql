@@ -1,4 +1,4 @@
-CREATE TABLE reauthentication_proofs (
+CREATE TABLE session_reauthentication_proofs (
     session_id BIGINT NOT NULL,
     purpose TEXT NOT NULL,
     token_hash BYTEA NOT NULL,

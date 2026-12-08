@@ -1,0 +1,1 @@
+DROP TABLE session_reauthentication_proofs;

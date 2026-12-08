@@ -7,15 +7,16 @@ User authorized start of refactor, first action canonical documentation. No phys
 | RDB.01/A–C | Responsibility, naming, DRX style | DOCUMENTED working standards |
 | RDB.01D | User, Team, Workspace | DOCUMENTED candidates |
 | RDB.02/02.01/02.02 | Connected data architecture, DRX mapping | DOCUMENTED candidates |
-| RDB.03.00 | Runtime baseline and dependency inventory | ACTIVE; verify migration 26 (including guarded 25 when applicable), regenerate SQLC, inspect build/errors and caller map; no reset |
+| RDB.03.00 | Runtime baseline and dependency inventory | ACTIVE; verify fresh baseline v19 on a new empty DB, regenerate SQLC, inspect build/errors and caller map; no reset |
 | RDB.03.01 | User identity/profile and OAuth identity | PARTIAL static preparation ([dossier](user-foundation.md)); runtime gate open; column-level keep/change/remove, canonical email/username, Google association invariant |
-| RDB.03.01-N | Canonical naming across current schema | SOURCE_PRESENT; [transition](naming-transition.md); verify regeneration and migration up/down/up |
+| RDB.03.01-N | Canonical naming across current schema | Historical transition; names retained, migration 26 superseded |
+| RDB.03.01-B | Fresh migration baseline | SOURCE_PRESENT; [fresh baseline](fresh-baseline.md); verify generation and disposable up/down/up |
 | RDB.03.02 | Authentication requests/proofs | OPEN; registration, reset, email change, Google, reauth |
 | RDB.03.03 | User sessions/browser | OPEN; one account/browser, expiry, revoke, switch, context, no tab-as-session |
 | RDB.03.04 | Security/events/preferences | OPEN; preserve event dependency or replace explicitly |
 | RDB.03.05 | Team/Workspace ownership/membership/access | OPEN; compare independent Team vs simpler shared workspace; language periods |
 | RDB.03.06 | Integrity/types/indexes/concurrency | OPEN; FK/unique/check, data profiling, query plans |
-| RDB.03.07 | Canonical platform ERD and migrations | OPEN; approved design, transition vs fresh baseline decision |
+| RDB.03.07 | Canonical platform ERD and migrations | OPEN; approved design, integrity and any retained-data transition decision |
 | RDB.03.08 | SQLC and backend organization | OPEN; regenerate, explicit router-handler-operation-SQL trace, coherent refactor |
 | RDB.03.09 | Platform acceptance | OPEN; actual local integration, regression and permission tests |
 | RDB.04 | Resource/Language/Kit/Package/Activity | DEFERRED until product cases accepted; design vertical slices and benchmark |

@@ -1,4 +1,6 @@
-# RDB.03.01-N — Canonical database naming
+# RDB.03.01-N — Canonical database naming (historical)
+
+Superseded as active migration instructions by [RDB.03.01-B fresh baseline](fresh-baseline.md). The naming map remains valid; v26 commands apply only to historical source at 7d61124.
 2026-12-08. Base de789590477e457f548789cfa6ad504dcf4c303a. User requests clean and suitable migration naming. Source implementation; SQLC/build/runtime NOT RUN.
 
 ## Scope and method

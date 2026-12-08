@@ -1,4 +1,4 @@
-CREATE TABLE security_events (
+CREATE TABLE user_security_events (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL,
     event TEXT NOT NULL,

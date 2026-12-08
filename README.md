@@ -13,6 +13,6 @@ Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md),
 
 Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
 
-### Development schema update
+### Development schema — fresh baseline
 
-DB01.02 removes two-factor authentication. Stop the old backend, back up retained data, confirm no active authenticator credentials, run `make migrateup` (expected version 26), then `make sqlc` and `make server`. Migration 26 normalizes eight table names and their existing PK/identity sequence names without deleting rows. Historical migration definitions are preserved. See [naming transition](docs/engineering/database/naming-transition.md). No destructive database reset is required. Generated bindings require sqlc v1.31.1; source-only edits are not runtime acceptance.
+The active `db/migrations` contains 19 consecutive create/drop pairs, starting at 000001; no MFA or rename migration. Use only a new empty Bescom development database with this history. An existing database created with the old 1–26 history must not be migrated or rolled back using these files, even if its version happens to be 19. Preserve it and use the matching historical source or plan a verified data transition. No reset or data deletion authorized. On a confirmed empty database run `make migrateup` (expected version 19), `make sqlc` (v1.31.1), `make server`. See [fresh baseline](docs/engineering/database/fresh-baseline.md). Runtime verification pending.

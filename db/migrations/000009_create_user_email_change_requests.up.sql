@@ -1,4 +1,4 @@
-CREATE TABLE email_change_requests (
+CREATE TABLE user_email_change_requests (
     session_id BIGINT PRIMARY KEY,
     old_email TEXT NOT NULL,
     new_email TEXT NOT NULL,

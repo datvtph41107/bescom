@@ -1,4 +1,4 @@
-CREATE TABLE notification_preferences (
+CREATE TABLE user_notification_preferences (
     user_id BIGINT NOT NULL,
     topic TEXT NOT NULL,
     channel TEXT NOT NULL,
