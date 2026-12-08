@@ -24,3 +24,6 @@ Baseline: dev ab40d648162df93a80436ece653aa8a2befd77f0. Existing AuthLayout, Pro
 
 - Workbench overview now separates local tab strip, metadata, server-confirmed working access and next steps. Access deadline is re-evaluated on focus/visibility and timer expiry. No fake document tabs.
 - Library Discover presents navigable category artwork; each category has a distinct heading and explicit unavailable state. Artwork is category illustration, not a catalog record.
+
+## W01 — first actual working environment
+See [personal reader vertical slice](../engineering/database/personal-reader.md). Resource identity and workspace binding are independent; note is authored within a binding. No mandatory installation for basic reader. Team content and package composition remain separate gates; no workspace membership reintroduced.

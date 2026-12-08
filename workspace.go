@@ -171,6 +171,8 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
             u,e:=q.GetUserByID(ctx,s.UserID);if e!=nil{return nil,e}
             if !u.PasswordHash.Valid{return nil,requestProblem(409,"password_not_set")}
             if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
+            count,e:=q.CountWorkspaceResources(ctx,id);if e!=nil{return nil,e}
+            if count!=0{return nil,requestProblem(409,"workspace_not_empty")}
             n,err=q.DeletePersonalWorkspace(ctx,db.DeletePersonalWorkspaceParams{ID:id,UserID:s.UserID})
         }
         if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}
