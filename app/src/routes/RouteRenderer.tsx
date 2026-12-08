@@ -1,6 +1,6 @@
 import { useAppSelector } from '~/redux/hooks.ts';
 import type { ComponentType, ReactNode } from 'react';
-import { Outlet, useRoutes } from 'react-router-dom';
+import { Outlet, useOutletContext, useRoutes } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import type { RouteBinding } from './route.types.ts';
 
@@ -11,6 +11,11 @@ import { pages, routeCollection, routePublic } from '~/config/routes.config.ts';
 import { RouteAccess, RouteCollection } from '~/config/route.constants.ts';
 import type { RouteCollectionValue } from '~/config/route.constants.ts';
 import { renderPath } from './location.ts';
+
+function LayoutOutlet() {
+    // Forward only the layout's composition slots through the existing visit boundary.
+    return <Outlet context={useOutletContext()} />;
+}
 
 function RequireSession() {
     const confirmed = useAppSelector(selectSessionConfirmed);
@@ -57,7 +62,7 @@ export function createRoutes(
     const routes = [...layouts].map(([Layout, children]) => ({
         element: <Layout />,
         children: [{
-            element: <PageVisitBoundary><Outlet /></PageVisitBoundary>,
+            element: <PageVisitBoundary><LayoutOutlet /></PageVisitBoundary>,
             children,
         }],
     }));

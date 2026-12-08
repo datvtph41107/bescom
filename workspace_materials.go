@@ -96,7 +96,10 @@ func (a *authService) addWorkspaceNote(w http.ResponseWriter,r *http.Request){
         if err:=personalMaterialAccess(ctx,q,id,s,"edit");err!=nil{return nil,err}
         body,err:=q.GetWorkspaceResourceBody(ctx,db.GetWorkspaceResourceBodyParams{WorkspaceID:id,ResourceID:rid,UserID:s.UserID});if err!=nil{return nil,err}
         // No ambiguous automatic anchor. Empty quote is a resource-level note.
-        if req.Quote!=""&&strings.Count(body,req.Quote)!=1{return nil,requestProblem(409,"quote_not_unique")}
+        if req.Quote!="" {
+            first:=strings.Index(body,req.Quote)
+            if first<0||strings.Contains(body[first+1:],req.Quote){return nil,requestProblem(409,"quote_not_unique")}
+        }
         n,err:=q.CountResourceNotes(ctx,db.CountResourceNotesParams{WorkspaceID:id,ResourceID:rid});if err!=nil{return nil,err}
         if n>=100{return nil,requestProblem(409,"note_limit")}
         nid,err:=q.CreateWorkspaceNote(ctx,db.CreateWorkspaceNoteParams{WorkspaceID:id,ResourceID:rid,UserID:s.UserID,Quote:req.Quote,Body:req.Body});if err!=nil{return nil,err}

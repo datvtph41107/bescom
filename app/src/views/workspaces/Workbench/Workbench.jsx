@@ -13,6 +13,7 @@ import { Icon } from '~/components/navigation/ProductNavigation.jsx';
 import { ReadState } from '../WorkspaceCatalog.jsx';
 import s from '../ProductViews.module.css';
 import styles from './Workbench.module.css';
+import ReaderWorkspace from './ReaderWorkspace.jsx';
 
 export default function Workbench(){
     const route=useNavigation(),scope=useAccountScope(),c=useResources(r=>r.product),roles=useResources(r=>r.roles),common=useResources(r=>r.common);
@@ -41,6 +42,8 @@ export default function Workbench(){
     function settings(){if(!busy&&scope.current())route.navigate(team?R.teamWorkspaceDetail.id:R.personalWorkspaceDetail.id,{teamId,workspaceId:id})}
     function directory(){if(!busy&&scope.current())route.navigate(team?R.teamHome.id:R.personalHome.id,{teamId})}
     const w=meta.data?.workspace;
+    const readerCopy=useResources(r=>r.reader);
+    if(!team&&eligible&&work.data)return <ReaderWorkspace key={scope.key} workspace={work.data.workspace} onSettings={settings}/>;
     return <div className={styles.workbench}>
       <div className={styles.tabStrip}><div className={styles.activeTab}><Icon name="layers"/>{c.overview}</div><div className={styles.tabEnd}><Button variant="ghost" size="sm" disabled={busy} onClick={directory}>{c.backToDirectory}</Button></div></div>
       <div className={s.page+' '+styles.canvas}>
@@ -50,7 +53,7 @@ export default function Workbench(){
           <ReadState read={work}>
             <section className={styles.accessLine}><span><Icon name="check"/>{c.accessReady}</span>{team&&grant&&<time dateTime={grant}>{formatDate(grant,'dateTime')}</time>}<Button variant="link" disabled={busy||work.loading} onClick={work.refresh}>{common.refresh}</Button></section>
             <dl className={s.metadata}><div><dt>{c.scope}</dt><dd>{team?c.teams:c.personal}</dd></div><div><dt>{c.role}</dt><dd>{roles[work.data?.role]||work.data?.role}</dd></div></dl>
-            <section className={styles.start}><span className={styles.kicker}>{c.brandStory}</span><h2>{c.workEmpty}</h2><p>{c.workDescription}</p><Button variant="outline" disabled={busy} onClick={()=>route.navigate(R.library.id)}><Icon name="library"/>{c.explore}</Button></section>
+            <section className={styles.start}><span className={styles.kicker}>{c.brandStory}</span><h2>{c.workEmpty}</h2><p>{team?readerCopy.teamLearningUnavailable:c.workDescription}</p><Button variant="outline" disabled={busy} onClick={()=>route.navigate(R.library.id)}><Icon name="library"/>{c.explore}</Button></section>
             <section className={s.section}><h2>{c.library}</h2><div className={styles.contentRows}>{[[R.libraryResources,c.resources,c.resourceDescription,'file'],[R.libraryKits,c.kits,c.kitDescription,'layers'],[R.libraryPackages,c.packages,c.packageDescription,'package']].map(([r,label,desc,icon])=><button key={r.id} type="button" disabled={busy} onClick={()=>route.navigate(r.id)}><span className={styles.objectIcon}><Icon name={icon}/></span><span><strong>{label}</strong><small>{desc}</small></span><Icon name="chevron"/></button>)}</div></section>
           </ReadState>}
         </ReadState>
