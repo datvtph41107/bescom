@@ -4,9 +4,13 @@
   --scene-play-state:running;
 }
 .rotationControl{margin-bottom:var(--space-2)}
-.stage{display:grid;gap:var(--space-2)}
+.stage{display:grid;gap:var(--space-3)}
 .artwork{display:block;width:100%;height:auto;overflow:visible}
 .backplate{fill:var(--accent-soft);stroke:var(--border)}
+.featureCard{fill:var(--accent-soft);stroke:var(--border)}
+.skillIcon{stroke:var(--accent-brand);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.wordText{fill:var(--text);font-size:9px;font-weight:700}
+.readingCard,.vocabularyCard{transform-box:fill-box;transform-origin:center}
 .card{fill:var(--surface);stroke:var(--border)}
 .tile{fill:var(--surface-subtle);stroke:var(--border)}
 .soft,.navHighlight{fill:var(--accent-soft)}
@@ -35,12 +39,12 @@
 .copyStack{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--radius)}
 .copyStack:focus-visible{outline:2px solid var(--ui-control-focus);outline-offset:4px}
 .sceneCopy{grid-area:1/1}
-.sceneCopy h3{font-size:var(--font-heading);font-weight:650;margin:0 0 var(--space-1)}
-.sceneCopy p{font-size:var(--font-small);color:var(--muted);margin:0;overflow-wrap:anywhere}
+.sceneCopy h3{font-size:clamp(17px,1.6vw,20px);font-weight:700;letter-spacing:-.35px;margin:0 0 var(--space-1)}
+.sceneCopy p{font-size:var(--font-small);line-height:1.55;color:var(--muted);margin:0 auto;max-width:34ch;overflow-wrap:anywhere}
 .preview{display:block;font-size:var(--font-xs);color:var(--muted);margin-top:var(--space-2)}
 .controls{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin-top:var(--space-1)}
 .indicator{--ui-ghost-text:var(--muted)}
-.track{display:block;position:relative;width:22px;height:3px;border-radius:var(--radius);background:var(--border);overflow:hidden}
+.track{display:block;position:relative;width:28px;height:4px;border-radius:var(--radius);background:var(--border);overflow:hidden}
 .indicator[aria-current=true] .track{background:var(--accent-soft);outline:1px solid var(--accent-brand)}
 .progress{position:absolute;inset:0;background:var(--accent-brand);transform:scaleX(0);transform-origin:left center}
 .showcase[data-motion=static] .indicator[aria-current=true] .track{background:var(--accent-brand)}
@@ -50,7 +54,7 @@
 .showcase[data-motion=paused]{--scene-play-state:paused}
 
 /* All phases use the controller's interval; only active content animates. */
-.showcase:not([data-motion=static]) .scene[data-active=true] :is(.workspaceCard,.accessCard,.activity,.chart,.invitedRow,.memberRow,.notice,.action,.cursor,.clickRing){
+.showcase:not([data-motion=static]) .scene[data-active=true] :is(.workspaceCard,.activity,.readingCard,.vocabularyCard,.invitedRow,.memberRow,.action,.cursor,.clickRing){
   animation-duration:var(--scene-duration);
   animation-timing-function:linear;
   animation-fill-mode:both;
@@ -59,12 +63,11 @@
   transform-origin:center;
 }
 .scene[data-active=true] .workspaceCard{animation-name:workspace-create}
-.scene[data-active=true] .accessCard{animation-name:access-reveal}
 .scene[data-active=true] .activity{animation-name:activity-reveal}
-.scene[data-active=true] .chart{animation-name:chart-draw;stroke-dasharray:1}
+.scene[data-active=true] .readingCard{animation-name:initial-reveal}
+.scene[data-active=true] .vocabularyCard{animation-name:access-reveal}
 .scene[data-active=true] .memberRow{animation-name:initial-reveal}
 .scene[data-active=true] .invitedRow{animation-name:invite-reveal}
-.scene[data-active=true] .notice{animation-name:notice-reveal}
 .scene[data-active=true] .action{animation-name:action-press}
 .scene[data-active=true] .cursor{animation-name:cursor-action}
 .scene[data-active=true] .cursor[data-scene=learning]{animation-name:cursor-learning}

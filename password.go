@@ -12,7 +12,7 @@ import (
 )
 
 // New credentials only. Existing password verification must not impose this minimum.
-const minPasswordCharacters = 15
+const minPasswordCharacters = 7
 const maxPasswordBytes = 256
 
 // Existing credentials must remain usable after creation requirements change.

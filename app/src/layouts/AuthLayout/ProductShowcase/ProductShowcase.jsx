@@ -24,18 +24,6 @@ function ArtworkFrame({ labels, active, children }) {
   </svg>;
 }
 
-function Notice({ children, label, location = false }) {
-  return <g className={styles.notice}>
-    <rect className={styles.card} x="166" y="147" width="145" height="36" rx="7"/>
-    {location?<circle className={styles.brandFill} cx="178" cy="165" r="5"/>:<>
-      <circle className={styles.success} cx="178" cy="165" r="7"/>
-      <path className={styles.successMark} d="m175 165 2 2 4-5"/>
-    </>}
-    <text className={styles.noticeText} x="190" y="162">{children}</text>
-    <text className={styles.detailText} x="190" y="173">{label}</text>
-  </g>;
-}
-
 // Decorative mock controls, never connected to an actual mutation.
 function SceneAction({ children }) {
   return <g className={styles.action}>
@@ -53,28 +41,32 @@ function Cursor({ scene, x, y }) {
   </g>;
 }
 
-function WorkspaceArtwork({ copy, roles }) {
+function WorkspaceArtwork({ copy }) {
   return <>
     <text className={styles.headingText} x="97" y="53">{copy.panel}</text>
     <SceneAction>{copy.create}</SceneAction>
     <g className={styles.workspaceCard}>
-      <rect className={styles.soft} x="97" y="68" width="96" height="39" rx="5"/>
-      <rect className={styles.brandFill} x="104" y="75" width="13" height="13" rx="3"/>
-      <path className={styles.onBrandStroke} d="M107 79h7v5h-7z"/>
-      <text className={styles.detailText} x="122" y="81">{copy.personal}</text>
-      <text className={styles.headingText} x="104" y="99">{copy.workspaceName}</text>
-    </g>
-    <g className={styles.accessCard}>
-      <rect className={styles.tile} x="199" y="68" width="98" height="39" rx="5"/>
-      <text className={styles.detailText} x="207" y="81">{copy.access}</text>
-      <text className={styles.headingText} x="207" y="98">{roles.owner}</text>
+      <rect className={styles.featureCard} x="97" y="64" width="200" height="42" rx="6"/>
+      <rect className={styles.brandFill} x="105" y="72" width="26" height="26" rx="6"/>
+      <text className={styles.onBrandText} x="118" y="89" textAnchor="middle">Aa</text>
+      <text className={styles.headingText} x="139" y="80">{copy.workspaceName}</text>
+      <text className={styles.detailText} x="139" y="92">{copy.personal}</text>
+      <rect className={styles.paper} x="254" y="75" width="35" height="18" rx="9"/>
+      <text className={styles.detailText} x="271.5" y="86" textAnchor="middle">EN</text>
     </g>
     <g className={styles.activity}>
-      <path className={styles.divider} d="M97 123h200M97 140h200M97 157h200"/>
-      <path className={styles.soft} d="M99 154l25-13 30 6 26-18 33 9 35-14 46-9v39Z"/>
-      <path className={styles.chart} pathLength="1" d="M99 154l25-13 30 6 26-18 33 9 35-14 46-9"/>
+      <text className={styles.detailText} x="97" y="118">{copy.focus}</text>
+      {[
+        {label:copy.reading,icon:'M3 3h8v10H3zM5 6h4m-4 3h4'},
+        {label:copy.listening,icon:'M2 9V7a5 5 0 0 1 10 0v2M2 9h3v4H2zM9 9h3v4H9z'},
+        {label:copy.writing,icon:'M3 11l1-4 6-6 3 3-6 6zM3 11l4-1'},
+        {label:copy.speaking,icon:'M5 2a2 2 0 0 1 4 0v5a2 2 0 0 1-4 0zM3 7a4 4 0 0 0 8 0M7 11v3'}
+      ].map(({label,icon},index)=><g key={label} transform={'translate('+(97+(index%2)*102)+' '+(124+Math.floor(index/2)*21)+')'}>
+        <rect className={styles.tile} width="98" height="19" rx="4"/>
+        <path className={styles.skillIcon} d={icon} transform="translate(4 3) scale(.85)"/>
+        <text className={styles.headingText} x="22" y="12.5">{label}</text>
+      </g>)}
     </g>
-    <Notice label={copy.noticeDetail}>{copy.notice}</Notice>
     <Cursor scene="workspace" x={275} y={51}/>
   </>;
 }
@@ -82,33 +74,54 @@ function WorkspaceArtwork({ copy, roles }) {
 function LearningArtwork({ copy }) {
   return <>
     <text className={styles.headingText} x="97" y="53">{copy.panel}</text>
-    <rect className={styles.tile} x="97" y="64" width="200" height="86" rx="5"/>
-    <text className={styles.headingText} x="108" y="82">{copy.reading}</text>
-    <path className={styles.divider} d="M108 92h168m-168 12h145m-145 12h160"/>
-    <text className={styles.detailText} x="108" y="136">{copy.note}</text>
-    <Notice label={copy.noticeDetail}>{copy.notice}</Notice>
-    <Cursor scene="learning" x={132} y={81}/>
+    <text className={styles.detailText} x="297" y="53" textAnchor="end">EN · B1</text>
+    <g className={styles.readingCard}>
+      <rect className={styles.tile} x="97" y="64" width="200" height="54" rx="6"/>
+      <text className={styles.headingText} x="105" y="77">Small habits, big changes</text>
+      <rect className={styles.soft} x="105" y="83" width="42" height="11" rx="2"/>
+      <text className={styles.wordText} x="108" y="91">Consistent</text>
+      <text className={styles.detailText} x="151" y="91">practice builds confidence.</text>
+      <path className={styles.divider} strokeLinecap="round" d="M105 101h171m-171 7h142"/>
+    </g>
+    <g className={styles.vocabularyCard}>
+      <rect className={styles.featureCard} x="97" y="124" width="200" height="43" rx="6"/>
+      <text className={styles.detailText} x="105" y="135">{copy.wordbook}</text>
+      <text className={styles.wordText} x="105" y="148">consistent</text>
+      <text className={styles.detailText} x="105" y="159">/kənˈsɪstənt/ · adjective</text>
+      <rect className={styles.brandFill} x="249" y="135" width="39" height="20" rx="5"/>
+      <path className={styles.onBrandStroke} d="M255 145l2 2 4-5" strokeLinecap="round" strokeLinejoin="round"/>
+      <text className={styles.onBrandText} x="273" y="147.5" textAnchor="middle">{copy.saved}</text>
+    </g>
+    <Cursor scene="learning" x={127} y={89}/>
   </>;
 }
 
-function CollaborationArtwork({ copy, roles, membersLabel }) {
-  const rows = [
-    { name: 'Alex', role: roles.owner, initial: 'A' },
-    { name: 'Minh', role: roles.editor, initial: 'M' },
-    { name: 'Linh', role: copy.pending, initial: 'L' },
-  ];
+function CollaborationArtwork({ copy }) {
   return <>
-    <text className={styles.headingText} x="97" y="53">{membersLabel}</text>
+    <text className={styles.headingText} x="97" y="53">{copy.panel}</text>
     <SceneAction>{copy.invite}</SceneAction>
-    {rows.map(({name,role,initial},index)=><g key={name} className={index===2?styles.invitedRow:styles.memberRow}>
-      {index===2&&<rect className={styles.soft} x="97" y="115" width="200" height="25" rx="4"/>}
-      <circle className={styles.soft} cx="110" cy={74+index*27} r="8"/>
-      <text className={styles.headingText} x="110" y={77+index*27} textAnchor="middle">{initial}</text>
-      <text className={styles.headingText} x="124" y={77+index*27}>{name}</text>
-      <text className={styles.detailText} x="292" y={77+index*27} textAnchor="end">{role}</text>
-      {index<2&&<path className={styles.divider} d={'M97 '+(88+index*27)+'h200'}/>}
-    </g>)}
-    <Notice label={copy.noticeDetail}>{copy.notice}</Notice>
+    <g className={styles.workspaceCard}>
+      <rect className={styles.featureCard} x="97" y="64" width="200" height="33" rx="6"/>
+      <text className={styles.headingText} x="105" y="77">{copy.group}</text>
+      <text className={styles.detailText} x="105" y="89">{copy.shared}</text>
+      {['M','L','A'].map((initial,index)=><g key={initial}>
+        <circle className={index===0?styles.brandFill:styles.paper} cx={260+index*13} cy="80" r="8" stroke="var(--surface)"/>
+        <text className={index===0?styles.onBrandText:styles.headingText} x={260+index*13} y="82.5" textAnchor="middle">{initial}</text>
+      </g>)}
+    </g>
+    <g className={styles.memberRow}>
+      <rect className={styles.tile} x="97" y="104" width="200" height="26" rx="5"/>
+      <circle className={styles.soft} cx="110" cy="117" r="8"/>
+      <text className={styles.headingText} x="110" y="119.5" textAnchor="middle">M</text>
+      <text className={styles.detailText} x="124" y="113">Minh · {copy.partner}</text>
+      <text className={styles.headingText} x="124" y="123">Let's practice together!</text>
+    </g>
+    <g className={styles.invitedRow}>
+      <rect className={styles.tile} x="97" y="136" width="200" height="26" rx="5"/>
+      <path className={styles.skillIcon} d="M105 142h12v14h-12zM108 146h6m-6 3h6"/>
+      <text className={styles.headingText} x="124" y="147">{copy.material}</text>
+      <text className={styles.detailText} x="124" y="156">{copy.share}</text>
+    </g>
     <Cursor scene="collaboration" x={275} y={51}/>
   </>;
 }
@@ -116,14 +129,12 @@ function CollaborationArtwork({ copy, roles, membersLabel }) {
 // One catalog owns scene order, artwork, icon and matching locale key.
 const scenes = Object.freeze([
   { id: 'workspace', Artwork: WorkspaceArtwork, icon:'M23 51h7v7h-7zM24 53h5' },
-  { id: 'learning', Artwork: LearningArtwork, icon:'M23 51h7v7h-7zM23 55h7m-4-4v7' },
+  { id: 'learning', Artwork: LearningArtwork, icon:'M23 51h7v8h-7zM25 53h3m-3 3h3' },
   { id: 'collaboration', Artwork: CollaborationArtwork, icon:'M25 52a2 2 0 1 0 4 0 2 2 0 0 0-4 0m-2 7v-1a4 4 0 0 1 8 0v1' },
 ]);
 
 export default function ProductShowcase({ blocked }) {
   const copy = useResources($ => $.layout.ProductShowcase);
-  const roles = useResources($ => $.roles);
-  const membersText = useResources($ => $.teams.TeamMembers);
   const { active, revision, rotation, autoplay, motion, region, progress, select, inspect, toggleRotation } =
     useSceneController(scenes.length, blocked);
   const { id } = scenes[active];
@@ -136,7 +147,7 @@ export default function ProductShowcase({ blocked }) {
       <ArtworkFrame labels={labels} active={active}>
         {scenes.map(({id:sceneId, Artwork})=><g key={sceneId} className={styles.scene} data-active={sceneId===id}>
           <g key={sceneId===id?revision:'inactive'}>
-            <Artwork copy={copy[sceneId]} roles={roles} membersLabel={membersText.members}/>
+            <Artwork copy={copy[sceneId]}/>
           </g>
         </g>)}
       </ArtworkFrame>

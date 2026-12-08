@@ -826,7 +826,7 @@ try {
     page.on('request',countRegister);
     await page.locator('input[name=password]').fill('short');
     await button(page,'Create Free Account').click();
-    await page.getByText('Use at least 15 characters.',{exact:true}).waitFor();
+    await page.getByText('Use at least 7 characters.',{exact:true}).waitFor();
     assert.equal(registerRequests,0,'invalid form reached API');
     assert.equal(await page.locator('input[name=password]').getAttribute('aria-invalid'),'true');
     assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('name')),'password','invalid submit must focus the first invalid editable field');
