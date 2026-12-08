@@ -39,3 +39,12 @@ See docs/research and docs/engineering for evidence, alternatives and open quest
 | BC-D24 | USER-AUTHORIZED migration correction; runtime acceptance pending | Restore BDSPro V2 root executable package main and original main() lifecycle, go run . and go build .; supersedes the entry-point part of BC-D02/BC-D23 and ADR-001. Keep Bescom namespace, independent development DB/config, app/ and research docs. Align profile occupation acceptance with existing Bescom UI while retaining legacy values. No speculative backend reorganization before runtime baseline. |
 
 | BC-D25 | User-authorized development cleanup; runtime verification pending | Retire MFA/TOTP and associated recovery codes; retain email OTP, Google OAuth, password checks, session controls and all non-MFA data. Keep migration history and use guarded transition 25; no reset, no production approval. |
+
+## Database-first refactor scope — 2026-12-08
+
+| ID | Status | Decision / rationale / revisit |
+|---|---|---|
+| BC-D26 | USER-AUTHORIZED direction | Pause product research checkpoint R02.16; begin database-first backend refactor, canonical documentation first. DRX primary naming/organization reference; PostgreSQL/SQLC/Go mechanisms and domain research complement it. See docs/engineering/database/README.md. Supersedes active task priority, not BC-D01–04 or production gate. |
+| BC-D27 | WORKING-STANDARD | Semantic table families, independent entities vs dependents, role-qualified columns, explicit table/column admission, validated integrity and query-driven indexes. Adopt for review, document exceptions; no automatic renaming or speculative tables. |
+| BC-D28 | PROPOSED | Independent Team and User ownership of Workspace, separate membership/access; compare against simpler shared workspace, decide governance and owner transfer before DDL. |
+| BC-D29 | PROPOSED | Language periods, versioned resource/kit/package, observed activity and rebuildable progress; validate context integrity, authority, retention and workload before implementing. No mandatory tracking, duplicate personal/team models or ability inference. |

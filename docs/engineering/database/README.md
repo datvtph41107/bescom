@@ -1,0 +1,14 @@
+# Bescom database refactor — canonical entry
+Date: 2026-12-08. Baseline inspected: a46e6d81b49ed7a764e00450eb583d9c3dc9b127 (dev). User explicitly redirects work from product research to database-first backend refactoring and requests DRX naming/design as the main style reference. Product purpose BC-D01–04 unchanged. R02.16 and later research are paused, not accepted or abandoned. This directory consolidates DB01–DB02, RDB.00, RDB.01/A–D, RDB.02/02.01/02.02 discussion. It supersedes earlier candidate names only as a review preference, not as a migration or accepted business contract.
+
+## Read in order
+1. [Baseline and inventory](baseline.md)
+2. [Naming and design standards](standards.md)
+3. [Connected domain architecture](domain.md)
+4. [Physical design candidates and performance](physical-design.md)
+5. [Reference register](references.md)
+6. [Refactor queue and acceptance](refactor.md)
+
+Status vocabulary: USER-DIRECTION (explicit user intent), WORKING-STANDARD (engineering convention adopted for this review, exceptions documented), PROPOSED (model or SQL candidate), SOURCE_PRESENT, VERIFIED (actual executed evidence), ACCEPTED (user approval of stated scope). Documentation is not runtime evidence. Earlier proposals remain subject to their primary research requirements and rights/lifecycle cases. No new learning features, schema reset, production approval, or package split implied.
+
+Current active task: RDB.03.00 / baseline runtime and dependency inventory, then RDB.03.01 User Foundation. All migrations remain unchanged in this documentation checkpoint. Resolve dev HEAD before work; read root AGENTS, DECISIONS, TODO, HANDOFF and product context. Do not use conversation memory as a substitute.

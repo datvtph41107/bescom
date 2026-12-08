@@ -28,3 +28,7 @@ Status: Research / migration checkpoint. Requirements below are proposed; no com
 5. Establish build and deployment pipeline once build/runtime contract is proven.
 
 Agent workflow: [lifecycle](agent-workflow.md) and [evaluation cases](agent-evaluation.md). No live agent eval run yet.
+
+## Database refactor amendment — 2026-12-08
+
+User-directed active order is database baseline -> identity/auth/session -> team/workspace -> integrity/performance -> migration/SQLC -> backend organization -> acceptance. Product research remains paused; see [database entry](database/README.md) and [queue](database/refactor.md). ENG-05/06/07/08/10/13/14 still apply. Naming and table/column admission standards in database/standards.md; candidate SQL in physical-design.md is not acceptance. No tests/build/benchmark executed by documentation checkpoint.

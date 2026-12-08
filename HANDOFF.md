@@ -25,3 +25,7 @@ User requested removal of MFA, db/checks and root scripts. First isolated checkp
 ## DB01.02-B — Two-factor retirement source candidate
 
 Removed the optional authenticator feature throughout backend, SQL query source, frontend, and translations; preserved email registration OTP, Google OAuth and password checks for sensitive mutations. Migration 25 is guarded against active enrolled accounts. Historical versions 10–14 remain immutable; final schema has 19 application tables. Regenerate SQLC locally, then compile and exercise primary authentication, recovery, profile/session and workspace operations. No live database changes or runtime verification. The product/domain checkpoint is unchanged.
+
+## ACTIVE — RDB database-first refactor (2026-12-08)
+
+User paused product research at R02.16 and authorized starting backend refactor, documentation first. Canonical [database entry](docs/engineering/database/README.md) consolidates DB01/DB02 and RDB.00–02.02 including DRX naming, User/Team/Workspace, language periods, resource/kit/package and evidence/progress, integrity and workload design. Supersedes earlier Next priority statements, not product decisions. Active RDB.03.00 runtime/dependency inventory; then RDB.03.01 User Foundation. Source base inspected a46e6d81b49ed7a764e00450eb583d9c3dc9b127. Documentation only; no migration, SQLC generation, build/test, local DB, benchmark or production acceptance. Team independence and all new SQL examples remain candidates. See refactor queue for acceptance and open decisions.
