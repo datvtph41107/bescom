@@ -44,3 +44,6 @@ Follow docs/engineering/requirements.md; research acceptance by user and executi
 ## Active database refactor — 2026-12-08
 
 See [canonical database queue](docs/engineering/database/refactor.md). RDB.00–02.02 DOCUMENTED; RDB.03.00 ACTIVE (runtime and dependency inventory); RDB.03.01 User Foundation NEXT. Do not implement learning-domain candidates or reset migration history without separate decision. Documentation commit only.
+
+### RDB.03.01 static preparation
+[User foundation dossier](docs/engineering/database/user-foundation.md) PARTIAL — source evidence at 3323ba6; all 25 up migrations and selected identity callers read. RDB.03.00 runtime gate remains ACTIVE; no migration/code/build/test. Next: local catalog/runtime and remaining caller review before physical changes.

@@ -48,3 +48,6 @@ See docs/research and docs/engineering for evidence, alternatives and open quest
 | BC-D27 | WORKING-STANDARD | Semantic table families, independent entities vs dependents, role-qualified columns, explicit table/column admission, validated integrity and query-driven indexes. Adopt for review, document exceptions; no automatic renaming or speculative tables. |
 | BC-D28 | PROPOSED | Independent Team and User ownership of Workspace, separate membership/access; compare against simpler shared workspace, decide governance and owner transfer before DDL. |
 | BC-D29 | PROPOSED | Language periods, versioned resource/kit/package, observed activity and rebuildable progress; validate context integrity, authority, retention and workload before implementing. No mandatory tracking, duplicate personal/team models or ability inference. |
+
+## RDB.03.01 static review
+No decision promoted. Candidate: retain users/user_profiles/user_oauth_accounts, add canonical uniqueness and selected referential constraints only after runtime/catalog/caller review; preserve locks, OAuth transitions and deletion semantics. Alternatives: no change leaves DB integrity gap; credential split adds scope without demonstrated need. See [dossier](docs/engineering/database/user-foundation.md). Revisit after collision/orphan checks and concurrent acceptance; no migration approval implied.

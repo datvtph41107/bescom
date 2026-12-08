@@ -12,3 +12,5 @@ Date: 2026-12-08. Baseline inspected: a46e6d81b49ed7a764e00450eb583d9c3dc9b127 (
 Status vocabulary: USER-DIRECTION (explicit user intent), WORKING-STANDARD (engineering convention adopted for this review, exceptions documented), PROPOSED (model or SQL candidate), SOURCE_PRESENT, VERIFIED (actual executed evidence), ACCEPTED (user approval of stated scope). Documentation is not runtime evidence. Earlier proposals remain subject to their primary research requirements and rights/lifecycle cases. No new learning features, schema reset, production approval, or package split implied.
 
 Current active task: RDB.03.00 / baseline runtime and dependency inventory, then RDB.03.01 User Foundation. All migrations remain unchanged in this documentation checkpoint. Resolve dev HEAD before work; read root AGENTS, DECISIONS, TODO, HANDOFF and product context. Do not use conversation memory as a substitute.
+
+Static preparation: [RDB.03.01 User foundation dossier](user-foundation.md), partial, at 3323ba6; runtime baseline remains open.
