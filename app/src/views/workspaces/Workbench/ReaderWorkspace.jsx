@@ -15,6 +15,7 @@ import { Input,Textarea } from '~/components/ui/Input';
 import { Icon } from '~/components/navigation/ProductNavigation.jsx';
 import { ReadState } from '../WorkspaceCatalog.jsx';
 import styles from './ReaderWorkspace.module.css';
+import NavigationSection from '~/layouts/ApplicationLayout/Sidebar/NavigationSection.jsx';
 
 const bytes=value=>new TextEncoder().encode(value).length;
 const emptyDraft=Object.freeze({quote:'',body:''});
@@ -90,7 +91,18 @@ export default function ReaderWorkspace({workspace,onSettings}){
         void perform(async()=>{try{await resourceService.detach(wid,id,sid);if(scope.current()){setTabs(old=>old.filter(t=>t!==id));setActive(null);setDrafts(old=>{const next={...old};delete next[id];return next});list.refresh()}}
         catch(error){reconcile(error,list);throw error}},undefined,{isCurrent:detail.isReady});
     }
-    const sidebar=<div className={styles.tree}><div className={styles.treeHeading}><span>{c.reader}</span><Button variant="ghost" size="icon" aria-label={c.newResource} title={c.newResource} disabled={busy||!list.isReady()} onClick={()=>openModal('new')}><Icon name="plus"/></Button></div><Button className={styles.treeItem} variant="ghost" aria-current={!active?'page':undefined} disabled={busy} onClick={()=>setActive(null)}><Icon name="home"/>{c.overview}</Button><div className={styles.treeHeading}><span>{c.myResources}</span><Button variant="ghost" size="icon" aria-label={c.attachResource} title={c.attachResource} disabled={busy||!list.isReady()} onClick={()=>openModal('attach')}><Icon name="library"/></Button></div><Input type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder={c.searchResources} aria-label={c.searchResources}/><ReadState read={list}>{items.filter(r=>r.title.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())).map(r=><Button key={r.id} className={styles.treeItem} variant="ghost" aria-current={active===r.id?'page':undefined} disabled={busy||!list.isReady()} onClick={()=>open(r.id)}><Icon name="file"/><span>{r.title}</span></Button>)}{!items.length&&<small>{c.noResources}</small>}</ReadState></div>;
+    const matching=items.filter(r=>r.title.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()));
+    const sidebar=<div className={styles.tree}>
+        <Button className={styles.treeItem} variant="ghost" aria-current={!active?'page':undefined} disabled={busy} onClick={()=>setActive(null)}><Icon name="home"/>{c.overview}</Button>
+        <NavigationSection label={c.reader} action={<Button variant="ghost" size="icon" className={styles.treeAction} aria-label={c.newResource} title={c.newResource} disabled={busy||!list.isReady()} onClick={()=>openModal('new')}><Icon name="plus"/></Button>}>
+            <div className={styles.treeSearch}><Icon name="search"/><Input type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder={c.searchResources} aria-label={c.searchResources}/></div>
+            <ReadState read={list}>
+                {matching.map(r=>{const d=drafts[r.id];return <Button key={r.id} className={styles.treeItem} variant="ghost" title={r.title} aria-current={active===r.id?'page':undefined} disabled={busy||!list.isReady()} onClick={()=>open(r.id)}><Icon name="file"/><span>{r.title}</span>{(d?.body||d?.quote)&&<span className={styles.dirtyDot} title={c.draft} aria-label={c.draft}>•</span>}</Button>})}
+                {!matching.length&&<small className={styles.treeEmpty}>{items.length?product.noResourceMatches:c.noResources}</small>}
+            </ReadState>
+            <Button className={styles.treeItem+' '+styles.treeLink} variant="ghost" disabled={busy||!list.isReady()} onClick={()=>openModal('attach')}><Icon name="library"/><span>{c.attachResource}</span></Button>
+        </NavigationSection>
+    </div>;
     const inspector=<div className={styles.notes}><h2>{c.annotation}</h2>{!validActive?<p>{c.selectResource}</p>:<ReadState read={detail}><span className={styles.private}>{c.privateOnly}</span><form className={styles.noteForm} onSubmit={save}>
         {draft.quote&&<div className={styles.quote}><small>{c.quote}</small><blockquote>{draft.quote}</blockquote><Button variant="link" size="sm" disabled={busy} onClick={()=>changeDraft({quote:''})}>{c.clearQuote}</Button></div>}
         <label htmlFor={dialogTitle+'-note'}>{c.noteBody}</label><Textarea id={dialogTitle+'-note'} rows={5} value={draft.body} onChange={e=>changeDraft({body:e.target.value})} placeholder={c.notePlaceholder} disabled={busy}/>

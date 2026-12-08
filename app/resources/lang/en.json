@@ -1108,7 +1108,15 @@
     "layoutControls": "Layout controls",
     "brandStory": "Discover · Build · Connect",
     "wordOfMoment": "Word of the moment",
-    "curiosityDefinition": "A strong desire to learn or know something."
+    "curiosityDefinition": "A strong desire to learn or know something.",
+    "personalWorkspaceLabel": "Personal workspace",
+    "teamLabel": "Team",
+    "workspaceNavigation": "Workspace navigation",
+    "contextNavigation": "Context navigation",
+    "manageTeams": "Manage teams",
+    "noWorkspaces": "No workspaces yet.",
+    "allFavorited": "All workspaces are in Favorites.",
+    "noResourceMatches": "No matching resources."
   },
   "reader": {
     "reader": "Reader",

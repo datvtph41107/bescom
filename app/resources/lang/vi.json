@@ -1108,7 +1108,15 @@
     "layoutControls": "Điều khiển bố cục",
     "brandStory": "Khám phá · Xây dựng · Kết nối",
     "wordOfMoment": "Từ vựng hôm nay",
-    "curiosityDefinition": "Khao khát mạnh mẽ được học hỏi hoặc hiểu biết."
+    "curiosityDefinition": "Khao khát mạnh mẽ được học hỏi hoặc hiểu biết.",
+    "personalWorkspaceLabel": "Không gian cá nhân",
+    "teamLabel": "Nhóm",
+    "workspaceNavigation": "Điều hướng không gian",
+    "contextNavigation": "Điều hướng ngữ cảnh",
+    "manageTeams": "Quản lý nhóm",
+    "noWorkspaces": "Chưa có không gian làm việc.",
+    "allFavorited": "Tất cả không gian nằm trong mục Yêu thích.",
+    "noResourceMatches": "Không tìm thấy tài nguyên phù hợp."
   },
   "reader": {
     "reader": "Đọc",
