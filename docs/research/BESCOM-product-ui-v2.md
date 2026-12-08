@@ -21,3 +21,6 @@ Baseline: dev ab40d648162df93a80436ece653aa8a2befd77f0. Existing AuthLayout, Pro
 - Directory has name/owner/favorite filtering, sort, list/grid, per-row actions and a native detail dialog. Existing settings remain mutation owners.
 - Header has New, a contextual sidebar picker and local toolbar with focus/inspector controls. No theme token changes.
 - Still required: live content contracts and migrations, rich resource thumbnails and details, working document tabs, reading/notes, durable favorites/recents if approved, notification/email audit, full typecheck/build/runtime visual verification.
+
+- Workbench overview now separates local tab strip, metadata, server-confirmed working access and next steps. Access deadline is re-evaluated on focus/visibility and timer expiry. No fake document tabs.
+- Library Discover presents navigable category artwork; each category has a distinct heading and explicit unavailable state. Artwork is category illustration, not a catalog record.

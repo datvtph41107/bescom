@@ -56,9 +56,9 @@ export function WorkspaceCatalog({items, teams, read, emptyAction}) {
     const availableOwners=new Set(items.map(w=>w.ownerTeamID||'personal'));
     const effectiveOwner=availableOwners.has(ownerFilter)?ownerFilter:'all';
     const filtered=items.filter(w=>w.name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())&&(effectiveOwner==='all'||(w.ownerTeamID||'personal')===effectiveOwner)&&(!onlyFavorites||visits.favorites.includes(w.id))).sort((a,b)=>a.name.localeCompare(b.name)*(sort==='asc'?1:-1));
-    function open(w){if(disabled)return;const t=workTarget(w);route.navigate(t.page,t)}
-    function settings(w){if(disabled)return;route.navigate(w.kind==='personal'?R.personalWorkspaceDetail.id:R.teamWorkspaceDetail.id,{teamId:w.ownerTeamID,workspaceId:w.id})}
-    function favorite(w){if(!disabled)dispatch(toggleWorkspaceFavorite(w.id))}
+    function open(w){if(busy||!read.isReady())return;const t=workTarget(w);route.navigate(t.page,t)}
+    function settings(w){if(busy||!read.isReady())return;route.navigate(w.kind==='personal'?R.personalWorkspaceDetail.id:R.teamWorkspaceDetail.id,{teamId:w.ownerTeamID,workspaceId:w.id})}
+    function favorite(w){if(!busy&&read.isReady())dispatch(toggleWorkspaceFavorite(w.id))}
     const actions=w=><RowActions workspace={w} disabled={disabled} favorite={visits.favorites.includes(w.id)} onOpen={()=>open(w)} onPreview={()=>setPreviewId(w.id)} onFavorite={()=>favorite(w)} onSettings={()=>settings(w)}/>;
     if(!items.length)return <div className={s.empty}><Icon name="layers"/><h2>{c.empty}</h2><p>{c.emptyDescription}</p>{emptyAction}</div>;
     return <>

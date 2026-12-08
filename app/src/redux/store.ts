@@ -47,6 +47,7 @@ export function createStore({ record, email = '', staySignedIn = false, notice =
     return configureStore({
         reducer,
         preloadedState: {
+            workspaceVisits: { recent: [], favorites: [] },
             session: initialSession(record, records()),
             authentication: initialAuthentication(email, staySignedIn),
             operation: initialOperation(notice),
