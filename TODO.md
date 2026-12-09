@@ -86,3 +86,5 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - C0.3 / C09.14-B partial: old visual baseline rejected; external Team flow candidate produced, representative local interaction checks PASS, user visual review OPEN. See docs/design/visual-quality-review.md. Next C0.4 visual review/refinement before extending Settings. No source/Figma change.
 
 - C0.4: Home/Library editorial visual refinement PROTOTYPE; user review OPEN. See docs/design/editorial-refinement.md. Next C0.5 component craftsmanship visual study; keep all unapproved design candidates separate from production and unresolved C09 tasks.
+
+- C0.5: editable Figma local builder prepared; synthetic JS test PASS; remote edit blocked. Actual asset atlas, prototype, visual review and component library OPEN. See docs/design/figma-behavioral-frames.md.

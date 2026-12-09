@@ -27,3 +27,5 @@ The C09 Extended deliverable was created outside the repository as BESCOM-C09-Fu
 - [C0.3 Visual quality correction](visual-quality-review.md): previous mockup appearance rejected; new candidate pending review.
 
 - [C0.4 Editorial visual refinement](editorial-refinement.md): bounded Home/Library study; visual acceptance pending.
+
+- [C0.5 Figma behavioral frames](figma-behavioral-frames.md): local builder, remote Figma blocked; actual visual acceptance open.

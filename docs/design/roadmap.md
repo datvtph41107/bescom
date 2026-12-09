@@ -53,3 +53,6 @@ Previous C09 Extended appearance not approved by user. [Correction and evidence]
 
 ## C0.4 checkpoint
 [Editorial refinement](editorial-refinement.md): external Home/Library candidate, local interaction tests PASS, user visual approval OPEN. Next C0.5 Component Library study subject to visual review; C0.3 Team candidate and C09.14-B remain partial. Figma retry blocked. No production source change.
+
+## C0.5 checkpoint
+[Figma reference and behavioral frame builder](figma-behavioral-frames.md) prepared externally; actual Figma execution BLOCKED/NOT_RUN. Component library and visual approval OPEN; review actual frames before expansion.

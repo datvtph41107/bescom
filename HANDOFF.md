@@ -87,3 +87,5 @@ C0.2 / C09.14-A: read SettingsLayout, Notifications, ActiveSessions, TeamMembers
 C0.3: User rejected mockup aesthetic. Read docs/design/visual-quality-review.md. Prior C09 Extended only interaction inventory. New external standalone Team candidate uses original reference crops, existing TeamAvatar keys and separate Team/Workspace operations; local tests only. User visual approval OPEN. C0.4 review/refine before expansion. No production source or Figma edits.
 
 C0.4: read docs/design/editorial-refinement.md. External standalone Home/Library review candidate, using original reference crops, separate Package/Kit/Resource, scoped shell. Local tests PASS; user visual acceptance OPEN, Figma Starter limit confirmed on retry, no live source or Figma change. Next C0.5 component review subject to feedback.
+
+C0.5: see docs/design/figma-behavioral-frames.md. External local plugin archive builds native frame studies and clones v3 source assets when run with edit access. Remote Figma Starter limit/View seat; actual run NOT_RUN. No application changes. Next inspect actual Figma report and visual review.
