@@ -75,3 +75,8 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - RDB.03.05-B.04: legacy collaboration cutover source + migration 23 + canonical frontend integration SOURCE_PRESENT. Preflight, SQLC, build, disposable migration and runtime verification OPEN. Multi-workspace chooser and role differentiation remain open.
 
 - ST-01–10 Settings context consolidation: SOURCE_PRESENT, verification OPEN; no working application or learning module. See web-app.md.
+
+
+## C0 — Product design consolidation (2026-12-09)
+- C0.1 docs/design baseline: documentation SOURCE_PRESENT; canonical design philosophy, component, experiences, art/motion, frontend and roadmap. C00–C09 design/prototype only; production acceptance NOT_RUN.
+- Next design task: C09.12–13 Figma export BLOCKED (prior Starter limit); advance C09.14 settings/Team creation visual and source gap audit, without changing auth or API. See [C-series roadmap](docs/design/roadmap.md). Existing engineering/research tasks retained; C0 does not mark them done.

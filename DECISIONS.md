@@ -67,3 +67,7 @@ Personal Workspace is exclusive to its User. Collaboration, including two people
 
 ## BC-D32 — Settings boundary (user-authorized implementation; verification pending)
 Current interface is settings only. One SettingsLayout, route-owned context, native fetch/RTK Query session-scoped catalog. No automatic working grant on Settings navigation; metadata read and owner-only rename separate from working grant. Team workspace selection carries both IDs. No working layout or learning capability implied.
+
+
+## C0-D01 — Product design continuity (USER_DIRECTION + proposed specifications)
+Preserve exact PIKO/MOMO/ZIPPY/NORI Figma identity, orange circular parrot/book reference logo, existing Authentication; minimal character motion; combine Figma, Notion, Postman and usrnk1 with BESCOM linguistic and human-centric experience. [Design baseline](docs/design/README.md). Geometry, interaction details and new capabilities remain proposals subject to source/UX verification. No prototype-local model overrides domain or security contracts. No production acceptance implied.
