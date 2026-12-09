@@ -50,3 +50,6 @@ For each session record ID, intent, exclusions, inspected SHA, affected paths, d
 
 ## C0.3 — Visual quality gate
 Previous C09 Extended appearance not approved by user. [Correction and evidence](visual-quality-review.md). Partial C09.14-B Team design candidate created as external HTML, visual approval pending. Next C0.4 review/refinement before expansion; do not advance C10 on aesthetic assumption.
+
+## C0.4 checkpoint
+[Editorial refinement](editorial-refinement.md): external Home/Library candidate, local interaction tests PASS, user visual approval OPEN. Next C0.5 Component Library study subject to visual review; C0.3 Team candidate and C09.14-B remain partial. Figma retry blocked. No production source change.
