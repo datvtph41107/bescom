@@ -44,3 +44,6 @@ Proposed design review rubric: aesthetics 15, component 15, usability 15, learni
 ## Evidence
 Local C09 Extended archive prior report: node --check app.js; Chromium/Playwright representative team creation, local invitation, rename, second workspace, five studios, transcript toggle, draft retention, assessment, artwork and registry, desktop/mobile Home. Storage shim used; real browser persistence restart, full accessibility, real API, auth, performance, voice availability, collaboration NOT_RUN. This session re-read local docs and source files, no fresh browser execution or Figma export, no runtime code changes.
 For each session record ID, intent, exclusions, inspected SHA, affected paths, design evidence, changed behavior, actual tests, blockers, next action. Keep root TODO/HANDOFF current. Do not claim a future commit SHA in its own content; verify actual remote HEAD after write.
+
+## C0.2 checkpoint
+[C09.14-A audit](settings-audit.md) complete as static review. Next C09.14-B HTML settings reference aligned with source fields/actions; actual rendered comparison and acceptance remain open.

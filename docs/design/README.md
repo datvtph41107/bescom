@@ -21,3 +21,5 @@ Read alongside [Product UI V2](../research/BESCOM-product-ui-v2.md), [Web applic
 - VERIFIED: an observed test with evidence and scope. NOT_RUN/BLOCKED otherwise.
 
 The C09 Extended deliverable was created outside the repository as BESCOM-C09-Full.html and BESCOM-C09-Full-source-docs.zip. It has source, docs, assets and previews; these binaries are not committed here. Obtain the exact archive from the owner, do not reconstruct its appearance from memory. Its reported 54 reference crops and 150 known node records are not Figma exports. Figma file is [here](https://www.figma.com/design/hhlBitsdlixZzdlpJJYfa0). 
+
+- [C0.2 Settings & Team source gap audit](settings-audit.md): C09.14-A, first bounded continuation.
