@@ -47,3 +47,6 @@ For each session record ID, intent, exclusions, inspected SHA, affected paths, d
 
 ## C0.2 checkpoint
 [C09.14-A audit](settings-audit.md) complete as static review. Next C09.14-B HTML settings reference aligned with source fields/actions; actual rendered comparison and acceptance remain open.
+
+## C0.3 — Visual quality gate
+Previous C09 Extended appearance not approved by user. [Correction and evidence](visual-quality-review.md). Partial C09.14-B Team design candidate created as external HTML, visual approval pending. Next C0.4 review/refinement before expansion; do not advance C10 on aesthetic assumption.
