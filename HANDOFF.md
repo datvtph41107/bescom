@@ -110,3 +110,6 @@ Read [Chapter 9.3](docs/research/business-specification/09-team-collaboration.md
 
 ## 9.4 — Collective governance checkpoint (2026-12-11)
 Read [Chapter 9.4](docs/research/business-specification/09-team-collaboration.md), base 07bf785438dd108bd34a0a6f73b575d0e674fc00. Contextual governance and action-specific authority; no assumption that owner controls private data or teacher administers membership. Candidate responsibility matrix and eight synthetic cases; reuse existing DR/TW/BC-D; UC-20/43 open. No new UC, acceptance, source/schema/Sheets change or runtime checks. Next 9.5 Team lifecycle and continuity; verify Docs separately.
+
+## 9.5 — Team lifecycle checkpoint (2026-12-11)
+Read [Chapter 9.5](docs/research/business-specification/09-team-collaboration.md), base fb68b18b8d190cdc1488e5a8321cef424c3be759. Separate Team/membership/Workspace/resource/activity/record lifecycle, explicit retention and dependent-access boundaries. UC-43 CONFLICT remains, independent 0..N candidate not accepted. Nine synthetic cases NOT_RUN. No new UC, source/schema/Sheets changes or runtime checks. Next 9.6 consolidate and review before Chapter 10; verify Docs separately.

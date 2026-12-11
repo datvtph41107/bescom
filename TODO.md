@@ -109,3 +109,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## 9.4 — Collective responsibility and governance
 [Review draft](docs/research/business-specification/09-team-collaboration.md): governance vs teaching, stewardship, coordination, decision impact, bounded delegation. No implementation. Next 9.5 Team lifecycle and continuity.
+
+## 9.5 — Team lifecycle and continuity
+[Review draft](docs/research/business-specification/09-team-collaboration.md): formation, purpose change, dormancy, archive, exit, succession and dissolution. No implementation. Next 9.6 domain consolidation; explicitly review UC-43.

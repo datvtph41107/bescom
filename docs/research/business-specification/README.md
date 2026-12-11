@@ -43,3 +43,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.4 — Collective responsibility and governance
 [Chapter 9](09-team-collaboration.md): contextual responsibility, action-specific candidate matrix, decisions and eight synthetic cases. No new UC/accepted decision, no permission engine chosen. UC-20/43 open. Next 9.5 Team lifecycle and continuity.
+
+## Chapter 9.5 — Team lifecycle and continuity
+[Chapter 9](09-team-collaboration.md): independent lifecycle, event consequences, data disposition, nine synthetic cases. UC-43 remains unresolved; C remains proposal. Next 9.6 domain consolidation/review before Workspace.

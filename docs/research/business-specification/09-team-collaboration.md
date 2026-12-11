@@ -173,3 +173,56 @@ Core VI: BESCOM tổ chức trách nhiệm tập thể theo mục đích và hà
 Core EN: BESCOM organizes collective responsibilities around actual purpose and actions, preserving individual agency, contextual authority, resource rights and accountability. Team governance does not imply control over every activity or personal record.
 
 Next 9.5 — Team Lifecycle & Continuity: formation, purpose change, inactivity, owner succession, membership changes, workspace archival and dissolution; resolve or explicitly retain lifecycle choices, especially UC-43, without unauthorized implementation.
+
+## 9.5. Team Lifecycle & Continuity — Vòng đời và tính liên tục của tập thể
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; documentation base fb68b18b8d190cdc1488e5a8321cef424c3be759. Pure continuation; no new UC ID or accepted decision. Builds on 9.1–9.4, 8.2–8.3, UC-37/38/42/43 and R02.07/14. No code, schema or runtime change.
+
+### 9.5.1. Independent lifecycles
+Team is the durable collective relationship and governance context. Membership is an individual relationship within it. Workspace is the purpose-specific working environment. Resource, activity and learning record have their own lifecycles; an account has an independent lifecycle. Independence means changes have explicit effects, not that dependencies do not exist: a Team Workspace must have a valid owning Team; dependent authorization ends when its basis ends. A class finishing, a member becoming inactive, a method changing, a resource being withdrawn, and a Team dissolving are different business events. No automatic cascading deletion or automatic retention without purpose and rights.
+
+### 9.5.2. Formation and UC-43
+BC-D31/TW-01–05 remain governing user direction. Personal Workspace belongs exclusively to its user; collaborative working environment requires Team; sharing a permitted resource alone does not confer membership. Team identity, admission and Workspace creation are distinct business responsibilities. Current source inspection at 9.1 verified createTeam calls CreateTeamWorkspace in the same request, while additional Workspace creation exists. UC-43 is a recovered historical user-message summary favoring independent formation, not newly confirmed acceptance. Compare A exactly one mandatory Workspace, B default first Workspace plus additional optional environments (current source shape), C independent Team with zero or more owned Workspaces (9.1 recommendation, still PROPOSED). Under C a Team may have its owner and invitations before any working environment is configured; actual learning/work within a Team Workspace requires an established workspace. A guided combined creation action could remain optional convenience; zero-or-more does not require multiple workspaces. Do not change source or promote C merely because the user says continue. UC-43 remains CONFLICT pending explicit decision; bring the bounded decision to Chapter 9.6 review. Cardinality, minimum existence and deletion of last Workspace must be considered together.
+
+### 9.5.3. Evolution and continuity
+A Team can start as a foundation English group, progress into communication, IELTS preparation and professional English. This is a synthetic example, not a fixed learning sequence. Change in purpose may be accommodated in the same workspace when continuity is meaningful, or a distinct workspace when independent configuration, context and history warrant it. Do not duplicate Team or history simply because method, resource, teacher or module changes. A new class/cohort may need a new Team when membership, governance or accountability are independent; do not infer a new Team for every unit or activity. Distinguish rename/profile update, purpose change, configuration change, resource revision and governance change. Changing a purpose must not retrospectively rewrite prior activity or evidence. Existing accepted/submitted work remains tied to the actual context/version, subject to applicable retention and correction. Time spent inactive is not evidence that a Team has ceased to exist; absence of activity does not authorize automatic deletion.
+
+### 9.5.4. Lifecycle events and affected boundaries
+| Event | Team / membership consequence | Workspace / record consequence |
+|---|---|---|
+| Create Team | Establish collective identity and accountable owner | UC-43 determines default creation, not assumed resolved |
+| Invite / accept | Pending invitation distinct from admission; current authority | No independent Workspace membership |
+| Change purpose or name | Team may retain identity and existing membership | Context/configuration may evolve; preserve provenance of earlier work |
+| Change teacher or coordinator | Reassign relevant responsibilities when necessary | No mandatory recreation of class or loss of work |
+| Member leaves / removed | End relationship and dependent grants | Prior legitimate contributions and eligible personal work handled separately |
+| Complete activity or curriculum | Team need not end | Mark actual completion if relevant; no automatic archive/delete |
+| Workspace archive (candidate) | Membership need not end | Stop new work as defined by future policy, preserve only eligible records; read/export rights remain scoped |
+| Dormancy / return | Inactivity alone does not change membership | Resume only currently authorized and retained work |
+| Transfer governance | Accountable successor; no ownerless transition by implication | Existing Workspace identity and eligible data should not be recreated or transferred to private ownership |
+| Dissolve Team | End or transition collective relationships and responsibilities | Explicit disposition of all affected workspaces, resources, references and records, before destructive removal |
+These are business events and intended consequences, not a required status column, state machine, background job or event sourcing design. An archive is not an authorization grant, a backup, or permanent retention; actual restore and export must recheck current eligibility. Suspension/security restriction is different from voluntary inactivity, archive or dissolution; not admitted as a feature without concrete cases.
+
+### 9.5.5. Exit, closure and data disposition
+Distinguish leaving a Team, revoking a working grant, archiving an environment, deleting a Team, deleting a resource, and closing a user account. Before dissolution, establish authority, outstanding duties, eligible retention, participant impact, record custody, linked references, pending invitations, and eligible export/transition. Data categories: personal resources and notes (independent scope); Team-owned resource and common artifact (custody/rights); referenced external or personal source (no implied ownership transfer); submitted attempt and feedback (actual revision, appropriate audience and purpose); individual learning evidence (actor attribution and scope); session grants and pending invitations (dependent access). Define deletion, retention, anonymization/restriction or transfer only where justified and permitted; not one blanket policy. Do not promise that a former member keeps access to all collective work or that lawful independent copies can be recalled. Historical attribution may need to persist or be corrected/removed according to applicable policy. No automatic conversion of Team-owned Workspace into personal workspace or Team-to-Team transfer. No final legal retention periods, export format, archival permissions or disposal implementation selected. R02.14 and Chapters 11/13 address record-specific requirements; owner succession and successor consent remain open from 9.2.
+
+### 9.5.6. Review cases (synthetic; NOT_RUN)
+| Case | Expected boundary |
+|---|---|
+| Team owner creates group before arranging class | C allows formation without Workspace; B creates one; UC-43 decision required; no activity without valid working environment |
+| Study group changes from foundational study to communication | Same Team may continue; choose configuration change vs new workspace by actual context; no automatic loss of history |
+| Class ends and teacher begins next cohort | Distinguish same collective continuing from genuinely independent new membership/governance; no compulsory duplication |
+| One of two peers leaves | Remaining owner need not be forced into immediate dissolution; continuation/invitation or closure according to explicit policy |
+| Team with multiple workspaces archives one | Other workspaces and membership remain independent; archive access and restore rules need specification |
+| Owner closes account or transfers responsibility | No ownerless collective; resolve successor or eligible closure before deleting identity; no silent authority transfer |
+| Team inactive for several months then returns | No inference of dissolution or permission restoration; resume eligible records under current authority |
+| Team dissolves with personal references and submitted class evidence | Preserve independent personal domain; determine source rights, custody, retention and export/disposal per record; avoid blanket cascade |
+| Workspace is removed while an authorized operation is in flight | Define ordering and truthful outcome; no stale grant reopening deleted or archived scope; reuse DR-07.9/10.7 |
+No cases executed. Existing historical deleteTeam source inspected in 9.1 removes foundation metadata/grants and explicitly requires future learning-data guards; do not infer support for safe dissolution of a real teaching environment. No new source audit this session.
+
+### 9.5.7. Trace and review gate
+Reuse BC-D06/15/17/18/19/22/29/31, TW-01–05, DR-03.4, DR-04.2, DR-05.3/05.6, DR-06.5, DR-07.1/07.5/07.6/07.9/07.12, DR-10.3/10.6/10.7/10.10/10.11/10.12, ENG-06/13/14. Trace UC-37/38/42/43/49 and 8.2/8.3/9.1–9.4. Reuse lifecycle rules; do not invent a second requirement family. UC-43 remains CONFLICT, UC-20 distribution remains open for Chapter 13. No claim of exhaustive requirement trace, legal compliance, runtime safety or PO approval.
+
+Core VI: BESCOM duy trì tính liên tục của tập thể thông qua vòng đời Team độc lập với thành viên và môi trường làm việc, với hệ quả rõ ràng khi mục đích, quyền hạn và dữ liệu thay đổi. Việc kết thúc một hoạt động hoặc quan hệ không mặc nhiên kết thúc toàn bộ các đối tượng liên quan.
+Core EN: BESCOM preserves collective continuity through distinct Team, membership and workspace lifecycles, with explicit consequences for changes to purpose, authority and eligible data. Ending one activity or relationship does not automatically end all related objects.
+
+Next 9.6 — Team & Collaboration Domain Consolidation: consolidate 9.1–9.5, review bounded UC-43 decision and unresolved governance/data questions; present candidate baseline for Product Owner review before Chapter 10 Workspace. Do not promote decisions or modify implementation without authorization.
