@@ -97,3 +97,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 12.1 — Library and capability discovery
 [Chapter 12](12-library-module-kit-package.md) and [coverage checkpoint](requirement-traceability.md): logical authorized views, browse/preview/use/configure/resume, contextual skills, daily discovery vs review; 12 synthetic cases NOT_RUN. 55 UC unchanged. Next 12.2 Kit & Module contracts.
+
+## Chapter 12.2 — Capability composition and contracts
+[Chapter 12](12-library-module-kit-package.md): UC-56 open-ended multi-skill composition; candidate contracts, composition patterns, 11 cases NOT_RUN. [Crosswalk](requirement-traceability.md) 56 UC, 18 DIRECT/31 PARTIAL/6 GAP/1 CONFLICT, 77 DR unchanged. Next 12.3 Package composition/configuration lifecycle.

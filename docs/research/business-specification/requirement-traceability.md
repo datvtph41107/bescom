@@ -136,3 +136,13 @@ Base 728bfed5d6b7c993e3dfb3ad520960cadca450d7. Reopened R02 ecosystem, Chapter 7
 
 ## Coverage checkpoint — 12.1 (2026-12-11)
 Base ad24f317bbf242b6c53fb2f07207f0b423920431. Chapter 12.1 reuses R02.06 and ecosystem to distinguish resource/capability discovery, authorized logical views, direct opening/configuration/preferences/resume, contextual skill discovery and 12 synthetic cases NOT_RUN. UC-18 DIRECT; UC-03/21/39/40/52/55 PARTIAL; UC-01/02 daily signature/novelty, UC-20 distribution and UC-54 participation remain GAP. Daily discovery vs intentional review clarified but no date/identity/deduplication/recommendation contract approved. 55 UC classifications unchanged (18 DIRECT / 30 PARTIAL / 6 GAP / 1 CONFLICT); 77 DR unchanged. No canonical IDs or implementation. Next 12.2 Kit & Module capability contracts.
+
+## R01.04 extension — UC-56 (12.2, 2026-12-11)
+Prior 55 rows preserved. Additional row PARTIAL: existing multi-skill classification and reuse rules provide foundation but actual composition and capability contracts remain proposed. Cumulative 56 UC: 18 DIRECT / 31 PARTIAL / 6 GAP / 1 CONFLICT; 77 DR unchanged.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-56 | 12.2; UC-21/24/39/41 | BC-D03; BC-D04; DR-01.3; DR-05.3; DR-05.4; DR-07.1; DR-08.1; DR-09 | PARTIAL | All or multiple skills and methods, flexible combination, capability contracts and compatibility; no fixed Package enumeration or mandatory sequence. |
+
+## Coverage checkpoint — 12.2 (2026-12-11)
+Base ce50b11d7e465e879a021ad98ce39d8b39231c31. 11 synthetic cases NOT_RUN; UC-56 PARTIAL, previous classifications unchanged. Candidate Reader/Player/Lookup/Recorder/Editor/Review/Assessment business contracts and composition patterns; not technical interface or runtime proof. UC-20/54 GAP, UC-43 CONFLICT. Next 12.3 Package composition and configuration lifecycle.

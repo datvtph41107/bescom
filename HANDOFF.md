@@ -164,3 +164,6 @@ Base 728bfed5d6b7c993e3dfb3ad520960cadca450d7; [Chapter 12](docs/research/busine
 
 ## 12.1 — Library discovery checkpoint (2026-12-11)
 Base ad24f317bbf242b6c53fb2f07207f0b423920431; [Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [coverage checkpoint](docs/research/business-specification/requirement-traceability.md). Reopened R02 ecosystem and R02.06; logical authorized views, direct use vs configure vs preference, daily new content vs intentional review. 12 cases NOT_RUN; 55 UC and 77 DR unchanged. Daily signature/novelty and recommendation policy unresolved. No source/schema/Sheets or canonical decision change. Next 12.2 Kit & Module contracts. Verify Docs separately.
+
+## 12.2 — Capability composition checkpoint (2026-12-11)
+Base ce50b11d7e465e879a021ad98ce39d8b39231c31. [Chapter 12.2](docs/research/business-specification/12-library-module-kit-package.md), UC-56 direct question about all skills and more combinations; 56 UC/rows, 18/31/6/1. Candidate capability contracts and composition patterns, 11 cases NOT_RUN. No technical abstraction, Package enumeration, source/schema/Sheets or canonical decision change. Next 12.3 Package composition/configuration lifecycle. Verify Docs separately.

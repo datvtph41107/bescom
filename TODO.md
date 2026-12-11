@@ -163,3 +163,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 12.1 — Library and capability discovery
 [Review draft](docs/research/business-specification/12-library-module-kit-package.md); UC-01/02/20/54 gaps remain, UC-03/21/39/40 partial. Next 12.2 Kit & Module contracts; no implementation.
+
+## 12.2 — Kit and Module composition
+[Review draft](docs/research/business-specification/12-library-module-kit-package.md); UC-56 PARTIAL, flexible multi-skill combinations. No workflow engine or implementation. Next 12.3.

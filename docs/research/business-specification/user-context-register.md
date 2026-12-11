@@ -344,3 +344,10 @@ User wording: "việc trùng lặp tên trong hệ thống, và trong 1 team, ha
 User intent: Evaluate duplicate naming across system and within Team/workspace, and capabilities and levels of working environment. 
 Candidate trace: 10.5; UC-52/54; TW-01–05; DR-04.2/04.4; DR-07.1/07.5/07.7/07.9; DR-09; ENG-06/10/11/13.
 Open / analyst interpretation: display name vs unique locator vs stable identity; scoped warning vs strict uniqueness; accidental duplicate operation vs deliberate context; configuration depth vs capability maturity vs learner competence; reuse definitions, distinct data. No approved uniqueness constraint or capability tier. User wording ambiguous about which kind of level; preserve both configuration depth and capability maturity for review, not assume feature tiers.
+
+## UC-56 — Open-ended multi-skill capability composition
+Session: 12.2; 2026-12-11. Source: direct user message.
+User wording: "kết hợp và được hiểu thế nào, nếu họ học tất và nhiều hơn các phương án."
+User intent: Understand how combinations work when the learner studies all skills or wants more combinations than the illustrated alternatives.
+Candidate trace: Chapter 12.2; UC-21/24/39/41/46/52/55; BC-D03/04; DR-01.3; DR-05.3/05.4; DR-07.1; DR-08.1; DR-09.
+Open / analyst interpretation: Skills, method, resource and capability independent; coexistence, handoff, iteration, alternatives and compatible parallel work. All skills selected does not mean all tools executed or all evidence established. Do not impose predefined Package combinations, generic workflow, arbitrary limits or a separate workspace per skill. Exact compatibility, required teacher steps and composition lifecycle pending. No implementation approved.
