@@ -1,5 +1,8 @@
 # Bescom
 
+**Current business checkpoint:** 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction. [Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md).
+
+
 Bescom is an independent language-learning and working platform. English first, multilingual-ready. Its purpose is to help people understand, practice and use language with less operational friction and more continuity, not to maximize time spent managing tools.
 
 **Status:** research baseline R01 v0.1; R02.01–15 drafts/review; R02.16 next. The inherited IAM/workspace full-stack source baseline is present; learning feature implementation and runtime acceptance are not established. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
