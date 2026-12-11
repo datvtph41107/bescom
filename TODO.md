@@ -1,5 +1,8 @@
 # Bescom — canonical work queue (dev)
 
+**ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
+
 **CURRENT REVIEW — R02.16-A (2026-12-11):** User redirected toward full database redesign via business/requirement review. Chapter 12.17 product vocabulary closed for further open-ended exploration; not blanket acceptance. All 77 DR definition rows read, 10 family routing and RV-01–12 disposition proposals; 65 UC / 23 BR unchanged, all acceptance NOT_RUN. R03.1/2 historical delivery slice and source evidence, not target database scope. Next R02.16-B admission review of exact requirements and platform/TW/ENG obligations, then conceptual/logical design, current-vs-target inventory and physical design. No DDL/reset or implementation authorization; local runtime unverified. [Review gate](docs/research/R02-data-resource/R02.16-domain-consolidation.md).
 
 
@@ -23,6 +26,10 @@
 [Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 62 UC mapped, 18 DIRECT / 37 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
 
 One active bounded task; research and implementation states separate. No implied date commitments.
+
+| Priority | Task | Status |
+|---|---|---|
+| 01 / DB-01 | Full database design (R02.16-B → C/D/E/F, conclusion G) | DOING review; B next; A DONE documentation only |
 
 | ID | Task | State / evidence |
 |---|---|---|
@@ -57,14 +64,14 @@ One active bounded task; research and implementation states separate. No implied
 | M01 | Full-stack source migration | SOURCE_PRESENT; see M01-R fidelity correction and migration runbook |
 | M01-R | Restore BDSPro V2 executable and runtime contract | SOURCE_PRESENT; root main package, source normalized parity, profile contract alignment; local build/start and end-to-end verification OPEN; runtime gate remains open |
 
-Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Next: database-first refactor (explicit user redirection); R02.16 paused. UX-04 acceptance remains separate; no automatic prototype expansion.
+Follow docs/engineering/requirements.md; research acceptance by user and execution verification are separate. Current: DB-01 design review; R02.16 reopened. UX-04 acceptance remains separate; no automatic prototype expansion.
 
 ## DB01.02 — Source cleanup
 
 - DB01.02-A: Remove standalone db/checks and root scripts, simplify Makefile (source change; local verification pending).
 - DB01.02-B: Two-factor source removal and guarded schema transition implemented; generated bindings must be regenerated locally and build/runtime verification remains open.
 
-## Active database refactor — 2026-12-08
+## Historical database refactor — 2026-12-08
 
 See [canonical database queue](docs/engineering/database/refactor.md). RDB.00–02.02 DOCUMENTED; RDB.03.00 ACTIVE (runtime and dependency inventory); RDB.03.01 User Foundation NEXT. Do not implement learning-domain candidates or reset migration history without separate decision. Documentation commit only.
 
