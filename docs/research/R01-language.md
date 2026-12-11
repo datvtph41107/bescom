@@ -1,5 +1,8 @@
 # R01 — Language domain baseline v0.1
 
+**12.11 alignment:** [BR-02/08/10/11/14](business-specification/business-requirements-baseline.md) distinguish language knowledge, material, method, question format, core capabilities, independent practice and evidence. No skill-based duplication or mastery from saved words. R01 baseline remains; no accepted linguistic schema.
+
+
 ## Purpose
 English-first, multilingual-ready. People learn and use language for life, work, examination, study and collaboration. Knowledge and language exist independently of a workspace. Reading/listening/speaking/writing are familiar skills; CEFR reception, production, interaction and mediation are communication activity categories, not equivalent additional skills.
 
