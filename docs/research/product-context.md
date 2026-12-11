@@ -1,5 +1,8 @@
 # Bescom — Product context / Bối cảnh nghiệp vụ
 
+**12.11.2 — System Module / Workspace boundary:** UC-61: BESCOM Modules are system-provided specialized experiences/capabilities, including authoring reusable quiz, slide, exam and rubric resources before choosing destination Workspace. Artifact ownership is separate from provider; Workspace invokes shared capability and organizes local usage/attempts, not duplicate Module. Authoring scope under UC-51 unresolved. See Chapter 12.11.2 and BR baseline.
+
+
 **Current checkpoint:** 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
 
 Baseline 2026-12-07. This is the stable orientation and reading map, not a new requirements register or an approved MVP. Read root AGENTS.md, DECISIONS.md and HANDOFF.md at the same revision first. Current task is in TODO.md. Do not infer user acceptance of proposals from this summary.
