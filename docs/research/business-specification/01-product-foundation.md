@@ -24,3 +24,6 @@ Independent teachers, learners, study groups, organizations, communities. Teache
 Proposed validation sequence: personal use → early learners → teaching → collaboration → ecosystem expansion. Not implementation order. Differentiation hypotheses: adaptability, interoperability, continuity, extensibility, collaboration. Revenue, MVP, market validation open. 
 ## Review gate
 Part I consolidation and bilingual baseline candidate were drafted in chat; not approved as a whole. Product identity: a human-centered environment for language learning, teaching and collaboration; not only IELTS, vocabulary, LMS or AI chatbot. Verify against actual user tasks and retain decision/evidence distinctions.
+
+## R01.03 — Historical scenario refinements
+Source: [UC-27–49](user-context-register.md). Restore initial IELTS 7.0 use case, different speaking/listening needs, time-budget and method autonomy, existing public sources, class-scale example (43 × 4 = 172 seats, not adoption). UC-34: paper practice must not be excluded by digital workflow; print eligible tasks, work by hand, optionally scan/import and review; distinguish original exercise, handwritten attempt, scan, extracted text and evaluation. No automatic OCR or scoring decision. UC-45: Google Docs case is testimony, not product proof. No private identifying details or complete transcript reproduced.

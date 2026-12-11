@@ -91,3 +91,6 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 
 ## R01 — Business specification recovery (2026-12-11, documentation only)
 USER-DIRECTED research documentation resumed for current checkpoint. [Session ledger](docs/research/business-specification/README.md): Part I, Chapter 7.1–7.15, Chapter 8.1–8.5 and proposed 8.6. DRAFT / UNDER REVIEW; no accepted MVP or runtime claim. Next: review 8.6, crosswalk DR/BC-D and then Chapter 9; keep R02.16, database/runtime and design verification tasks open. Docs review surface must be checked separately.
+
+## R01.03 — Historical context recovery
+[UC register](docs/research/business-specification/user-context-register.md) UC-01–49; historical summaries recovered, not transcript completeness. R01.04 exact-ID crosswalk and 8.6 consolidation NEXT; Chapter 9 after review. No implementation, acceptance, or closure of earlier work queues.

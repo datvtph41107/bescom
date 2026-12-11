@@ -25,3 +25,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## R01.02 — User input audit
 [User context register](user-context-register.md) records UC-01–26 (not functional requirements), including specific nuances and prior coverage. New substantive user context must be captured separately from analyst proposals, even when bundled with continuation requests. Next: complete candidate-to-DR/BC/ENG crosswalk and 8.6 review. Historical input coverage outside the visible scope remains unverified.
+
+## R01.03 — Historical input recovery
+[UC-27–49](user-context-register.md#r0103--historical-user-context-recovery-2026-12-11) extends the register to 49 locators, not requirements. Recovered user-message summaries (not full transcript); prior coverage 15 captured, 7 partial, 1 gap (see individual records; count verified programmatically). Paper-to-digital continuity is an explicit gap; Chapter 11/13 follow-up. Next R01.04 crosswalk and 8.6 review.

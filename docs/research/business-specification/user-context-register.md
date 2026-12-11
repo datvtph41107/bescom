@@ -162,3 +162,148 @@ Open / analyst interpretation: Record original meaning, rationale, case, session
 
 ## Close protocol
 Each substantive session records source-intent entries (including rationale, scenarios, objections and constraints), candidate mappings, open questions and changed decisions. Continue commands alone are navigation; when accompanied by new content record that content before moving on. Corrections append or explicitly supersede; do not overwrite rationale. No private chat dumps or sensitive personal details in the public repository. Do not claim full coverage of unavailable conversation history. Repo versioned register is canonical for this checkpoint; Docs is review mirror. Reconcile UC → candidate → existing DR/BC/ENG IDs → acceptance/evidence, keeping the current IDs as locators. No new technical implementation or acceptance.
+
+## R01.03 — Historical user context recovery (2026-12-11)
+
+Inspected base: 61f60133408d5d42a580e8d81aad880ba74e7c49. Scope: earlier user-intent summaries recovered from discussions dated 2026-12-07, 08, 10 and 11 (Part I), plus business-related context from adjacent product/design discussions. These are reconstructed paraphrases of retrieved user-message summaries, NOT verbatim transcripts, and repo anchors corroborate coverage, not original authorship. No claim of all prior conversations; earlier Part I exact headings/turns not always recoverable. All user-intent entries are business direction or reported scenarios, not independently validated efficacy or new implementation authorization. UC-01–26 preserved; UC-27–49 add 23 earlier-context locators (not 23 new requirements). Coverage refers to previously committed documents: Captured / Partial / Gap. Some concepts overlap earlier UCs intentionally as historical origin, not duplicated requirements.
+
+### UC-27 — Product purpose
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Môi trường học tập, giảng dạy, làm việc và chia sẻ cộng đồng liên quan đến ngôn ngữ; English first, có khả năng mở rộng ngôn ngữ.
+Candidate / canonical trace: BC-D01/03; Part I 1.1–1.2; product-context §1.
+Open / analyst interpretation: Không đồng nhất với IELTS hoặc LMS; chưa xác lập MVP.
+
+### UC-28 — Initial customer scenario
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Kiểm chứng sản phẩm trước với một người tự học hướng tới IELTS 7.0; cần phục vụ nhu cầu thực tế trước khi mở rộng.
+Candidate / canonical trace: Part I 1.1, 5.1, 6; CL-01/02.
+Open / analyst interpretation: Mục tiêu là kịch bản phát triển sản phẩm, không phải kết quả đã đạt hoặc cam kết; không lưu dữ liệu định danh.
+
+### UC-29 — Fragmented study materials
+Historical source: 07/12, 11/12, Part I; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Giảm thời gian tìm kiếm và phân tán học liệu khi học/ôn luyện, duy trì công việc đang thực hiện; không để việc quản trị công cụ chiếm thời gian học.
+Candidate / canonical trace: P01–P06; CL-02/03; BC-D04; DR-09; ENG-11.
+Open / analyst interpretation: Đo thời gian chuẩn bị, truy xuất, tiếp tục, không suy ra mọi chuyển tab đều xấu.
+
+### UC-30 — External and public learning sources
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Khai thác nguồn học liệu public, nguồn bên ngoài, nội dung đã có; lựa chọn phù hợp phương pháp của người học.
+Candidate / canonical trace: RC-01/02; UC-05/18/19; BC-D20.
+Open / analyst interpretation: Public access không đồng nghĩa quyền sao chép/tái phân phối; kiểm tra điều kiện nguồn.
+
+### UC-31 — Method autonomy and first use
+Historical source: 07/12, 11/12, Part I; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Người học tự chọn cách học; tình huống học lại nền tảng, đọc sách, nghe hiểu, luyện nói, khoảng 15 phút/ngày hoặc đổi phương pháp. Có thể tổ chức môi trường độc lập theo từng mục đích/phương pháp khi cần, không ép mọi phương pháp phải có workspace riêng.
+Candidate / canonical trace: BC-D04; LL-04; LM-01/03/04; UP-02; Chapter 10.
+Open / analyst interpretation: 15 phút là ví dụ, không quota; số lượng workspace và mẫu thiết lập còn mở.
+
+### UC-32 — Different learner needs
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Mở rộng từ tự học đến người học và giáo viên tiếng Anh; có nhóm ưu tiên nghe/nói, giao tiếp hơn luyện thi. Tôn trọng nhu cầu khác nhau.
+Candidate / canonical trace: Part I 5.1–5.2; LL-01/04.
+Open / analyst interpretation: Phân khúc nhu cầu không phải loại tài khoản; chưa khảo sát quy mô/thị trường.
+
+### UC-33 — Teaching scale scenario
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Kịch bản lớp 43 học sinh, bốn lớp tương đương 172 lượt chỗ học; cần xét tổ chức học liệu, điều phối và phản hồi cho nhiều người.
+Candidate / canonical trace: Part I 5.2; LD-04/07; UC-16; Chapter 13.
+Open / analyst interpretation: 43 × 4 = 172 chỗ, không phải 172 khách hàng duy nhất, doanh thu hoặc tải runtime đã đo; không suy ra số giáo viên.
+
+### UC-34 — Paper-to-digital continuity
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Gap.
+User intent / situation: Người học có thể in đề ra làm tay, scan bài đưa lại vào hệ thống để khai thác, đọc/nghe/viết/dịch và tự chấm hoặc review; duy trì phương pháp đã có thay vì ép học hoàn toàn trên web.
+Candidate / canonical trace: Part I 2.1; UC-05/19; LT-04; RC-01/02/03; LD-09; Chapter 13.
+Open / analyst interpretation: Phân biệt file đề gốc, bài làm giấy, ảnh scan, kết quả trích xuất và bài tự chấm. OCR/đánh giá tự động là khả năng cần kiểm chứng, không mặc định.
+
+### UC-35 — Foundational domain map
+Historical source: 07/12, 11/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Ba nhóm cốt lõi: Language, Data/Resource, Kit/Package. User → Personal Workspace; User → Team → Team Workspace; Data/Resource → Workspace; Library → modules kỹ năng → Kit/Package. AI là năng lực mở rộng khi phù hợp.
+Candidate / canonical trace: BC-D03/31; product-context §3; Chapters 7, 9–14.
+Open / analyst interpretation: Quan hệ nghiệp vụ, không phải schema/ERD; AI không phải điều kiện sử dụng.
+
+### UC-36 — Language objects
+Historical source: 07/12; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Đối tượng ngôn ngữ gồm bảng chữ cái/chữ viết, công thức/cấu trúc, từ vựng, ngữ pháp; cần tiếp cận các ngôn ngữ khác nhau về đặc tính.
+Candidate / canonical trace: R01-language; 7.1/7.3/7.5/7.11; LL-01/02; UC-14.
+Open / analyst interpretation: Không ép mô hình tiếng Anh cho mọi ngôn ngữ; công thức là khái niệm cần làm rõ theo ngữ cảnh.
+
+### UC-37 — Independent workspace data lifecycle
+Historical source: 07/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Workspace có dữ liệu và vòng đời độc lập; theo dõi tiến trình phát sinh, phương pháp, thời gian và lịch sử ở từng cá thể/team. Tái sử dụng có chọn lọc, không trộn kết quả.
+Candidate / canonical trace: BC-D06/10/15/16; DR-02/08; OW-02/06; UC-11/12.
+Open / analyst interpretation: Dữ liệu độc lập không mặc nhiên là cơ sở dữ liệu riêng; quyền, retention, export mở.
+
+### UC-38 — Selective resource sharing
+Historical source: 07/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Học liệu có thể chia sẻ/kế thừa từ personal sang team hoặc ngữ cảnh khác; không mặc nhiên chia sẻ toàn bộ lịch sử cá nhân.
+Candidate / canonical trace: BC-D17/18/31; DR-05/06; OW-03/04/05; RC-07/08.
+Open / analyst interpretation: Chia sẻ một object không cấp membership; không mặc định collaborative editing ở personal.
+
+### UC-39 — Library and composable capabilities
+Historical source: 07/12, 08/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Thư viện cung cấp skill/module, bộ công cụ, giáo án, package/kit và extension AI; người dùng chọn năng lực phù hợp đưa vào workspace, kết hợp nhiều kỹ năng.
+Candidate / canonical trace: BC-D03; R02 ecosystem; Chapter 12; UC-21.
+Open / analyst interpretation: Chưa xác định install/pin/configure, marketplace hay entity riêng cho từng thành phần.
+
+### UC-40 — Workspace as a real working environment
+Historical source: 08/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Workspace là bức tranh làm việc lớn; mở chức năng đọc sách có thể trải nghiệm một module hoàn chỉnh như GrowMe: Micro Learning Daily, không chỉ widget hoặc blog. Tham khảo để hình dung năng lực, không sao chép sản phẩm.
+Candidate / canonical trace: R02 ecosystem §1–3; Chapter 10/12.
+Open / analyst interpretation: Book Studio là ví dụ, không feature đã duyệt; chưa kiểm chứng trải nghiệm.
+
+### UC-41 — Content domains by skill
+Historical source: 07/12; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Reading: báo, sách, chủ đề/phong cách. Listening: podcast, phim, short/reel, bài giảng, đoạn trích. Writing/Speaking cũng cần phân tích đặc tính và ngữ cảnh; kết hợp các kỹ năng thay vì phân silo.
+Candidate / canonical trace: R01-language; 7.5/7.8/7.15; LL-02/04.
+Open / analyst interpretation: Đây là chiều phân loại nội dung/hoạt động, không workspace type hoặc catalog cứng.
+
+### UC-42 — Team boundary correction
+Historical source: 07/12, 08/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Individual/Partner/Team/Class/Group/Community là tình huống người tham gia; personal workspace độc quyền một User; hai người muốn cùng làm việc phải tạo/tham gia Team qua lời mời, rồi sử dụng Team Workspace. Không dùng workspace_members độc lập làm cơ chế cộng tác.
+Candidate / canonical trace: BC-D31; TW-01–05; OW-05; Chapter 9/10.
+Open / analyst interpretation: BC-D31 supersedes old direct shared workspace candidate; số Team Workspace chưa được duyệt.
+
+### UC-43 — Separate team creation
+Historical source: 10/12; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Tạo Team không mặc nhiên sinh Workspace; mời thành viên và tạo Team Workspace là hành vi riêng sau đó, giữ độc lập mục đích quản lý Team và môi trường làm việc.
+Candidate / canonical trace: BC-D30/31/32; team-collaboration.md; Chapter 9.
+Open / analyst interpretation: Recovered historical summary reports this user direction; verify canonical behavior and cardinality, not runtime proof.
+
+### UC-44 — Account, workspace, tab and session
+Historical source: 07/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Phân tích tính độc lập Account–Workspace–tab–session từ tình huống thực tế: giữ đúng ngữ cảnh đang làm việc, không mặc nhiên đồng nhất tab với phiên đăng nhập hoặc hoạt động học.
+Candidate / canonical trace: product-context §2/5; R01-language; BC-D19; ENG-05/06; LS-01/02.
+Open / analyst interpretation: Không tạo cơ chế session phức tạp nếu chưa có nhu cầu; concurrency and runtime acceptance open.
+
+### UC-45 — Google Docs learning case
+Historical source: 07/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Nguồn tham chiếu do người dùng đưa: Từ 4.0 lên 8.5 IELTS chỉ với 1 file Google Docs; khai thác tự sửa, version history, voice typing, error logs và active learning với ít công cụ.
+Candidate / canonical trace: human-reality.md; CL-02/03; DR-08; BC-D04.
+Open / analyst interpretation: Lời kể trong video, không chứng minh nguyên nhân tăng điểm hoặc hiệu quả BESCOM. Nguồn được ghi trong repo, không kiểm chứng lại transcript lần này.
+
+### UC-46 — Human intent before system abstractions
+Historical source: 07/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Mục đích là học và dùng ngôn ngữ chứ không quản lý mode, workspace, kit hay resource; complexity bên trong, simplicity bên ngoài. AI hỗ trợ nhưng không thay thế tư duy, tự sửa và thực hành.
+Candidate / canonical trace: BC-D04; ENG-11; human-reality.md; UC-22/23/24.
+Open / analyst interpretation: Không ép focus mode hoặc suy diễn năng lực; cần đo lợi ích tác vụ thực tế.
+
+### UC-47 — Portable business context
+Historical source: 07/12, 11/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Nghiệp vụ phải có bằng chứng, quy chuẩn, tài liệu và trạng thái công việc để agent mới, phiên chat mới hoặc tài khoản khác đọc và tiếp tục mà không phụ thuộc vào lịch sử chat.
+Candidate / canonical trace: BC-D07/12; ENG-15; AG-02; UC-25/26.
+Open / analyst interpretation: Tài liệu tồn tại không chứng minh agent hiểu; independent evaluation NOT_RUN.
+
+### UC-48 — Single document and tracker
+Historical source: 11/12, Part I; recovered user-message summary. Prior coverage: Partial.
+User intent / situation: Một Google Docs cho tài liệu nghiệp vụ, một Google Sheet để theo dõi task/requirement; soạn từng phần rõ ràng, review trước khi công nhận quyết định. Chỉ đạo mới UC-25 cho phép lưu draft từng phiên, không tự động phê duyệt.
+Candidate / canonical trace: R01 governance; UC-25/26; ENG-15.
+Open / analyst interpretation: Không tạo tài liệu trùng lặp, không sửa Sheets trong checkpoint này; phân biệt lưu draft và accepted.
+
+### UC-49 — Settings vs working experience
+Historical source: 08/12, 10/12; recovered user-message summary. Prior coverage: Captured.
+User intent / situation: Settings phục vụ thiết lập Account/Personal/Team/Workspace, tách môi trường làm việc chính; chuyển Team/Workspace đúng ngữ cảnh. Trải nghiệm thao tác quản trị sâu, không phải trang blog hoặc mockup một click.
+Candidate / canonical trace: BC-D32; C0 design docs; Chapter 10.
+Open / analyst interpretation: Không áp đặt design/layout cụ thể, không thay đổi UI/source trong recovery.
+
+### Recovery limits and handoff
+Part I scenarios not all recovered verbatim. Historical context search is selective; unavailable exact turns and fuller teaching/assessment cases remain open. No inferred personal records, private transcripts, external evidence reinspection or implementation checks. Known conflict is explicitly governed by BC-D31; earlier research is retained as historical rather than silently rewritten. Paper-to-digital scenario UC-34 was not explicit in inspected Part I digest: carry into Chapter 11/13 for requirements, rights and test design. All candidates still need exact-ID crosswalk and owner review. Next R01.04 — UC → existing DR/BC/ENG crosswalk and 8.6 consolidation, then Chapter 9. 
