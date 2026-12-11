@@ -143,3 +143,6 @@ Base 98145e7849226c78b1535329d0c53c90d11fddd3; [Chapter 10](docs/research/busine
 
 ## 11.0 — Data and resource checkpoint (2026-12-11)
 Base afe3ace2e686ecdce5a62ca53e47f4df118bcbe3; [Chapter 11](docs/research/business-specification/11-data-resource.md). Read R02.01/02/03/08 and R01; distinguish reusable content, actual records, observation/evidence and inference, context/custody, paper-to-digital and bounded guest sessions. Eight synthetic cases NOT_RUN. 55 UC unchanged; R02.16/UC-43/54/55 remain open. No source/schema/Sheets change. Next 11.1 Resources & Provenance. Verify Docs separately.
+
+## 11.1 — Resource checkpoint (2026-12-11)
+Base 9da3a0e6191baa96b8f1efabeac37fd98055aa60; [Chapter 11.1](docs/research/business-specification/11-data-resource.md). Inspected R02 sections/requirements: identity/representation/anchor, optional classification, reference vs import/snapshot/copy/derive/share, provider rights, lifecycle. Ten synthetic cases NOT_RUN. 55 UC unchanged; UC-43/54/55 and R02.16 open. No source/schema/Sheets change. Next 11.2 Learning Data. Verify Docs separately.

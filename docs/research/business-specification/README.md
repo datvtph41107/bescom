@@ -76,3 +76,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.0 — Data and Resource foundation
 [Chapter 11](11-data-resource.md) synthesizes R02.01/02/03/08 and R01; resource vs record/evidence, scope and lifecycle, paper/guest/time cases, eight synthetic checks. R02.16 remains open; 55 UC unchanged. Next 11.1 Resources & Provenance.
+
+## Chapter 11.1 — Resources and provenance
+[Chapter 11](11-data-resource.md): resource identity, optional facets, reference/segment, selective acquisition/reuse, rights and lifecycle; ten synthetic checks. Reuses R02.02/05/06/07/09/10/12. 55 UC unchanged; next 11.2 Learning Data.

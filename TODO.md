@@ -142,3 +142,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 11.0 — Data & Resource foundation
 [Review draft](docs/research/business-specification/11-data-resource.md); reuse R02, no duplicate requirement register. Next 11.1 Resources & Provenance. R02.16 remains open.
+
+## 11.1 — Resource and provenance review
+[Review draft](docs/research/business-specification/11-data-resource.md); no mandatory ingestion or storage decision. Next 11.2 Learning Data.

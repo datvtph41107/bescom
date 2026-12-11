@@ -67,3 +67,64 @@ Reuse DR-01–10 as existing proposed parent requirements, especially DR-01.1/01
 Core VI: Dữ liệu trong BESCOM có giá trị khi phục vụ công việc thực tế, duy trì ngữ cảnh và hỗ trợ nhận định có căn cứ. Học liệu tái sử dụng, hoạt động, kết quả và bằng chứng có trách nhiệm, quyền hạn và vòng đời riêng.
 Core EN: BESCOM data serves actual work, contextual continuity and evidence-grounded judgment. Reusable resources, activities, outputs and evidence retain distinct responsibilities, authority and lifecycles.
 Next 11.1 — Resources & Provenance: resource identity, source/edition/representation/version/segment, internal/external and physical resources, reference versus copy/derive, selective ingestion, classification and source rights. Reuse R02.02/.05/.06/.07/.09/.10/.12; do not create parallel requirements or choose storage schema. Then 11.2 Learning Data.
+
+## 11.1. Resources & Provenance — Identity, source and purposeful use
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base 9da3a0e6191baa96b8f1efabeac37fd98055aa60. Pure continuation, 55 UC unchanged. Reuses R02.02/.05/.06/.07/.09/.10/.12 definitions; no new requirement family, storage schema or provider choice. Sources reopened: [R02.02](../R02-data-resource/R02.02-resource-identity-classification.md), [R02.05](../R02-data-resource/R02.05-reference-content-granularity.md), [R02.06](../R02-data-resource/R02.06-organization-discovery.md), [R02.07](../R02-data-resource/R02.07-lifecycle-version-history.md), [R02.09](../R02-data-resource/R02.09-sharing-resource-access.md), [R02.10](../R02-data-resource/R02.10-cross-workspace-portability.md), [R02.12](../R02-data-resource/R02.12-external-resources-integrations.md). This is a synthesis of inspected sections and requirement definitions, not a fresh full audit.
+
+### 11.1.1. Human intent and resource identity
+Start from a task, not an ingestion pipeline. A person may already have a printed book, teacher's curriculum, web article, podcast, video or own artifact. Capture only enough to use and return to it; reading for enjoyment needs no mandatory exercise or tracking. Work/content identity, edition/revision, representation (printed book/PDF/EPUB/audio/subtitles), source/locator, segment, resource record and contextual use are independent dimensions. A book's printed page is not its PDF page index; an audiobook timestamp is not guaranteed to align with a printed paragraph. A source URL may change content; identical bytes, title or ISBN do not establish every identity dimension or rights. Distinguish duplicate label, possible equivalent work, same bytes and separate access scopes. Use optional source identifiers when useful, no mandatory global deduplication. Unknown metadata/version allowed; do not silently merge or reveal private matches. UC-55 name vs identity extends to resources.
+
+### 11.1.2. Classification and suitability
+Content kind (book, article, lesson, podcast), media/representation (text/audio/video/image/mixed), topic, genre/register, language roles, origin (human/AI/derived), learning suitability and rights/availability are independent optional facets. One podcast with transcript can serve listening, reading, shadowing, vocabulary or writing; no resource clone per skill. A learning-level estimate is contextual and must identify its basis and uncertainty where used; no automatic CEFR claim from format/length. Language knowledge identity remains separate from resource classification. Do not force categorization before first useful work. A folder, collection or tag is organizational association, not content identity, copy, ownership or permission grant; one reference can appear in multiple eligible groups. Search and discovery apply current authority to result, metadata and snippets.
+
+### 11.1.3. Granularity and source references
+| Material | Minimum useful reference | Greater precision only when useful |
+|---|---|---|
+| Physical book | title and page label, edition if known | chapter, passage, edition-specific anchor |
+| Web article | permitted URL and title | observed revision, quote/context or text range where permitted |
+| Podcast/video | provider locator and time | interval and specific media version, aligned transcript only when established |
+| Teacher handout | authorized file/reference | assigned revision, unit/page/section |
+| Paper attempt | original task reference and learner's own scan if permitted | image region and optional extracted text with correction provenance |
+| Own writing | artifact identity | meaningful revision and target passage |
+A transient selection differs from saved reference; anchor identifies location, not permission; excerpt copies material and is not necessary for a reference; annotation is user-created remark. Resume position is not a selected segment or evidence of learning. Avoid automatic source download or forced decomposition. W3C references from R02 are design comparators, not an RDF/graph implementation mandate. Reattachment after source edit must preserve original reference/provenance and flag uncertain matches; a confirmed new anchor does not retroactively rewrite earlier evidence.
+
+### 11.1.4. Modes of acquisition and reuse
+| Action | Actual effect | Boundary |
+|---|---|---|
+| Reference / open | Point to permitted source, use existing representation | Does not copy payload, transfer rights or guarantee future availability |
+| Import | Bring selected eligible content into local working context | Format/compatibility, source rights and provenance; truthful outcome |
+| Snapshot | Retain permitted fixed revision/excerpt | No implicit future updates or redistribution entitlement |
+| Copy / fork | New independently managed artifact with lineage | No automatic sync, history copy or source deletion |
+| Extract / derive | Produce selected text, vocabulary, transcript, summary, translation | Preserve relevant source/revision and transformation; mark uncertainty |
+| Share / publish | Disclose selected eligible material/action to explicit audience | Not membership, ownership transfer, private history or onward share by default |
+| Connect provider | Delegated external access for actual capability | Separate from account login and local authority; no secret exposure |
+UC-05/18/19/21/22/23: existing curriculum remains useful as-is. Teacher may link/import selected authorized unit, choose capability, and derive exercises or vocabulary only for a defined task. No indiscriminate AI splitting; batch operation may be justified when purpose and verification explicit. User-authored note or summary can have independent lifecycle but may contain restricted source or third-party data. Copy rights and source access must be assessed separately. An artifact may become a resource without losing authorship or rewriting original attempt. A failed import must not overwrite original or report success; selected, skipped and failed items distinguishable.
+
+### 11.1.5. Provenance and lifecycle
+Retain proportionate origin, actual representation/version, anchor where needed, creator/derivation and relevant uncertainty for reuse/assessment; no permanent full capture of every source or interaction. Source evolves: current-reference may resolve to latest permitted content, version-bound assignment/feedback refers to actual revision; do not silently substitute newer version if old unavailable. Link broken, provider outage, revoked access, local association removal, archive and deletion are distinct events. Preserve eligible independent notes and evidence where rights/retention allow; inaccessible source flagged without exposing restricted snippets/caches; lawful independent copies not automatically recalled. Removing collection association does not delete resource. Provider disconnect stops dependent access, not necessarily user's independent eligible work; reconnect does not restore other account grants. No global synchronization by implication.
+
+### 11.1.6. External capability depth and purpose evaluation
+R02.12 alternatives: manual link/title/page/time with own notes; supported metadata or embedded viewer; selected authorized import/export; write-back/sync only if a demonstrated task needs it; bulk ingestion deferred absent need. No compulsory connection, crawler, universal downloader or bypass of provider restrictions. Provider entitlement and local authority both required; visibility not license; credentials isolated from exports, notes, logs and AI context. Consider privacy impact of embeds and provider access before real use. UC-54 bounded published activity: teacher selects only eligible material/representation and actual version for intended audience, no exposure of full library, answer key, other submissions or secret-bearing URLs. Child data and accountless actor/authorization model remain unapproved.
+UC-52 evaluation: compare real task with ordinary external viewer, book, bookmark/document and minimal integrated reference. Measure time to first useful action, re-finding correct passage, setup/extraction burden, source fidelity, wrong revision/permission outcomes and useful learning output separately. No empirical result or thresholds; select least sufficient integration, not provider count.
+
+### 11.1.7. Synthetic review cases (NOT_RUN)
+| Case | Expected boundary |
+|---|---|
+| Learner uses printed textbook only | Title/page reference and own note sufficient; no mandatory scanning |
+| Same title, revised edition | Preserve old anchor and flag ambiguity; no automatic remap |
+| Same podcast used for reading and listening | Eligible reference reuse, distinct actual activity and notes |
+| Article changed or inaccessible | Truthful source/version status, no unauthorized cache/snippet disclosure |
+| Teacher imports entire existing curriculum | Can use source as-is or selectively import where permitted; no required AI decomposition |
+| Learner selects one phrase | Optional saved reference/annotation; no mandatory new resource per word |
+| Two classes use different handout revisions | Submission/feedback stays tied to assigned revision |
+| Copy selected material to Team | Only authorized dependencies, no unrelated private history or membership grant |
+| Provider connection revoked | Stop dependent access; retain eligible independent work under policy |
+| Child accesses published exercise | Bounded eligible material and version, no full library access |
+No runtime tests, provider integration audit, legal determination or efficacy experiment.
+
+### 11.1.8. Trace and next
+Reuse DR-01.1–01.5, DR-02.1/02.3, DR-03.1/03.3/03.4/03.5, DR-04.3/04.5, DR-05.3–05.6, DR-06.2–06.5, DR-07.3/07.5/07.6/07.10, DR-09.1/09.4/09.5/09.7/09.8, DR-10.1/10.4/10.6/10.8, related UC-05/09/18/19/21–23/34/37/38/52/54/55. No changes to canonical definitions, source, schema or Sheets; UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL, R02.16 remain open. All 55 UC/crosswalk retained.
+Core VI: Học liệu được khai thác theo mục đích và đặc tính, với nguồn gốc, phiên bản và quyền sử dụng phù hợp. Tham chiếu, trích xuất, sao chép và dữ liệu phát sinh có trách nhiệm riêng; không ép chuyển đổi nội dung trước khi học.
+Core EN: Resources are used according to human intent and characteristics, preserving relevant provenance, version and rights. Reference, derivation, copying and generated records retain distinct responsibilities; ingestion is not a prerequisite for learning.
+Next 11.2 — Learning Data: actual activity/attempt, personal knowledge records, draft/feedback/evidence, assistance and assessment conditions, time and longitudinal progress, including paper-to-digital and bounded participant records. Reuse R02.03/.08/.14 and Chapter 7; no parallel requirements.
