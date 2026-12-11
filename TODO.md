@@ -97,3 +97,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## R01.04 — Requirement traceability
 [49-row crosswalk](docs/research/business-specification/requirement-traceability.md) and 8.6.1 consolidation DRAFT; exact-ID coverage verified, semantic review pending. Next Chapter 9.1 Team & Collaboration: purpose, governance, independent creation lifecycle UC-43; preserve BC-D31. R02.16, runtime and product validation stay open.
+
+## 9.1 — Team & Collaboration
+[Review draft](docs/research/business-specification/09-team-collaboration.md), source audit UC-43; no implementation/decision promotion. Next 9.2 membership, participation and lifecycle. R02.16 and runtime gates open.

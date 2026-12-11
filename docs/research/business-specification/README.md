@@ -31,3 +31,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## R01.04 — Traceability and Chapter 8 review
 [Crosswalk](requirement-traceability.md): 49 UC rows; 18 direct, 25 partial, 5 gap, 1 conflict. All IDs checked against inspected definitions, not approval. Chapter 8.6.1 review draft consolidated. UC-43 Team creation lifecycle needs Chapter 9 review. No new canonical IDs or source change. R02.16 older overlap review and independent acceptance remain open. Next Chapter 9.1 Team purpose and collective boundary.
+
+## Chapter 9.1 — Team purpose and collective boundary
+[Team & Collaboration](09-team-collaboration.md): independent responsibilities, synthetic scenarios, source audit for UC-43. Current source creates initial Workspace; additional creation exists. Separate lifecycle (0..N) proposed, not accepted; UC-43 still CONFLICT. BC-D31/TW-01–05 unchanged. Next 9.2 membership and participation.

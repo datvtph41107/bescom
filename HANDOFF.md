@@ -98,3 +98,6 @@ Read [user context register](docs/research/business-specification/user-context-r
 
 ## R01.04 — Business crosswalk checkpoint (2026-12-11)
 Inspected base 4464523899c9d695220e0a10ad7bc26c0c90e917; read [traceability](docs/research/business-specification/requirement-traceability.md) and Chapter 8.6.1. 49/49 UC rows, 18 direct/25 partial/5 gap/1 conflict; existence check not requirement acceptance. No source/DB/Sheets change. Next Chapter 9.1 Team purpose and governance, including UC-43 conflicting lifecycle; BC-D31 remains current. R02.16 and runtime gates not closed. Verify Docs independently.
+
+## 9.1 — Team purpose checkpoint (2026-12-11)
+Read [Chapter 9](docs/research/business-specification/09-team-collaboration.md). Source inspected 285e44c55c8461aaf903c0d5babf931516c92f63: createTeam creates initial workspace via same request; separate additional workspace creation; FE navigates TeamProfile after create. Independent 0..N workspace lifecycle PROPOSED, UC-43 unresolved pending PO review. BC-D31 remains governing direction. No code/schema/runtime/Sheets changes, no new UC for pure continuation. Next 9.2. Verify Docs separately.
