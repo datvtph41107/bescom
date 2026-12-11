@@ -134,3 +134,6 @@ Base 5d5eafff56a45c1b6f4e762550e21632d654e99e; [Chapter 10.4](docs/research/busi
 
 ## 10.5 — Workspace configuration checkpoint (2026-12-11)
 Base 1e934e9a8f05dbab34aa794c2f7ee0ff506bfda1; [Chapter 10.5](docs/research/business-specification/10-workspace.md). UC-55 duplicate names within system/Team/workspace and capability levels. Name != ID; same owner warning proposed, no strict uniqueness decision; distinguish intentional duplication vs retry. Configuration depth != maturity != proficiency/authority; reuse definitions with scoped records, UC-54 bounded publication. Source DDL/query inspected only. 55 UC and crosswalk rows; UC-43 CONFLICT, UC-54 GAP unchanged. No source/schema/Sheets/runtime change. Next 10.6; verify Docs separately.
+
+## 10.6 — Workspace management checkpoint (2026-12-11)
+Base c618d18841ec85ee9c9994c6334ab72c60fe17e6; [Chapter 10.6](docs/research/business-specification/10-workspace.md). Directory/settings/work separation, scoped selection and resume, pending-save context, authorized management. Static workspace.go/query inspection only; ten synthetic cases NOT_RUN. 55 UC unchanged; UC-43/54/55 open. No source/schema/Sheets change. Next 10.7 consolidation. Verify Docs separately.

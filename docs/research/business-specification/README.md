@@ -67,3 +67,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.5 — Configuration, composition and naming
 [Chapter 10](10-workspace.md): UC-55 duplicate name/identity, scoped warnings candidate, duplicate operation distinction, configuration depth versus maturity, reuse and bounded publication. 55 UC/crosswalk (18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT). Source DDL/query inspection only. Next 10.6 management/context continuity. No canonical rule or implementation approved.
+
+## Chapter 10.6 — Management and context continuity
+[Chapter 10](10-workspace.md): directory/settings/work distinction, disambiguation, resume, switching, management and ten review cases. Static source inspected; 55 UC unchanged. Next 10.7 consolidation.

@@ -319,3 +319,41 @@ UC-55 new direct input; related UC-14/21/23/24/35/37/39/40/42/50/51/52/54; BC-D3
 Core VI: Tên phục vụ nhận biết; định danh và ngữ cảnh xác định đối tượng. Workspace chỉ cấu hình những năng lực có giá trị cho công việc, bảo toàn tính độc lập của dữ liệu và cho phép tái sử dụng.
 Core EN: Names support human recognition; identity and context distinguish objects. Configure only capabilities that serve actual work, preserving independent records and authorized reuse.
 Next 10.6 — Workspace Management & Context Continuity: list/search/selection, switching and resume, name disambiguation, review and configuration changes; consolidate open lifecycle and access cases without repeating Chapter 9. 
+
+## 10.6. Workspace Management & Context Continuity
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base c618d18841ec85ee9c9994c6334ab72c60fe17e6. Pure continuation; 55 UC entries unchanged. No implementation approval.
+
+### 10.6.1. Purpose and experience boundaries
+Management supports actual work, not a separate burden. Distinguish Workspace Directory (discover, distinguish, select and manage eligible environments), Settings (authorized metadata/configuration/lifecycle changes), Working Environment (actual learning, teaching, work). A selector is a lightweight entry surface, not a replacement for management. No mandatory settings visit before work. UC-51 requires an eligible workspace before work; UC-52 requires actual value. UC-50 retains management/control/review authority. UC-49 separates settings from work. No mandated page layout or extra service.
+
+### 10.6.2. Directory and disambiguation
+Show eligible Personal and Team-owned environments grouped by owner/context where useful; name, purpose/description, icon, current role and lifecycle may help recognition. Example: Reading under Personal, English Study Group and English Classroom are distinct IDs; search can return multiple matches without ambiguity about actual destination. Same-owner duplicate warning from 10.5 remains a proposal. Search/filter/sort operate only on authorized discovery metadata; do not disclose inaccessible names or counts. Pending Team invitations are not workspaces. Distinguish discoverable, manageable and currently usable for work. Last activity, favorite, preferred and current are independent; do not require all columns or a favorite feature. Empty list should distinguish no eligible environment from failed loading or revoked access without leaking private objects.
+
+### 10.6.3. Context continuity
+Working context identifies actual actor, workspace, relevant activity/resource/version and authorized configuration. Resume may recover reading position, eligible draft, selected capability, prior feedback and next intended activity where useful. Do not require all forms of resume state or create mandatory sessions. Distinguish durable workspace data, optional per-person resume information, transient tab/UI state, authentication session and temporary activity access. Team member A's reading position must not overwrite member B's; shared curriculum configuration is distinct. An explicit destination takes precedence over preferences; if unavailable, show scoped reason and valid alternatives rather than silently rerouting writes. Switching changes active context, not ownership, membership, resource rights or records. Pending save remains attached to its original actor/workspace/target; late response must not update another view. Do not automatically cancel or claim rollback of a committed operation. Leaving a working context need not revoke membership or sign out; grant expiry is separate. UC-54 bounded external participation may resume only within valid activity scope and retention/reconnect policy; never expose full workspace directory to a guest.
+
+### 10.6.4. Management and configuration changes
+Authorized manager may inspect eligible metadata, rename/configure, organize resources and capabilities, review relevant work and manage lifecycle where policy permits. Review vs edit vs publish vs delete distinct. Preserve identity on rename; no implicit duplication or history migration on switching. Add/remove capability or change method without automatically deleting eligible records. Shared configuration change applies prospectively as appropriate; existing submissions retain actual version and context; communicate material changes when necessary, no mandatory notification system. Archive/restore/delete/default behavior remains candidate per 10.3; no silent resurrection of last workspace. Resource removal versus deletion/revocation separate. No broad admin access to private records. Avoid requiring repeated authentication for ordinary navigation; actual current authority checked at relevant operation boundary. No final grant lifetime or reauthentication policy.
+
+### 10.6.5. Static source evidence
+At inspected revision [workspace.go](https://github.com/datvtph41107/bescom/blob/c618d18841ec85ee9c9994c6334ab72c60fe17e6/workspace.go), listWorkspaces returns workspaces, teams and invitations as distinct arrays. workspaceMembership resolves current membership/ownership with Team/workspace locks; workspaceAccess additionally checks Team session grant for working reads/edits; getWorkspaceSettings uses membership for foundation metadata without requiring active working grant. enterWorkspace attempts grant issuance for Team; code comments describe non-sliding deadline. changeWorkspace permits owner rename and personal deletion subject to password/resource checks, not archive/restore. [db/query/workspaces.sql](https://github.com/datvtph41107/bescom/blob/c618d18841ec85ee9c9994c6334ab72c60fe17e6/db/query/workspaces.sql) lists by owner/membership, returns IDs/name/kind/tagline/logo/owner Team/role, orders by ID. No last-activity/default/favorite/resume fields in that query. These excerpts support separation of catalog/settings/work access at source level, not proof of frontend behavior, full security, performance or runtime semantics. No full frontend or grant-query audit here; no change to current grant policy.
+
+### 10.6.6. Review cases and evaluation (NOT_RUN)
+| Case | Expected boundary |
+|---|---|
+| Three Reading workspaces across Personal and two Teams | Distinguish owner/context, select stable ID |
+| Search finds nothing or API fails | Distinguish empty authorized result from error; no inaccessible metadata |
+| Team member lists workspace with expired working grant | Eligible metadata and actual work access evaluated separately |
+| Return to unfinished article | Recover eligible position/draft if supported; avoid repeated setup |
+| Two learners use same shared curriculum | Independent personal resume state and evidence |
+| Switch while prior save is pending | Save remains scoped; truthful outcome, no stale UI overwrite |
+| Manager renames/configures workspace | Identity/history preserved, current rights enforced |
+| Member removed while working | Dependent access ends; no silent fallback or grant resurrection |
+| Published activity guest reconnects | Only eligible bounded attempt, no directory or other learner data |
+| Preferred workspace archived | Preference cannot grant access; deliberate valid selection |
+Evaluate search/selection time, wrong-context rate, resume effort, repeated configuration burden and correctness against simple existing workflow (UC-52). No actual measurement or threshold. No new requirement family, permission engine, resume database schema or code changes.
+
+### 10.6.7. Trace and next
+UC-24/29/37/40/42/44/49/50/51/52/53/54/55; BC-D31/32, TW-01–05, DR-04.2/04.4, DR-06.5, DR-07.1/07.5/07.6/07.7/07.9, DR-09, DR-10.3/10.7, ENG-06/10/11/13. UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL remain. Core VI: Quản lý Workspace giúp nhận diện, lựa chọn, thay đổi và tiếp tục công việc đúng ngữ cảnh, không tạo thêm thủ tục hoặc làm lẫn dữ liệu, quyền hạn. Core EN: Workspace management supports recognition, selection, change and continuity of work without unnecessary overhead or mixing authority and records.
+Next 10.7 — Workspace Domain Consolidation: consolidate 10.0–10.6, explicitly retain unresolved provisioning/cardinality, naming, guest access, lifecycle and configuration decisions before Chapter 11 Data & Resource. No runtime tests, Sheets or canonical decision changes.

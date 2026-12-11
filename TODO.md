@@ -133,3 +133,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.5 — Workspace naming and capability composition
 [Review draft](docs/research/business-specification/10-workspace.md); UC-55 PARTIAL, name policy and depth/maturity candidates; no DDL change. Next 10.6 management and context continuity.
+
+## 10.6 — Workspace management and continuity
+[Review draft](docs/research/business-specification/10-workspace.md); no implementation. Next 10.7 domain consolidation.
