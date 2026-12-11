@@ -1,8 +1,11 @@
 # Bescom — canonical work queue (dev)
 
+**12.11.2 — System Module / Workspace boundary:** UC-61 captured at 12.11.2: Module authoring/capability distinct from Resource custody and destination Workspace activity. 61 UC (18 DIRECT/36 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; authoring scope vs UC-51 open. Hold remains.
+
+
 ## CURRENT — 12.11 review hold (2026-12-11)
 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
-[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 60 UC mapped, 18 DIRECT / 35 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
+[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 61 UC mapped, 18 DIRECT / 36 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
 
 One active bounded task; research and implementation states separate. No implied date commitments.
 
