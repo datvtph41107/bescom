@@ -1,6 +1,9 @@
 # Bescom
 
-**CURRENT — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](docs/research/business-specification/business-requirements-baseline.md).
+**ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
+
+**Business baseline — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](docs/research/business-specification/business-requirements-baseline.md).
 
 
 **Historical checkpoint 12.11:** 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction. [Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md).
@@ -8,7 +11,7 @@
 
 Bescom is an independent language-learning and working platform. English first, multilingual-ready. Its purpose is to help people understand, practice and use language with less operational friction and more continuity, not to maximize time spent managing tools.
 
-**Status:** research baseline R01 v0.1; R02.01–15 drafts/review; R02.16 next. The inherited IAM/workspace full-stack source baseline is present; learning feature implementation and runtime acceptance are not established. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
+**Status:** Chapter 12.17 business baseline; R02.16-A review entry completed; DB-01.B requirement admission next. Existing personal Reader and IAM/Workspace source present; runtime unverified. See [research](docs/research/README.md), [architecture](docs/engineering/architecture.md), [backend](docs/engineering/backend.md), [frontend](docs/engineering/web-app.md) and [migration](docs/engineering/migration.md).
 
 Repository target: one Go module at root, root main.go and package main, matching the inherited BDSPro V2 executable, browser application under app, migrations under db. No separate backend/ directory.
 
@@ -19,9 +22,9 @@ Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md),
 
 Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
 
-### Development schema — fresh v21 baseline
+### Development schema — source v26, runtime unverified
 
-The active migrations have 21 create/drop pairs. Teams and team_members precede workspaces; a Workspace references exactly one User or Team. Use only a confirmed empty development database with this baseline. Historical v19 and older v1–26 histories are incompatible; do not run up/down/force against them. No existing database reset or data deletion is authorized. On the intended empty DB: `make migrateup` (v21), `make sqlc` (v1.31.1), `make build`, `make server`. [Foundation and API contracts](docs/engineering/database/team-workspace-foundation.md); [Workspace application library](docs/research/R02-data-resource/workspace-application-ecosystem.md). Runtime verification pending.
+At pinned source revision 2e806cd, 26 migration pairs; migration 23 removes legacy workspace collaboration tables and 24–26 add resources, workspace_resources and workspace_notes. 23 application tables by static accounting, not live database inspection. Historic v19/v21/v23 and earlier migration histories are not current schema instructions. Verify actual DB target/version/dirty state and retained-data needs; use disposable database for validation, no reset or migration application without authorization. Generate SQLC with existing Makefile. [R03.2 audit](docs/research/business-specification/R03.2-source-readiness.md).
 
-### Settings application (current source)
-After login, /account opens the unified SettingsLayout. The Header switches account settings, personal workspaces, teams and their workspaces. Team workspace URLs carry both IDs. Settings navigation never issues a working grant; working application UI is not implemented. Database target is v23 (20 application tables), subject to legacy-data preflight; the historical v21 instructions above do not describe current HEAD. See docs/engineering/database/team-collaboration.md and docs/engineering/web-app.md. Runtime verification pending.
+### Application source (static evidence)
+Settings navigation does not grant working access. Personal Workspace Reader and own-resource Library have source paths for text, bindings and quote notes. See R03.2 for limitations. Runtime verification pending.
