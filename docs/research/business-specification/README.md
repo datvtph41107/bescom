@@ -40,3 +40,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.3 — Collective work and coordination
 [Chapter 9](09-team-collaboration.md): collaboration patterns, proportional coordination, UC-24 method evolution, individual vs shared outcomes, eight synthetic review cases. Reuse existing DR/TW; no new UC/decision, UC-20 and UC-43 open. Next 9.4 collective responsibility and governance.
+
+## Chapter 9.4 — Collective responsibility and governance
+[Chapter 9](09-team-collaboration.md): contextual responsibility, action-specific candidate matrix, decisions and eight synthetic cases. No new UC/accepted decision, no permission engine chosen. UC-20/43 open. Next 9.5 Team lifecycle and continuity.

@@ -107,3 +107,6 @@ Read [Chapter 9.2](docs/research/business-specification/09-team-collaboration.md
 
 ## 9.3 — Collective work checkpoint (2026-12-11)
 Read [Chapter 9.3](docs/research/business-specification/09-team-collaboration.md), documentation base 516df44465d3e1986d5baa415400790762c0494d. UC-15/16/19/20/21/24/33/37/38/42: reusable configured curricula, no mandatory daily assignments, shared intent with individual evidence, proportional coordination and current authority. R02.11 reused; no new UC, runtime or source change; UC-20 and UC-43 remain open. Next 9.4 collective responsibility and governance; verify Docs separately.
+
+## 9.4 — Collective governance checkpoint (2026-12-11)
+Read [Chapter 9.4](docs/research/business-specification/09-team-collaboration.md), base 07bf785438dd108bd34a0a6f73b575d0e674fc00. Contextual governance and action-specific authority; no assumption that owner controls private data or teacher administers membership. Candidate responsibility matrix and eight synthetic cases; reuse existing DR/TW/BC-D; UC-20/43 open. No new UC, acceptance, source/schema/Sheets change or runtime checks. Next 9.5 Team lifecycle and continuity; verify Docs separately.

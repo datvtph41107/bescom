@@ -120,3 +120,56 @@ Core VI: BESCOM hỗ trợ nhiều cá nhân phối hợp theo mục đích chun
 Core EN: BESCOM enables individuals to coordinate toward a shared purpose while preserving agency, responsibility, distinct contributions and outcomes; coordination and assignment are introduced only where the actual work warrants them.
 
 Trace: UC-15/16/19/20/21/23/24/33/37/38/40/42/43; LD-04–09/11, RC-04–09, UP-02–07 remain candidates. UC-20 gap not closed; Chapter 13 must define distribution/assignment rules, recipient changes, version and feedback. Chapter 10/12 must define how configured work experiences support activity selection, Chapter 11/13 data visibility and evidence. UC-43 independent Team/Workspace formation remains unresolved. Source basis is prior business and R02 concurrency documentation, not a fresh application implementation audit; no empirical validation, tests, build, database or legal review. Next 9.4 — Collective Responsibility & Governance: determine who can organize collective activities, decisions, resource stewardship and delegated responsibilities under peer/class/community contexts without assuming a new permission engine.
+
+## 9.4. Collective Responsibility & Governance — Trách nhiệm và quản trị tập thể
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; documentation base 07bf785438dd108bd34a0a6f73b575d0e674fc00. Pure continuation; no new UC ID or accepted decision. Builds on 8.5, 9.1–9.3, BC-D31/TW-01–05 and R02.04/09. No runtime or implementation change.
+
+### 9.4.1. Problem and responsibility dimensions
+Governance exists to establish who can decide, organize and take responsibility for collective affairs, not to impose hierarchy on every activity. Distinguish governance (membership, identity, succession, Team lifecycle), organization (workspace purpose, method and configuration), resource stewardship (maintain, revise, share eligible material), coordination (activities, audience and assignments), evaluation (feedback/assessment), participation (actual work), and accountability (attribution and consequences). One actor may hold multiple responsibilities. These are business distinctions, not a role catalog or tables. Equal peer learning can coexist with an accountable Team owner; a teacher is not necessarily owner. Owner's management authority does not entail unrestricted access to private learning records, authorship or legal IP ownership.
+
+### 9.4.2. Contextual governance
+| Context | Illustrative arrangement | Boundary |
+|---|---|---|
+| Study partners | Two peers agree on schedule, methods and reciprocal feedback; one manages Team membership | No teacher hierarchy required; no unilateral access to private records |
+| Study group | Organizer coordinates common goal, members contribute or suggest changes | Organizer need not own Team or every resource |
+| Classroom | Teacher maintains curriculum and assessment; assistant handles authorized tasks; students learn and submit | Teaching authority distinct from Team administration, private draft vs submission |
+| Community | Contributors share eligible materials; designated steward/moderator handles shared space | Public discovery, joining and publishing rights distinct; moderation policy not yet specified |
+| Professional team | Coordinator arranges work and reviews deliverables; participants carry out assigned work | Work output and individual language competence differ |
+These are synthetic scenarios, not Team types or proposed default roles. Team can change purpose without silently altering membership, rights, or records. Governance may be lightweight or formal depending on actual decision impact. Do not require voting, approval chains, governance templates or separate role engine merely because contexts differ.
+
+### 9.4.3. Action-specific authority and delegated responsibility
+Reuse 8.5 and DR-04.2/06.4/10.3: identify actor, Team/Workspace context, action, target object, intended audience, current authority, relevant conditions and consequences. Separate deciding, performing, reviewing and being accountable; one person may do several. A role name is not evidence of permission. A delegated action must stay within current grantor and delegate authority; revoke without silently transferring rights, and preserve necessary attributable evidence. An AI drafting or organizing material must obey the same action and destination checks; no independent owner authority. Proposal: grant concrete responsibility where needed, not broad admin access as substitute. No chosen RBAC/ABAC/ACL, role hierarchy, permission storage or delegation engine.
+| Action | Candidate authorized responsibility | Explicit limit |
+|---|---|---|
+| Invite/remove member; transfer ownership; dissolve Team | Current governing owner or explicitly authorized governing actor where policy permits | No membership escalation; owner succession/closure conditions; no blanket deletion |
+| Configure workspace and learning method | Authorized organizer/teacher | Cannot grant membership, unrelated data access or ownership by configuring a module |
+| Publish/revise curriculum or share resource | Authorized resource steward/author with source rights | Reference/copy/share/edit distinctions; preserve actual used versions |
+| Assign or schedule work | Authorized organizer/teacher for selected audience | Publication alone is not assignment; no effect on outsiders |
+| Review/assess submitted work | Assigned authorized reviewer | No access to unrelated private drafts; criteria and revision explicit |
+| Contribute/edit common work | Authorized participant | No automatic ability to delete, redistribute or overwrite others' contributions |
+| Export/share externally | Authorized actor plus applicable source/recipient rights | Team title alone cannot waive others' rights |
+This matrix is a review candidate, not a definitive grant matrix or an authorization specification. Current source evidence from 9.2 remains: owner-only invitation/role/removal/transfer, admin/member working access similar; not proof of accepted business policy or teaching role support. No fresh source code audit in this session.
+
+### 9.4.4. Decision scope, agreement and consequences
+Distinguish personal choices (individual learning method, private notes), shared working decisions (curriculum revision, activity scheduling), governance decisions (admission, succession, deletion) and external disclosure (publishing/export). Low-impact reversible actions should remain direct when authorized. Consequential changes need explicit intent, target, impact and appropriate authorization or confirmation; do not demand unanimity or approval for routine activity. Peer disagreement about common schedule may be resolved by discussion; no mandatory in-app vote. Teachers may revise future curriculum but must not silently change submitted evidence or retrospective evaluation. Steward leaving requires reassignment only where necessary; existing attribution and rights remain subject to policy. Decide how to communicate material changes to affected members; notification delivery is distinct from committed decision (DR-07.9). Keep individual freedom where collective constraints do not require restriction. UC-24's evolving task method applies: coordination should not fix unnecessary order or make every action depend on approval. No organization-wide authority over a user's personal domain.
+
+### 9.4.5. Review scenarios (synthetic, NOT_RUN)
+| Scenario | Expected boundary |
+|---|---|
+| Two peers disagree about study order | Personal preparation remains flexible; shared schedule can be agreed; no governance hierarchy forced on learning |
+| Teacher is not Team owner | Teacher may perform specifically authorized teaching actions; cannot infer membership administration from teaching title |
+| Assistant reviews selected submissions | Scope to assigned work/recipient and actual revision; no access to whole private history |
+| Authorized author revises shared lesson | Preserve original provenance and submitted versions; future availability/version behavior explicit |
+| Admin tries to export all personal learner records | Deny unrelated personal scope; export and onward sharing need separate authority and rights |
+| Coordinator leaves Team with scheduled activities | Dependent access ends, determine necessary responsibility reassignment; do not delete all activities or recreate Team automatically |
+| AI prepares and attempts to send a lesson | Draft, save and distribute are separate authorized operations; capability is not authority |
+| Owner seeks to dissolve a Team with active class submissions | Resolve accountable custody, retention, access and participant impact; no automatic cascade decision |
+
+### 9.4.6. Trace and review gate
+Trace UC-15/16/19/20/21/24/33/35/37/38/42/43/49; UA-01–08, OW-01–08, LD/RC and UP remain candidates. Reuse BC-D04/11/17/19/21/22/31, TW-01–05, DR-04.2, DR-06.2–5, DR-07.2/07.5/07.9/07.12, DR-10.3/10.7/10.9/10.10/10.11 and ENG-06/13. Do not duplicate permissions or governance domains. Open: exact owner/admin/member operation matrix, delegation rules/expiry, successor consent, community admission/moderation, teacher/assistant authority, retention/export and notification policy; Chapters 10/11/13/14 will specialize. UC-20 and UC-43 unresolved. No formal product approval, no independent validation or runtime testing.
+
+Core VI: BESCOM tổ chức trách nhiệm tập thể theo mục đích và hành động thực tế, bảo toàn quyền chủ động cá nhân, quyền hạn theo ngữ cảnh, quyền đối với học liệu và trách nhiệm giải trình. Không đồng nhất quyền quản trị Team với quyền kiểm soát mọi hoạt động hoặc dữ liệu cá nhân.
+Core EN: BESCOM organizes collective responsibilities around actual purpose and actions, preserving individual agency, contextual authority, resource rights and accountability. Team governance does not imply control over every activity or personal record.
+
+Next 9.5 — Team Lifecycle & Continuity: formation, purpose change, inactivity, owner succession, membership changes, workspace archival and dissolution; resolve or explicitly retain lifecycle choices, especially UC-43, without unauthorized implementation.
