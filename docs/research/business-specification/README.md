@@ -1,12 +1,21 @@
 # Business specification — session ledger / R01 checkpoint
 
+**Current checkpoint:** 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction. [Business Requirements Baseline](business-requirements-baseline.md); 60/60 registered UC mapped, 77 DR unchanged, 15 new synthetic cases NOT_RUN.
+
+
 Date: 2026-12-11. Inspected dev base: de4ca116898e11576466d450264fc2d0900f66c3.
 Status: DRAFT / UNDER REVIEW — reconstructed from discovery sessions through 2026-12-11. USER_DIRECTION records explicitly stated product intent; PROPOSED records analyst interpretation, not approval. All scenarios are synthetic unless stated. No MVP, schema, algorithm, or runtime acceptance. This is a session digest, not a transcript; private conversation and personal information are excluded.
 
 ## Reading map
 - [Part I: sessions 1.1–6](01-product-foundation.md)
 - [Chapter 7: sessions 7.1–7.15](07-language-learning.md)
-- [Chapter 8: sessions 8.1–8.5, proposed 8.6 review](08-user-identity.md)
+- [Chapter 8](08-user-identity.md)
+- [Chapter 9](09-team-collaboration.md)
+- [Chapter 10](10-workspace.md)
+- [Chapter 11](11-data-resource.md)
+- [Chapter 12: through 12.11](12-library-module-kit-package.md)
+- [Business Requirements Baseline](business-requirements-baseline.md) — 23 BR review units and UC mapping
+- [User Context Register](user-context-register.md) and [Requirement Traceability](requirement-traceability.md)
 
 Google Docs review surface: https://docs.google.com/document/d/1BPOwIvzkDvEFSo8vSa3WtEOTNcf4zM5LRBMWDUBLjic/edit
 These documents are business research digests, not duplicate authoritative requirement registers. Existing [product context](../product-context.md), [R01](../R01-language.md), [R02 index](../R02-data-resource/README.md), [claims](../claims.md), [decisions](../../../DECISIONS.md) and [engineering requirements](../../engineering/requirements.md) retain their roles. New session IDs are chapter locators, not replacements for R01/R02 or DR/BC IDs. Preserve source intent and candidate IDs; reconcile before promotion.
@@ -15,7 +24,7 @@ These documents are business research digests, not duplicate authoritative requi
 User requests documentation of each research session to repository and Docs to prevent accumulating chat-only context. Record session ID/title, scope, user direction, proposals, rationale, examples, candidate rules, open issues and next action. Save research even when not approved. Repository is versioned record; Docs is review surface derived from same content. Use explicit acceptance and evidence separately; do not assume approval from “continue”. Do not expose private transcripts or personal data in public repo. Future session: read actual dev HEAD and relevant ledger/primary docs; append or supersede scoped content, verify repo and Docs readback, update HANDOFF/TODO. No automatic sync or unattended monitoring established.
 ## Audit findings and open discrepancies
 - BC-D31 explicitly supersedes old direct shared-workspace assumption in product-context.md and R02 workspace-application-ecosystem.md; personal workspace exclusive to its user, collaboration via Team (including two participants). Cardinality of team workspaces not settled. Do not silently edit historical research.
-- Kit vs module vs package definitions are not fully reconciled with R02 ecosystem; Chapter 12 must resolve. No generic workflow engine or global repository required.
+- 12.11 refines Module/Kit/Package and default core capability; exact compatibility/configuration and acceptance remain open. No generic workflow engine or global repository required.
 - Optional auto/active/manual tracking and positive recaps are user directions, not permission for surveillance, inferred attention or mandatory session management. Duration reconciliation and evidence separate from proficiency.
 - Earlier R02.16 and engineering/runtime/UX queues stay open; this user-directed research documentation checkpoint does not certify them. R02.16 exact DR mapping, prior review tensions, security and validation remain open.
 - Daily fresh content diversity differs from deliberate review; define timezone/scope/budget and fallback later. External references mentioned in past discussion not reopened here; no new research evidence claimed.
@@ -100,3 +109,7 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 12.2 — Capability composition and contracts
 [Chapter 12](12-library-module-kit-package.md): UC-56 open-ended multi-skill composition; candidate contracts, composition patterns, 11 cases NOT_RUN. [Crosswalk](requirement-traceability.md) 56 UC, 18 DIRECT/31 PARTIAL/6 GAP/1 CONFLICT, 77 DR unchanged. Next 12.3 Package composition/configuration lifecycle.
+
+## Chapter 12.3–12.11 — learning ecosystem and review hold
+Compatible core reading/lookup (meaning, IPA, pronunciation/audio and save when supported)/highlight/notes/resume is default. Module = prepared specialized app-like experience; Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership; UC-43 cardinality remains open.
+UC-57–60, 60 UC total. [Business Requirements Baseline](business-requirements-baseline.md) consolidates all registered intents, open gates and acceptance candidates. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
