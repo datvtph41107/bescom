@@ -316,3 +316,64 @@ Core VI: Vòng đời dữ liệu phải phục vụ giá trị tiếp tục cô
 Core EN: Data lifecycle supports meaningful continuity, provenance and authority. Retention, recovery, portability and disposal are distinct purpose-bound operations with explicit effects.
 
 Next 11.5 — Data & Resource Domain Consolidation and Requirement Review: consolidate 11.0–11.4 against existing R02, identify coverage deltas, overlapping rules and unresolved acceptance decisions, carry R02.16 review items forward without claiming closure. Then Chapter 12 Library, Module, Kit & Package. No source/schema/Sheets or canonical decisions changed.
+
+## 11.5. Data & Resource — Domain Consolidation & Requirement Review
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base ee96e9813c5a74375c1f2632f36d9036f3f6d242. Pure continuation. Reopened all 77 canonical definition lines in 14 R02 files via [R02 index](../R02-data-resource/README.md), [R02.15](../R02-data-resource/R02.15-business-scenarios-invariants.md), Chapter 11.0–11.4 and [crosswalk](requirement-traceability.md). Static check: 77 unique definitions (10 parents, 67 refinements), ten C01–10 rows, exact DR reference set equals definition set; zero missing/unknown. This is designed-scenario mapping, not semantic completeness or passed acceptance. No new UC or canonical ID.
+
+### 11.5.1. Consolidated responsibilities
+| Family | Core responsibility | Chapter 11 locator / handoff |
+|---|---|---|
+| DR-01 | Resource identity, edition, classification, segments and organization independent of use | 11.0/11.1 |
+| DR-02 | Distinguish original, generated content and personal records | 11.0–11.2 |
+| DR-03 | Source, anchors, version, evidence and AI contribution provenance | 11.1/11.2/11.4; AI detail Chapter 14 |
+| DR-04 | Explicit context, scoped access/retrieval, response, provider and AI isolation | 11.3; 10.6; Chapter 14 |
+| DR-05 | Selective continuity, evidence reuse, destination, dependencies and transition | 11.3/11.4 |
+| DR-06 | Object/audience/action grants, sharing semantics, onward authority and revocation | 11.3/11.4 |
+| DR-07 | Independent lifecycle, version/recovery, consistency, provider/AI and account closure | 11.2–11.4; Chapter 14 |
+| DR-08 | Observations, judgments, errors and bounded competence evidence | 11.2 |
+| DR-09 | Proportionate capture, discovery, access, sharing, integration and assistance | 11.0–11.4; Chapters 12/14 |
+| DR-10 | Rights-safe discovery, action, disclosure, history, concurrency, providers and disposal | 11.1–11.4; Chapter 14 |
+These are responsibility families, not service boundaries or a feature count. Chapter 11 does not fully specify AI/provider or concurrency execution contracts. Reuse R02.11–13 and relevant later chapters; no claim every refinement has a new Chapter 11 acceptance case.
+
+### 11.5.2. Semantic review of RV-01–12
+Preserve every ID and existing definition; the following are candidate resolutions of overlaps already recorded in R02.15, not canonical edits or approvals.
+| Review | Distinction / consolidation candidate | Remaining verification |
+|---|---|---|
+| RV-01 DR-09.1/.4 | One minimal capture behavior; progressive precision adds anchors and recovery when needed | physical book and web reference vs rich capture cost |
+| RV-02 DR-02.2/.3 | One record distinction principle; .3 specifies transient selection/reference/annotation and derived output | lookup without persistence, same phrase from separate sources |
+| RV-03 DR-04.1/.2/.3/.4; DR-10.3/.5/.7 | Common current authority/context principle; distinct retrieval, response and commit-order conditions | list/snippet/cache, tab switching, revocation race; no generic engine mandate |
+| RV-04 DR-06.1/.2; DR-05.1/.3; DR-06.3 | Audience/grant vs destination/use vs reference/copy/shared edit; not membership | clarify prototype wording in canonical review; real revocation not proven by preview |
+| RV-05 DR-03.1/.3/.4 | Provenance principle, different source-anchor and artifact-revision behaviors | ambiguous changed anchor vs fixed submitted version |
+| RV-06 DR-07.1/.5/.10/.11/.12; DR-10.10–12 | Continuity conditional on actual retention/rights; eligible history, no blanket cascade or immutable personal data | category schedules, rights, provider and shared custody |
+| RV-07 DR-06.5; DR-05.3/.6 | Revoke intended path; independent eligible copy/export distinct | current remaining grant and actual disposal obligations; no promise to recall bytes |
+| RV-08 DR-07.7/.8; DR-05.5 | Expected revision, intended operation and business uniqueness independent | concurrent edit conflict, retry, separate resubmission, import outcome |
+| RV-09 DR-04.4; DR-10.7; DR-07.9 | Origin context, protected ordering and truthful commit outcome separate | exact transaction/authorization contract, late response, unknown outcome; cancellation not rollback |
+| RV-10 DR-08.1–4; DR-03.2/.5; DR-09.6/.9 | Evidence vs inference vs assisted artifact and intended learning/work | meaningful task conditions and feedback correction, no mastery from usage |
+| RV-11 DR-10.2/.10; DR-04.6/10.9 | General purpose/retention governs AI context and actions | provider disclosure, child data, training/secondary use, current authority |
+| RV-12 DR-07.6/10.6/10.12 | Restore reconciliation shared; disposal extends to derived/provider stores and truthful completion | test recovery and pending deletion against actual data inventory |
+No new irreconcilable conflict found within these inspected definitions beyond previously recorded wording tensions and unresolved downstream assumptions; not exhaustive proof of consistency. All 12 remain review items pending R02.16 canonical decision; do not remove or alias IDs yet.
+
+### 11.5.3. Two wording issues requiring explicit canonical review
+R02.01 describes evidence as interpretation grounded in records; R02.08 distinguishes observation/evidence from inference. Proposed precise reading: evidence is an eligible retained observation relevant to a bounded claim; assessment/inference is a revisable judgment based on it. Retain historical text until reviewed; do not present the interpretation as canonical replacement. DR-06.1 contains 'simulated reference access'; this describes prototype behavior, not a production access contract. Proposed production reading: revocation ends the specified authorization path, with effective access and ordering governed by DR-06.5/10.7. Existing preview is not proof of authorization. Reuse both definitions with their recorded limits. R02.16 remains open.
+
+### 11.5.4. Requirement gaps and review gate
+| UC / issue | Existing coverage | Remaining decision or specification |
+|---|---|---|
+| UC-01/02 GAP | DR-09.2/.6 and DR-08.3 constrain useful daily content/assessment | Daily Signature, selection and deliberate review vs novelty windows; Chapter 12/learning review |
+| UC-11 GAP | DR-08.1/07.7/10.2 plus 11.2 overlap example | measure eligibility, source precedence, interval overlap, correction, multi-device/timezone; no exact policy |
+| UC-13 GAP | DR-09.6, ENG-11 | period, data inputs, missing/corrected data, meaningful recognition and privacy; no forced streaks |
+| UC-20 GAP | DR-09.3/07.3 distinguish dynamic query and fixed assignment | reusable curriculum availability, self-paced/scheduled/guided/assigned distribution and actual recipient obligations; Chapter 13 |
+| UC-54 GAP | related DR-04.2/06.4/07.8/10.10–12 | bounded participant identity/grant, learner vs account, guest expiry/submission, guardian rights; review BC-D31/TW actor assumptions and legal/security before real child data |
+| UC-43 CONFLICT | BC-D31/TW-02 and source combined creation vs historical independent direction | decide Team/Workspace creation/cardinality and last environment |
+| UC-34 PARTIAL | DR-01.4/02.2/03.2/05.5 plus 11.2 paper example | print, handwritten response, scan, feedback workflow; Chapter 13; no mandatory OCR |
+| UC-50/51/53/55 PARTIAL | governance/context/identity principles in 9/10/11 | operation matrix, provisioning/eligibility, scoped naming and capability contracts |
+These are existing coverage classifications, not a new exhaustive list of all functional gaps. Current crosswalk 55 UC, 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT, unchanged. No status promotion based on additional prose. Retention schedules, actual export/import contract, review scope and recovery/deletion completion also unresolved. Chapter 11 improves semantic detail, not implementation status. Before implementing each admitted slice: define intent and purpose, link exact DR/UC, specify actor/context/conditions, positive/negative/failure/ordering outcomes, resolve or explicitly defer relevant gaps, obtain PO decision, implement, execute acceptance with pinned source/environment. Do not block useful independent slices merely because distant scope unresolved; applicable security/privacy obligations cannot be deferred.
+
+### 11.5.5. Composite scenario walkthrough (synthetic, NOT_RUN)
+Teacher uses authorized edition-specific curriculum in Team Workspace; publishes a bounded exercise for a pupil using a temporary session (UC-54 proposal only). Pupil submits V3, loses response, retries, then session expires. Correct interpretation: eligible source reference and fixed submission revision independent; retry reconciles the intended effect under current authority, no duplicate or unauthorized disclosure; expired session cannot access workspace or other results. Teacher reviews eligible V3; erroneous assessment can be corrected without treating valid prior observation as false. Later class ends: private work, submission, feedback, material and derived reports have distinct disposition. A request for export or deletion must respect actual subject/guardian authority, retention and source rights; no blanket copy or cascade. Trace DR-01.2, DR-03.4, DR-04.2, DR-06.4, DR-06.5, DR-07.2, DR-07.8, DR-07.9, DR-08.1, DR-10.7, DR-10.10, DR-10.11, DR-10.12. Unresolved actor identity, retention, retry, publication/assessment policy remain explicit. This extends C10 conceptually; does not modify R02.15 or assert guest support.
+
+### 11.5.6. Handoff and status
+Core VI: Học liệu, dữ liệu học tập, bằng chứng và quyền hạn có trách nhiệm riêng, được kết nối theo công việc thực tế. Sự tích lũy, tái sử dụng và vòng đời phải có mục đích, có nguồn gốc và hệ quả kiểm chứng được.
+Core EN: Resources, learning records, evidence and authority retain distinct responsibilities connected through actual work. Accumulation, reuse and lifecycle require purpose, provenance and verifiable effects.
+Chapter 11 consolidated as review draft. Canonical R02 remains source for DR; R02.16 and RV-01–12 open with candidate review dispositions above. All 77 DR remain PROPOSED; no runtime, user-study, legal, security or independent agent evaluation executed. No new UC, source, schema, Sheets or decision changes. Next 12.0 — Library, Module, Kit & Package: why reusable capability/composition differs from resource and workspace; minimum purpose/value and actual interaction examples, compare simple direct tool use. Read R02 ecosystem and existing Chapter 7/10/11; no automatic marketplace/plugin system or new entity per term. Carry UC-19/20/21/24/39/40/52/54/55 and unresolved compatibility, authority and data independence into review.

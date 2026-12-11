@@ -154,3 +154,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 11.4 — Data lifecycle review
 [Review draft](docs/research/business-specification/11-data-resource.md); retention/portability candidates and requirement trace, no implementation. Next 11.5 consolidation and requirement review.
+
+## 11.5 — Data and resource consolidation
+[Review draft](docs/research/business-specification/11-data-resource.md); 77 DR mapped, RV-01–12 review pending canonical decision, 55 UC classifications unchanged. Next 12.0 Library, Module, Kit & Package.

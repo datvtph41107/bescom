@@ -88,3 +88,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.4 — Lifecycle, retention and portability
 [Chapter 11](11-data-resource.md) and [coverage checkpoint](requirement-traceability.md): meaningful versions, independent lifecycle, purpose-limited retention, selective reuse, multi-subject disposition; eleven cases NOT_RUN. 55 UC unchanged. Next 11.5 consolidation and requirement review.
+
+## Chapter 11.5 — Data and resource consolidation
+[Chapter 11](11-data-resource.md) and [coverage checkpoint](requirement-traceability.md): 77 unique DR, 77/77 R02.15 scenario ID mapping; RV-01–12 candidate dispositions, no canonical change; 55 UC unchanged. R02.16 remains open. Next 12.0 Library, Module, Kit & Package.
