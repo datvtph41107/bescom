@@ -268,3 +268,6 @@ UC-43 remains CONFLICT: A mandatory exactly one workspace, B default first plus 
 No tests executed; no full role matrix, audit retention policy, security proof or legal review. Core VI: Team là ranh giới cộng tác và quản trị tập thể; bảo toàn quyền quản lý, kiểm soát và rà soát cần thiết theo ngữ cảnh, không đồng nhất với quyền kiểm soát toàn bộ dữ liệu và hoạt động cá nhân. Core EN: A Team establishes collective participation and accountable governance, preserving essential management, control and review within authorized scope without overriding individual agency or private records.
 
 Next Chapter 10 — Workspace; 10.0 Workspace purpose and working context (review draft): establish what a Workspace actually organizes and enables, independence from Team/account, purpose and configuration; then existing 10.1 Personal Workspace and 10.2 Team Workspace. Carry UC-43, UC-50 and existing context traces; no implementation authorization.
+
+## 9.6.5. Subsequent clarification — UC-51 (10.0)
+User explicitly requires a Workspace to start work. This establishes a necessary working precondition, not automatic provisioning or cardinality at Team creation. UC-43 remains CONFLICT; refer to [Chapter 10.0](10-workspace.md). No source change.

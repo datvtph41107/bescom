@@ -314,3 +314,10 @@ User wording: "vẫn có các quyền hạn cơ bản của người kiểm soá
 User intent: Team flexibility must retain basic authority for control, review and management.
 Candidate trace: 9.6.1; UA-01/02/03/07/08; TW-03; DR-04.2; DR-06.4/06.5; DR-10.3/10.7; ENG-06/13.
 Open / analyst interpretation: concrete operations, reviewer/manager scopes, inspection vs modification, delegated privileges, evidence/retention; no automatic broad access to private records, new mandatory roles or approved matrix. Not approval of UC-43 or source changes.
+
+## UC-51 — Workspace required to start working
+Session: 10.0; 2026-12-11. Source: direct user message. Prior coverage: New explicit clarification of existing working-context direction.
+User wording: "phải có workspace bắt đầu làm việc."
+User intent: Actual working activities in BESCOM require a Workspace before starting.
+Candidate trace: Chapter 10.0; BC-D31/32; TW-01–05; DR-04.2/04.4; ENG-06/10; R01-language invariants.
+Open / analyst interpretation: eligible authorized context, first provisioning, selection, preview/management versus actual work, no mandatory lengthy setup. Does not decide automatic Workspace creation with Team, minimum cardinality outside work, or personal workspace provisioning (UC-43 remains open).

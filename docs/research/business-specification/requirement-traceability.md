@@ -84,3 +84,10 @@ Original 49-row crosswalk and counts are historical and preserved. Additional ro
 | UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
 |---|---|---|---|---|
 | UC-50 | 9.6.1; UA-01/02/03/07/08 | TW-03; DR-04.2; DR-06.4; DR-06.5; DR-10.3; DR-10.7; ENG-06; ENG-13 | PARTIAL | Retain basic management/control/review authority; scope and concrete operations remain open; Chapters 10/13. |
+
+## R01.04 extension — UC-51 (10.0, 2026-12-11)
+Existing 50-row assessments preserved. Additional row PARTIAL: working-context isolation and ownership are covered; explicit precondition, first establishment and entry behavior need specification. Cumulative 51 entries: 18 DIRECT / 27 PARTIAL / 5 GAP / 1 CONFLICT. Analyst coverage, not product approval or runtime evidence.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-51 | 10.0.1/10.0.3/10.0.4 | BC-D31; BC-D32; TW-02; TW-04; DR-04.2; DR-04.4; ENG-06; ENG-10 | PARTIAL | Workspace required before actual work; selection, eligibility and provisioning open; UC-43 not resolved. |

@@ -49,3 +49,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.6 — Consolidation and UC-50
 [Chapter 9](09-team-collaboration.md) consolidated review draft. [UC-50](user-context-register.md) direct user clarification: retain basic control, review and management authority. [Crosswalk](requirement-traceability.md) extended to 50; UC-50 PARTIAL. UC-43 remains CONFLICT; no role matrix/cardinality approved. Next Chapter 10 Workspace purpose and working context (10.0), then 10.1/10.2.
+
+## Chapter 10.0 — Workspace purpose and working context
+[Workspace](10-workspace.md): direct UC-51 requires workspace before work; separate account/Team management/discovery from actual work as review interpretation. 51 UC / 51 crosswalk rows, 18 direct/27 partial/5 gap/1 conflict. UC-43 remains open; no provisioning or cardinality approved. Next 10.1 Personal Workspace.

@@ -116,3 +116,6 @@ Read [Chapter 9.5](docs/research/business-specification/09-team-collaboration.md
 
 ## 9.6 — Team consolidation checkpoint (2026-12-11)
 Base 78969e8c4afff83f0702ab62aa0049a39c92abc2. [Chapter 9](docs/research/business-specification/09-team-collaboration.md) consolidated as draft. Direct UC-50: basic control/review/management authority retained; scope and operations proposed, no broad private access. UC register 50, crosswalk extension PARTIAL; totals 18/26/5/1. UC-43 conflict not resolved by continuation. Next 10.0 Workspace purpose and working context, then 10.1/10.2. No source/schema/Sheets change, tests or acceptance. Verify Docs separately.
+
+## 10.0 — Workspace checkpoint (2026-12-11)
+Base 14c00d8a36eaf95251573bb8629bed78686e137b. Read [Chapter 10](docs/research/business-specification/10-workspace.md). Direct UC-51 "phải có workspace bắt đầu làm việc." Required workspace before actual in-product work, not necessarily automatic provisioning at account or Team creation. Crosswalk PARTIAL; cumulative 51, UC-43 CONFLICT. Chapter 9 appended clarification. No source/schema/Sheets change, tests or accepted implementation. Next 10.1 Personal Workspace. Verify Docs separately.
