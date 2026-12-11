@@ -1,5 +1,8 @@
 # R01.04 — Requirement traceability and domain consolidation
 
+**Current checkpoint:** [Business Requirements Baseline](business-requirements-baseline.md) provides 23 business review locators linked to all 60 registered UC. Original 60 coverage rows (18 DIRECT/35 PARTIAL/6 GAP/1 CONFLICT) remain unchanged; 77 DR remain proposed. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
+
+
 Date: 2026-12-11. Inspected dev base: 4464523899c9d695220e0a10ad7bc26c0c90e917.
 Status: DRAFT / UNDER REVIEW. Static business crosswalk only; no new functional requirement IDs, no approved MVP, source implementation, empirical or runtime acceptance. UC identifiers record user intent; candidate labels in Chapter 7–8 remain local locators; DR definitions stay in primary R02 chapters, BC-D in DECISIONS.md, ENG in engineering requirements, TW in team-collaboration.md. A link to a decision is not a claim that the decision is accepted. Source recovery limitations of R01.03 remain.
 
@@ -159,3 +162,6 @@ Prior 56 rows preserved. Four additional PARTIAL entries; cumulative 60 UC: 18 D
 
 ## Coverage checkpoint — 12.11 consolidation (2026-12-11)
 Current conversation 12.3–12.11 reviewed, with 15 synthetic acceptance candidates NOT_RUN. Latest working interpretation supersedes mandatory basic Reader/Dictionary/Highlight setup, separate Application tier and overly granular managed Tool/Extension candidates; optional composition remains. UC-43 CONFLICT, UC-20/54 GAP and prior statuses unchanged. No approval, source/schema/Sheets change, runtime or empirical tests. Next 12.12: core capability vs independent kit contracts, compatibility and authorized handoff; R02.16 remains open.
+
+## 12.11 — Cross-document requirement standardization
+See [Business Requirements Baseline](business-requirements-baseline.md) for exact source-intent index and acceptance candidates; 23 BR review locators, not competing canonical DR or promoted decisions. No previous coverage changed. All acceptance NOT_RUN. Hold at 12.11.
