@@ -64,3 +64,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.4 — Participation and access models
 [Chapter 10](10-workspace.md): UC-54 direct accountless/guardian/link-code scenario; Kahoot/Forms official reference, access tradeoffs, bounded publication and independent session/submission lifecycle, proposed narrow slice. 54 UC/crosswalk (18 DIRECT/29 PARTIAL/6 GAP/1 CONFLICT). Identity/membership assumptions flagged for review. Next 10.5 configuration/composition (previous planned 10.4); no implementation or legal acceptance.
+
+## Chapter 10.5 — Configuration, composition and naming
+[Chapter 10](10-workspace.md): UC-55 duplicate name/identity, scoped warnings candidate, duplicate operation distinction, configuration depth versus maturity, reuse and bounded publication. 55 UC/crosswalk (18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT). Source DDL/query inspection only. Next 10.6 management/context continuity. No canonical rule or implementation approved.

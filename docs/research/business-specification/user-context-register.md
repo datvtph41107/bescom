@@ -337,3 +337,10 @@ Session: 10.4; 2026-12-11. Source: direct user message.
 User intent / situation: Học sinh cấp 1 có thể được phụ huynh quản lý, không nhất thiết tự đăng nhập hoặc có tài khoản. Giáo viên có thể công bố một phần môi trường để ôn tập, làm bài, nộp bài và thu thập báo cáo; người học mở link, điền mã/họ tên, sử dụng phiên tạm và hết phiên thì không còn quyền truy cập. Đánh giá hành vi, đánh đổi, độ phức tạp và giá trị vòng đời so với bắt buộc tài khoản.
 Candidate trace: 10.4; UC-16/20/33/42/50/51/52; BC-D31; TW-02/03/05; DR-04.2; DR-06.4/06.5; DR-07.8/07.9; DR-10.3/10.7/10.10/10.11/10.12; ENG-05/06/11/13.
 Open / analyst interpretation: distinguish guardian/account holder from learner/data subject; bounded published activity rather than full public workspace; temporary access expiry vs retention of submitted evidence; name/code assurance; stable scoped identity for longitudinal progress; child privacy/guardian authority and legal review. No approved guest membership or hidden account, no automatic erasure claim. Prior actor assumptions require review.
+
+## UC-55 — Duplicate naming, workspace identity and capability levels
+Session: 10.5; 2026-12-11. Source: direct user message.
+User wording: "việc trùng lặp tên trong hệ thống, và trong 1 team, hay trùng lặp workspace.... năng lực và mức độ."
+User intent: Evaluate duplicate naming across system and within Team/workspace, and capabilities and levels of working environment. 
+Candidate trace: 10.5; UC-52/54; TW-01–05; DR-04.2/04.4; DR-07.1/07.5/07.7/07.9; DR-09; ENG-06/10/11/13.
+Open / analyst interpretation: display name vs unique locator vs stable identity; scoped warning vs strict uniqueness; accidental duplicate operation vs deliberate context; configuration depth vs capability maturity vs learner competence; reuse definitions, distinct data. No approved uniqueness constraint or capability tier. User wording ambiguous about which kind of level; preserve both configuration depth and capability maturity for review, not assume feature tiers.

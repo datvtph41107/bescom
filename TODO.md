@@ -130,3 +130,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.4 — Workspace participation and access
 [Review draft](docs/research/business-specification/10-workspace.md); UC-54 GAP, child/guardian/accountless participation, bounded published activities, session expiry vs evidence retention. Review child-data, actor and authority before implementation. Next 10.5 configuration/composition.
+
+## 10.5 — Workspace naming and capability composition
+[Review draft](docs/research/business-specification/10-workspace.md); UC-55 PARTIAL, name policy and depth/maturity candidates; no DDL change. Next 10.6 management and context continuity.

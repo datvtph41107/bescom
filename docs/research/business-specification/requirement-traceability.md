@@ -112,3 +112,10 @@ Prior assessments retained. Cumulative 54 entries: 18 DIRECT / 29 PARTIAL / 6 GA
 | UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
 |---|---|---|---|---|
 | UC-54 | 10.4; 8.1/8.5; 9.2/9.3 | BC-D31; TW-02; TW-03; TW-05; DR-04.2; DR-06.4; DR-06.5; DR-07.8; DR-07.9; DR-10.3; DR-10.7; DR-10.10; DR-10.11; DR-10.12; ENG-05; ENG-06; ENG-11; ENG-13 | GAP | Accountless bounded participation, learner identity vs account, temporary access and retained reports; guardian-managed continuity; child data review. |
+
+## R01.04 extension — UC-55 (10.5, 2026-12-11)
+Prior assessments preserved. Cumulative 55 entries: 18 DIRECT / 30 PARTIAL / 6 GAP / 1 CONFLICT. Existing identity/context source and rules provide foundation; exact naming policy and capability composition/depth need review. Analyst assessment, not approved policy.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-55 | 10.5; UC-52/54 | TW-01; TW-03; TW-04; TW-05; DR-04.2; DR-04.4; DR-07.1; DR-07.5; DR-07.7; DR-07.9; DR-09; ENG-06; ENG-10; ENG-11; ENG-13 | PARTIAL | Name vs identity, duplicate operation, configuration depth and maturity, composition/reuse; exact policy not approved. |
