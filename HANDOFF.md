@@ -152,3 +152,6 @@ Base 2abaeba811545811604be43b4a70fb31eaeeafcb; [Chapter 11.2](docs/research/busi
 
 ## 11.3 — Coverage and authority checkpoint (2026-12-11)
 Base 630b4f4595d0f14fb317fe400dfa39551b65a089. 55 UC/55 rows, 77 unique DR from 14 files, explicit DR refs resolve; no semantic/full test acceptance. 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT unchanged. [Chapter 11.3](docs/research/business-specification/11-data-resource.md) clarifies author/subject/custody/action scope; ten cases NOT_RUN. UC-54 actor/privacy gap and UC-43 conflict remain. No source/schema/Sheets/canonical ID change. Next 11.4 lifecycle/retention/portability. Verify Docs separately.
+
+## 11.4 — Data lifecycle checkpoint (2026-12-11)
+Base 977064251cf275fa89e4766c0de425be2a31c371; [Chapter 11.4](docs/research/business-specification/11-data-resource.md). Reopened R02.07/10/14; meaningful checkpoints, explicit archive/revoke/delete/restore, purpose-bound retention, selective portability and multi-subject disposition. Eleven synthetic cases NOT_RUN; [coverage checkpoint](docs/research/business-specification/requirement-traceability.md) preserves 55 UC statuses. UC-43/54 and R02.16 remain open. No source/schema/Sheets or legal acceptance. Next 11.5 consolidation and requirement review. Verify Docs separately.

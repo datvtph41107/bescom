@@ -85,3 +85,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.3 — Data scope and coverage checkpoint
 [Chapter 11](11-data-resource.md) and [coverage review](requirement-traceability.md): 55 UC, 77 unique DR, explicit DR refs resolve, no status promotion. Candidate data authority and ten synthetic checks. Next 11.4 lifecycle/retention/portability.
+
+## Chapter 11.4 — Lifecycle, retention and portability
+[Chapter 11](11-data-resource.md) and [coverage checkpoint](requirement-traceability.md): meaningful versions, independent lifecycle, purpose-limited retention, selective reuse, multi-subject disposition; eleven cases NOT_RUN. 55 UC unchanged. Next 11.5 consolidation and requirement review.

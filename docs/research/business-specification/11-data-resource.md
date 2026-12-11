@@ -242,3 +242,77 @@ No cases executed. UC-50 authority remains PARTIAL until operation/role/review m
 Core VI: Quyền đối với dữ liệu phải xuất phát từ hành vi, đối tượng, ngữ cảnh và trách nhiệm cụ thể. Người tạo, chủ thể dữ liệu, người quản lý và người có quyền khai thác không mặc nhiên là một.
 Core EN: Data authority derives from specific actions, objects, contexts and responsibilities; authors, subjects, custodians and authorized recipients need not coincide.
 Next 11.4 — Data Lifecycle, Retention & Portability: version, recovery, closure, deletion and selective reuse, with requirement/acceptance trace; reuse R02.07/.10/.14. No schema or implementation authorization.
+
+## 11.4. Data Lifecycle, Retention & Portability
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base 977064251cf275fa89e4766c0de425be2a31c371. Pure continuation; 55 UC unchanged. Reopened [R02.07](../R02-data-resource/R02.07-lifecycle-version-history.md), [R02.10](../R02-data-resource/R02.10-cross-workspace-portability.md), [R02.14](../R02-data-resource/R02.14-privacy-retention-deletion.md), Chapter 11 and crosswalk. Existing DR definitions remain PROPOSED. No new requirement IDs, legal determination or implementation approval.
+
+### 11.4.1. Purpose and independent lifecycles
+A person changes method, teacher, tools, Team and Workspace, resumes an interrupted draft, or chooses to remove unwanted work. Preserve eligible useful records rather than entire past. Distinguish stable identity, content revision, activity state, organizational association, authority, availability and retention. These independent dimensions are not one mandatory status enum or universal lifecycle engine. A private draft may remain editable after a fixed submission; a revoked resource can still exist; a provider outage is not deletion. Workspace or account changes have explicit dependent effects, not automatic blanket destruction or perpetual retention. UC-51 requires a working context; UC-52 requires purpose evaluation; UC-37/38 concern independent context and selective reuse.
+
+### 11.4.2. Meaningful versions and recovery
+Example: V1 initial essay; V2 self-revision; V3 submitted revision; reviewer feedback tied to V3; V4 private subsequent draft; restoring retained V1 content creates V5 current revision rather than rewriting V3 or its feedback. Historical evidence and actual assistance remain distinguishable; resubmission, correction and withdrawal policies belong to Chapter 13. Correct an inaccurate assessment without treating it as permanently true; historical integrity does not override applicable erasure or correction obligations. Distinguish transient editing/undo, acknowledged durable save, useful checkpoint, submitted/published revision, recovery and operational backup. Simple note may need only current value; essay or assessment may need version-bound evidence. No permanent per-keystroke history, mandatory named versions or event sourcing. A failed or unknown save must not be reported as successful; reconcile intended outcome per DR-07.8/07.9. Restore only retained eligible content under current authority, not expired grants or previous public visibility. Source references may follow latest authorized version or bind actual version used; do not silently replace unavailable assigned version. DR-03.4, DR-07.2/07.4/07.6, DR-10.6.
+
+### 11.4.3. Explicit actions and consequences
+| Operation | Intended business effect | Boundary |
+|---|---|---|
+| Remove association | Remove item from collection or configuration | Underlying resource and other references remain independently governed |
+| Archive | End ordinary active use as defined by policy | Not erasure or permanent read entitlement |
+| Revoke / expire | End specified access path | Not erasure; evaluate independently valid grants |
+| Correct | Correct inaccurate data or supersede assessment | Not silently rewrite valid original observation |
+| Restore | Recover eligible retained content | No revoked authority restoration or guaranteed recovery of purged data |
+| Trash (if justified) | Recoverable removal within defined limits | Not completed erasure |
+| Delete / erase | Dispose of applicable content under actual authority and retention obligations | Not promise of recall of independent external copies |
+| Leave Team | End membership-dependent access | Not deletion of account, all contributions or personal workspace |
+| Close account | End service relationship, sessions/connections and applicable processing; resolve eligible data and outstanding custody | Not blanket shared-record cascade or auto revival on re-registration |
+Separate remove from delete in UI and outcomes. Identify actor, object, exact scope, affected dependencies, rights and lifecycle before consequential action. Report actual outcome, including partial/pending failure; no forced export as barrier to closure. Last-workspace and Team cardinality UC-43 remain open. No trash, archive period or hard/soft-delete schema selected.
+
+### 11.4.4. Retention by purpose
+| Data category | Purpose / trigger for review | Unresolved obligation |
+|---|---|---|
+| Draft / resume state | Continue task; superseded or no longer needed | expiry, user control and recovery |
+| Personal artifact / note | Deliberately retained work | source rights, deletion/correction |
+| Submission / feedback | Stated teaching and assessment purpose | institution/learner rights, class closure, justified limits |
+| Audio / video / transcript | Deliberate practice or evaluation | consent/other lawful basis where applicable, raw vs derived media disposition |
+| Guest participant access | Bounded activity authorization | expiry/revoke/reconnect, minimal data and separate submitted result |
+| AI context / output | Requested work or deliberately saved result | provider processing, secondary use, derived retention |
+| Security/audit records | Necessary accountability or incident investigation | restricted access, minimal payload and bounded retention |
+| Cache/index/export staging/backup | Performance, delivery or recovery | expiry and reconciliation with required deletion/revocation |
+Before admission, identify purpose, subjects, necessary data, origin, intended audience, actual lawful authority/basis, retention trigger and limit, exceptions, accountable party and disposal across copies. No numeric periods chosen; not keep forever until user deletes. No assumption consent is only basis, or pseudonymization equals anonymization. No default training on private records, attention monitoring or unrelated secondary use. Legal/jurisdictional requirements and child/guardian/institutional authority must be verified before production. This is business design, not legal advice or compliance evidence. DR-10.10/10.11/10.12 and DR-07.12.
+
+### 11.4.5. Selective portability, not whole-workspace movement
+| Operation | Result | Not implied |
+|---|---|---|
+| Reference/reuse | Use existing eligible object in specified destination | permission grant or new copy |
+| Copy/fork | Independent editable object with lineage | automatic sync, all history or source deletion |
+| Snapshot | Permitted fixed version | future source access |
+| Export | Authorized useful external representation | full backup or access to all subjects |
+| Import | Validate/map supported eligible data into destination | trusted foreign IDs, restored grants, automatic overwrite |
+| Transfer custody | Explicit change of accountable scope where allowed | transfer authorship or copyright |
+| Backup/restore | Operational recovery within retention and rights | user portability or implicit permission restoration |
+Example: learner has 500 saved expressions and wants 40 for professional work. Select eligible expressions, senses and examples with necessary provenance, preserve remaining 460 in source scope; no automatic review history, class feedback, licensed excerpt, credentials or other learner data. Choose reference or independent copy by intended task and rights. Dependencies may be required, optional, restricted/unavailable; show meaningful omissions and stop item if unusable or misleading. Do not recursively copy hidden dependencies, auto-merge by name/spelling or execute imported content. Import compatibility, repeat import, conflicts and partial outcomes explicit; no universal interchange or sync engine. A readable document/text/tabular export may suffice; exact formats and contracts open. Same account does not bypass scope rights. DR-05.1–05.6, DR-06.2–06.5.
+
+### 11.4.6. Classroom closure, multi-subject data and disposal
+When a course ends, private draft, submitted version, teacher feedback, common materials and coauthored dialogue have distinct rights and purposes. Teacher custody does not grant blanket control of private data; pupil exit does not necessarily erase all submissions or confer access after exit. Eligible personal export may be offered without obstructing closure. Data subject's applicable correction, restriction, access or erasure request must be resolved proportionately, with multi-subject/institutional rights and actual legal obligations, not blanket cascade or blanket refusal. Where lawful/necessary, outcomes can include correction, partial redaction, restriction, limited retention or erasure; no generic priority of historical integrity over rights. UC-54: temporary access expiry distinct from submitted result retention; draft/reconnect, guardian authority, stable attribution and child-data disposition remain gaps. UC-34: original paper/scan/extraction/feedback distinct; source rights and deletion of derived copies require review.
+Deletion completion must reflect applicable scope across live payload, derivatives, search index, cache, export staging, provider copies and permitted backups. Track pending obligations/failures; restore reconciliation must not re-expose erased data or revive stale grants. No guaranteed remote erasure of legitimately delivered independent copies. Backup is not version history or trash; do not retain full sensitive payload solely for audit. DR-07.5/07.6/07.12, DR-10.6/10.10–12.
+
+### 11.4.7. Requirement coverage and acceptance candidates (NOT_RUN)
+| Scenario | Candidate observable result | Trace |
+|---|---|---|
+| Edit V4 after submitting V3 | Reviewer sees eligible V3 and associated feedback, not private V4 | DR-07.2; DR-03.4 |
+| Restore V1 | New current revision from retained eligible content; no submitted evidence overwrite or revoked grant restoration | DR-07.6; DR-10.6 |
+| Autosave fails | No durable success claim; recover acknowledged work and reconcile unknown outcome | DR-07.4; DR-07.9 |
+| Remove Collection / capability | Association removed, eligible independent notes/artifacts unaffected | DR-07.1; DR-07.3; DR-07.5 |
+| Reuse 40 of 500 expressions | Correct destination and provenance, no automatic unrelated history | DR-05.1; DR-05.3; DR-05.4 |
+| Import conflicts or unsupported dependency | No silent overwrite; truthful skipped/failed/committed results | DR-05.5; DR-07.8 |
+| Leave Team after class | Dependent access ends, eligible data handled per independent rights | DR-06.5; DR-05.6; DR-07.5 |
+| Pupil session expires after submission | Access ends, eligible result governed by stated retention; identity/retention rules still open | UC-54 GAP; DR-10.10 |
+| Guardian/learner requests correction or erasure | Resolve authority, subject and multi-subject scope; no automatic cascade | DR-10.11; UC-54 GAP |
+| Close account with shared responsibilities | Resolve custody and data obligations, disable applicable access, no silent revival | DR-07.12 |
+| Required deletion with failed index/provider cleanup or restored backup | Report pending rather than complete; reconcile before serving restored data | DR-10.12; DR-10.6 |
+Existing DR coverage is direct at conceptual level for version/checkpoint, selective reuse and lifecycle separation. Concrete category retention schedules, archive/restore permissions, export formats, import compatibility, shared custody and erasure completion conditions remain PARTIAL behavior. UC-54 GAP remains; UC-43 CONFLICT unresolved. No status promoted in crosswalk: 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT, 55 UC. No legal/runtime/empirical tests. Evaluate version recovery and selective reuse against simple save/manual copy/document export; extra history or sync needs demonstrated value (UC-52). 
+
+Core VI: Vòng đời dữ liệu phải phục vụ giá trị tiếp tục công việc, bảo toàn nguồn gốc và quyền hạn. Lưu giữ, khôi phục, tái sử dụng và xóa là những hành vi độc lập, có mục đích và hệ quả rõ ràng.
+Core EN: Data lifecycle supports meaningful continuity, provenance and authority. Retention, recovery, portability and disposal are distinct purpose-bound operations with explicit effects.
+
+Next 11.5 — Data & Resource Domain Consolidation and Requirement Review: consolidate 11.0–11.4 against existing R02, identify coverage deltas, overlapping rules and unresolved acceptance decisions, carry R02.16 review items forward without claiming closure. Then Chapter 12 Library, Module, Kit & Package. No source/schema/Sheets or canonical decisions changed.
