@@ -1,6 +1,6 @@
 # User context register — R01.02
 
-**Current register checkpoint:** 62 UC through 12.11. [Business Requirements Baseline](business-requirements-baseline.md) maps all 62 to business review locators. The documentation review/hold request is workflow direction, not a new functional UC.
+**Current register checkpoint:** 65 UC through 12.17. [Business Requirements Baseline](business-requirements-baseline.md) maps all 65 to business review locators. The documentation review/hold request is workflow direction, not a new functional UC.
 
 Date: 2026-12-11. Audit base: 56f05db5559ce18ececd95e13d98e3de39d9aa46.
 Scope: directly visible substantive user additions to Chapter 7–8 and R01 documentation discussion. 26 trace entries from eight product input turns (7.4, 7.9, 7.11–15, 8.4) and governance turns; not a count of functional requirements or all historical messages. Vietnamese paraphrases preserve business meaning, not private transcripts. Earlier Part I and older research context not exhaustively re-audited; no claim of complete chat history. Pure continuation commands have no independent requirement and do not authorize approval or implementation. Custom Instructions changes govern response formatting, not product scope; excluded from public project register.
@@ -392,3 +392,21 @@ Open / analyst interpretation: authoring scope under UC-51, resource custody/rig
 
 ## UC-62 — Bidirectional Module reuse, reading review and common contracts
 Session: 12.11 review hold; 2026-12-11. USER_DIRECTION. System book reading, page/section/book review of saved/looked-up items and useful vocabulary/idioms/patterns/grammar; selective follow-up flashcards/grammar in chosen Workspace; import own document and reuse same Books experience with changed content. Shared templates/contracts/capabilities and varying presentation/configuration including colors, templates, participants and codes. Distinguish source-specific records, reusable configuration, semantic contracts and authority; suggestions vs saved vs verified. Candidate trace: Chapter 12.11.3; BR-02, BR-03, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22; UC-51/58–61. Compatibility, retention, authoring and participation policy unresolved; PARTIAL. No implementation.
+
+## UC-63 — System learning programs, independent Workspace and Profile
+Session: 12.13; 2026-12-11. Source: visible user messages, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: System Modules may supply BESCOM-defined language levels, learning methods, curricula and IELTS learning materials; these connect with Workspace and Profile. Workspace can independently organize learning, adopt all or part of a Module, or use common templates/contracts/capabilities without a corresponding specialized Module.
+Candidate trace: 12.13; BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-11, BR-12, BR-13, BR-14, BR-16, BR-17, BR-22; existing DR and BC/TW anchors through BR baseline.
+Open / analyst interpretation: Profile scope, level criteria, curriculum compatibility and assessment remain open. PARTIAL.
+
+## UC-64 — System-defined and User/Team-defined components with common semantics
+Session: 12.14–12.15; 2026-12-11. Source: visible user messages, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: Clarify independence and shared nature of Module, Package, Kit, Resource and examples of topics, basic dialogue, sentence building, pronunciation and vocabulary at system versus self-configured level. Shared capability and contract; varying content, configurations, method and actual outcomes. No new Module per topic or skill.
+Candidate trace: 12.14–12.15; BR-02, BR-05, BR-06, BR-07, BR-08, BR-11, BR-12, BR-13, BR-17, BR-18, BR-21; existing DR and BC/TW anchors through BR baseline.
+Open / analyst interpretation: Specific supported input, behavior, versions, customization and authority unresolved. PARTIAL.
+
+## UC-65 — Workspace purpose, optional Package and compact domain vocabulary
+Session: 12.16–12.17; 2026-12-11. Source: visible user messages, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: User challenges describing Package as the object formed for a learning purpose: Workspace specifies purpose and work organization. Clarify scenarios per Workspace, levels, shared concepts, important objects and lifecycle; consolidate and align documents and behavior. Package is optional reusable arrangement, not a mandatory workspace container or synonym for purpose.
+Candidate trace: 12.16–12.17; BR-01, BR-03, BR-04, BR-06, BR-07, BR-08, BR-11, BR-12, BR-13, BR-14, BR-18, BR-21, BR-23; existing DR and BC/TW anchors through BR baseline.
+Open / analyst interpretation: User confirms direction for consolidation; specific provisioning/cardinality, authoring authority, configuration semantics and executed acceptance remain open. PARTIAL.
