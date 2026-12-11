@@ -1,11 +1,14 @@
 # Bescom current handoff — full-stack migration
 
+**Current 12.11.3 alignment:** UC-62 / 12.11.3: System Module capabilities, semantic contracts, reusable templates and optional packages support both system-provided resources and compatible user-imported resources. Source-bound reading reviews distinguish lookups, saves, highlights and suggested vocabulary/idioms/patterns/grammar; selected material may feed independent Workspace practice. Reusing setup with new content must preserve old records/anchors and start independent source context. Contract defines permitted semantics/configuration; theme/template/participant/access settings vary within contract, with scoped authority and no reusable secrets. UC-51 authoring and UC-54 guest scope remain open. 62 UC, 18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT; 23 BR, 77 DR; hold 12.11.
+
+
 **12.11.2 — System Module / Workspace boundary:** UC-61 captured at 12.11.2: Module authoring/capability distinct from Resource custody and destination Workspace activity. 61 UC (18 DIRECT/36 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; authoring scope vs UC-51 open. No 12.12 or implementation.
 
 
 ## CURRENT — 12.11 review hold (2026-12-11)
 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
-[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 61 UC mapped, 18 DIRECT / 36 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
+[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 62 UC mapped, 18 DIRECT / 37 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
 
 
 Repository https://github.com/datvtph41107/bescom ; branch dev (resolve actual HEAD on resume). Base inspected for R02.15 research: 6b6cc258addd3d49b65374a6c5a87cd43170737d. BDSPro V2 remains read-only reference; no other repo work authorized.
