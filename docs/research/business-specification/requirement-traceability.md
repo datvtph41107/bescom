@@ -146,3 +146,16 @@ Prior 55 rows preserved. Additional row PARTIAL: existing multi-skill classifica
 
 ## Coverage checkpoint — 12.2 (2026-12-11)
 Base ce50b11d7e465e879a021ad98ce39d8b39231c31. 11 synthetic cases NOT_RUN; UC-56 PARTIAL, previous classifications unchanged. Candidate Reader/Player/Lookup/Recorder/Editor/Review/Assessment business contracts and composition patterns; not technical interface or runtime proof. UC-20/54 GAP, UC-43 CONFLICT. Next 12.3 Package composition and configuration lifecycle.
+
+## R01.04 extension — UC-57–60 (12.3–12.11, 2026-12-11)
+Prior 56 rows preserved. Four additional PARTIAL entries; cumulative 60 UC: 18 DIRECT / 35 PARTIAL / 6 GAP / 1 CONFLICT. Previously recorded 77 proposed DR definitions unchanged; no new canonical IDs.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-57 | 12.3–12.6 | UC-21/24/39/40/52/56; BC-D03/04; DR-09; DR-04.2/04.4; DR-05.3/05.4 | PARTIAL | Value and intent examples recorded; actual evaluation, default provisioning and lifecycle policy unresolved. |
+| UC-58 | 12.6–12.9 | UC-21/23/35/39/40/51/55/56; DR-01.1; DR-05.3/05.4; DR-09.3/09.4/09.8 | PARTIAL | Module as prepared domain experience; Library discovery, not ownership. No committed catalog, licensing, separate Application entity or fixed hierarchy. |
+| UC-59 | 12.9–12.10 | UC-21/23/24/39/41/51/56; DR-01.1/01.3; DR-03.2/03.5; DR-04.2/04.4; DR-05.3/05.4; DR-07.1/07.5; DR-08.1; DR-09.8 | PARTIAL | Explicit eligible handoff, source provenance, compatibility, advanced playback alignment and actual output boundaries; no forced copying or required setup. |
+| UC-60 | 12.11 | UC-23/24/39/40/52/56/59; DR-05.3/05.4; DR-09.3/09.4/09.8 | PARTIAL | Core default where compatible vs optional independently valuable practice; Tool descriptive, Extension not separate managed object yet, Package optional. Exact compatibility/availability and acceptance pending. |
+
+## Coverage checkpoint — 12.11 consolidation (2026-12-11)
+Current conversation 12.3–12.11 reviewed, with 15 synthetic acceptance candidates NOT_RUN. Latest working interpretation supersedes mandatory basic Reader/Dictionary/Highlight setup, separate Application tier and overly granular managed Tool/Extension candidates; optional composition remains. UC-43 CONFLICT, UC-20/54 GAP and prior statuses unchanged. No approval, source/schema/Sheets change, runtime or empirical tests. Next 12.12: core capability vs independent kit contracts, compatibility and authorized handoff; R02.16 remains open.
