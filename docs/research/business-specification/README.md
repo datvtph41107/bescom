@@ -1,9 +1,12 @@
 # Business specification — session ledger / R01 checkpoint
 
+**Current 12.11.3 alignment:** UC-62 / 12.11.3: System Module capabilities, semantic contracts, reusable templates and optional packages support both system-provided resources and compatible user-imported resources. Source-bound reading reviews distinguish lookups, saves, highlights and suggested vocabulary/idioms/patterns/grammar; selected material may feed independent Workspace practice. Reusing setup with new content must preserve old records/anchors and start independent source context. Contract defines permitted semantics/configuration; theme/template/participant/access settings vary within contract, with scoped authority and no reusable secrets. UC-51 authoring and UC-54 guest scope remain open. 62 UC, 18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT; 23 BR, 77 DR; hold 12.11.
+
+
 **12.11.2 — System Module / Workspace boundary:** UC-61 extends 12.11 only: System Module authoring, saved reusable artifacts and independent Workspace use; 61 UC total (18 DIRECT/36 PARTIAL/6 GAP/1 CONFLICT), 23 BR review units, 77 DR unchanged; 10 new cases NOT_RUN. Authoring scope under UC-51 open. See Chapter 12.11.2.
 
 
-**Current checkpoint:** 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction. [Business Requirements Baseline](business-requirements-baseline.md); 61/61 registered UC mapped, 77 DR unchanged, 15 new synthetic cases NOT_RUN.
+**Current checkpoint:** 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction. [Business Requirements Baseline](business-requirements-baseline.md); 62/62 registered UC mapped, 77 DR unchanged, 15 new synthetic cases NOT_RUN.
 
 
 Date: 2026-12-11. Inspected dev base: de4ca116898e11576466d450264fc2d0900f66c3.
