@@ -174,3 +174,99 @@ UC-56 PARTIAL: explicit user clarification of multi-skill/open-ended composition
 Core VI: Năng lực có thể tồn tại độc lập hoặc phối hợp theo mục đích, đặc tính học liệu, điều kiện và phương pháp thực tế. Người học có thể kết hợp nhiều hoặc toàn bộ kỹ năng mà không bị giới hạn bởi danh mục Package cố định; kết quả luôn phản ánh hoạt động thực tế.
 Core EN: Capabilities may coexist or compose around intent, resource properties, conditions and methods. Multi-skill work is not limited to predefined packages; evidence remains grounded in actual activity.
 Next 12.3 — Package Composition & Configuration Lifecycle: assess predefined/user-configured combinations, reuse and dependencies, add/update/remove, compatibility, template vs actual workspace, conflict handling and acceptance. Do not require a generic workflow or package manager.
+
+## 12.3. Learning Value & Domain Semantics
+
+Status: DRAFT / UNDER REVIEW — 2026-12-11. Consolidated from the current conversation, sections 12.3–12.11; not an accepted architecture. This continuation replaces the earlier planned 12.3 composition-only agenda. Retain 12.0–12.2 as historical research; the refined interpretation in 12.11 governs this draft.
+User explicitly challenges self-defined relationships without demonstrated learning value. Start from human purposes: understand, remember, communicate, apply and improve. Reading/listening, writing/speaking, language knowledge, deliberate practice and feedback are distinct but can overlap. A learner using a paper book and notebook may need no Package. The value hypothesis is continuity: fewer repeated setup steps, preserved context, selective reuse of material and actual learner output, and focused work. Compare with ordinary tools; no empirical superiority claim.
+Language knowledge is distinct from Resource, Method, Capability, Activity, Artifact, Evidence and Progress (Chapter 11). A Method such as retrieval practice or shadowing is not software. A saved word is not evidence of mastery. A recording is not inherently evidence of good speaking. Each named abstraction must solve a user problem; no entity/table/API solely to represent terminology.
+
+
+## 12.4. Domain Relationships & Learning Lifecycle
+
+Conceptual relationship (not storage schema):
+Actor + intent → eligible Workspace → actual working context (resource, method, compatible capabilities) → activity → learning records / artifacts → eligible evidence and reflection → next activity.
+Library assists discovery; Package assists repeatable setup; Module provides prepared experience; Kits support independent practice. They do not themselves produce learning results.
+Example: read an article → save “make a reservation” with source → encounter the phrase in audio → write an original sentence → practice speaking → recall later. Same linguistic sense can be linked to multiple contexts and independent attempts; do not clone knowledge by skill or infer competence from encounters. Grammar, vocabulary, pronunciation, translation and interaction are not restricted to four fixed skill categories. Learner chooses order, subset, alternatives and repetition. Source, selected material, actual output and judgment remain distinct.
+Personal and Team use authorized shared materials while keeping contextual activity attributable and appropriately scoped. BC-D31, UC-43 and UC-51 remain unchanged: Personal Workspace exclusively owned by individual; collective work via Team; no workspace_members or unapproved Team cardinality.
+
+
+## 12.5. User Intent & Workspace Formation
+
+Intent has different timescales: long-term goal (workplace English), approach (books/podcasts), daily goal (30 minutes), activity intent (understand a dialogue), immediate action (lookup). A change in intent does not automatically create a new Workspace.
+Daily scenarios: find new content, resume book, look up unfamiliar expression, save for later, listen during a break, write a diary, record a response, revisit mistakes, review progress, learn with a friend, change method, practice for five minutes. Each action should require only necessary preparation.
+Workspace formation: (1) minimal start with purpose/language and eligible resource; (2) prepared Module or optional Package; (3) hybrid/adaptive setup. Example: day 1 book and notes; day 3 saved vocabulary; day 7 retrieval; day 14 podcast/recording; day 30 regular study routines; later reuse a suitable setup for another language without copying history. Illustrative, not prescribed schedule.
+A complete Workspace is sufficient for its owner's intent, not a mandatory inventory: purpose/settings, eligible resources, available core and selected practice capabilities, optional compositions and plans, actual work/history. Resume work without repeated catalog navigation. Team configuration is governed separately; do not grant authority by adding a tool. User requests clear behavior, lifecycle and formation rather than merely a visual layout.
+
+
+## 12.6. Workspace, Library & Resource Relationships
+
+Three primary user concepts: Workspace = where I work; Library = where I discover and select; Resource = what I study or use as material. Library is a logical catalog/view, not universal owner or mandatory screen. Library may expose eligible resources, Modules, independent Kits and optional Packages, including BESCOM-provided, personal, Team and permitted external offerings. No universal private store or marketplace.
+Relationship types must not be conflated: User/Team → Workspace (ownership); book → chapter (content composition when present); Package → kit/configuration references (composition, not ownership); Workspace → Resource (authorized use/reference); Library → eligible offering (discovery); Module → specialized catalog and prepared capabilities (experience); Activity → output (production).
+Example: Book Study and Podcast Study share compatible dictionary/review capability definitions; different settings or working contexts remain distinct where needed. Do not copy underlying tools or all learning records simply because two offerings reference them. No rigid Workspace → Package → Module → Kit → Resource chain. Navigation tree is not storage or permissions.
+
+
+## 12.7. Resource Composition & Ownership
+
+Apply Chapter 11.1, not a competing Resource model. A book may have chapters/units/pages; podcast series episodes/time segments/transcript; course lessons/tasks; user-created articles/exercises/collections. Structures vary; no mandatory decomposition. Identity, edition/version, representation (paper/PDF/EPUB/audio), source/locator, segment and actual use are distinct. A paper book can be referenced by title/page; a PDF can be used as eligible file. Same title or bytes do not establish all identity/rights dimensions.
+Personal, Team and platform scope are distinct from source rights. One authorized source may be used in multiple Workspaces while actual notes/attempts remain independently attributable. A selected highlight or authored artifact may serve as practice input without automatically becoming public or copying entire original.
+Actions: reference/open; import permitted content; add to collection (organization); select/attach for a specific Workspace; copy/fork (new independently managed artifact with lineage); derive (new content with provenance); share/publish (bounded authority); remove association; archive/delete under authority/retention. No blanket cascade or automatic transfer. Preserve eligible outputs and source provenance when access/availability changes.
+Collection = organization of materials (e.g. ten books); Package = repeatable arrangement for work. A collection of 100 readings alone does not justify Package.
+
+
+## 12.8. BESCOM-provided Modules & Learning Ecosystem
+
+User example: a GrowMe-like complete experience for learning English through a system-provided book treasury. Treat it as a large Module (app-like product experience), rather than require both Application and Module entities. Earlier 12.8 assistant proposal to separate Application was exploratory and superseded by user preference and 12.11 consolidation. No current provider feature verification, asset reuse, licensing claim or copied product.
+Books Module: curated eligible book catalog, discovery, book detail, open/resume, prepared reading experience, per-book saved words/sentences/notes/highlights and useful optional plans. May include legitimate summaries or audio when available. Other potential modules: podcasts, movies, writing studio, exam preparation; illustrative not committed catalog. BESCOM Content Library is the shared discovery of eligible platform content, whereas Books Module offers specialized selection and work; both may reference the same material, without duplicate storage or implying access rights.
+A Module may compose preconfigured capabilities and resemble a Package in composition; its differentiating purpose is a ready-to-use product experience around a domain, often including curated resources, content discovery and working navigation. Package is repeatable setup, not necessarily independent product or catalog. No required separate Application tier.
+
+
+## 12.9. Personalized Learning Composition & Handoff
+
+User scenario: choose a book in Books Module, read and capture words, sentences, passages; do not have to follow BESCOM's prescribed learning system. After or during reading, select saved material for a chosen Workspace and organize flashcard review, rewriting sentences, speaking, rereading, and an intentional grammar progression with multiple-choice practice. Book-specific records retain original source/context; further practice has its own intent, attempts and results.
+Flow: Book resource → book context (read/lookup/highlight/save) → selected eligible learning material → chosen destination Workspace → practice using flashcard/writing/speaking/quiz or direct rereading → independent attempts, feedback and future review. Within same Workspace selection/reference can suffice; different Workspace requires explicit eligible destination, authority and transfer/reference semantics. UC-51 applies to Module work too: resolve eligible Workspace before actual work; Module/book context is not a new owner or mandatory Workspace type. No invisible cross-workspace aggregation, forced export, or transfer of private history.
+Grammar is knowledge domain; grammar lesson/question is Resource; multiple-choice is question format; Quiz is reusable practice capability; learning plan establishes order/time/objectives; actual attempt is evidence candidate. Flashcard definitions/decks and answers/recall attempts distinct. Writing a copied sentence is not same as independent composition; read-aloud listening vs recorded speaking distinct. A Package can combine methods, compatible practice capabilities, selected input rules/defaults and optional plan template for repeat use; a live plan and actual records have independent lifecycles. No requirement to save a Package for every one-off combination or four-skill subset.
+
+
+## 12.10. Prepared Experience, Import & Reading Context
+
+User describes two entry paths: Books Module offers many books and prepared local reading/capture; imported PDF or documents become eligible Workspace resources and user can extend working experience as needed. Earlier hypothesis that the import is empty of all tools and users must manually add basic tool/extension/package is superseded by final 12.11 clarification. Preview/open supported material directly; no mandatory install/setup to read.
+Book context: source/version and local reading position, selected word/sentence/passage, lookup, highlight, notes and saved selections; continue later. PDF context: supported representation, same reusable reading capabilities when compatible. User can choose dictionary lookup with meaning, IPA/pronunciation playback, contextual usage and explicit save without leaving current passage; do not retain every transient lookup.
+Optional advanced reading experience requested: read aloud with sentence/word tracking, start/pause/stop, seek/skip and progress, synchronized highlighting indicating current spoken location, possible speed selection. Distinguish pronunciation of a selected word from full-text read-aloud and from actual learner speaking. Support depends on extractable text, language/voice availability, actual alignment and rights; scanned PDF may require optional recognition, mismatched edition/transcript or unavailable audio must be truthful; no fabricated synchronization. Controls/settings should be discoverable in reading context; no mandatory independent Extension entity. Suggest compatible extra capabilities only when useful, not repeated setup or automatic enabling. Do not force whole-document AI extraction.
+After reading ends, user can organize selected material, choose methods, schedule activities and optionally retain reusable composition. Read completion is not mastery and not a prerequisite for further practice. Direct rereading is core; dedicated recall, composition, speaking and assessment produce separate outputs. Reopen book and use earlier references where authorized. Remove/replace a capability without silently deleting independent eligible records; review compatibility and dependencies before changing setup.
+
+
+## 12.11. Capability Consolidation — Latest working interpretation
+
+User's final correction: whenever reading anything, lookup and highlighting should already exist; dictionary lookup naturally includes pronunciation/phonetic transcription, audio and ability to save. Previous tool/kit/extension hierarchy overloads the user. Treat common language-learning interactions as coherent default capabilities, not installable products. This supersedes proposed manual setup of basic reader/lookup/highlight in 12.10 and refines earlier Kit examples in 12.0–12.2. Distinguish the following by responsibility, not size.
+Workspace — actual owned working context, scope, settings and lifecycle.
+Library — discover and select eligible offerings; no ownership/entitlement implication.
+Resource — identified learning material or eligible reference; independent from method and tool.
+Module — prepared specialized learning experience, e.g. Books with curated catalog and default workflow.
+Core Capability — shared default interaction used wherever compatible: open/view, navigation, lookup (contextual meaning, pronunciation/IPA and audio if available, explicit save), highlight, bookmark, notes, search, resume. No separate catalog item/configuration prerequisite for each basic function. Availability must reflect resource, language, rights and actual support.
+Kit — reusable independent practice/work experience where separate selection/configuration provides value: e.g. Flashcards (recall), Writing (draft/revise), Speaking (record/practice), Quiz (questions/attempts). Could still be built in and directly accessible; not mandatory install or database entity.
+Package — optional reusable configuration of compatible materials, capabilities and methods; can include plan template. Only introduce if it reduces repeated setup or makes a coherent learning arrangement reusable. Not a mandatory container for Kit, Module or Resource.
+Tool — descriptive term for specific operation. Extension — optional expansion behavior, not currently independent managed domain object; read-aloud/word tracking can be advanced settings of reader. Application — describes app-like Module, no separate mandatory abstraction. Method — how one learns; Learning Plan — organized intended activities over time, not actual history; Working Context — resource and current work settings, conceptual not necessarily persisted entity.
+Core rule VI: Không biến khả năng tùy biến thành nghĩa vụ cấu hình. Đọc và tra cứu mặc định khi tương thích; luyện tập độc lập và tổ hợp có giá trị được tổ chức theo intent; dữ liệu giữ ngữ cảnh và nguồn.
+Core EN: Ready-to-use compatible core capabilities, optional independent practice, reusable composition only when useful, provenance-preserving continuity.
+Concept map:
+BESCOM → Library (discover eligible Module/Resource/Kit/optional Package)
+Module (prepared specialized experience) + imported Resource → eligible Workspace / resource working context → shared Core Capabilities → captured selections / records → authorized chosen Workspace practice → optional Kits + plan / reusable Package → actual results → further learning.
+No rigid ownership tree or mandatory install path. Source licensing, rights, failure states, cross-context transfer, identity, Team governance, compatibility and configuration changes require further contract review. No plugin runtime, generic DAG, marketplace, auto-processing, approved schema or source change.
+Evaluation candidates (NOT_RUN):
+C01 Open system-provided book: begin reading with compatible core defaults; no installation.
+C02 Import readable PDF: open/lookup/highlight directly; distinguish successful import from operational readiness.
+C03 Scanned PDF: clear limitation and permitted recognition option; no fake selectable text or synchronized audio.
+C04 Lookup word: coherent context/meaning/IPA/audio/save interaction where supported, no separate basic kits; unsupported pronunciation honest.
+C05 Enable continuous read-aloud: correct start/pause/stop/seek/position and actual tracking only if compatible; listening not recorded speaking.
+C06 Finish book or stop midway: preserve position and eligible selected words/sentences/notes; no forced completion.
+C07 Select saved words for flashcards in same Workspace: reuse eligible references and record independent recall.
+C08 Select sentences for writing and speaking in chosen different Workspace: explicit target and rights, provenance, separate attempts; no implicit private-history transfer.
+C09 Add grammar topics and multiple-choice questions: independent domain/content/format/practice/plan; no fixed skill bundle.
+C10 Combine multiple methods/kits with optional plan; can work without saving Package.
+C11 Save/reuse useful setup with another book or language: config only by default, no automatic transfer of prior personal data, verify compatibility.
+C12 Shared dictionary in Books and Podcast: reuse common implementation/definition where compatible; not duplicate records or grant access.
+C13 Remove Package/tool or resource association: preserve eligible independent outcomes; resolve actual dependencies/rights.
+C14 Team uses approved resource: individual/private/Team records appropriately scoped; no workspace_members.
+C15 Compare against book/notebook/external apps: measure first meaningful action, context switching, repeat setup, correct attribution, recoverability and usable outputs; assess learning independently.
+Coverage: UC-57–60 PARTIAL; previous 56 assessments preserved. Existing DR families remain unchanged; no new canonical requirement ID, no executed acceptance. R02.16 open; UC-43 CONFLICT, UC-20/54 GAP unchanged. Next 12.12 — Core Capabilities & Independent Learning Kits: exact default vs optional boundary by compatible content, practice input/output, composition/dependency, resource context and authorized handoff; then configuration lifecycle only as justified.
