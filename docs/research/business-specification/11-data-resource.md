@@ -1,5 +1,8 @@
 # Chapter 11 — Data & Resource
 
+**12.11 alignment (current review pointer):** BR-05/10/12/14/21/22: resource identity/representation/reference, book-local saved selections, actual attempts and evidence remain distinct. Reuse selected eligible material in practice, not automatic copies/transfer/history. No new canonical DR or resolution of R02.16/RV-01–12. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
+
 Status: DRAFT / UNDER REVIEW. 2026-12-11; inspected base afe3ace2e686ecdce5a62ca53e47f4df118bcbe3. Pure continuation, 55 UC unchanged. Chapter 11 is a business-facing synthesis of R02, not another requirement register. No implementation or accepted schema.
 
 ## 11.0. Data & Resource — Fundamental Concepts & Purpose
