@@ -48,16 +48,16 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Decision / coverage state: DIRECTION; evaluation NOT_RUN.
 
 ### BR-02 — Language knowledge & skill dimensions
-- Source intent: UC-09, UC-14, UC-36, UC-41.
+- Source intent: UC-09, UC-14, UC-36, UC-41, UC-62.
 - Existing anchors: DR-01.3; DR-02.3; DR-08.3; BC-D01.
-- Requirement / boundary: Biểu diễn ngôn ngữ, từ/cụm/nghĩa, cấu trúc, ngữ cảnh và phát âm tách khỏi tài liệu, công cụ và mức độ thành thạo; English first, multilingual-ready. Kỹ năng là chiều hoạt động không phải loại workspace hay account.
+- Requirement / boundary: Biểu diễn ngôn ngữ, từ/cụm/nghĩa, cấu trúc, ngữ cảnh và phát âm tách khỏi tài liệu, công cụ và mức độ thành thạo; English first, multilingual-ready. Kỹ năng là chiều hoạt động không phải loại workspace hay account. Separate vocabulary, idiom, pattern and grammar candidates from verified knowledge and actual mastery.
 - Acceptance candidates (NOT_RUN): Cùng spelling khác nghĩa, cùng phrase nhiều nguồn; tra đúng ngữ cảnh, không clone theo skill; unknown level allowed.
 - Decision / coverage state: PROPOSED; PARTIAL details.
 
 ### BR-03 — Actor, identity & working scope
-- Source intent: UC-35, UC-42, UC-44, UC-49, UC-51, UC-61.
+- Source intent: UC-35, UC-42, UC-44, UC-49, UC-51, UC-61, UC-62.
 - Existing anchors: BC-D31; BC-D32; TW-01; TW-04; DR-04.1; DR-04.4.
-- Requirement / boundary: User là actor; Personal Workspace độc quyền User; Team là ranh giới cộng tác và membership. Actual work phải có Workspace hợp lệ; settings/preview không tự cấp quyền làm việc. Account session, tab, context và activity khác nhau. UC-61 adds authoring context vs destination Workspace distinction: UC-51 authoring scope remains an explicit unresolved decision; actual learning/teaching remains scoped.
+- Requirement / boundary: User là actor; Personal Workspace độc quyền User; Team là ranh giới cộng tác và membership. Actual work phải có Workspace hợp lệ; settings/preview không tự cấp quyền làm việc. Account session, tab, context và activity khác nhau. UC-61 adds authoring context vs destination Workspace distinction: UC-51 authoring scope remains an explicit unresolved decision; actual learning/teaching remains scoped. Module and Workspace entry paths share scope/authority; authoring context remains open under UC-51.
 - Acceptance candidates (NOT_RUN): Personal không mời thành viên; Team member quyền theo Team; tab đổi context không nhận kết quả từ context cũ; deny unauthorized target.
 - Decision / coverage state: USER_DIRECTION; provisioning unresolved.
 
@@ -69,72 +69,72 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Decision / coverage state: CONFLICT UC-43; PARTIAL UC-53/55; BLOCKED for cardinality decision.
 
 ### BR-05 — Resource identity, representation & source
-- Source intent: UC-05, UC-18, UC-22, UC-23, UC-30, UC-34, UC-38, UC-61.
+- Source intent: UC-05, UC-18, UC-22, UC-23, UC-30, UC-34, UC-38, UC-61, UC-62.
 - Existing anchors: DR-01.1; DR-01.2; DR-01.4; DR-02.1; DR-03.1; DR-10.8.
-- Requirement / boundary: Học liệu được phép dùng có identity/source/version/representation/context phân biệt; hỗ trợ link, sách giấy, file, nội dung tự tạo; metadata tối thiểu. Không yêu cầu số hóa toàn bộ, bulk processing hoặc tải nội dung không có quyền. Distinguish Quiz Set, Slide Deck, Exam Paper and Rubric definitions/versions from activity, attempt and outcome; platform module provider is not artifact owner by default.
+- Requirement / boundary: Học liệu được phép dùng có identity/source/version/representation/context phân biệt; hỗ trợ link, sách giấy, file, nội dung tự tạo; metadata tối thiểu. Không yêu cầu số hóa toàn bộ, bulk processing hoặc tải nội dung không có quyền. Distinguish Quiz Set, Slide Deck, Exam Paper and Rubric definitions/versions from activity, attempt and outcome; platform module provider is not artifact owner by default. Imported document and system book use compatible capability with independent source identity, version and anchors.
 - Acceptance candidates (NOT_RUN): Sách giấy title/page hoạt động; PDF edition khác không tự gắn highlight; source unavailable flag; import lỗi không ghi đè; shared bytes không cấp quyền.
 - Decision / coverage state: PROPOSED; preserve DIRECT directions.
 
 ### BR-06 — Library & contextual discovery
-- Source intent: UC-03, UC-18, UC-21, UC-39, UC-55, UC-58, UC-61.
+- Source intent: UC-03, UC-18, UC-21, UC-39, UC-55, UC-58, UC-61, UC-62.
 - Existing anchors: DR-01.5; DR-04.3; DR-09.5; DR-10.5.
-- Requirement / boundary: Library hiển thị học liệu, Module, Kit và Package tùy nhu cầu trong scope hợp lệ; discovery khác entitlement; collection là tổ chức, không copy. Gợi ý theo intent, ngôn ngữ, resource và compatibility; không cần qua Library mỗi buổi. Discover eligible saved Module-authored resources or choose them directly; listing does not grant access or imply public publication.
+- Requirement / boundary: Library hiển thị học liệu, Module, Kit và Package tùy nhu cầu trong scope hợp lệ; discovery khác entitlement; collection là tổ chức, không copy. Gợi ý theo intent, ngôn ngữ, resource và compatibility; không cần qua Library mỗi buổi. Discover eligible saved Module-authored resources or choose them directly; listing does not grant access or imply public publication. Discover eligible module templates/packages and open compatible imported resource directly without mandatory catalog navigation.
 - Acceptance candidates (NOT_RUN): Tìm lại bằng title/phrase; cùng resource nhiều collection không nhân bản; revoked item không rò snippet/count; recommendation explain scope, no forced classification.
 - Decision / coverage state: PROPOSED; recommendation policy PARTIAL.
 
 ### BR-07 — Prepared Module experience
-- Source intent: UC-21, UC-35, UC-39, UC-40, UC-58, UC-61.
+- Source intent: UC-21, UC-35, UC-39, UC-40, UC-58, UC-61, UC-62.
 - Existing anchors: BC-D03; DR-05.3; DR-09.3; DR-09.8.
-- Requirement / boundary: Module là trải nghiệm đặc thù có sẵn, ví dụ Books: kho sách đủ quyền, khám phá, đọc/tiếp tục, book-local records. Module có thể phối hợp core và practice; Application chỉ mô tả quy mô; không thêm entity hoặc ownership layer bắt buộc. Module can provide independent authoring, save/manage and reuse capabilities (Quiz/Slides/Exam/Assessment) with or without a curated catalog. Workspace invokes shared capabilities, not rebuilds Module. Authoring scope vs destination is open under UC-51.
+- Requirement / boundary: Module là trải nghiệm đặc thù có sẵn, ví dụ Books: kho sách đủ quyền, khám phá, đọc/tiếp tục, book-local records. Module có thể phối hợp core và practice; Application chỉ mô tả quy mô; không thêm entity hoặc ownership layer bắt buộc. Module can provide independent authoring, save/manage and reuse capabilities (Quiz/Slides/Exam/Assessment) with or without a curated catalog. Workspace invokes shared capabilities, not rebuilds Module. Authoring scope vs destination is open under UC-51. Support bidirectional reuse: system resources into Workspace, and same Module experience applied to compatible user resources in Workspace; shared contracts/templates/capabilities, not copied Module.
 - Acceptance candidates (NOT_RUN): Chọn sách có quyền và bắt đầu đọc trong Workspace hợp lệ; resume đúng sách, note gắn đúng nguồn; kho Module và Library tham chiếu cùng material.
 - Decision / coverage state: PROPOSED; no catalog/licensing decision.
 
 ### BR-08 — Ready-to-use core capabilities
-- Source intent: UC-23, UC-39, UC-40, UC-57, UC-59, UC-60.
+- Source intent: UC-23, UC-39, UC-40, UC-57, UC-59, UC-60, UC-62.
 - Existing anchors: DR-09; DR-09.1; DR-09.2; DR-09.4; DR-09.8.
-- Requirement / boundary: Khi mở nội dung tương thích, cung cấp mặc định view/navigate, highlight, lookup contextual meaning, IPA/pronunciation, audio nếu có, save word/sentence, note, search, resume; không cài riêng Reader/Dictionary/Highlight. Tra cứu không nhất thiết lưu; không ép thiết lập.
+- Requirement / boundary: Khi mở nội dung tương thích, cung cấp mặc định view/navigate, highlight, lookup contextual meaning, IPA/pronunciation, audio nếu có, save word/sentence, note, search, resume; không cài riêng Reader/Dictionary/Highlight. Tra cứu không nhất thiết lưu; không ép thiết lập. Common reading, lookup, highlight and save available on both paths where compatible.
 - Acceptance candidates (NOT_RUN): Cùng hành vi trên book và PDF text; chọn từ thấy nghĩa/ngữ cảnh/phiên âm/audio khi hỗ trợ/lưu; PDF scan báo giới hạn, không fake text. Không bắt cài Kit/Extension.
 - Decision / coverage state: USER_DIRECTION UC-60; detailed support PROPOSED.
 
 ### BR-09 — Reading audio & contextual controls
-- Source intent: UC-23, UC-24, UC-59, UC-60.
+- Source intent: UC-23, UC-24, UC-59, UC-60, UC-62.
 - Existing anchors: DR-01.4; DR-03.3; DR-09.8; DR-10.4.
-- Requirement / boundary: Cho phép đọc thành tiếng liên tục khi nội dung/voice/rights/alignment hỗ trợ; start/pause/stop, seek/skip, speed và highlight đúng vị trí nếu có alignment. Word pronunciation khác read-aloud khác learner speaking.
+- Requirement / boundary: Cho phép đọc thành tiếng liên tục khi nội dung/voice/rights/alignment hỗ trợ; start/pause/stop, seek/skip, speed và highlight đúng vị trí nếu có alignment. Word pronunciation khác read-aloud khác learner speaking. Reuse read-aloud settings/controls on compatible new source, not prior position or fabricated alignment.
 - Acceptance candidates (NOT_RUN): Start/stop/seek đúng vị trí, văn bản/voice thiếu báo rõ, không giả đồng bộ; nghe giọng máy không tính là thực hành nói của người học.
 - Decision / coverage state: PROPOSED; availability and exact alignment open.
 
 ### BR-10 — Capture & contextual knowledge
-- Source intent: UC-09, UC-14, UC-21, UC-34, UC-37, UC-59.
+- Source intent: UC-09, UC-14, UC-21, UC-34, UC-37, UC-59, UC-62.
 - Existing anchors: DR-02.2; DR-02.3; DR-03.2; DR-03.3; DR-07.4.
-- Requirement / boundary: Lưu highlight/từ/câu/ghi chú khi có chủ đích; giữ source, version, segment và origin context; đọc position khác annotation. Giữ artifact, attempt, feedback và evidence riêng; không ghi mọi lookup.
+- Requirement / boundary: Lưu highlight/từ/câu/ghi chú khi có chủ đích; giữ source, version, segment và origin context; đọc position khác annotation. Giữ artifact, attempt, feedback và evidence riêng; không ghi mọi lookup. Page/section/book review distinguishes lookup history if retained, explicit saves, highlights and optional source-linked suggested vocabulary/idioms/patterns/grammar; no forced recap or bulk persistence.
 - Acceptance candidates (NOT_RUN): Save phrase từ sách rồi reopen đúng đoạn; source đổi không silent rebind; sửa note không sửa sách; failed save báo failure; unknown source/edition được thể hiện.
 - Decision / coverage state: PROPOSED.
 
 ### BR-11 — Independent practice & method autonomy
-- Source intent: UC-15, UC-24, UC-31, UC-39, UC-41, UC-56, UC-59, UC-60, UC-61.
+- Source intent: UC-15, UC-24, UC-31, UC-39, UC-41, UC-56, UC-59, UC-60, UC-61, UC-62.
 - Existing anchors: DR-05.3; DR-08.1; DR-08.3; DR-09.6.
-- Requirement / boundary: Cho phép thực hành độc lập bằng flashcards, writing, speaking, quiz và phương pháp phù hợp; method/skill/question format/Kit/resource khác nhau. Không giới hạn vào bốn kỹ năng, trình tự cố định hay package bắt buộc. A Quiz/Slides/Exam system Module may supply an independent practice or presentation capability; no second editor/engine merely because accessed in Workspace.
+- Requirement / boundary: Cho phép thực hành độc lập bằng flashcards, writing, speaking, quiz và phương pháp phù hợp; method/skill/question format/Kit/resource khác nhau. Không giới hạn vào bốn kỹ năng, trình tự cố định hay package bắt buộc. A Quiz/Slides/Exam system Module may supply an independent practice or presentation capability; no second editor/engine merely because accessed in Workspace. Selected reading material supports independent flashcards/grammar/writing/speaking; not bound to book workflow.
 - Acceptance candidates (NOT_RUN): Ôn từ đã lưu; viết lại rồi viết câu riêng; ghi âm và nghe lại; quiz grammar; skip/reorder optional; mỗi attempt độc lập. Không suy luận mastery từ saved words hoặc copied text.
 - Decision / coverage state: PROPOSED; exact kit contracts not approved.
 
 ### BR-12 — Selective handoff & cross-context continuity
-- Source intent: UC-21, UC-37, UC-38, UC-39, UC-56, UC-59, UC-61.
+- Source intent: UC-21, UC-37, UC-38, UC-39, UC-56, UC-59, UC-61, UC-62.
 - Existing anchors: DR-05.1; DR-05.2; DR-05.3; DR-05.4; DR-06.2.
-- Requirement / boundary: Từ book context, chọn eligible words/sentences/passages cho practice trong cùng hoặc Workspace đích được chọn rõ; reference/copy/derive có ý nghĩa riêng; không tự chuyển lịch sử, private notes, quyền, credential; giữ provenance. Reuse authorized Module-authored artifact via versioned reference or explicit independent copy in multiple Workspaces; do not transfer answers or history.
+- Requirement / boundary: Từ book context, chọn eligible words/sentences/passages cho practice trong cùng hoặc Workspace đích được chọn rõ; reference/copy/derive có ý nghĩa riêng; không tự chuyển lịch sử, private notes, quyền, credential; giữ provenance. Reuse authorized Module-authored artifact via versioned reference or explicit independent copy in multiple Workspaces; do not transfer answers or history. Transfer selected eligible source-bound items, not all history; separately reuse capability/config with replacement content.
 - Acceptance candidates (NOT_RUN): Chọn 40/500 từ → flashcard; không copy 460 còn lại; khác workspace kiểm tra quyền/rights và dependencies; deny hoặc report partial; source records giữ nguyên.
 - Decision / coverage state: PROPOSED; transfer details open.
 
 ### BR-13 — Reusable composition & learning plans
-- Source intent: UC-15, UC-19, UC-24, UC-31, UC-39, UC-55, UC-56, UC-57, UC-59, UC-60, UC-61.
+- Source intent: UC-15, UC-19, UC-24, UC-31, UC-39, UC-55, UC-56, UC-57, UC-59, UC-60, UC-61, UC-62.
 - Existing anchors: DR-05.3; DR-05.4; DR-07.1; DR-07.5; DR-09.
-- Requirement / boundary: Package là thiết lập tái sử dụng có ích, không bắt buộc; cho phép direct use, compatible combinations, optional plan template; plan là intended activities theo thời gian, khác thực tế. Tool descriptive; Extension chưa là đối tượng quản lý độc lập. Topic collection differs from supplementary reusable Package; Module may offer packages without equating Module with Package.
+- Requirement / boundary: Package là thiết lập tái sử dụng có ích, không bắt buộc; cho phép direct use, compatible combinations, optional plan template; plan là intended activities theo thời gian, khác thực tế. Tool descriptive; Extension chưa là đối tượng quản lý độc lập. Topic collection differs from supplementary reusable Package; Module may offer packages without equating Module with Package. Template is reusable initial structure/layout; Contract defines semantics and permitted config; config values (theme/template/speed/limits) can vary without altering contract. Package optional and config-only reuse by default; no secrets.
 - Acceptance candidates (NOT_RUN): Tạo plan grammar với quiz; dùng flashcard+writing mà không tạo package; tái sử dụng config cho sách/ngôn ngữ khác không copy lịch sử; gỡ/đổi thành phần giữ dữ liệu hợp lệ; conflict không tự ghi đè.
 - Decision / coverage state: PROPOSED; compatibility/config lifecycle open; paused before 12.12.
 
 ### BR-14 — Learning evidence, reflection & progress
-- Source intent: UC-10, UC-12, UC-14, UC-34, UC-36, UC-37, UC-45, UC-59, UC-61.
+- Source intent: UC-10, UC-12, UC-14, UC-34, UC-36, UC-37, UC-45, UC-59, UC-61, UC-62.
 - Existing anchors: DR-08.1; DR-08.2; DR-08.3; DR-08.4; DR-03.2.
-- Requirement / boundary: Phân biệt observation/self-report/inference/assessment, independent/assisted work, actual conditions và source. Progress là diễn giải có căn cứ và sửa được, không tự suy từ usage, thời gian, highlight hay số từ. Assessment criteria/rubric, attempt, submission, score and feedback distinct; later resource revision must not rewrite prior evidence.
+- Requirement / boundary: Phân biệt observation/self-report/inference/assessment, independent/assisted work, actual conditions và source. Progress là diễn giải có căn cứ và sửa được, không tự suy từ usage, thời gian, highlight hay số từ. Assessment criteria/rubric, attempt, submission, score and feedback distinct; later resource revision must not rewrite prior evidence. Reading completion/suggestion/saved item not mastery; old results tied to actual versions/criteria.
 - Acceptance candidates (NOT_RUN): AI sửa essay không chứng minh năng lực viết; cued recall khác unaided recall; phản hồi/attempt sau giữ version; unknown remains unknown.
 - Decision / coverage state: PROPOSED; no metric or scoring model approved.
 
@@ -153,44 +153,44 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Decision / coverage state: GAP UC-01/02; PARTIAL UC-03/04.
 
 ### BR-17 — Teaching, curriculum & distribution
-- Source intent: UC-05, UC-15, UC-16, UC-17, UC-19, UC-20, UC-33, UC-34, UC-50, UC-61.
+- Source intent: UC-05, UC-15, UC-16, UC-17, UC-19, UC-20, UC-33, UC-34, UC-50, UC-61, UC-62.
 - Existing anchors: DR-07.2; DR-07.3; DR-07.8; DR-07.9; DR-09.3; TW-03.
-- Requirement / boundary: Giáo viên tái sử dụng giáo trình có sẵn, cấu hình phần cần thiết, tự học/guided/scheduled/assignment là các intent khác nhau; không ép giao lại hằng ngày; nộp bài gắn revision/actor/context và quyền. Reuse quiz/exam/slide material with local assignments and audience settings; protected answer key, actual submissions and rubric-based scoring require separate authority.
+- Requirement / boundary: Giáo viên tái sử dụng giáo trình có sẵn, cấu hình phần cần thiết, tự học/guided/scheduled/assignment là các intent khác nhau; không ép giao lại hằng ngày; nộp bài gắn revision/actor/context và quyền. Reuse quiz/exam/slide material with local assignments and audience settings; protected answer key, actual submissions and rubric-based scoring require separate authority. Same authoring/runtime templates accept different content; activity settings may vary by audience/time/participation.
 - Acceptance candidates (NOT_RUN): Hai lớp dùng cùng curriculum khác schedule/attempt; teacher xem submitted revision không private drafts; retry không duplicate; paper work có nguồn/scan riêng. Distribution/deadline/recipient chưa quyết định.
 - Decision / coverage state: GAP UC-20; PARTIAL teaching/assessment; Chapters 13/14 not advanced.
 
 ### BR-18 — Team authority & resource sharing
-- Source intent: UC-16, UC-37, UC-38, UC-42, UC-50, UC-61.
+- Source intent: UC-16, UC-37, UC-38, UC-42, UC-50, UC-61, UC-62.
 - Existing anchors: BC-D31; TW-03; TW-04; TW-05; DR-06.2; DR-06.3; DR-06.4; DR-06.5.
-- Requirement / boundary: Team giữ governance/control/review; membership khác object permission; explicit action/audience/allowed use; no independent personal workspace invitation or workspace_members. Auth alone not authority. Authoring rights/custody, discoverability, use, edit, publish and grading authority separate; Module does not own all artifacts or grant Team membership.
+- Requirement / boundary: Team giữ governance/control/review; membership khác object permission; explicit action/audience/allowed use; no independent personal workspace invitation or workspace_members. Auth alone not authority. Authoring rights/custody, discoverability, use, edit, publish and grading authority separate; Module does not own all artifacts or grant Team membership. Participant limit and access codes are scoped policy-sensitive settings; no implicit membership or reusable credential.
 - Acceptance candidates (NOT_RUN): Share note without membership; role không đọc tất cả private drafts; revoke one path còn grant độc lập hợp lệ; Team exit chấm dứt dependent access, không tự xóa mọi records.
 - Decision / coverage state: USER_DIRECTION boundary; matrix and retention PROPOSED.
 
 ### BR-19 — Bounded guest & guardian-managed learning
-- Source intent: UC-16, UC-33, UC-50, UC-51, UC-54.
+- Source intent: UC-16, UC-33, UC-50, UC-51, UC-54, UC-62.
 - Existing anchors: DR-04.2; DR-06.4; DR-07.8; DR-10.10; DR-10.11; BC-D31.
-- Requirement / boundary: Xem xét học sinh không có account riêng, bounded link/code/name cho activity trong teacher workspace; learner khác account holder; không coi đây là public workspace membership. Chưa có approval identity/guardian/privacy/lifecycle.
+- Requirement / boundary: Xem xét học sinh không có account riêng, bounded link/code/name cho activity trong teacher workspace; learner khác account holder; không coi đây là public workspace membership. Chưa có approval identity/guardian/privacy/lifecycle. Participation code does not resolve guest identity/guardian policy UC-54.
 - Acceptance candidates (NOT_RUN): Link hết hạn deny new use; committed submission có scope/retention hợp lệ; không lộ tài liệu khác; code/name không chứng minh danh tính longitudinal. Cần review legal/security trước dữ liệu trẻ.
 - Decision / coverage state: GAP UC-54; BLOCKED for real child data.
 
 ### BR-20 — AI, mascot & action-oriented assistance
-- Source intent: UC-06, UC-07, UC-08, UC-22, UC-46.
+- Source intent: UC-06, UC-07, UC-08, UC-22, UC-46, UC-62.
 - Existing anchors: DR-04.6; DR-03.5; DR-09.9; DR-10.9; BC-D21.
-- Requirement / boundary: AI optional và scoped theo task; mascot/UI chỉ dẫn có ý nghĩa, không tạo quyền; generated khác applied; preserve original, source and assistance. Không bắt AI classify/transform toàn bộ.
+- Requirement / boundary: AI optional và scoped theo task; mascot/UI chỉ dẫn có ý nghĩa, không tạo quyền; generated khác applied; preserve original, source and assistance. Không bắt AI classify/transform toàn bộ. Optional source-linked language suggestions; identify generated vs verified, no forced AI.
 - Acceptance candidates (NOT_RUN): Ask explanation selected sentence only; unavailable AI không chặn manual learning; suggestion không tự apply; unauthorized context/mutation denied; mascot-to-capability UX unresolved.
 - Decision / coverage state: PROPOSED; Chapter 14 deferred.
 
 ### BR-21 — Durability, change & concurrent operations
-- Source intent: UC-24, UC-37, UC-44, UC-48, UC-49, UC-55, UC-56, UC-59, UC-61.
+- Source intent: UC-24, UC-37, UC-44, UC-48, UC-49, UC-55, UC-56, UC-59, UC-61, UC-62.
 - Existing anchors: DR-04.4; DR-07.4; DR-07.5; DR-07.7; DR-07.8; DR-07.9; DR-10.7.
-- Requirement / boundary: Context switch, repeated delivery, meaningful concurrent edits, revoke/save recovery phải giữ đúng origin và effect; removal/archive/revoke/delete phân biệt, settings không cấp working grant; không mặc định đồng bộ mọi thứ. Shared resource editing and delivered version/attempt consistency: explicit edit vs copy, no silent rewrite of history or duplicated effect.
+- Requirement / boundary: Context switch, repeated delivery, meaningful concurrent edits, revoke/save recovery phải giữ đúng origin và effect; removal/archive/revoke/delete phân biệt, settings không cấp working grant; không mặc định đồng bộ mọi thứ. Shared resource editing and delivered version/attempt consistency: explicit edit vs copy, no silent rewrite of history or duplicated effect. Contract/template version changes must not silently rewrite existing outputs; new source has independent progress/anchors.
 - Acceptance candidates (NOT_RUN): Late response A không vào B; stale revision conflict; retry lost response one intended effect; no phantom success; removal leaves eligible outputs; restore không phục hồi grant revoked.
 - Decision / coverage state: PROPOSED; runtime NOT_RUN.
 
 ### BR-22 — Privacy, rights, export & retention
-- Source intent: UC-30, UC-34, UC-37, UC-38, UC-44, UC-54, UC-59, UC-61.
+- Source intent: UC-30, UC-34, UC-37, UC-38, UC-44, UC-54, UC-59, UC-61, UC-62.
 - Existing anchors: DR-10; DR-10.4; DR-10.8; DR-10.10; DR-10.11; DR-10.12; DR-05.6; DR-07.12.
-- Requirement / boundary: Capture tối thiểu đúng mục đích; nguồn ngoài có local+provider authority; access/revoke/closure/disposal theo quyền, retention và đối tượng dữ liệu; không export lịch sử người khác, không tái dùng recording cho profiling. Module-authored material and workspace activity data have different rights/retention; no blanket publication, cross-context disclosure or unauthorized IELTS content distribution.
+- Requirement / boundary: Capture tối thiểu đúng mục đích; nguồn ngoài có local+provider authority; access/revoke/closure/disposal theo quyền, retention và đối tượng dữ liệu; không export lịch sử người khác, không tái dùng recording cho profiling. Module-authored material and workspace activity data have different rights/retention; no blanket publication, cross-context disclosure or unauthorized IELTS content distribution. Lookup history retention purpose/consent and rights; no private data or access secrets in reusable setup.
 - Acceptance candidates (NOT_RUN): Export selected eligible note with lineage; revoked source no snippet leakage; account close ends sessions/connection and scoped disposition; pending backup/provider disposal không claim erased.
 - Decision / coverage state: PROPOSED; legal/retention policy open.
 
@@ -202,7 +202,7 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Decision / coverage state: USER_DIRECTION; cross-account evaluation NOT_RUN.
 
 ## 4. Review gates and unresolved decisions
-Preserve the previous 60 UC classifications; UC-61 PARTIAL added: 61 UC total, 18 DIRECT, 36 PARTIAL, 6 GAP, 1 CONFLICT. No semantic coverage promotion solely from this document.
+Preserve the previous 60 UC classifications; UC-61 PARTIAL added: 62 UC total, 18 DIRECT, 37 PARTIAL, 6 GAP, 1 CONFLICT. No semantic coverage promotion solely from this document.
 | UC | Open issue | BR |
 |---|---|---|
 | UC-01 | Daily signature scope/timezone/stability | BR-16 |
@@ -212,7 +212,7 @@ Preserve the previous 60 UC classifications; UC-61 PARTIAL added: 61 UC total, 1
 | UC-20 | Reusable curriculum distribution without repeated assignments | BR-17 |
 | UC-54 | Bounded guest identity, guardian, privacy, retained submission | BR-19 |
 | UC-43 | Team establishment vs initial Workspace atomic creation / cardinality | BR-04 |
-Further review: UC-53 provisioning, UC-55 identity/naming/config depth, UC-56–61 capability/authoring boundary, compatible formats/voices/alignment, scope/rights and composition. R02.16/RV-01–12 remain open. No minimum fixed feature catalog, scope/priority/MVP, data schema, permission matrix, numerical KPI, or implementation order decided. All existing DR definitions remain PROPOSED. Chapter 13/14 not completed, no 12.12 work authorized.
+Further review: UC-53 provisioning, UC-55 identity/naming/config depth, UC-56–62 capability/authoring/reuse boundary, compatible formats/voices/alignment, scope/rights and composition. R02.16/RV-01–12 remain open. No minimum fixed feature catalog, scope/priority/MVP, data schema, permission matrix, numerical KPI, or implementation order decided. All existing DR definitions remain PROPOSED. Chapter 13/14 not completed, no 12.12 work authorized.
 ## 5. End-to-end scenarios
 S01: system Books → eligible Workspace → choose authorized book → read/lookup/highlight/save → resume. S02: import text PDF → same compatible core actions; unsupported/scan fallback explicit. S03: select book-local records → same or chosen authorized Workspace → independent flashcards/writing/speaking/reread → separate attempts. S04: intentional grammar plan + quiz; combine, skip, reorder methods; save reusable Package only if useful. S05: reuse config for another language/book, not history; remove safely. S06: team curriculum reuse with distinct learner attempts, rights and scope. S07: stale tab, revoked rights, failed import, duplicate retry cannot silently overwrite/disclose. S08: paper work and optional AI-assisted feedback maintain provenance. S09: guest and guardian scenario remains blocked for deployment. S10: compare with simple tool baseline; measure friction and actual learning separately.
 ## 6. Traceability index
@@ -277,6 +277,7 @@ S01: system Books → eligible Workspace → choose authorized book → read/loo
 - UC-59: BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-21, BR-22
 - UC-60: BR-08, BR-09, BR-11, BR-13
 - UC-61: BR-03, BR-05, BR-06, BR-07, BR-11, BR-12, BR-13, BR-14, BR-17, BR-18, BR-21, BR-22
+- UC-62: BR-02, BR-03, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22
 ## 7. Checkpoint and authority
 Read root DECISIONS (BC-D31/32; D01–04), product-context, R01, R02 index/canonical DR, business Chapters 1–12, UC register and crosswalk together. Historical statements superseded at 12.11 are retained only as research history; current glossary and review baseline take precedence over old terminology, not accepted canonical policy. Implementation requires explicit scope/owner review, concrete compatibility/authority and failure semantics, followed by source and executed acceptance evidence. User directed pause at 12.11. Do not continue 12.12, R02.16, database or code automatically.
 
@@ -320,3 +321,47 @@ Quiz definition ≠ assignment/activity ≠ attempt ≠ score. Slide deck ≠ pr
 - M10: Direct use of Module-provided capability or resource from Workspace and Module UI uses consistent business semantics; no mandatory duplicate authoring flow or automatic ownership transfer.
 
 Trace: UC-61 (new PARTIAL), UC-15/16/19/20/21/35/38/39/40/51/56/58/59/60; BR-05/06/07/11/12/13/14/17/18/21/22; DR-01.1, DR-01.2, DR-02.2, DR-03.4, DR-04.2, DR-05.3, DR-05.4, DR-06.2, DR-06.3, DR-07.2, DR-07.5, DR-08.1, DR-09, DR-10.3, DR-10.8. No new canonical DR, no approval of specific architecture, storage, UI or release policy. Hold at 12.11.
+
+## 9. Bidirectional Module reuse and common contracts (UC-62)
+### 12.11.3. Bidirectional Module reuse, common contracts and configuration — UC-62
+
+Status: USER_DIRECTION for reuse of reading experience and independent follow-up learning; detailed contracts PROPOSED. 2026-12-11. Review hold at 12.11.
+
+User intent: open a system book, read, highlight, look up and save vocabulary. At page/section completion or on demand see useful vocabulary, idioms, sentence patterns and grammar, review personal lookups/saves, resume until book completion. Select material for a destination Workspace to practice independently (flashcards, grammar, writing, speaking etc.). Later import own document into Workspace and apply the same compatible Books Module reading experience, replacing source content rather than rebuilding tools. System Modules offer reusable capabilities, templates, contracts and optional packages; actual content, presentation and permitted configuration can vary. User examples include colors, templates, participation count and access codes. The previous discussion of module-provided authoring templates/contracts/packages is consolidated here, not a new technical architecture.
+
+**Two directions of reuse:** (1) Resource/data continuity: select eligible book-context material for independent learning in chosen Workspace; (2) capability continuity: open imported compatible Resource using the same Module capabilities and reusable configuration/template, without requiring a system catalog book or duplicating implementation. A Module can be opened directly or invoked in Workspace. Books catalog and reading experience are distinguishable responsibilities within the Module, not mandatory separate entities.
+
+**Stable versus variable:**
+| Layer | Responsibility | Examples |
+|---|---|---|
+| Platform | Shared infrastructure/semantics | identity, rights, persistence, retrieval, provenance, activity attribution |
+| Module | Specialized product capabilities, potentially authored templates/resources/packages | Books reading, Quiz authoring/runtime, Slides, Exam, Assessment |
+| Contract | Semantic input/output, validation, permitted behavior and invariants, compatibility/version rules | readable text/anchor, quiz answer semantics, participant authorization, result attribution |
+| Template | Reusable initial content structure or presentation/layout | reading layout, quiz format, slide layout, exam structure |
+| Configuration | Permitted values for a particular context or reusable setup | color/theme, font, template choice, playback speed, review options, allowed participant limit, access mechanism |
+| Resource | Actual content and source identity/version | book A, imported PDF B, quiz question set, slides |
+| Package | Optional reusable composition of compatible capabilities, template/config and eligible resource references or input selection | book-review setup, grammar practice setup, thematic learning arrangement |
+| Activity/record | Actual work and attributable output | page position, saved occurrence, quiz attempt, score, presentation |
+Contract defines which configuration is legal and what it means; configuration does not itself change the contract. A contract may evolve with explicit compatibility/version handling, never silently reinterpret historic work. Theme changes do not change content identity; participant cap and access codes are policy-sensitive activity/access configuration, not generic cosmetic preferences. A code is a bounded credential/grant mechanism, not permission merely by possession without applicable validation; no raw secret in reusable template/package. Guest/guardian UC-54 unresolved. No requirement for universal configuration schema, template engine, plugin runtime or specific deployment.
+
+**Reading lifecycle:** select/open book in eligible context (UC-51); read page/segment; task-native lookup/highlight/explicit save; on demand or page/section/book completion view source-bound summary of saved/lookup history (if retained under disclosed purpose/settings) and optional system-suggested useful language items. Distinguish looked-up, explicitly saved, highlighted, suggested and verified items; no automatic mastery or automatic bulk persistence. Suggested idioms, patterns and grammar are source/context-linked candidates, not necessarily user-selected facts; AI if used is optional and provenance-labelled, not required. Page/section boundaries may vary by format; source anchors remain meaningful. Resume position and local book records retained independently. Completion of reading is not mastery. No forced review page before continuing. Select eligible material for further practice (can occur before completion); explicit same/different destination, reference/copy/derive as permitted, preserve origin. Flashcard deck/questions are reusable material; recall/quiz/writing/speaking attempts separate from reading. No automatic transfer of all lookups/private history.
+
+**Imported content:** import PDF/doc/reference into eligible Workspace; validate actual compatibility/rights; directly open with Books reading experience or choose it if alternatives meaningful; reuse default common capabilities and optional saved setup, change source binding only. New source has separate identity, anchors, highlights, progress and history; do not relabel or copy prior book records as if they belong to new content. Existing user vocabulary knowledge may be selectively linked where authorized, not assumed mastered or copied. Scanned PDF, inaccessible text or unsupported audio/alignment report limitations and offer eligible fallback. No compulsory installation or package creation.
+
+**Illustrative operational contract (not API/schema):** compatible content + actor/authority + resource identity/version/segment + work context + validated configuration → reading/lookup/annotation/review actions → source-bound records and honest outcomes. Same semantic contract may be implemented with different UI, content formats and versions. Quiz template permits different questions/answers; runtime/score semantics stable for chosen contract; slide template accepts changed knowledge; presentation activity separate from deck. Template, module and resource versions are independent where relevant. Reuse compatible capability, not clone entire Module or force a new workspace. System-provided and user-defined Package follow same semantic responsibility; no mandatory separate entity.
+
+**Acceptance candidates (NOT_RUN):**
+- R01: Read system book; save word, idiom, sentence and highlight; page/section/book review distinguishes selected material and suggestions with source.
+- R02: Resume reading without required recap or setup; review earlier lookup history only when legitimately retained; transient lookups may remain unsaved.
+- R03: Select words and grammar examples for explicit eligible Workspace; flashcards/quiz produce separate records with provenance, no whole-history transfer.
+- R04: Import compatible PDF and open same reading capabilities as system book; change source, retain compatible setup, no duplicate implementation/mandatory Kit installation.
+- R05: New file starts independent source-specific position/annotations; old book records unchanged; no silent reanchor on source revision.
+- R06: Same template with distinct content; validate input/output and correct execution; reject incompatible input or explain fallback.
+- R07: Change reading colors/layout/speed without rewriting source, previous activity or shared contract.
+- R08: Configure participant limit and access code only where relevant/authorized; enforce actual scope/expiry/revocation; no credential copying in template, no guest policy approval.
+- R09: Reuse optional package with new resource; compatible config only by default, not earlier answers/highlights/history; preserve actual versions.
+- R10: Suggested language analysis distinguishes system suggestion, learner selection and verified meaning; unavailable analysis does not prevent ordinary reading.
+- R11: Quiz/Slides/Exam use same pattern of stable compatible capabilities and varying material/validated settings; historical attempts remain tied to actual versions/criteria.
+- R12: Module/Workspace entry paths maintain same semantic authority and provenance; authoring scope under UC-51 still open, no implicit unscoped work.
+
+Trace: UC-62 PARTIAL; UC-51/58/59/60/61; BR-02/03/05/06/07/08/09/10/11/12/13/14/17/18/19/20/21/22. Existing DR-01.1/01.2/01.4, DR-02.2, DR-03.1/03.2/03.4, DR-04.2, DR-05.3/05.4, DR-07.1/07.5, DR-08.1, DR-09/09.2/09.8/09.9, DR-10.3. No new canonical DR, technical contract, schema, implementation or executed acceptance. Hold at 12.11.
