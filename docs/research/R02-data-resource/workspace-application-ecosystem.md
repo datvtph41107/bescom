@@ -1,12 +1,15 @@
 # Workspace & application library — connected Resource / Kit / Package
 
-**Current 12.11.3 alignment:** UC-62 / 12.11.3: System Module capabilities, semantic contracts, reusable templates and optional packages support both system-provided resources and compatible user-imported resources. Source-bound reading reviews distinguish lookups, saves, highlights and suggested vocabulary/idioms/patterns/grammar; selected material may feed independent Workspace practice. Reusing setup with new content must preserve old records/anchors and start independent source context. Contract defines permitted semantics/configuration; theme/template/participant/access settings vary within contract, with scoped authority and no reusable secrets. UC-51 authoring and UC-54 guest scope remain open. 62 UC, 18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT; 23 BR, 77 DR; hold 12.11.
+**Current 12.17 baseline:** Module is a BESCOM-provided specialized experience/program; reusable capability is accessible directly or in Workspace with compatible system or user content. System/User/Team origin distinct from semantic kind. Curriculum, template, contract and config differ; Package optional reusable setup, not learning purpose; Workspace may operate without a corresponding specialized Module. Four levels are responsibility viewpoints. See current Chapter 12.17 and BR baseline. [BR baseline](../business-specification/business-requirements-baseline.md).
+
+
+**Historical checkpoint 12.11.3:** UC-62 / 12.11.3: System Module capabilities, semantic contracts, reusable templates and optional packages support both system-provided resources and compatible user-imported resources. Source-bound reading reviews distinguish lookups, saves, highlights and suggested vocabulary/idioms/patterns/grammar; selected material may feed independent Workspace practice. Reusing setup with new content must preserve old records/anchors and start independent source context. Contract defines permitted semantics/configuration; theme/template/participant/access settings vary within contract, with scoped authority and no reusable secrets. UC-51 authoring and UC-54 guest scope remain open. 62 UC, 18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT; 23 BR, 77 DR; hold 12.11.
 
 
 **12.11.2 — System Module / Workspace boundary:** UC-61: system Module may provide authoring/preview/catalog/run/assessment according to purpose; reusable artifacts separately scoped. Author once, save, select authorized resource/version for each destination Workspace; actual attempts, presentations and scores stay scoped. Shared semantics/capabilities, no required duplicated engine, microservices or universal schema. Authoring scope vs destination under UC-51 remains open.
 
 
-**Current interpretation (12.11):** [BR baseline](../business-specification/business-requirements-baseline.md). Historical catalog/examples are synthetic; references not re-inspected. No mandatory install, no fixed managed Extension or schema authorization.
+**Historical interpretation (12.11):** [BR baseline](../business-specification/business-requirements-baseline.md). Historical catalog/examples are synthetic; references not re-inspected. No mandatory install, no fixed managed Extension or schema authorization.
 
 Date 2026-12-08. Product direction and reference catalog, not a claim that all apps or DDL exist. Complements R02.01–15; does not close all R02.16 review items. See [claims](../claims.md) CL-22–26 and [team/workspace source slice](../../engineering/database/team-workspace-foundation.md).
 
