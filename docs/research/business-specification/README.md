@@ -94,3 +94,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 12.0 — Library, Module, Kit & Package foundation
 [Chapter 12](12-library-module-kit-package.md) distinguishes reusable capability/composition and app experience from resources, workspace and outcomes; nine cases NOT_RUN; coverage checkpoint preserves 55 UC. Next 12.1 Library and capability discovery.
+
+## Chapter 12.1 — Library and capability discovery
+[Chapter 12](12-library-module-kit-package.md) and [coverage checkpoint](requirement-traceability.md): logical authorized views, browse/preview/use/configure/resume, contextual skills, daily discovery vs review; 12 synthetic cases NOT_RUN. 55 UC unchanged. Next 12.2 Kit & Module contracts.

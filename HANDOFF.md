@@ -161,3 +161,6 @@ Base ee96e9813c5a74375c1f2632f36d9036f3f6d242; [Chapter 11.5](docs/research/busi
 
 ## 12.0 — Capability ecosystem checkpoint (2026-12-11)
 Base 728bfed5d6b7c993e3dfb3ad520960cadca450d7; [Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [coverage checkpoint](docs/research/business-specification/requirement-traceability.md). Reopened R02 ecosystem, 7.14/15, 10/11. Definitions remain provisional; Book Studio synthetic example; nine cases NOT_RUN. 55 UC unchanged; UC-21/39/40 PARTIAL, UC-20/54 GAP, UC-43 CONFLICT. No app code/schema/Sheets or canonical decision change; R02.16 open. Next 12.1 Library & Capability Discovery. Verify Docs separately.
+
+## 12.1 — Library discovery checkpoint (2026-12-11)
+Base ad24f317bbf242b6c53fb2f07207f0b423920431; [Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [coverage checkpoint](docs/research/business-specification/requirement-traceability.md). Reopened R02 ecosystem and R02.06; logical authorized views, direct use vs configure vs preference, daily new content vs intentional review. 12 cases NOT_RUN; 55 UC and 77 DR unchanged. Daily signature/novelty and recommendation policy unresolved. No source/schema/Sheets or canonical decision change. Next 12.2 Kit & Module contracts. Verify Docs separately.
