@@ -79,3 +79,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.1 — Resources and provenance
 [Chapter 11](11-data-resource.md): resource identity, optional facets, reference/segment, selective acquisition/reuse, rights and lifecycle; ten synthetic checks. Reuses R02.02/05/06/07/09/10/12. 55 UC unchanged; next 11.2 Learning Data.
+
+## Chapter 11.2 — Learning data, accumulation and evidence
+[Chapter 11](11-data-resource.md): task-native capture, multidimensional knowledge, original/assisted output, time reconciliation, paper and guest cases, purpose-bound retention. Eleven synthetic checks NOT_RUN; 55 UC unchanged. Next 11.3 data scope/ownership/authority. Docs 11.1 previously rate-limited; verify mirror separately.

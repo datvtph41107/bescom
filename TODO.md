@@ -145,3 +145,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 11.1 — Resource and provenance review
 [Review draft](docs/research/business-specification/11-data-resource.md); no mandatory ingestion or storage decision. Next 11.2 Learning Data.
+
+## 11.2 — Learning data review
+[Review draft](docs/research/business-specification/11-data-resource.md); evidence and progression, time and retention boundaries. Next 11.3 scope/ownership/authority. No implementation.

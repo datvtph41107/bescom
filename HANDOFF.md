@@ -146,3 +146,6 @@ Base afe3ace2e686ecdce5a62ca53e47f4df118bcbe3; [Chapter 11](docs/research/busine
 
 ## 11.1 — Resource checkpoint (2026-12-11)
 Base 9da3a0e6191baa96b8f1efabeac37fd98055aa60; [Chapter 11.1](docs/research/business-specification/11-data-resource.md). Inspected R02 sections/requirements: identity/representation/anchor, optional classification, reference vs import/snapshot/copy/derive/share, provider rights, lifecycle. Ten synthetic cases NOT_RUN. 55 UC unchanged; UC-43/54/55 and R02.16 open. No source/schema/Sheets change. Next 11.2 Learning Data. Verify Docs separately.
+
+## 11.2 — Learning data checkpoint (2026-12-11)
+Base 2abaeba811545811604be43b4a70fb31eaeeafcb; [Chapter 11.2](docs/research/business-specification/11-data-resource.md). Read R02.03/08/14 and Chapter 7 excerpts; separate learning records, observed evidence and inference, original/assisted output, time overlap and scoped guest outcomes. Eleven synthetic cases NOT_RUN. 55 UC unchanged; R02.16 open. No code/schema/Sheets changes. Docs 11.1 previously API 429; reconcile mirror before appending 11.2. Next 11.3 scope/ownership/authority.
