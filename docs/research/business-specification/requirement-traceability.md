@@ -1,6 +1,6 @@
 # R01.04 — Requirement traceability and domain consolidation
 
-**Current checkpoint:** [Business Requirements Baseline](business-requirements-baseline.md) provides 23 business review locators linked to all 62 registered UC. Previous 61 rows preserved; UC-62 PARTIAL added (18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT); 77 DR remain proposed. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
+**Current checkpoint:** Current product baseline: Chapter 12 consolidated at 12.17; 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; all acceptance NOT_RUN. Six core concepts: Module (provided experience/capability), Workspace (owned working context and purpose), Resource (material/reference), Library (authorized discovery), Kit (independently useful practice), Package (optional reusable setup). Four responsibility viewpoints: Platform, System, Composition, Working environment. Common semantics and capabilities; independent scope, content, config, activities and records. No mandatory Package, specialized Module or new entity per noun. UC-43/51/54 and R02.16 remain open; no implementation authorized. [BR baseline](business-requirements-baseline.md). Prior 62 classifications preserved.
 
 
 Date: 2026-12-11. Inspected dev base: 4464523899c9d695220e0a10ad7bc26c0c90e917.
@@ -177,3 +177,12 @@ See [Business Requirements Baseline](business-requirements-baseline.md) for exac
 |---|---|---|---|---|
 | UC-62 | 12.11.3; BR-02/03/05–14/17–22 | UC-51/58–61; DR-01.1; DR-02.2; DR-05.3; DR-05.4; DR-09; DR-10.3 | PARTIAL | Bidirectional reuse, reading review, source-specific records, compatible contracts and validated configuration; retention/compatibility/participation policy open. |
 62 UC: 18 DIRECT / 37 PARTIAL / 6 GAP / 1 CONFLICT. 23 BR / 77 DR unchanged in count; 12 additional synthetic cases NOT_RUN. Hold at 12.11.
+
+## R01.04 extension — UC-63–65 (Chapter 12 final consolidation)
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-63 | 12.13 | BR-01; BR-02; BR-03; BR-04; BR-05; BR-06; BR-07; BR-11; BR-12; BR-13; BR-14; BR-16; BR-17; BR-22; UC-51; BC-D31; DR-09; DR-05.3; DR-05.4; DR-07.1; DR-08.1 | PARTIAL | Profile scope, level criteria, curriculum compatibility and assessment remain open. |
+| UC-64 | 12.14–12.15 | BR-02; BR-05; BR-06; BR-07; BR-08; BR-11; BR-12; BR-13; BR-17; BR-18; BR-21; UC-51; BC-D31; DR-09; DR-05.3; DR-05.4; DR-07.1; DR-08.1 | PARTIAL | Specific supported input, behavior, versions, customization and authority unresolved. |
+| UC-65 | 12.16–12.17 | BR-01; BR-03; BR-04; BR-06; BR-07; BR-08; BR-11; BR-12; BR-13; BR-14; BR-18; BR-21; BR-23; UC-51; BC-D31; DR-09; DR-05.3; DR-05.4; DR-07.1; DR-08.1 | PARTIAL | User confirms direction for consolidation; specific provisioning/cardinality, authoring authority, configuration semantics and executed acceptance remain open. |
+
+Current product baseline: Chapter 12 consolidated at 12.17; 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; all acceptance NOT_RUN. Six core concepts: Module (provided experience/capability), Workspace (owned working context and purpose), Resource (material/reference), Library (authorized discovery), Kit (independently useful practice), Package (optional reusable setup). Four responsibility viewpoints: Platform, System, Composition, Working environment. Common semantics and capabilities; independent scope, content, config, activities and records. No mandatory Package, specialized Module or new entity per noun. UC-43/51/54 and R02.16 remain open; no implementation authorized. F01–F16 synthetic acceptance candidates NOT_RUN. No new canonical DR or BR count. Earlier checkpoint pointers are historical.
