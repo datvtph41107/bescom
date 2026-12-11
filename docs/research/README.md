@@ -1,6 +1,9 @@
 # Bescom research baseline
 
-**Current checkpoint:** 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction. [Review baseline](business-specification/business-requirements-baseline.md).
+**CURRENT — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](business-specification/business-requirements-baseline.md).
+
+
+**Historical checkpoint 12.11:** 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction. [Review baseline](business-specification/business-requirements-baseline.md).
 
 
 Start with [product context](product-context.md) and [claim/evidence map](claims.md). These are navigation and rationale, not substitute definitions or approval. R0 identifies five domains. R01.01–13 have a conceptual draft, not user acceptance. R02.01–14 drafts and R02.15 consistency review available; R02.16–R09 remain research work; R04/R05 have preliminary analysis only.
