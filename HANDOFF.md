@@ -1,5 +1,8 @@
 # Bescom current handoff — full-stack migration
 
+**ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
+
 **CURRENT REVIEW — R02.16-A (2026-12-11):** User redirected toward full database redesign via business/requirement review. Chapter 12.17 product vocabulary closed for further open-ended exploration; not blanket acceptance. All 77 DR definition rows read, 10 family routing and RV-01–12 disposition proposals; 65 UC / 23 BR unchanged, all acceptance NOT_RUN. R03.1/2 historical delivery slice and source evidence, not target database scope. Next R02.16-B admission review of exact requirements and platform/TW/ENG obligations, then conceptual/logical design, current-vs-target inventory and physical design. No DDL/reset or implementation authorization; local runtime unverified. [Review gate](docs/research/R02-data-resource/R02.16-domain-consolidation.md).
 
 
@@ -28,14 +31,14 @@ Repository https://github.com/datvtph41107/bescom ; branch dev (resolve actual H
 ## Start
 Read AGENTS.md, TODO.md and DECISIONS.md at current dev SHA, then docs/research/product-context.md, docs/research/claims.md and relevant primary chapters. Fresh agent/account: docs/engineering/agent-bootstrap.md reconstruction gate; no prior chat needed if repo context is accessible. Skill catalog 1.1.0 (domain-research and session-continuity updated; other two unchanged). Full cross-account evaluation NOT_RUN.
 
-## Current product state
+## Historical product state at R02.15
 R0/R01 conceptual baseline; R02.01–14 proposed drafts; R02.15 proposed consistency review; R02 requirement map in docs/research/R02-data-resource/README.md. 77 definitions (10 primary + 67 refinements) inspected at 6b6cc25; R02.15 exact-ID coverage 77/77 across 10 synthetic cases, no new IDs, acceptance NOT_RUN. BC-D01–04 user direction; BC-D05–22 proposals/deferred as individually marked. No accepted physical schema or empirically accepted learning model. R03–R09 open. Human intent, independent resources/data, composable kits/workspaces, privacy, learning effort and selective continuity guide analysis; see product context rather than duplicating it here.
 
 ## Evidence and limits
 App migration at ab20348; the user subsequently explicitly authorized full-stack source migration. Source baseline 9f5362b in BDSPro V2; destination base b85f692. The inherited backend, db, mail assets, scripts and deployment templates are now present; no Go/npm build, SQLC regeneration, live database, browser, OAuth or SMTP checks were run. See docs/engineering/migration.md. UX-04 at e3c89b3: dev-only synthetic prototype, Figma editable frames, no API/authorization, per-tab in-memory state resets, no browser/build check. Research claims map links existing sources; R02.15 reviewed canonical requirement definitions, decisions, claims and context at 6b6cc25; exact-ID mapping checked programmatically. RV-01–12 overlap/tension candidates, two wording ambiguities flagged; no new external claim, upstream source reinspection or legal assessment. No new runtime source, Figma, empirical user study, build/test, independent agent eval or legal assessment performed. Local checkout unknown. Static context audit is not evidence of independent model comprehension.
 
 ## Next
-Engineering: run the local migration runbook and record actual results before claiming the inherited IAM/workspace baseline is operational. Business research checkpoint is unchanged; R02.16 — Domain Consolidation, business research first. Read R02.15 §2–8, R02 index and relevant primary chapters; consolidate conceptual responsibilities, invariants and minimum capability boundaries; resolve RV-01–12 and two wording ambiguities (DR-06.1 prototype wording, evidence vs interpretation). Preserve canonical IDs or explicit alias/supersession with rationale; no new feature count, no user acceptance inferred. Carry open governance/rights, product value, runtime and AG-02 evaluation to later domains. Prepare R03 Kit & Package handoff. No schema/UI/runtime expansion absent explicit authorization.
+DB-01.B: requirement admission review across 23 BR, 77 DR, UC and platform/TW/ENG, starting with identity, authority, workspace and resource/source. Read canonical design handoff and R02.16. Record exact dispositions and unresolved questions, not invented tables. Source/runtime gate before physical change. Google Docs, Master Plan and ERD workspace linked above; independent agent evaluation NOT_RUN.
 
 ## M01-R — Migration fidelity correction
 
