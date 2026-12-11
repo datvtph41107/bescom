@@ -100,3 +100,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## 9.1 — Team & Collaboration
 [Review draft](docs/research/business-specification/09-team-collaboration.md), source audit UC-43; no implementation/decision promotion. Next 9.2 membership, participation and lifecycle. R02.16 and runtime gates open.
+
+## 9.2 — Team membership and participation
+[Review draft](docs/research/business-specification/09-team-collaboration.md): existing membership source inspected; unresolved stale invitation terms, authority, succession and exit data. No tests or implementation. Next 9.3 collective work and coordination.

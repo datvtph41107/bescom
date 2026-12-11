@@ -34,3 +34,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.1 — Team purpose and collective boundary
 [Team & Collaboration](09-team-collaboration.md): independent responsibilities, synthetic scenarios, source audit for UC-43. Current source creates initial Workspace; additional creation exists. Separate lifecycle (0..N) proposed, not accepted; UC-43 still CONFLICT. BC-D31/TW-01–05 unchanged. Next 9.2 membership and participation.
+
+## Chapter 9.2 — Membership and participation
+[Chapter 9](09-team-collaboration.md): admission/exit, governance versus learning roles, data continuity, source evidence and eight synthetic acceptance candidates. Invite update/stale consent, admin privilege distinction, transfer/closure and retention remain open. No new UC or canonical ID, UC-43 unchanged. Next 9.3 collective work and coordination.

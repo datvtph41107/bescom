@@ -101,3 +101,6 @@ Inspected base 4464523899c9d695220e0a10ad7bc26c0c90e917; read [traceability](doc
 
 ## 9.1 — Team purpose checkpoint (2026-12-11)
 Read [Chapter 9](docs/research/business-specification/09-team-collaboration.md). Source inspected 285e44c55c8461aaf903c0d5babf931516c92f63: createTeam creates initial workspace via same request; separate additional workspace creation; FE navigates TeamProfile after create. Independent 0..N workspace lifecycle PROPOSED, UC-43 unresolved pending PO review. BC-D31 remains governing direction. No code/schema/runtime/Sheets changes, no new UC for pure continuation. Next 9.2. Verify Docs separately.
+
+## 9.2 — Membership checkpoint (2026-12-11)
+Read [Chapter 9.2](docs/research/business-specification/09-team-collaboration.md), inspected 2782d227057e31bb93267dd4b93270f30db3d3d8. Owner-only invite/role/remove; existing verified recipients, 7-day pending invitation, upsert retains ID; admin/member work privileges same in inspected checks; removal revokes workspace grants; source transfer promotes member and demotes owner. Stale invite consent, differentiated governance/learning roles, successor consent and retention open. No user decision promotion, no new UC, no source/schema/Sheets change or runtime checks. Next 9.3; UC-43 still open. Verify Docs separately.
