@@ -1,4 +1,9 @@
 # Bescom — canonical work queue (dev)
+
+## CURRENT — 12.11 review hold (2026-12-11)
+12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
+[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 60 UC mapped, 18 DIRECT / 35 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
+
 One active bounded task; research and implementation states separate. No implied date commitments.
 
 | ID | Task | State / evidence |
@@ -166,3 +171,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 12.2 — Kit and Module composition
 [Review draft](docs/research/business-specification/12-library-module-kit-package.md); UC-56 PARTIAL, flexible multi-skill combinations. No workflow engine or implementation. Next 12.3.
+
+## Checkpoint 12.3–12.11 — documentation reconciliation
+[Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [UC register](docs/research/business-specification/user-context-register.md), [crosswalk](docs/research/business-specification/requirement-traceability.md). Compatible core reading/lookup/highlight/save/notes/resume is default. Module = prepared specialized app-like experience; Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership, UC-43 cardinality remains open. 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
