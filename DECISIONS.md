@@ -5,7 +5,7 @@
 |---|---|---|
 | BC-D01 | ACCEPTED direction | Independent Bescom, language learning and work, English first, multilingual long term. BDSPro unchanged. |
 | BC-D02 | ACCEPTED direction | Root Go-oriented repo, browser app under app/, not frontend/backend split; exact internal packages provisional. |
-| BC-D03 | ACCEPTED direction | Three core objects Language, Data/Resource, Kit/Package; workspace and human/collaboration compose context. Personal/shared model to validate. |
+| BC-D03 | ACCEPTED direction | Three core concerns Language, Data/Resource, Kit/Package; workspace and human/collaboration compose context. Scope correction BC-D31; terminology refined at 12.11 (review, not accepted architecture). |
 | BC-D04 | ACCEPTED direction | Human learning over tool administration; no default proliferation of focus/learning modes. |
 | BC-D05 | PROPOSED | Same-origin reverse proxy production baseline; embed/other hosting deferred until deployment evidence. |
 | BC-D06 | PROPOSED | R02 resource role vs learning records; explicit context and selective portability, no automatic history sharing. Revisit with rights/lifecycle cases. |
@@ -71,3 +71,7 @@ Current interface is settings only. One SettingsLayout, route-owned context, nat
 
 ## C0-D01 — Product design continuity (USER_DIRECTION + proposed specifications)
 Preserve exact PIKO/MOMO/ZIPPY/NORI Figma identity, orange circular parrot/book reference logo, existing Authentication; minimal character motion; combine Figma, Notion, Postman and usrnk1 with BESCOM linguistic and human-centric experience. [Design baseline](docs/design/README.md). Geometry, interaction details and new capabilities remain proposals subject to source/UX verification. No prototype-local model overrides domain or security contracts. No production acceptance implied.
+
+## 12.11 — Clarified user direction and review boundary (2026-12-11)
+UC-57–60 preserve user directions on value, prepared Modules, resource-to-practice handoff and common defaults. UC-60 rejects mandatory setup of common reading interactions. Compatible core reading/lookup/highlight/save/notes/resume is default. Module = prepared specialized app-like experience; Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership, UC-43 cardinality remains open.
+[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md). Analyst interpretations remain proposed; no new accepted BC-D ID. 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
