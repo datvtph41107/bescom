@@ -44,3 +44,6 @@ Chapter 8 review draft consolidated, not Product Owner approval. [R01.04 crosswa
 
 ## R01.02 — User context clarification
 [UC-24](user-context-register.md) preserves the three-task example: experience reveals beneficial sequence and shared context, potentially combining compatible tasks. No claim that simultaneous execution is always superior. Keep user intent distinct from derived constraints.
+
+## Subsequent actor review — UC-54 (10.4)
+[Workspace participation research](10-workspace.md): learner/participant may not hold independent account; guardian/account holder differs from actual performer and data subject. Prior account-bound actor assumptions need explicit review, no approved identity schema or new account type. Bounded guest activity is not Team membership. Child data and guardian authority require review before deployment.

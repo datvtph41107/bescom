@@ -105,3 +105,10 @@ Prior assessments retained. Cumulative 53 entries: 18 DIRECT / 29 PARTIAL / 5 GA
 | UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
 |---|---|---|---|---|
 | UC-53 | 10.2; UC-43/51/52 | BC-D31; BC-D32; TW-01; TW-02; TW-04; DR-07.5; DR-07.6; DR-09; ENG-06; ENG-10; ENG-11 | PARTIAL | First/default/current context, ownership vs visibility, lifecycle and evaluation; provisioning/cardinality pending. |
+
+## R01.04 extension — UC-54 (10.4, 2026-12-11)
+Prior assessments retained. Cumulative 54 entries: 18 DIRECT / 29 PARTIAL / 6 GAP / 1 CONFLICT. New accountless/guardian access requirement lacks dedicated prior rule, and earlier account-bound actor assumptions require explicit refinement; BC-D31 membership boundary remains. GAP is analyst assessment, not approval or runtime evidence.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-54 | 10.4; 8.1/8.5; 9.2/9.3 | BC-D31; TW-02; TW-03; TW-05; DR-04.2; DR-06.4; DR-06.5; DR-07.8; DR-07.9; DR-10.3; DR-10.7; DR-10.10; DR-10.11; DR-10.12; ENG-05; ENG-06; ENG-11; ENG-13 | GAP | Accountless bounded participation, learner identity vs account, temporary access and retained reports; guardian-managed continuity; child data review. |

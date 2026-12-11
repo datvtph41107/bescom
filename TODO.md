@@ -127,3 +127,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.3 — Workspace establishment/entry/lifecycle
 [Review draft](docs/research/business-specification/10-workspace.md); candidate default, explicit context, archive/restore/delete, last workspace handling. UC-43 open; no implementation. Next 10.4.
+
+## 10.4 — Workspace participation and access
+[Review draft](docs/research/business-specification/10-workspace.md); UC-54 GAP, child/guardian/accountless participation, bounded published activities, session expiry vs evidence retention. Review child-data, actor and authority before implementation. Next 10.5 configuration/composition.

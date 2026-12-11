@@ -61,3 +61,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.3 — Establishment, entry and lifecycle review
 [Chapter 10](10-workspace.md): candidate activation/entry precedence, lifecycle, last-workspace no-workspace-state alternative, eleven synthetic cases. UC-43 still CONFLICT, UC-53 PARTIAL. No new UC, no implementation approval. Next 10.4 configuration and composition.
+
+## Chapter 10.4 — Participation and access models
+[Chapter 10](10-workspace.md): UC-54 direct accountless/guardian/link-code scenario; Kahoot/Forms official reference, access tradeoffs, bounded publication and independent session/submission lifecycle, proposed narrow slice. 54 UC/crosswalk (18 DIRECT/29 PARTIAL/6 GAP/1 CONFLICT). Identity/membership assumptions flagged for review. Next 10.5 configuration/composition (previous planned 10.4); no implementation or legal acceptance.

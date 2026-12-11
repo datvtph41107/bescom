@@ -271,3 +271,6 @@ Next Chapter 10 — Workspace; 10.0 Workspace purpose and working context (revie
 
 ## 9.6.5. Subsequent clarification — UC-51 (10.0)
 User explicitly requires a Workspace to start work. This establishes a necessary working precondition, not automatic provisioning or cardinality at Team creation. UC-43 remains CONFLICT; refer to [Chapter 10.0](10-workspace.md). No source change.
+
+## Subsequent participation review — UC-54 (10.4)
+[Workspace participation research](10-workspace.md): bounded external activity access proposed for accountless learners, distinct from admission or general workspace collaboration. BC-D31 remains; TW-02/03/05 actor/access wording to review explicitly, no workspace membership relation. Teacher collection and retained submissions distinct from temporary session.
