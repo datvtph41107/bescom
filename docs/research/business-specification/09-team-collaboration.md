@@ -1,4 +1,7 @@
 # Chapter 9 — Team & Collaboration
+
+**12.11 alignment (current review pointer):** BR-03/04/17–19: Team governance, member authority and individual evidence remain independent from Module/Package configuration. No workspace_members or personal invites; UC-43 creation/cardinality conflict and UC-54 guest gap unresolved. No new permissions from adding material. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
 Status: DRAFT / UNDER REVIEW. Research session 9.1, 2026-12-11. Inspected dev base 285e44c55c8461aaf903c0d5babf931516c92f63. No new user input beyond continuation; no new UC ID, requirement promotion, code or schema changes.
 
 ## 9.1. Purpose & Collective Boundary — Bản chất và mục đích của Team
