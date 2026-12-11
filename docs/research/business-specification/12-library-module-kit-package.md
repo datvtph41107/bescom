@@ -1,5 +1,8 @@
 # Chapter 12 — Library, Module, Kit & Package
 
+**CURRENT READING RULE:** Compatible core reading/lookup (meaning, IPA, pronunciation/audio and save when supported)/highlight/notes/resume is default. Module = prepared specialized app-like experience; Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership; UC-43 cardinality remains open. See [Business Requirements Baseline](business-requirements-baseline.md). Sections 12.0–12.10 retain research progression; conflicting terms are historical. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
+
+
 Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base 728bfed5d6b7c993e3dfb3ad520960cadca450d7. Pure continuation; 55 UC unchanged. This chapter builds on [Workspace & Application Ecosystem](../R02-data-resource/workspace-application-ecosystem.md), [Chapter 7](07-language-learning.md) 7.14/7.15, [Chapter 10](10-workspace.md) 10.5/10.7, [Chapter 11](11-data-resource.md), and [Requirement Traceability](requirement-traceability.md). The earlier ecosystem text proposing User-owned shared workspace and independent workspace membership is superseded by BC-D31; its zero-to-many Team Workspace wording is not an accepted cardinality decision (UC-43). No new source/runtime capability or canonical requirement.
 
 ## 12.0. Library, Module, Kit & Package — Fundamental Concepts & Purpose
@@ -12,9 +15,10 @@ The user wants an actual working environment, not merely a repository or setting
 | Language | Relevant language knowledge and roles in context | lexical sense, grammar pattern; not a tool or learner's mastery |
 | Resource | Identified material or eligible reference | printed book, audio, article, curriculum; not a method or permission |
 | Library | Discover and select eligible resources, capabilities, compositions and templates | catalog/navigation; not automatic access, marketplace or global private store |
-| Kit | Reusable working capability or method, potentially substantial | reader, annotation, recorder, review, editor, exercise; not necessarily small UI widget |
+| Core capability | Common default interaction where compatible | read, contextual lookup with phonetics/audio, highlight, save, notes, resume |
+| Kit | Independent reusable practice/work experience where distinct configuration is useful | flashcards, writing, speaking, quiz; not every basic operation or method |
 | Package | Reusable coherent composition of capabilities and relevant configuration for an intent | Book Studio, exam preparation; not actual workspace, history, or entitlement |
-| App / Module | User-facing experience for opening and using a capability or composition | a focused reader or multi-page studio; may be powered by one kit or a package; no required separate persisted entity |
+| Module | Prepared specialized app-like experience | Books catalog + prepared reading workflow; no mandatory separate Application entity |
 | Workspace template | Reproducible starting configuration | not a live workspace, copied records, grants or account |
 | Workspace | Actual owned working context with selected configuration, authority and lifecycle | personal reading or Team class, required for actual work (UC-51) |
 | Activity and result | Actual use and attributable output/evidence | reading, note, recall attempt, submitted draft; independent of catalog definitions |
@@ -173,7 +177,7 @@ Compare same meaningful integrated task with ordinary external tools, direct BES
 UC-56 PARTIAL: explicit user clarification of multi-skill/open-ended composition. UC-21/24/39/40/55 remain PARTIAL, UC-41 DIRECT is classification direction not composition implementation. DR-01.1/01.3, DR-03.2/03.5, DR-04.2/04.4, DR-05.3/05.4, DR-07.1/07.5, DR-08.1/08.4, DR-09/09.8 cover general boundaries; actual composition, compatibility, state and method/teacher constraint semantics remain open. UC-20/54 GAP and UC-43 CONFLICT unchanged. No new canonical DR, accepted architecture or code/schema/Sheets change. R02.16 remains open.
 Core VI: Năng lực có thể tồn tại độc lập hoặc phối hợp theo mục đích, đặc tính học liệu, điều kiện và phương pháp thực tế. Người học có thể kết hợp nhiều hoặc toàn bộ kỹ năng mà không bị giới hạn bởi danh mục Package cố định; kết quả luôn phản ánh hoạt động thực tế.
 Core EN: Capabilities may coexist or compose around intent, resource properties, conditions and methods. Multi-skill work is not limited to predefined packages; evidence remains grounded in actual activity.
-Next 12.3 — Package Composition & Configuration Lifecycle: assess predefined/user-configured combinations, reuse and dependencies, add/update/remove, compatibility, template vs actual workspace, conflict handling and acceptance. Do not require a generic workflow or package manager.
+Historical planned next (superseded by 12.3–12.11): Package Composition & Configuration Lifecycle: assess predefined/user-configured combinations, reuse and dependencies, add/update/remove, compatibility, template vs actual workspace, conflict handling and acceptance. Do not require a generic workflow or package manager.
 
 ## 12.3. Learning Value & Domain Semantics
 
@@ -269,4 +273,4 @@ C12 Shared dictionary in Books and Podcast: reuse common implementation/definiti
 C13 Remove Package/tool or resource association: preserve eligible independent outcomes; resolve actual dependencies/rights.
 C14 Team uses approved resource: individual/private/Team records appropriately scoped; no workspace_members.
 C15 Compare against book/notebook/external apps: measure first meaningful action, context switching, repeat setup, correct attribution, recoverability and usable outputs; assess learning independently.
-Coverage: UC-57–60 PARTIAL; previous 56 assessments preserved. Existing DR families remain unchanged; no new canonical requirement ID, no executed acceptance. R02.16 open; UC-43 CONFLICT, UC-20/54 GAP unchanged. Next 12.12 — Core Capabilities & Independent Learning Kits: exact default vs optional boundary by compatible content, practice input/output, composition/dependency, resource context and authorized handoff; then configuration lifecycle only as justified.
+Coverage: UC-57–60 PARTIAL; previous 56 assessments preserved. Existing DR families remain unchanged; no new canonical requirement ID, no executed acceptance. R02.16 open; UC-43 CONFLICT, UC-20/54 GAP unchanged. Paused by user at 12.11; review baseline governs future work. 12.12 remains a possible future topic, not authorized now.
