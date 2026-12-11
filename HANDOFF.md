@@ -122,3 +122,6 @@ Base 14c00d8a36eaf95251573bb8629bed78686e137b. Read [Chapter 10](docs/research/b
 
 ## 10.1 — Personal Workspace checkpoint (2026-12-11)
 Base a7757e9664f032dd5c5b000113e40b2d06d99ed1. Read [Chapter 10](docs/research/business-specification/10-workspace.md). UC-52 direct user direction: justify and evaluate purpose, not only describe. Compare direct User area/folders/workspace, one vs multiple environments, first establishment alternatives. Proposed evaluation NOT_RUN; no efficacy claim. UC register and crosswalk 52, UC-52 PARTIAL, UC-43 CONFLICT. No source/schema/Sheets change. Next 10.2 Team Workspace, apply same rationale/evaluation. Verify Docs separately.
+
+## 10.2 — Workspace reference checkpoint (2026-12-11)
+Base 074b7c693df18b2dc2002eed20a9781eb44f50fe; [Chapter 10](docs/research/business-specification/10-workspace.md). UC-53 user screenshots and Postman official docs: initial internal workspace confirmed, second default not established. Preserve BC-D31 ownership boundary. Auto first Personal Workspace candidate; Team combined initial work setup candidate revisits earlier C, UC-43 CONFLICT still. 53 UC and rows, no runtime test or implementation. Next 10.3 establishment/entry/lifecycle review; verify Docs independently.

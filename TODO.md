@@ -121,3 +121,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.1 — Personal Workspace purpose and value
 [Review draft](docs/research/business-specification/10-workspace.md); UC-52 rationale/evaluation recorded. Proposed task comparison NOT_RUN. No provisioning decision or implementation. Next 10.2 Team Workspace.
+
+## 10.2 — Postman default and collective workspace research
+[Review draft](docs/research/business-specification/10-workspace.md); UC-53 recorded. Postman docs checked, no fresh signup/runtime test. Candidate provisioning and lifecycle, no approved implementation. Next 10.3.

@@ -98,3 +98,10 @@ Prior assessments retained. Additional row PARTIAL: existing philosophy and succ
 | UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
 |---|---|---|---|---|
 | UC-52 | 10.1.1/10.1.4; Part I 3.2 | BC-D04; DR-09; ENG-11; ENG-14; ENG-15 | PARTIAL | Justification, alternative evaluation and real task comparison required; protocol proposed, NOT_RUN. |
+
+## R01.04 extension — UC-53 (10.2, 2026-12-11)
+Prior assessments retained. Cumulative 53 entries: 18 DIRECT / 29 PARTIAL / 5 GAP / 1 CONFLICT. Postman reference inspected; BESCOM entry and lifecycle candidate not approved or tested.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-53 | 10.2; UC-43/51/52 | BC-D31; BC-D32; TW-01; TW-02; TW-04; DR-07.5; DR-07.6; DR-09; ENG-06; ENG-10; ENG-11 | PARTIAL | First/default/current context, ownership vs visibility, lifecycle and evaluation; provisioning/cardinality pending. |
