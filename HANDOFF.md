@@ -137,3 +137,6 @@ Base 1e934e9a8f05dbab34aa794c2f7ee0ff506bfda1; [Chapter 10.5](docs/research/busi
 
 ## 10.6 — Workspace management checkpoint (2026-12-11)
 Base c618d18841ec85ee9c9994c6334ab72c60fe17e6; [Chapter 10.6](docs/research/business-specification/10-workspace.md). Directory/settings/work separation, scoped selection and resume, pending-save context, authorized management. Static workspace.go/query inspection only; ten synthetic cases NOT_RUN. 55 UC unchanged; UC-43/54/55 open. No source/schema/Sheets change. Next 10.7 consolidation. Verify Docs separately.
+
+## 10.7 — Workspace consolidation checkpoint (2026-12-11)
+Base 98145e7849226c78b1535329d0c53c90d11fddd3; [Chapter 10](docs/research/business-specification/10-workspace.md) consolidated as review draft. 55 UC unchanged. UC-51/52/50 and BC-D31 retained; UC-43/54/55 unresolved. No provisioning/cardinality/naming/guest/lifecycle implementation accepted. Next 11.0 Data & Resource (reuse R02; UC-34/54 and independent evidence). No source/schema/Sheets change, tests or empirical evaluation. Verify Docs separately.

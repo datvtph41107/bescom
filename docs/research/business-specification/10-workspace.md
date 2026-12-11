@@ -357,3 +357,49 @@ Evaluate search/selection time, wrong-context rate, resume effort, repeated conf
 ### 10.6.7. Trace and next
 UC-24/29/37/40/42/44/49/50/51/52/53/54/55; BC-D31/32, TW-01–05, DR-04.2/04.4, DR-06.5, DR-07.1/07.5/07.6/07.7/07.9, DR-09, DR-10.3/10.7, ENG-06/10/11/13. UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL remain. Core VI: Quản lý Workspace giúp nhận diện, lựa chọn, thay đổi và tiếp tục công việc đúng ngữ cảnh, không tạo thêm thủ tục hoặc làm lẫn dữ liệu, quyền hạn. Core EN: Workspace management supports recognition, selection, change and continuity of work without unnecessary overhead or mixing authority and records.
 Next 10.7 — Workspace Domain Consolidation: consolidate 10.0–10.6, explicitly retain unresolved provisioning/cardinality, naming, guest access, lifecycle and configuration decisions before Chapter 11 Data & Resource. No runtime tests, Sheets or canonical decision changes.
+
+## 10.7. Workspace — Domain Consolidation
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base 98145e7849226c78b1535329d0c53c90d11fddd3. Consolidates 10.0–10.6 without new UC, canonical requirement or accepted implementation. 55 UC entries and crosswalk preserved. This is a review baseline, not empirical validation.
+
+### 10.7.1. Core purpose and responsibilities
+Workspace is a durable purpose-specific working context, not merely a folder, account, Team, capability, tab or authentication session. It connects eligible resources, language roles, selected methods and capabilities to actual activity and attributable records. Management supports work rather than becoming an end in itself. User-owned Personal Workspace remains exclusive; Team-owned Workspace is the collective working environment under BC-D31. Bounded external participation proposed in UC-54 does not imply workspace membership or access to a full workspace. Distinguish actor from owner, account holder from learner, management from work, reusable resource/capability definition from configuration and actual outcomes. No formal goal, lengthy setup, compulsory session or multiple workspaces required by implication.
+
+| Session | Responsibility | Trace |
+|---|---|---|
+| 10.0 | Valid working context before work | UC-51, BC-D31, DR-04.2 |
+| 10.1 | Individual purpose and real task value | UC-52, DR-09, ENG-11 |
+| 10.2 | Collective purpose, reference comparison, initial/default/current distinctions | UC-43/53, BC-D31/32 |
+| 10.3 | Establishment, eligibility, entry and lifecycle | UC-51/53, DR-07.5/07.6, DR-10.7 |
+| 10.4 | Proportionate identity and bounded activity participation | UC-54, TW-02/03/05 review |
+| 10.5 | Stable identity, naming and capability composition | UC-55, DR-07.1/07.7, DR-09 |
+| 10.6 | Directory/settings/work boundaries and continuity | UC-49/50, BC-D32, DR-04.4 |
+No independent system or table for each aspect.
+
+### 10.7.2. Status-separated review baseline
+Explicit user directions: UC-51 requires Workspace before actual work; UC-52 requires rationale and evaluation; UC-50 requires basic management/control/review; BC-D31 establishes exclusive Personal Workspace and Team collaboration boundary. UC-53 requests Postman research; UC-54 requests evaluation of accountless child/guardian/link participation; UC-55 requests assessment of duplicate names and capability levels. The latter requests do not approve a particular implementation. BC-D32 is a user-authorized settings source slice with verification pending, not evidence of a working learning UI.
+
+| Open decision | Candidate / rationale | Status and dependency |
+|---|---|---|
+| Initial Personal Workspace | Minimal automatic provisioning reduces first-use steps; compare explicit/guided entry | PROPOSED; activation moment and invite-first account open |
+| Team creation and cardinality | Combined creation for immediate work may reduce setup; independent formation may help governance-only scenarios | UC-43 CONFLICT; earlier C recommendation and later combined candidate not settled; BC-D31 single workspace proposed only |
+| Last workspace | Permit deliberate closure where disposition allows; require eligible context before next work | PROPOSED; Team case depends on cardinality |
+| Entry selection | Explicit destination, eligible resume, preferred context, deliberate choice; no silent write fallback | PROPOSED; preference storage and UI not chosen |
+| Accountless participation | Publish bounded low-stakes activity, link/code, scoped session and eligible submitted records | UC-54 GAP; actor/authority and child data review before deployment |
+| Naming | Allow ordinary duplicate names; scoped warning and disambiguation, unique locator where required | UC-55 PARTIAL; compare strict scoped uniqueness; no DB constraint choice |
+| Composition | Minimal useful context, reusable capability definitions, contextual configuration and independent evidence | PROPOSED; Chapter 12 contracts |
+| Lifecycle/retention | Distinct archive, restore, deletion, source rights and record disposition | PROPOSED; Chapters 11/13, R02.14 |
+| Management/review | Action-specific authorized inspection, configuration, review and remediation | UC-50 PARTIAL; matrix and scope open |
+| Resume | Retain only useful eligible context, preserve actor/target on switching | PROPOSED; no resume schema or mandatory session |
+
+### 10.7.3. Cross-domain invariants and unresolved assumptions
+Workspace existence is necessary but not sufficient for work authorization. Owner and membership remain distinct from activity participants. Account-bound actor wording in Chapter 8, TW-02/03/05 and related DR/ENG needs explicit review before UC-54 can be admitted; do not silently revise BC-D31 or create workspace_members. Temporary participant session expiry is not submission deletion; durable progress requires stable scoped attribution, not names alone. A name is not identity, and retry deduplication is not uniqueness of labels. Default/current/favorite are selection concepts, not lifecycle or authority. Resource sharing/reference does not transfer ownership or grant membership. Changing context, method or capability does not automatically erase or migrate earlier eligible evidence. In-flight operations retain actor/target context; no stale response or automatic fallback across scopes. No inferred competence from duration, activity or capability count.
+
+### 10.7.4. Evidence and review gate
+Static inspections in 9.1 and 10.2/10.5/10.6 establish current source shape: initial Team Workspace created with Team, additional creation exists; workspace names are not declared unique in inspected creation DDL; catalog/settings/working access are distinguished in inspected handlers. No complete migration/FE/runtime audit, no automatic personal provisioning proof, no complete resume/archive/guest capability proof. Postman docs and screenshot comparison retained in 10.2; Kahoot/Forms references retained in 10.4; no new external research or experiments this session. Evaluate actual tasks using 10.1.4, 10.3.5, 10.4.6–7, 10.5.6, 10.6.6: time/actions to first work and resume, incorrect context, setup/reconciliation burden, scoped authority, data continuity and learning outcomes separately. All synthetic cases NOT_RUN; no thresholds or efficacy claims.
+
+Core VI: Workspace là môi trường làm việc có mục đích, cấu hình, quyền hạn và vòng đời riêng, giúp con người khai thác học liệu và năng lực phù hợp, duy trì ngữ cảnh và tích lũy kết quả. Việc thiết lập và quản trị chỉ có giá trị khi phục vụ công việc thực tế.
+Core EN: A Workspace is a purpose-specific working context with its own configuration, authority and lifecycle, enabling appropriate resource and capability use, continuity and attributable outcomes. Establishment and management must serve actual work.
+
+### 10.7.5. Handoff to Chapter 11 — Data & Resource
+Do not treat Chapter 10 consolidation as Product Owner approval. Preserve UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL, and all prior crosswalk assessments (18 DIRECT, 30 PARTIAL, 6 GAP, 1 CONFLICT). No source/schema/Sheets or canonical decision edits. Chapter 11 should distinguish reusable content, knowledge, actual activity, output/evidence, derived interpretation, configuration and rights; clarify whether data is scoped to person, Team, Workspace, resource or activity. Carry UC-34 paper-to-digital, UC-05/18/19/21/22/23 selective resource use, UC-37/38 independent records/reuse, UC-10–13 duration/reporting and UC-54 submission/session/guardian boundaries. Reuse R02 definitions rather than create a parallel requirements system. Next 11.0 — Data & Resource: fundamental distinctions, purpose and lifecycle; then 11.1 Resources & Provenance, 11.2 Learning Data. R02.16, full candidate crosswalk, legal/security review and runtime validation remain open.

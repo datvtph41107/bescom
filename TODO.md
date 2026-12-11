@@ -136,3 +136,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.6 — Workspace management and continuity
 [Review draft](docs/research/business-specification/10-workspace.md); no implementation. Next 10.7 domain consolidation.
+
+## 10.7 — Workspace consolidation
+[Review draft](docs/research/business-specification/10-workspace.md); no decision promotion. Next 11.0 Data & Resource, reuse R02 and carry paper/guest/evidence cases.

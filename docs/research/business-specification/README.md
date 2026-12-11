@@ -70,3 +70,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.6 — Management and context continuity
 [Chapter 10](10-workspace.md): directory/settings/work distinction, disambiguation, resume, switching, management and ten review cases. Static source inspected; 55 UC unchanged. Next 10.7 consolidation.
+
+## Chapter 10.7 — Workspace consolidation
+[Chapter 10](10-workspace.md) consolidated review draft; explicit directions distinguished from proposed provisioning, cardinality, entry, lifecycle, naming, guest participation and composition. 55 UC unchanged; UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL. Next 11.0 Data & Resource.
