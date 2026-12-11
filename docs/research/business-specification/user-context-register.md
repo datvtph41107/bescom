@@ -321,3 +321,10 @@ User wording: "phải có workspace bắt đầu làm việc."
 User intent: Actual working activities in BESCOM require a Workspace before starting.
 Candidate trace: Chapter 10.0; BC-D31/32; TW-01–05; DR-04.2/04.4; ENG-06/10; R01-language invariants.
 Open / analyst interpretation: eligible authorized context, first provisioning, selection, preview/management versus actual work, no mandatory lengthy setup. Does not decide automatic Workspace creation with Team, minimum cardinality outside work, or personal workspace provisioning (UC-43 remains open).
+
+## UC-52 — Justify and evaluate purpose of the chosen direction
+Session: 10.1; 2026-12-11. Source: direct user message. Prior coverage: New explicit methodological clarification; product evaluation principles already present in Part I.
+User wording: "hướng đi này cũng phải có lý do và việc đánh giá về mục đích."
+User intent: The Workspace-centered direction (and subsequent design decisions) must have an explicit rationale tied to purpose and an evaluation of its value, not only conceptual description.
+Candidate trace: Chapter 10.1; Part I 2.2/3.1/3.2/4; BC-D04; DR-09; ENG-11/14/15.
+Open / analyst interpretation: compare direct User area, folders and working context alternatives; actual evaluation not performed; first-use/return-use overhead, continuity, contextual correctness and learning evidence; no fixed KPI or auto-provisioning decision. UC-51 remains required; do not treat it as proof of value.

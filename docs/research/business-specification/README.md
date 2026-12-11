@@ -52,3 +52,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.0 — Workspace purpose and working context
 [Workspace](10-workspace.md): direct UC-51 requires workspace before work; separate account/Team management/discovery from actual work as review interpretation. 51 UC / 51 crosswalk rows, 18 direct/27 partial/5 gap/1 conflict. UC-43 remains open; no provisioning or cardinality approved. Next 10.1 Personal Workspace.
+
+## Chapter 10.1 — Personal Workspace purpose and value
+[Chapter 10](10-workspace.md): UC-52 explicit rationale and evaluation, compare user/folder/workspace context and first entry alternatives, real task test protocol NOT_RUN. UC register and crosswalk 52 (18 direct/28 partial/5 gap/1 conflict). UC-51 retained; UC-43 open. Next 10.2 Team Workspace.

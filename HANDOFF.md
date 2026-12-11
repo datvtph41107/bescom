@@ -119,3 +119,6 @@ Base 78969e8c4afff83f0702ab62aa0049a39c92abc2. [Chapter 9](docs/research/busines
 
 ## 10.0 — Workspace checkpoint (2026-12-11)
 Base 14c00d8a36eaf95251573bb8629bed78686e137b. Read [Chapter 10](docs/research/business-specification/10-workspace.md). Direct UC-51 "phải có workspace bắt đầu làm việc." Required workspace before actual in-product work, not necessarily automatic provisioning at account or Team creation. Crosswalk PARTIAL; cumulative 51, UC-43 CONFLICT. Chapter 9 appended clarification. No source/schema/Sheets change, tests or accepted implementation. Next 10.1 Personal Workspace. Verify Docs separately.
+
+## 10.1 — Personal Workspace checkpoint (2026-12-11)
+Base a7757e9664f032dd5c5b000113e40b2d06d99ed1. Read [Chapter 10](docs/research/business-specification/10-workspace.md). UC-52 direct user direction: justify and evaluate purpose, not only describe. Compare direct User area/folders/workspace, one vs multiple environments, first establishment alternatives. Proposed evaluation NOT_RUN; no efficacy claim. UC register and crosswalk 52, UC-52 PARTIAL, UC-43 CONFLICT. No source/schema/Sheets change. Next 10.2 Team Workspace, apply same rationale/evaluation. Verify Docs separately.

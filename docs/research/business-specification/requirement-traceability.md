@@ -91,3 +91,10 @@ Existing 50-row assessments preserved. Additional row PARTIAL: working-context i
 | UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
 |---|---|---|---|---|
 | UC-51 | 10.0.1/10.0.3/10.0.4 | BC-D31; BC-D32; TW-02; TW-04; DR-04.2; DR-04.4; ENG-06; ENG-10 | PARTIAL | Workspace required before actual work; selection, eligibility and provisioning open; UC-43 not resolved. |
+
+## R01.04 extension — UC-52 (10.1, 2026-12-11)
+Prior assessments retained. Additional row PARTIAL: existing philosophy and success measures provide evaluation foundation; workspace-specific alternatives and empirical evaluation remain open. Cumulative 52 entries: 18 DIRECT / 28 PARTIAL / 5 GAP / 1 CONFLICT. Analyst assessment, not approval.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-52 | 10.1.1/10.1.4; Part I 3.2 | BC-D04; DR-09; ENG-11; ENG-14; ENG-15 | PARTIAL | Justification, alternative evaluation and real task comparison required; protocol proposed, NOT_RUN. |

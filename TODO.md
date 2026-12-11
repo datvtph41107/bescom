@@ -118,3 +118,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.0 — Workspace purpose and working context
 [Review draft](docs/research/business-specification/10-workspace.md); UC-51 explicit workspace precondition, not automatic creation. Next 10.1 Personal Workspace; UC-43 remains unresolved. No source change or acceptance.
+
+## 10.1 — Personal Workspace purpose and value
+[Review draft](docs/research/business-specification/10-workspace.md); UC-52 rationale/evaluation recorded. Proposed task comparison NOT_RUN. No provisioning decision or implementation. Next 10.2 Team Workspace.
