@@ -82,3 +82,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.2 — Learning data, accumulation and evidence
 [Chapter 11](11-data-resource.md): task-native capture, multidimensional knowledge, original/assisted output, time reconciliation, paper and guest cases, purpose-bound retention. Eleven synthetic checks NOT_RUN; 55 UC unchanged. Next 11.3 data scope/ownership/authority. Docs 11.1 previously rate-limited; verify mirror separately.
+
+## Chapter 11.3 — Data scope and coverage checkpoint
+[Chapter 11](11-data-resource.md) and [coverage review](requirement-traceability.md): 55 UC, 77 unique DR, explicit DR refs resolve, no status promotion. Candidate data authority and ten synthetic checks. Next 11.4 lifecycle/retention/portability.

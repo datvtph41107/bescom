@@ -148,3 +148,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 11.2 — Learning data review
 [Review draft](docs/research/business-specification/11-data-resource.md); evidence and progression, time and retention boundaries. Next 11.3 scope/ownership/authority. No implementation.
+
+## 11.3 — Coverage review and data authority
+[Review draft](docs/research/business-specification/11-data-resource.md); [coverage checkpoint](docs/research/business-specification/requirement-traceability.md): 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT; scope gates before implementation. Next 11.4.

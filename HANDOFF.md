@@ -149,3 +149,6 @@ Base 9da3a0e6191baa96b8f1efabeac37fd98055aa60; [Chapter 11.1](docs/research/busi
 
 ## 11.2 — Learning data checkpoint (2026-12-11)
 Base 2abaeba811545811604be43b4a70fb31eaeeafcb; [Chapter 11.2](docs/research/business-specification/11-data-resource.md). Read R02.03/08/14 and Chapter 7 excerpts; separate learning records, observed evidence and inference, original/assisted output, time overlap and scoped guest outcomes. Eleven synthetic cases NOT_RUN. 55 UC unchanged; R02.16 open. No code/schema/Sheets changes. Docs 11.1 previously API 429; reconcile mirror before appending 11.2. Next 11.3 scope/ownership/authority.
+
+## 11.3 — Coverage and authority checkpoint (2026-12-11)
+Base 630b4f4595d0f14fb317fe400dfa39551b65a089. 55 UC/55 rows, 77 unique DR from 14 files, explicit DR refs resolve; no semantic/full test acceptance. 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT unchanged. [Chapter 11.3](docs/research/business-specification/11-data-resource.md) clarifies author/subject/custody/action scope; ten cases NOT_RUN. UC-54 actor/privacy gap and UC-43 conflict remain. No source/schema/Sheets/canonical ID change. Next 11.4 lifecycle/retention/portability. Verify Docs separately.

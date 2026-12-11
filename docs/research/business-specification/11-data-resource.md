@@ -188,3 +188,57 @@ Core EN: Learning data supports continuity, knowledge accumulation and evidence-
 ### 11.2.8. Trace and next
 Reuse DR-02.2, DR-03.2/03.4, DR-04.1/04.2/04.4, DR-05.1/05.2, DR-07.1/07.4/07.5/07.8/07.9, DR-08.1–08.4, DR-09.2/09.6, DR-10.2/10.3/10.10/10.11/10.12; UC-09–14/24/34/37/38/45/50/52/54/55 and Chapter 7 LT/LP candidates. No new UC or canonical definitions; UC-11 reconciliation and UC-13 recap remain GAP until precise behavior reviewed; UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL unchanged. R02.16 remains open. No code/schema/Sheets change, runtime, legal or empirical validation.
 Next 11.3 — Data Scope, Ownership & Authority: clarify custody, authorship, data subject, personal and collective records, action-specific access, transfer/sharing and rights in real learning scenarios; reuse R02.04/.09/.10/.14. 
+
+## 11.3. Data Scope, Ownership & Authority
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; base 630b4f4595d0f14fb317fe400dfa39551b65a089. Coverage checkpoint requested by user; see [Requirement Traceability](requirement-traceability.md). No new UC or accepted decision. Reopened [R02.04](../R02-data-resource/R02.04-ownership-authority-scope.md), [R02.09](../R02-data-resource/R02.09-sharing-resource-access.md), [R02.10](../R02-data-resource/R02.10-cross-workspace-portability.md), [R02.11](../R02-data-resource/R02.11-concurrent-operations.md), [R02.14](../R02-data-resource/R02.14-privacy-retention-deletion.md), BC-D31/32, TW-01–05 and engineering requirements. Prior Chapter 8/9/10 boundaries apply.
+
+### 11.3.1. Problem and purpose
+A teacher wants to review a submitted exercise, a learner wants to keep private notes and a Team wants reusable material. A single owner_id or admin role cannot express all their responsibilities. Distinguish business custody, authorship, person represented by data, source rights holder and action-specific authority. Data generated in a Team Workspace is not automatically readable, editable, exportable or deletable by all Team members. Legal ownership, controller/processor duties and subject rights are not determined by application role; no legal determination in this research. Personal Workspace exclusive under BC-D31; collaboration via Team. Selective disclosure of an object is not independent Workspace membership. No generic permission engine selected.
+
+| Responsibility | Meaning |
+|---|---|
+| Creator / author | Who produced the object or contribution |
+| Subject / learner | Whose activity or information is represented |
+| Custodian | Accountable management of the object in its context |
+| Source rights holder | Rights over underlying material or permitted transformations |
+| Actor / recipient | Who requests or receives an action, with current authorized scope |
+A guardian account holder and a child learner may differ. A teacher may be author of material and reviewer of submissions, not author of pupil work. A Team can be custodian of shared material without owning all contributors' rights. These are semantic distinctions, not required fields for every object.
+
+### 11.3.2. Candidate action boundaries
+| Object | Allowed candidate under current authority | Denied by default / boundary |
+|---|---|---|
+| Personal note / private class draft | creator reads/edits and selectively discloses eligible content | teacher/admin reads solely by title or membership |
+| Shared curriculum | authorized steward edits/publishes eligible version | learner edits or redistributes merely because can read |
+| Assignment | authorized teacher configures audience and task | disclosure of hidden answer keys or unrelated resources |
+| Submitted revision | learner submits; assigned reviewer reads/assesses within purpose | silent overwrite by later draft or reviewer correction |
+| Feedback | authorized reviewer provides/corrects judgment against actual version | accessing unrelated private history or deleting original attempt |
+| Shared artifact | authorized contributors act within collaboration rules | unilateral destructive removal or custody transfer without authority |
+| Selected reference / copy | authorized sharer selects object/audience/allowed use and rights | sharing private notes, other dependencies, onward sharing by implication |
+| Report / derived evidence | authorized recipient sees necessary scoped data | cross-class identity merge, public child scores, unrestricted export or AI retrieval |
+| External source | access/use within local and provider rights | copying merely because source viewable |
+The table is proposed, not a complete role matrix. Read, edit, review, submit, publish, delegate, export, delete are different operations; a manager need not be reviewer and reviewer need not be editor. Private draft default is candidate, not assertion of universal institution policy.
+
+### 11.3.3. Mechanism and boundaries
+Protected action should resolve actual actor, context, target, requested operation, current relationship/grant, source rights and relevant lifecycle. Workspace owner/member or visible UI control alone does not establish authority. Server-side checks for list/search/counts, direct IDs, media, derived records, AI context and export; avoid existence leakage. Mutations coordinate authorization with actual commit; if revocation takes effect before protected operation commits, deny as applicable, not rely on stale client role; valid prior commit not retroactively undone. Recheck access before protected retry delivery. Reuse DR-04.2/04.4, DR-07.7/07.8/07.9 and DR-10.7; no mandated lock implementation or ABAC/ReBAC. Explicit resource grant may coexist with membership-dependent access; revoke only intended path, evaluate remaining eligible grants. An independently authorized copy is not automatically recalled. Resource sharing, copying, transferring custody and moving a reference are distinct; no automatic cross-workspace history sync.
+
+### 11.3.4. Classroom example and UC-54
+Teacher creates curriculum, publishes activity from Team Workspace, pupil completes own attempt, submits fixed revision, teacher reviews and gives feedback. If a pupil has no account, the candidate limited activity session is not Team membership or a general working grant. Teacher retains eligible submission per purpose/retention, not a perpetual right to all child's records. A private draft does not become shared just because it originated in a class context; draft retention/reconnect for a guest remains open. Separate participant identification from verified performer; name/PIN not reliable longitudinal identity. Guardian access requires explicit authority and scope, not password sharing or automatic access to all class records. UC-54 remains GAP: prior TW-02/03/05 and account-bound actor assumptions require explicit refinement; no guest membership relation or public workspace accepted. Child-data legal/security review before deployment; no universal retention policy.
+
+### 11.3.5. Coverage and acceptance candidates (NOT_RUN)
+| Scenario | Expected behavior | Existing trace / gap |
+|---|---|---|
+| Teacher attempts to read unrelated personal note | denied absent valid explicit scope | DR-04.2/10.3 |
+| Student submits revision A then edits B privately | review refers to A; B not disclosed by submission | DR-07.2/03.4 |
+| Reader tries to forward restricted resource | deny absent onward-sharing right | DR-06.4/10.3 |
+| Teacher sends selected eligible curriculum to another Team | only permitted version/dependencies, no pupil history | DR-05.3/05.4/06.2 |
+| Member removed during save | coordinate current authority and actual commit; truthful result | DR-07.9/10.7 |
+| Revoked reference plus valid separate grant | evaluate paths within scope; no blanket restoration | DR-06.5 |
+| Reviewer corrects mistaken score | distinguish correction from original observed response | DR-08.1/08.2/10.11 |
+| Pupil without account submits, then expires | scoped access ends, eligible result remains; actor/retention policy needed | UC-54 GAP; DR-07.8/10.10 |
+| Parent requests child report | verify relevant authority and intended records; do not expose other pupils | UC-54 GAP; DR-10.11 |
+| Teacher exports class report or deletes shared artifact | explicit rights, purpose, multi-subject disposition, no blanket authority | DR-10.3/10.10–12 |
+No cases executed. UC-50 authority remains PARTIAL until operation/role/review matrix specified. UC-38 DIRECT in existing crosswalk describes selective sharing intent, not implementation. UC-54 GAP and UC-43 CONFLICT unchanged. Evaluate task cost and clarity versus simple document sharing; wrong-scope disclosure is correctness issue, not convenience tradeoff. No real learner data used. No runtime, legal, empirical or complete security validation. R02.16 remains open.
+Core VI: Quyền đối với dữ liệu phải xuất phát từ hành vi, đối tượng, ngữ cảnh và trách nhiệm cụ thể. Người tạo, chủ thể dữ liệu, người quản lý và người có quyền khai thác không mặc nhiên là một.
+Core EN: Data authority derives from specific actions, objects, contexts and responsibilities; authors, subjects, custodians and authorized recipients need not coincide.
+Next 11.4 — Data Lifecycle, Retention & Portability: version, recovery, closure, deletion and selective reuse, with requirement/acceptance trace; reuse R02.07/.10/.14. No schema or implementation authorization.
