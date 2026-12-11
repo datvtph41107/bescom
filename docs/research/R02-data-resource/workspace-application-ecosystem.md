@@ -1,5 +1,8 @@
 # Workspace & application library — connected Resource / Kit / Package
 
+**12.11.2 — System Module / Workspace boundary:** UC-61: system Module may provide authoring/preview/catalog/run/assessment according to purpose; reusable artifacts separately scoped. Author once, save, select authorized resource/version for each destination Workspace; actual attempts, presentations and scores stay scoped. Shared semantics/capabilities, no required duplicated engine, microservices or universal schema. Authoring scope vs destination under UC-51 remains open.
+
+
 **Current interpretation (12.11):** [BR baseline](../business-specification/business-requirements-baseline.md). Historical catalog/examples are synthetic; references not re-inspected. No mandatory install, no fixed managed Extension or schema authorization.
 
 Date 2026-12-08. Product direction and reference catalog, not a claim that all apps or DDL exist. Complements R02.01–15; does not close all R02.16 review items. See [claims](../claims.md) CL-22–26 and [team/workspace source slice](../../engineering/database/team-workspace-foundation.md).
