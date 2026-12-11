@@ -1,5 +1,8 @@
 # Bescom decision register
 
+**ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
+
 **CURRENT — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](docs/research/business-specification/business-requirements-baseline.md).
 
 
@@ -87,3 +90,6 @@ UC-57–60 preserve user directions on value, prepared Modules, resource-to-prac
 
 ## Chapter 12.17 — Product vocabulary and behavior consolidation
 User-directed closure of the six core product concepts and common responsibilities; detailed contracts, provisioning, profile/assessment semantics, authoring and authority remain review candidates. No new accepted BC-D technical or lifecycle ID. See Chapter 12.17 and BR baseline; earlier conflicting shorthand is superseded. No implementation authorized.
+
+## 2026-12-11 — DB-01 coordination and portable handoff
+USER_DIRECTION: prioritize full database design and synchronize canonical repository, Google Docs, Master Plan and dbdiagram workspace reference. Chapter 12.17 vocabulary sufficient for review; no blanket acceptance of 77 DR. Requirement → observable behavior → persistence need/invariant → minimal mechanism → logical/physical design → verification. [Design handoff](docs/engineering/database/design-handoff.md). Existing stack retained as a starting baseline, not newly validated or final architecture. No code, schema or migration/reset authorization inferred. Agent reconstruction remains NOT_RUN independently.
