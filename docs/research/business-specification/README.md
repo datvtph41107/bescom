@@ -22,3 +22,6 @@ User requests documentation of each research session to repository and Docs to p
 - No complete transcript reconstruction or independent agent evaluation; earlier Part I source is summarized from available chat context. No actual product or runtime check. No source code/schema changes.
 ## Next bounded action
 Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D, then Chapter 9 Team & Collaboration (respect BC-D31). Do not promote unapproved proposals or close prior engineering tasks. Verify Docs and Git checkpoint separately.
+
+## R01.02 — User input audit
+[User context register](user-context-register.md) records UC-01–26 (not functional requirements), including specific nuances and prior coverage. New substantive user context must be captured separately from analyst proposals, even when bundled with continuation requests. Next: complete candidate-to-DR/BC/ENG crosswalk and 8.6 review. Historical input coverage outside the visible scope remains unverified.
