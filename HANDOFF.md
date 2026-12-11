@@ -1,5 +1,10 @@
 # Bescom current handoff — full-stack migration
 
+## CURRENT — 12.11 review hold (2026-12-11)
+12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
+[Business Requirements Baseline](docs/research/business-specification/business-requirements-baseline.md) — 23 BR review locators, 60 UC mapped, 18 DIRECT / 35 PARTIAL / 6 GAP / 1 CONFLICT; 77 proposed DR unchanged; acceptance NOT_RUN. Previous Next sections historical. Read glossary, source-intent and open gates. No implementation authorized.
+
+
 Repository https://github.com/datvtph41107/bescom ; branch dev (resolve actual HEAD on resume). Base inspected for R02.15 research: 6b6cc258addd3d49b65374a6c5a87cd43170737d. BDSPro V2 remains read-only reference; no other repo work authorized.
 
 ## Start
@@ -167,3 +172,6 @@ Base ad24f317bbf242b6c53fb2f07207f0b423920431; [Chapter 12](docs/research/busine
 
 ## 12.2 — Capability composition checkpoint (2026-12-11)
 Base ce50b11d7e465e879a021ad98ce39d8b39231c31. [Chapter 12.2](docs/research/business-specification/12-library-module-kit-package.md), UC-56 direct question about all skills and more combinations; 56 UC/rows, 18/31/6/1. Candidate capability contracts and composition patterns, 11 cases NOT_RUN. No technical abstraction, Package enumeration, source/schema/Sheets or canonical decision change. Next 12.3 Package composition/configuration lifecycle. Verify Docs separately.
+
+## Checkpoint 12.3–12.11 — documentation reconciliation
+[Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [UC register](docs/research/business-specification/user-context-register.md), [crosswalk](docs/research/business-specification/requirement-traceability.md). Compatible core reading/lookup/highlight/save/notes/resume is default. Module = prepared specialized app-like experience; Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership, UC-43 cardinality remains open. 12.11 REVIEW HOLD — reconcile and standardize; no continuation to 12.12, R02.16, Chapter 13/14 or implementation without explicit direction.
