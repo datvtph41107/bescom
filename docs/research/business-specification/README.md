@@ -1,6 +1,9 @@
 # Business specification — session ledger / R01 checkpoint
 
-**Current checkpoint:** 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction. [Business Requirements Baseline](business-requirements-baseline.md); 60/60 registered UC mapped, 77 DR unchanged, 15 new synthetic cases NOT_RUN.
+**12.11.2 — System Module / Workspace boundary:** UC-61 extends 12.11 only: System Module authoring, saved reusable artifacts and independent Workspace use; 61 UC total (18 DIRECT/36 PARTIAL/6 GAP/1 CONFLICT), 23 BR review units, 77 DR unchanged; 10 new cases NOT_RUN. Authoring scope under UC-51 open. See Chapter 12.11.2.
+
+
+**Current checkpoint:** 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction. [Business Requirements Baseline](business-requirements-baseline.md); 61/61 registered UC mapped, 77 DR unchanged, 15 new synthetic cases NOT_RUN.
 
 
 Date: 2026-12-11. Inspected dev base: de4ca116898e11576466d450264fc2d0900f66c3.
