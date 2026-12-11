@@ -58,3 +58,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.2 — Postman reference, Team Workspace and default
 [Chapter 10](10-workspace.md) records UC-53, screenshot observations and official docs, comparison, candidate automatic first personal workspace and combined Team setup when appropriate, lifecycle and evaluation. No copied access model, UC-43 unresolved, 53 UC/crosswalk. Next 10.3 establishment/entry/lifecycle review.
+
+## Chapter 10.3 — Establishment, entry and lifecycle review
+[Chapter 10](10-workspace.md): candidate activation/entry precedence, lifecycle, last-workspace no-workspace-state alternative, eleven synthetic cases. UC-43 still CONFLICT, UC-53 PARTIAL. No new UC, no implementation approval. Next 10.4 configuration and composition.

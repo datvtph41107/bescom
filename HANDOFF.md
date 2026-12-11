@@ -125,3 +125,6 @@ Base a7757e9664f032dd5c5b000113e40b2d06d99ed1. Read [Chapter 10](docs/research/b
 
 ## 10.2 — Workspace reference checkpoint (2026-12-11)
 Base 074b7c693df18b2dc2002eed20a9781eb44f50fe; [Chapter 10](docs/research/business-specification/10-workspace.md). UC-53 user screenshots and Postman official docs: initial internal workspace confirmed, second default not established. Preserve BC-D31 ownership boundary. Auto first Personal Workspace candidate; Team combined initial work setup candidate revisits earlier C, UC-43 CONFLICT still. 53 UC and rows, no runtime test or implementation. Next 10.3 establishment/entry/lifecycle review; verify Docs independently.
+
+## 10.3 — Workspace behavior checkpoint (2026-12-11)
+Base 0a4fc09cbc23d964c81336798c1f3e9273d5586e; [Chapter 10](docs/research/business-specification/10-workspace.md). Candidate first personal provisioning, explicit destination > eligible resume > preferred > deliberate selection, no silent write fallback, last-workspace closure with explicit no-workspace state proposed. Team combined creation for immediate work is candidate, UC-43 unresolved; invite-first personal provisioning open. Eleven review cases NOT_RUN. 53 UCs and rows unchanged. No source/schema/Sheets or canonical decision change. Next 10.4 configuration/composition. Verify Docs separately.

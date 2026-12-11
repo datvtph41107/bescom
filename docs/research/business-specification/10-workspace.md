@@ -138,3 +138,63 @@ UC-52: test first-time email/Google and invited learner, repeat sign-in, failure
 - Leave Team: independent personal domain retained subject to policy, Team records/disposition scoped.
 All synthetic; no actual product tests or empirical proof. Trace UC-35/37/38/42/43/49/50/51/52/53, BC-D31/32, TW-01–05, DR-04.2/04.4, DR-07.5/07.6/07.9, DR-09, DR-10.3/10.7/10.10–12, ENG-06/10/11. UC-43 remains CONFLICT; UC-53 research fulfilled at documented comparison level, behavioral specificity PARTIAL. No new canonical IDs or implementation approval. 
 Next 10.3 — Workspace establishment, entry & lifecycle decision review: consolidate Personal/Team default candidates and explicit conditions (activation, onboarding, invitation, selection, last workspace, archive/restore) before further Workspace configuration.
+
+## 10.3. Workspace Establishment, Entry & Lifecycle — Behavioral Review
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected documentation base 0a4fc09cbc23d964c81336798c1f3e9273d5586e. Pure continuation; no new UC ID or approval. Converts 10.0–10.2 proposals into a coherent reviewable behavior baseline, not final API/schema/UX specification. Sources: UC-43/49/50/51/52/53, BC-D31/32, TW-01–05, R02.07 and R02.14; Postman reference evidence and limits retained in 10.2, not independently re-inspected in 10.3.
+
+### 10.3.1. Required invariants and candidate initialization
+USER_DIRECTION: an eligible Workspace is necessary before actual in-product work (UC-51); personal ownership exclusive and collective work via Team (BC-D31/TW-01–05); essential management/control/review (UC-50); purpose and evaluation (UC-52). Workspace existence is necessary but not sufficient for authorization. Account activation, membership and actual work entry are different events.
+| Situation | Candidate behavior | Rationale and unresolved condition |
+|---|---|---|
+| Registration pending / unverified | Do not provision from merely pending identity | Avoid unused environments; precise activation boundary to review |
+| First successfully activated personal account | Provision one minimal private Personal Workspace, e.g. My Workspace, before work | Lower startup friction; exact activation vs first entry undecided |
+| Repeated sign-in, retry, email/Google paths | Reuse previously established eligible environment; no duplicate initial workspace | Preserve history; same User identity across legitimate linked methods; no account-linking changes |
+| Invite-first account | Admit to eligible Team by valid invitation; enter selected Team Workspace | Do not create a Team Workspace per member; whether a personal one is always provisioned remains open |
+| Team created for immediate collaboration | Offer combined initial Team + usable Workspace creation | Convenience, current source shape; separate governance-only formation and cardinality UC-43 open |
+| Existing Team admits member | Use authorized existing Team Workspace | Membership does not create extra workspace or imply access to all data |
+| Additional working purpose | Establish separate context only if meaningful | Reuse existing configuration when sufficient; UC-52 |
+Creation retries must not create duplicate intended initial contexts; an intentionally created second Workspace is not a duplicate just because names match. Failure must be reported truthfully; no usable working context claimed if establishment fails. Do not overwrite or recreate previously deleted data on every login. The initial provisioning event and later intentional removal must be distinguished in behavior, not necessarily persisted by an additional flag/table. No mandatory target language, method, package or AI setup beyond what the chosen activity needs.
+
+### 10.3.2. Entry resolution and default semantics
+Initial = first established; preferred/default = convenience selection; current = specific active working context; eligible = exists, supports requested operation, current owner or Team authority and required working access, lifecycle permits action. Favorite, last used, active tab and archive status are separate dimensions. Default never grants authority.
+Proposed precedence: (1) an explicit valid destination (workspace link, user selection, invitation continuation after admission); (2) resume intended last eligible context for the selected account/scope; (3) preferred eligible workspace; (4) show valid selection/establishment if no resolved eligible context. An explicit unavailable or forbidden destination must produce a scoped unavailable response and deliberate next choice, not silently fall back to another workspace, especially for writes. A generic home entry may offer a suitable eligible default, but no implicit authority or unexpected cross-scope switch. Invite acceptance does not itself issue every working grant. Scope account/Team/Workspace IDs explicitly; tab A switching must not redirect tab B's pending write or response. Account chooser and authentication sessions remain distinct from working context; no new authentication policy. Settings-only navigation may manage permitted metadata without entering work (BC-D32). Library discovery/preview remains subject to rights; actual learning actions resolve context first. Do not require a new chooser or password prompt on every routine action; current access policy and risk determine revalidation.
+
+### 10.3.3. Lifecycle behavior and management
+| Action / event | Candidate behavior |
+|---|---|
+| Establish | Create identity, owner/context and minimum configuration; available only when valid |
+| Rename / change purpose / configure | Retain identity, preserve provenance of earlier work; does not change owner |
+| Set preferred / switch / favorite | Selection convenience only; no change to authority or data lifecycle |
+| Last activity becomes old | No automatic archive, deletion or inference of competence |
+| Archive | Proposed: no new working actions; keep eligible retained records and scoped review/export; manage pending activity and revoke/deny dependent working access as appropriate |
+| Restore | Revalidate current authority and retained dependencies; no automatic revival of revoked grants |
+| Delete | Explicit authorized destructive operation; assess dependencies, disposition, retention and confirmation, then truthful completion/pending status; no indiscriminate cascade |
+| Leave Team / remove member | End dependent access; independent personal data and separately valid grants governed separately |
+| Dissolve Team | Resolve custody/retention/closure across owned environments before destructive action; not equivalent to deleting one workspace |
+| Account closure | Apply independent account lifecycle and responsibility/retention rules |
+Lifecycle availability is conceptual, not an approved state enum. Restore applies only where retention and policy permit, not guaranteed recovery after deletion. Archive does not equal permanent retention. Resource author/custodian and original reference rights preserved. Workspaces list and detail can expose name, owner/creator distinction, purpose, current role, access boundary, relevant activity and lifecycle plus only authorized operations, subject to UC-50. No requirement for every Postman column or bulk action.
+
+### 10.3.4. Last eligible workspace — bounded decision
+Compare A prohibit archive/delete until a replacement exists; B allow authorized closure if data disposition permits, then explicit no-workspace state and establish/select before next actual work; C automatically create replacement after every removal. Recommend B for review: respects intentional closure and UC-51 without forcing unused environments or silently resurrecting a context. A may be justified by an actual operational obligation, not convenience alone; C risks unwanted duplicates and unclear user intent. If any other eligible workspace exists, offer/select under entry rules; do not redirect pending work. For Team last-workspace removal, B is conditional on allowing zero workspaces outside working activity (UC-43); otherwise replacement or eligible Team closure required. User may still manage account/Team and invitations in no-workspace state; actual work blocked. No decision that every User/Team permanently owns at least one. 
+UC-43 review: independent Team and Workspace responsibilities compatible with combined provisioning. Current source creates first Team Workspace together and permits additional creation (9.1/10.2 evidence); do not claim the B or C model accepted. Recommend combined creation when user intends immediate work, separate formation only if demonstrated need warrants it, and explicitly settle whether temporary zero is permissible before implementation. No hard cardinality chosen. 
+
+### 10.3.5. Acceptance candidates and evaluation (NOT_RUN)
+| Case | Observable result |
+|---|---|
+| First personal activation succeeds; repeated login | One intended initial eligible private environment, no compulsory Team and no repeated creation |
+| Provisioning interrupted / concurrent retry | No misleading work-ready status or duplicate intended initial context; retry can safely resolve |
+| Invite-first user accepts valid Team invite | Correct eligible Team entry, no per-member team workspace; private default policy pending |
+| Explicit link points to archived or forbidden workspace | No protected work or automatic write fallback; scoped response and safe selection |
+| Tab A changes context while B saves | B remains scoped to intended workspace and actor; stale response not applied to another context |
+| Set default then revoke membership or archive | Preference cannot grant access; resolve next valid entry deliberately |
+| Archive last personal workspace | If B approved, no-workspace state allowed; work blocked until eligible selection/establishment |
+| Team last workspace archived/deleted | Governed by pending cardinality/closure decision; no implied Team dissolution |
+| Restore eligible workspace | Current authorization, eligible retained history; no revoked grant restoration |
+| Delete workspace with active submission / pending save | Resolve allowed disposition and operation ordering; no untruthful success or silent loss |
+| Switch Personal to Team and back | Correct ownership, activity scope and independent outcomes; no implicit data transfer |
+Measure time/actions to first meaningful work, repeat-entry effort, setup burden and incorrect-context operations using Part I 3.2/10.1.4; compare auto/default versus explicit/guided startup. Context correctness and rights are required, not optional speed tradeoffs. No benchmark, user experiment, runtime check, security proof or legal validation executed.
+
+### 10.3.6. Review gate
+Record proposed behavior, not accepted decision. Explicit review questions: first provisioning boundary and invite-first account, UC-43 Team cardinality/creation/last workspace, selection precedence, archive scope/restore/deletion disposition. Recommended last-context resume and no-workspace state B are analyst decisions for review, not user direction. UC-53 PARTIAL and UC-43 CONFLICT remain; 53 context IDs and mappings unchanged. Reuse DR-04.2/04.4, DR-06.5, DR-07.4/07.5/07.6/07.9/07.12, DR-09, DR-10.3/10.6/10.7/10.10–12, ENG-06/10/11/13, BC-D31/32, TW-01–05. No fresh runtime/source audit or external lookup in this session; no code, migrations, tests, Sheets or canonical decision changes.
+Next 10.4 — Workspace Configuration & Composition: establish minimum useful configuration, language/purpose/method, resource bindings and capabilities, independent settings and activity context, with explicit reason and evaluation. Keep unresolved entry/lifecycle decisions visible; no mandatory wizard, schema or catalog type by implication.

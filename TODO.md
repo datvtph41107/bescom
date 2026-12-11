@@ -124,3 +124,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 10.2 — Postman default and collective workspace research
 [Review draft](docs/research/business-specification/10-workspace.md); UC-53 recorded. Postman docs checked, no fresh signup/runtime test. Candidate provisioning and lifecycle, no approved implementation. Next 10.3.
+
+## 10.3 — Workspace establishment/entry/lifecycle
+[Review draft](docs/research/business-specification/10-workspace.md); candidate default, explicit context, archive/restore/delete, last workspace handling. UC-43 open; no implementation. Next 10.4.
