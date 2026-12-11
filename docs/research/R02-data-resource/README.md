@@ -1,6 +1,9 @@
 # R02 — Data & Resource Domain
 
-**12.11 alignment:** [BR baseline](../business-specification/business-requirements-baseline.md) indexes 60 UC and compatible defaults/handoff. The 77 DR definitions are unchanged; no closure of R02.16.
+**CURRENT — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](../business-specification/business-requirements-baseline.md).
+
+
+**Historical 12.11 alignment:** [BR baseline](../business-specification/business-requirements-baseline.md) indexes 60 UC and compatible defaults/handoff. The 77 DR definitions are unchanged; no closure of R02.16.
 
 
 Status: R02.01–14 drafts and R02.15 review available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
@@ -33,7 +36,7 @@ Status: R02.01–14 drafts and R02.15 review available; no accepted physical sch
 
 [R02.15 Business Scenarios & Invariants](R02.15-business-scenarios-invariants.md) — scenario coverage and review, no new definitions.
 
-R02.16 Domain Consolidation remains OPEN / PAUSED; current user-directed checkpoint is 12.11 review hold.
+R02.16 Domain Consolidation remains OPEN / PAUSED; current user-directed checkpoint is Chapter 12 consolidated at 12.17.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
