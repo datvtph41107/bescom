@@ -1,6 +1,6 @@
 # User context register — R01.02
 
-**Current register checkpoint:** 60 UC through 12.11. [Business Requirements Baseline](business-requirements-baseline.md) maps all 60 to business review locators. The documentation review/hold request is workflow direction, not a new functional UC.
+**Current register checkpoint:** 61 UC through 12.11. [Business Requirements Baseline](business-requirements-baseline.md) maps all 61 to business review locators. The documentation review/hold request is workflow direction, not a new functional UC.
 
 Date: 2026-12-11. Audit base: 56f05db5559ce18ececd95e13d98e3de39d9aa46.
 Scope: directly visible substantive user additions to Chapter 7–8 and R01 documentation discussion. 26 trace entries from eight product input turns (7.4, 7.9, 7.11–15, 8.4) and governance turns; not a count of functional requirements or all historical messages. Vietnamese paraphrases preserve business meaning, not private transcripts. Earlier Part I and older research context not exhaustively re-audited; no claim of complete chat history. Pure continuation commands have no independent requirement and do not authorize approval or implementation. Custom Instructions changes govern response formatting, not product scope; excluded from public project register.
@@ -383,3 +383,9 @@ Candidate trace: Chapter 12.11; UC-23/24/39/40/52/56/59; DR-05.3/05.4; DR-09.3/0
 Open / analyst interpretation: Core default where compatible vs optional independently valuable practice; Tool descriptive, Extension not separate managed object yet, Package optional. Exact compatibility/availability and acceptance pending.
 
 Recovery boundary: current visible conversation 12.3–12.11 reviewed in order; pure continuation and document-update commands do not add product intent. Assistant alternatives retained in Chapter 12 as provisional/superseded where relevant. Four grouped intent IDs, not a count of messages or functional requirements.
+
+## UC-61 — System Module authoring and reusable resources across Workspaces
+Session: 12.11 review hold; 2026-12-11. Source: direct user message, paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: distinguish BESCOM system Modules from Workspace organization and reuse. Future Slides/presentation, Quiz/Quizlet-like authoring, exam preparation, grading, IELTS materials and supplementary thematic packages: author/create in Module, save reusable resources, use in selected Workspaces. Shared terminology and capabilities/infrastructure should be consistent without making Workspace rebuild Modules.
+Candidate trace: Chapter 12.11.2; BR-05/06/07/11/12/13/14/17/18/21/22; UC-51 (authoring context vs destination), DR-01.1, DR-05.3, DR-05.4, DR-06.3, DR-07.2, DR-08.1.
+Open / analyst interpretation: authoring scope under UC-51, resource custody/rights, versioned use, attempt/evaluation separation and UI/infrastructure boundaries need decisions; no implicit global authoring authorization, committed feature catalog, schema or deployment architecture. PARTIAL.
