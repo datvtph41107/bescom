@@ -1,5 +1,8 @@
 # Chapter 11 — Data & Resource
 
+**12.11.2 — System Module / Workspace boundary:** UC-61: Module-provided capability is distinct from artifact custody. Quiz definition, deck, exam paper, rubric and their versions are reusable material; assignment/presentation/attempt/submission/score separate records. Explicit reference/copy/derive, version binding, protected answer key and scoped access. No silent revision of delivered results.
+
+
 **12.11 alignment (current review pointer):** BR-05/10/12/14/21/22: resource identity/representation/reference, book-local saved selections, actual attempts and evidence remain distinct. Reuse selected eligible material in practice, not automatic copies/transfer/history. No new canonical DR or resolution of R02.16/RV-01–12. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
 
 
