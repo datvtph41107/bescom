@@ -1,5 +1,8 @@
 # Bescom decision register
 
+**Current 12.11.3 alignment:** UC-62 / 12.11.3: System Module capabilities, semantic contracts, reusable templates and optional packages support both system-provided resources and compatible user-imported resources. Source-bound reading reviews distinguish lookups, saves, highlights and suggested vocabulary/idioms/patterns/grammar; selected material may feed independent Workspace practice. Reusing setup with new content must preserve old records/anchors and start independent source context. Contract defines permitted semantics/configuration; theme/template/participant/access settings vary within contract, with scoped authority and no reusable secrets. UC-51 authoring and UC-54 guest scope remain open. 62 UC, 18 DIRECT/37 PARTIAL/6 GAP/1 CONFLICT; 23 BR, 77 DR; hold 12.11.
+
+
 **12.11.2 — System Module / Workspace boundary:** UC-61 USER_DIRECTION: system Modules provide specialized authoring/capabilities, artifacts saved and reused in selected Workspaces. Provider not inherently artifact owner; Workspace not duplicate capability. Authoring scope under UC-51 explicitly open, implementation/architecture not approved. See Chapter 12.11.2; no new accepted BC-D ID.
 
 2026-12-07. User-defined direction vs proposal distinguished. No runtime acceptance implied.
