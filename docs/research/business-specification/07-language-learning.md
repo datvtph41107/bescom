@@ -1,5 +1,8 @@
 # Chapter 7 — Language & Learning
 
+**12.11 alignment (current review pointer):** BR-02/08–16: grammar and vocabulary are linguistic knowledge; method, resource, core interactions, independent practice and evidence are distinct. Reading by default includes compatible lookup/highlight/phonetics/audio/save, and reading completion is not mastery. Daily signature/novelty/time/recap gaps remain. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
+
 Status: DRAFT / UNDER REVIEW — reconstructed from discovery sessions through 2026-12-11. USER_DIRECTION records explicitly stated product intent; PROPOSED records analyst interpretation, not approval. All scenarios are synthetic unless stated. No MVP, schema, algorithm, or runtime acceptance. This is a session digest, not a transcript; private conversation and personal information are excluded.
 
 ## 7.1. Fundamental Concepts — Khái niệm nền tảng
