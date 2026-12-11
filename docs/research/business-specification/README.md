@@ -91,3 +91,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 11.5 — Data and resource consolidation
 [Chapter 11](11-data-resource.md) and [coverage checkpoint](requirement-traceability.md): 77 unique DR, 77/77 R02.15 scenario ID mapping; RV-01–12 candidate dispositions, no canonical change; 55 UC unchanged. R02.16 remains open. Next 12.0 Library, Module, Kit & Package.
+
+## Chapter 12.0 — Library, Module, Kit & Package foundation
+[Chapter 12](12-library-module-kit-package.md) distinguishes reusable capability/composition and app experience from resources, workspace and outcomes; nine cases NOT_RUN; coverage checkpoint preserves 55 UC. Next 12.1 Library and capability discovery.

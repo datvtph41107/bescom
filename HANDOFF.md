@@ -158,3 +158,6 @@ Base 977064251cf275fa89e4766c0de425be2a31c371; [Chapter 11.4](docs/research/busi
 
 ## 11.5 — Data and resource consolidation checkpoint (2026-12-11)
 Base ee96e9813c5a74375c1f2632f36d9036f3f6d242; [Chapter 11.5](docs/research/business-specification/11-data-resource.md), [coverage checkpoint](docs/research/business-specification/requirement-traceability.md). Re-read 77 canonical DR definition lines in 14 files; ten R02.15 cases map exact ID set. RV-01–12 candidate dispositions and wording tensions reviewed, no canonical edits; R02.16 still open. 55 UC unchanged, 18 DIRECT/30 PARTIAL/6 GAP/1 CONFLICT. Composite case NOT_RUN. No source/schema/Sheets change or acceptance. Next 12.0 Library, Module, Kit & Package. Verify Docs separately.
+
+## 12.0 — Capability ecosystem checkpoint (2026-12-11)
+Base 728bfed5d6b7c993e3dfb3ad520960cadca450d7; [Chapter 12](docs/research/business-specification/12-library-module-kit-package.md), [coverage checkpoint](docs/research/business-specification/requirement-traceability.md). Reopened R02 ecosystem, 7.14/15, 10/11. Definitions remain provisional; Book Studio synthetic example; nine cases NOT_RUN. 55 UC unchanged; UC-21/39/40 PARTIAL, UC-20/54 GAP, UC-43 CONFLICT. No app code/schema/Sheets or canonical decision change; R02.16 open. Next 12.1 Library & Capability Discovery. Verify Docs separately.

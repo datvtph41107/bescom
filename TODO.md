@@ -157,3 +157,6 @@ Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next
 
 ## 11.5 — Data and resource consolidation
 [Review draft](docs/research/business-specification/11-data-resource.md); 77 DR mapped, RV-01–12 review pending canonical decision, 55 UC classifications unchanged. Next 12.0 Library, Module, Kit & Package.
+
+## 12.0 — Capability ecosystem foundation
+[Review draft](docs/research/business-specification/12-library-module-kit-package.md); compare built-in direct tool vs Kit/Package, no marketplace or implementation. Next 12.1 Library & Capability Discovery.
