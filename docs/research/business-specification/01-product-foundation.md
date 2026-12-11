@@ -1,5 +1,8 @@
 # Part I — Product Foundation
 
+**12.11 alignment (current review pointer):** BR-01/23: compare actual learning tasks with ordinary tools; distinguish value hypothesis from demonstrated outcomes. No requirement to manage tools or use all skills. No scope/MVP selection. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
+
 Status: DRAFT / UNDER REVIEW — reconstructed from discovery sessions through 2026-12-11. USER_DIRECTION records explicitly stated product intent; PROPOSED records analyst interpretation, not approval. All scenarios are synthetic unless stated. No MVP, schema, algorithm, or runtime acceptance. This is a session digest, not a transcript; private conversation and personal information are excluded.
 
 ## 1.1. Initial Need — Nhu cầu ban đầu
