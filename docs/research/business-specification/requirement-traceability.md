@@ -1,0 +1,79 @@
+# R01.04 — Requirement traceability and domain consolidation
+
+Date: 2026-12-11. Inspected dev base: 4464523899c9d695220e0a10ad7bc26c0c90e917.
+Status: DRAFT / UNDER REVIEW. Static business crosswalk only; no new functional requirement IDs, no approved MVP, source implementation, empirical or runtime acceptance. UC identifiers record user intent; candidate labels in Chapter 7–8 remain local locators; DR definitions stay in primary R02 chapters, BC-D in DECISIONS.md, ENG in engineering requirements, TW in team-collaboration.md. A link to a decision is not a claim that the decision is accepted. Source recovery limitations of R01.03 remain.
+
+## Method and source boundary
+Read the 49 UC entries, Chapter 7–8 digests, R01-language, R02 index and all 77 DR definitions in R02.01–14 (and R02.15 overlap register), DECISIONS.md, ENG register and TW-01–05. DIRECT = existing rule/direction substantially covers the intent at its stated scope; PARTIAL = foundation exists but behavior/scope or experience remains unresolved; GAP = no dedicated rule for the core intent in inspected DR/BC/ENG/TW definitions; CONFLICT = incompatible or insufficiently reconciled historical lifecycle statements. These labels assess semantic coverage, not runtime status or PO approval. Candidate links are shorthand locators, not exhaustive mapping of every candidate ID. UC-to-canonical ID existence and 49-row coverage checked programmatically; semantic matching is analyst judgment, not formal proof. External references not re-inspected.
+
+Sources: [UC register](user-context-register.md), [Chapter 7](07-language-learning.md), [Chapter 8](08-user-identity.md), [R01 Language](../R01-language.md), [R02 definitions index](../R02-data-resource/README.md), [R02.15 review](../R02-data-resource/R02.15-business-scenarios-invariants.md), [DECISIONS](../../../DECISIONS.md), [ENG](../../engineering/requirements.md), [TW](../../engineering/database/team-collaboration.md).
+
+## Crosswalk (49 UC entries)
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary and next domain |
+|---|---|---|---|---|
+| UC-01 | DL-01; LL-05 | DR-09.2; DR-09.6; BC-D04 | GAP | Daily Signature, phạm vi ngày và tính ổn định chưa có quy tắc riêng; 7/10. |
+| UC-02 | DL-02/03 | DR-08.3; DR-09.6; BC-D16 | GAP | Không lặp nội dung mới khác ôn tập; chưa có quy tắc chọn, cửa sổ chống lặp; 7/12. |
+| UC-03 | DL-04; LL-05 | DR-01.3; DR-04.3; DR-10.5; BC-D14 | PARTIAL | Phân loại, truy xuất có scope; chưa có chính sách đề xuất theo skill/workspace; 7/10. |
+| UC-04 | DL-05/06/07; LP-06 | DR-09.2; DR-09.6; ENG-11; BC-D04 | PARTIAL | Không bắt buộc quản trị; giới hạn ngân sách nội dung chưa đặc tả; 7. |
+| UC-05 | RC-01/02/03/10 | DR-02.1; DR-03.1; DR-05.4; DR-05.5; DR-09.8; DR-10.8; BC-D20 | PARTIAL | Import/reference có nền tảng, chuyển đổi giáo trình và kiểm tra cấu trúc còn mở; 11/13. |
+| UC-06 | KM-05; VK-07; LD-10; UA-05 | DR-03.5; DR-04.6; DR-09.9; DR-10.9; BC-D21 | PARTIAL | Bảo vệ thao tác AI đã có; kiểu artifact, chất lượng và lưu đích chưa đủ; 14. |
+| UC-07 | 7.4; 8.5 | C0-D01; DR-10.9; BC-D21 | PARTIAL | Danh tính linh vật đã có định hướng thiết kế; mapping năng lực UI và thao tác AI chưa có; 14. |
+| UC-08 | 7.4; UA-01/02/05 | DR-04.6; DR-09.9; DR-10.9; BC-D21 | PARTIAL | Scope và kiểm soát hành động; UX gợi ý prompt, xác định đích/chỗ thiếu chưa có; 14. |
+| UC-09 | KM-01/02; VK-02/03/04/08; LL-02 | DR-02.3; DR-08.3; BC-D01; BC-D16 | PARTIAL | R01-language mô tả ngữ nghĩa; cần ví dụ đánh giá hiểu nghĩa câu/cụm từ; 7/12. |
+| UC-10 | LT-01/02/09/11 | DR-08.1; DR-09.2; DR-10.2; ENG-11 | PARTIAL | Quan sát khác suy luận; trạng thái thời gian học/nghỉ/idle và stop/pause còn thiếu; 7/10. |
+| UC-11 | LT-01/03/04/05 | DR-08.1; DR-07.7; DR-10.2; BC-D10 | GAP | Đối soát timer tự nhiên/chủ động/manual, trùng khoảng và nhiều thiết bị chưa có; 7/10. |
+| UC-12 | LT-06/07/09; LL-08 | DR-08.1; DR-08.4; DR-04.3; BC-D16; BC-D29 | PARTIAL | Phân biệt bằng chứng/diễn giải; dashboard theo kỳ, dimension, baseline chưa có; 7/11. |
+| UC-13 | LT-08; LL-09 | DR-09.6; ENG-11 | GAP | Tổng kết, ghi nhận tích cực theo kỳ chưa có quy tắc; 7. |
+| UC-14 | VK-01–08; LL-02 | DR-02.2; DR-02.3; DR-08.3; BC-D01 | PARTIAL | R01-language mô tả lexical units/senses; cấu trúc theo ngôn ngữ và ôn theo nghĩa chưa đặc tả; 7/12. |
+| UC-15 | LD-01/02/03/05/11 | DR-01.5; DR-07.4; DR-07.5; BC-D03 | PARTIAL | Lưu nội dung và version có nền tảng; goal/roadmap/curriculum/method và quan hệ chưa đủ; 12/13. |
+| UC-16 | LD-04/05/06/07 | DR-04.2; DR-07.2; DR-07.8; DR-07.9; TW-03 | PARTIAL | Submission phiên bản và quyền; đối tượng nhận, deadline, lịch trình, giao việc riêng còn mở; 9/13. |
+| UC-17 | 7.13; LD-11 | DR-09; DR-09.3; BC-D04 | PARTIAL | Đây là câu hỏi trải nghiệm, không phải yêu cầu editor; thử tác vụ thiết lập giáo trình lớn; 10/13. |
+| UC-18 | RC-01/04/05 | DR-01.1; DR-01.5; DR-04.3; DR-09.8; DR-10.8 | DIRECT | Nền tảng reference/discovery đúng scope; composition UX còn cần thiết kế; 11/12. |
+| UC-19 | RC-01/02/09; LD-08 | DR-07.1; DR-09.8; DR-05.5; BC-D20 | PARTIAL | Không bắt full import; duy trì phương pháp/lộ trình/giáo trình như cấu hình còn thiếu; 10/13. |
+| UC-20 | RC-06/09; LD-04 | DR-09.3; DR-07.3; BC-D04 | GAP | Không có quy tắc self-paced/scheduled/guided/assignment; 13. |
+| UC-21 | RC-04/05/06/07 | DR-01.1; DR-06.2; DR-06.3; DR-05.3; BC-D03; TW-04 | PARTIAL | Tái sử dụng và quyền; contract module-resource, cấu hình và khả năng truy cập còn mở; 12. |
+| UC-22 | RC-02/10; 7.15 | DR-09.8; DR-09.9; DR-04.6; BC-D20; BC-D21 | DIRECT | Không bắt buộc bulk ingestion/AI; xử lý theo mục đích, chọn phạm vi; 11/14. |
+| UC-23 | 7.15; RC-04/05/09 | DR-01.3; DR-09; DR-09.4; BC-D04 | DIRECT | Chọn tài nguyên theo đặc tính, giảm setup; cách composition ở 12. |
+| UC-24 | UP-02/03/04/05/06/07 | DR-07.1; DR-09; DR-08.1; BC-D04 | PARTIAL | Bảo toàn thay đổi phương pháp; quan hệ phụ thuộc và kết hợp nhiệm vụ chưa có; 10/12. |
+| UC-25 | R01 governance | ENG-15; ENG-14; BC-D07; BC-D12 | DIRECT | Quy trình có version/evidence; tài liệu từng phiên là bổ sung vận hành, chưa test độc lập. |
+| UC-26 | R01.02 register | ENG-15; ENG-14; BC-D12 | DIRECT | Truy vết input/rationale và trạng thái; không coi continuation là acceptance. |
+| UC-27 | Part I 1.1–1.2 | BC-D01; BC-D03 | DIRECT | Định hướng đã được ghi ACCEPTED direction, không xác nhận MVP. |
+| UC-28 | Part I 1.1/5.1/6 | BC-D01; ENG-11 | PARTIAL | Kịch bản đầu tiên là mục tiêu kiểm chứng, không requirement chức năng; baseline chưa đo. |
+| UC-29 | P01–P06 | DR-09; DR-09.1; DR-09.5; BC-D04; ENG-11 | DIRECT | Giảm thao tác/tìm lại; đo thực tế còn mở. |
+| UC-30 | RC-01/02 | DR-09.8; DR-10.8; BC-D20 | DIRECT | Khai thác nguồn ngoài theo quyền; public không đồng nghĩa redistribution. |
+| UC-31 | LL-04; LM-01/03/04; UP-02 | DR-07.1; DR-05.3; DR-09.6; BC-D04 | PARTIAL | Đổi phương pháp không mất dữ liệu; cấu hình workspace/activity còn mở; 10/12. |
+| UC-32 | Part I 5.1–5.2; LL-01/04 | BC-D01; BC-D03; ENG-11 | PARTIAL | Phân khúc nhu cầu, không phải account types; xác thực nhu cầu và phạm vi; 7/13. |
+| UC-33 | Part I 5.2; LD-04/07 | DR-04.2; DR-07.9; TW-03; ENG-09 | PARTIAL | Kịch bản lớp 43, 172 chỗ không phải benchmark; phân phối/đánh giá/tải cần kiểm tra; 13. |
+| UC-34 | LT-04; RC-01/02/03; LD-09 | DR-01.4; DR-02.2; DR-03.2; DR-05.5; DR-09.4 | PARTIAL | Paper reference/import/evidence có nền tảng; print→handwriting→scan→review chưa đặc tả; 11/13. |
+| UC-35 | Domain map | BC-D03; BC-D31; TW-01; TW-02 | DIRECT | Định hướng đối tượng và Team boundary; không suy schema. |
+| UC-36 | LL-01/02; 7.1/7.3/7.5 | BC-D01; DR-02.3; DR-08.3 | PARTIAL | R01-language có đối tượng; cần schema nghiệp vụ ngôn ngữ/quan hệ; 7/12. |
+| UC-37 | OW-02/06; LT-01–11 | DR-02; DR-04; DR-07.1; DR-08.1; TW-04; TW-05; BC-D29 | DIRECT | Tách context và kết quả; progress/time còn theo UC-10–13. |
+| UC-38 | OW-03/04/05; RC-07/08 | DR-05.1; DR-05.3; DR-06.2; DR-06.3; DR-06.5; TW-04; BC-D31 | DIRECT | Chia sẻ object không mời workspace; scope/rights độc lập. |
+| UC-39 | Chapter 12; UC-21 | BC-D03; DR-07.1; DR-05.3; DR-05.4; BC-D29 | PARTIAL | R02 ecosystem có khái niệm, contract kit/package/module/library chưa chốt; 12. |
+| UC-40 | Chapter 10/12 | BC-D03; BC-D04; DR-09; BC-D29 | PARTIAL | App-like experience (GrowMe) là reference, không requirement đã xác minh; 10/12. |
+| UC-41 | LL-02/04; 7.5/7.8/7.15 | DR-01.3; DR-01.4; BC-D09; BC-D01 | DIRECT | Phân loại nguồn đa chiều, không gắn cứng vào skill. |
+| UC-42 | OW-05; Chapter 9/10 | BC-D31; TW-01; TW-02; TW-03; TW-04; TW-05 | DIRECT | Ưu tiên BC-D31; không có workspace membership riêng. |
+| UC-43 | Chapter 9; UC-42 | BC-D30; BC-D31; BC-D32; TW-02 | CONFLICT | Tài liệu B.03-C ghi atomic Team+first Workspace; settings và lịch sử UC-43 có dấu hiệu tách thao tác. Cần xác nhận lifecycle/cardinality, audit source; không chọn thay PO. |
+| UC-44 | LS-01/02; UI-06 | DR-04.1; DR-04.4; DR-10.7; ENG-05; ENG-06; ENG-10; BC-D19 | DIRECT | Scope/tab/session độc lập; test concurrency/auth chưa chạy. |
+| UC-45 | Part I 2.2; 7.6 | DR-03.4; DR-08.2; DR-09.2; DR-09.6; BC-D04 | DIRECT | Case Google Docs là testimony; liên kết CL-02/03, không claim causal efficacy. |
+| UC-46 | Part I 4; 7.15; UP-03 | BC-D04; DR-09; DR-09.9; ENG-11 | DIRECT | Human intent trước tool; không áp đặt focus/AI. |
+| UC-47 | R01 governance | ENG-15; ENG-14; BC-D07; BC-D12 | DIRECT | Agent portability design, AE-01–14 chưa chạy. |
+| UC-48 | UC-25/26; R01 governance | ENG-15; ENG-14; BC-D12 | PARTIAL | Docs/repo đã dùng; Sheet chưa đối chiếu hoặc đồng bộ, không mặc định update. |
+| UC-49 | Chapter 10 | BC-D32; ENG-06; ENG-10; TW-04 | DIRECT | Settings tách work context; SOURCE_PRESENT, chưa runtime acceptance. |
+
+## Coverage and unresolved behavior
+18 DIRECT; 25 PARTIAL; 5 GAP; 1 CONFLICT. 49 total; all 49 are mapped, not all covered. Do not create one requirement per UC or per row.
+
+- Daily experience (UC-01–04): daily identity/timezone, novelty versus review, contextual recommendation, optional time budget. DL remains proposed; Chapter 7/10.
+- AI and authoring (UC-05–08, 15–17, 19–21): preserve existing material, actionable prompt UX, mascot role, destination/authority, goal/plan/curriculum/distribution. Do not choose block editor or ingestion pipeline. Chapters 12–14.
+- Learning knowledge (UC-09/14/36): R01 language objects and DR evidence support, but need explicit sentence/sense semantics and skill-specific exercises. Chapter 7/12.
+- Duration and reflection (UC-10–13/24): time states, reconciliation and reporting, positive recaps, combine compatible activities. No surveillance or competence inference; Chapter 7/10/11.
+- Paper continuity (UC-34): design print/handwritten attempt/scan/review as distinct states with provenance; no automatic OCR/scoring decision. Chapter 11/13.
+- Team lifecycle (UC-42/43/49): BC-D31 accepted Team boundary is not a Team/Workspace cardinality or auto-create decision. Historical RDB.03.05-B.03-C documents atomic initial Workspace; UC-43 recovered summary says separate actions, later settings documentation separates management/creation interfaces; source and PO decision need reconciliation. Do not treat summary as direct approval or claim actual behavior tested. Chapter 9 first.
+- Governance (UC-25/26/47/48): repo versioned, Docs review; no Sheet updates until explicit scope; independent agent reconstruction remains open.
+
+## Reuse and discrepancies
+Preserve all existing IDs; no alias/supersession of DR definitions in this checkpoint. UI/OW/UL/UP/UA overlap DR-04/05/06/07/10 and TW; same business rules should not create duplicate permission, retention or workflow systems. LD and RC reuse DR source/rights/version rules, but teaching distribution and module composition are additional business behavior. KM/VK reuse R01 and DR provenance/knowledge/evidence, not interchangeable with a stored record. LT/LP reuse evidence/privacy constraints, not identical to proficiency. Existing R02.15 RV-01–12 and two wording ambiguities (DR-06.1 simulated access; evidence vs interpretation) remain open for R02.16, no closure by crosswalk. BC-D31 supersedes direct shared personal Workspace assumption; object sharing still distinct from collaboration membership. BC-D26 older paused-research status is historical; current user-directed research documentation resumed, no engineering queue closure.
+
+## Review and verification
+Candidate-level full exhaustive crosswalk beyond the 49 UC rows, exact historical transcript recovery, legal/source-rights review, role matrix, acceptance cases and runtime checks remain open. Use 8.6 consolidation as Chapter 8 review draft, then Chapter 9. No tests/build/DB or Sheets changes. No new requirement promoted.

@@ -94,3 +94,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## R01.03 — Historical context recovery
 [UC register](docs/research/business-specification/user-context-register.md) UC-01–49; historical summaries recovered, not transcript completeness. R01.04 exact-ID crosswalk and 8.6 consolidation NEXT; Chapter 9 after review. No implementation, acceptance, or closure of earlier work queues.
+
+## R01.04 — Requirement traceability
+[49-row crosswalk](docs/research/business-specification/requirement-traceability.md) and 8.6.1 consolidation DRAFT; exact-ID coverage verified, semantic review pending. Next Chapter 9.1 Team & Collaboration: purpose, governance, independent creation lifecycle UC-43; preserve BC-D31. R02.16, runtime and product validation stay open.

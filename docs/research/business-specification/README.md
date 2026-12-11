@@ -28,3 +28,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## R01.03 — Historical input recovery
 [UC-27–49](user-context-register.md#r0103--historical-user-context-recovery-2026-12-11) extends the register to 49 locators, not requirements. Recovered user-message summaries (not full transcript); prior coverage 15 captured, 7 partial, 1 gap (see individual records; count verified programmatically). Paper-to-digital continuity is an explicit gap; Chapter 11/13 follow-up. Next R01.04 crosswalk and 8.6 review.
+
+## R01.04 — Traceability and Chapter 8 review
+[Crosswalk](requirement-traceability.md): 49 UC rows; 18 direct, 25 partial, 5 gap, 1 conflict. All IDs checked against inspected definitions, not approval. Chapter 8.6.1 review draft consolidated. UC-43 Team creation lifecycle needs Chapter 9 review. No new canonical IDs or source change. R02.16 older overlap review and independent acceptance remain open. Next Chapter 9.1 Team purpose and collective boundary.

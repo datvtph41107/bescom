@@ -95,3 +95,6 @@ User explicitly requests saving each business research session in repo and Docs 
 
 ## R01.03 — Historical context checkpoint (2026-12-11)
 Read [user context register](docs/research/business-specification/user-context-register.md), UC-01–49 (26 prior + 23 historical locators). Inspected base 61f60133408d5d42a580e8d81aad880ba74e7c49. Recovered summaries only; no complete transcript or agent eval. UC-34 paper-to-digital workflow was missing from Part I; other refinements trace to existing docs. BC-D31 remains current collaboration boundary. No code/DDL/Sheets change. Next R01.04 exact-ID crosswalk and 8.6 review before Chapter 9; verify Docs separately.
+
+## R01.04 — Business crosswalk checkpoint (2026-12-11)
+Inspected base 4464523899c9d695220e0a10ad7bc26c0c90e917; read [traceability](docs/research/business-specification/requirement-traceability.md) and Chapter 8.6.1. 49/49 UC rows, 18 direct/25 partial/5 gap/1 conflict; existence check not requirement acceptance. No source/DB/Sheets change. Next Chapter 9.1 Team purpose and governance, including UC-43 conflicting lifecycle; BC-D31 remains current. R02.16 and runtime gates not closed. Verify Docs independently.

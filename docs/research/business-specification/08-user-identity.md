@@ -15,5 +15,32 @@ Identity, ownership, membership, role, permission, delegation and accountability
 ## 8.6. Consolidation — Review checkpoint (proposed)
 Core invariant: identity persists across work contexts; participation ≠ ownership; capability ≠ authority; resource access ≠ team membership; observed behavior ≠ declared preference. Preserve personal data and attributable actions; team collaboration boundary BC-D31 is accepted direction, not re-opened by this draft. Do not require workspace_members for collaboration. Team-to-workspace cardinality remains proposed. Next research: Chapter 9 Team & Collaboration, after cross-check of these candidates against current primary requirements. Authentication implementation, retention, role matrix, invitations, authority tests and account closure remain separate open work.
 
+## 8.6.1. Consolidated domain boundaries — R01.04 (review draft)
+
+User is the individual actor; account and identity support access; profile represents user; preferences provide defaults. A User may learn, teach, author or collaborate in different contexts; these are not account classes. Team is the collective governance/membership boundary (BC-D31, TW-01–05); Workspace is a purpose-specific working environment. Resource access is object/action-specific and does not confer Team membership or personal workspace access. Ownership/custody, authorship, contributor and data subject must not be collapsed into one notion of legal ownership. Keep person-attributable outcomes and scope even for collective work.
+
+| Session family | Reuse existing rules | Unresolved specificity |
+|---|---|---|
+| UI-01–06 identity and roles | BC-D01, BC-D31, DR-04.2, ENG-05/06 | Account–Identity relationship, contextual profile, role matrix |
+| OW-01–08 personal domain | DR-03, DR-05.1, DR-06.2–5, DR-10.3, TW-04/05 | Custody, transfer, submitted work exit/export, rights |
+| UL-01–08 lifecycle | DR-07.5/12, DR-10.10–12, BC-D31 | Onboarding, owner succession, account closure, archive, cardinality |
+| UP-01–07 preferences/behavior | DR-07.1, DR-08.1, DR-09, ENG-11 | Configuration precedence, combined task execution, duration reconciliation |
+| UA-01–08 authority/delegation | DR-04.2/6, DR-06.4/5, DR-10.3/7/9, TW-03 | Concrete action/target/role authority, delegation duration/revocation, AI confirmation |
+
+Review rules: (1) Personal workspace exclusive to owning user, including when a resource is shared; (2) collective work via Team, no independent workspace members; (3) membership does not automatically grant every resource operation or private record; (4) leaving Team revokes dependent access but does not silently erase eligible personal records; (5) explicit configuration, observation, inference and confirmed method remain distinct; (6) human/AI action needs current bounded authority, capability is not authorization. No assumption of legal retention or one Team Workspace. These reuse existing definitions and do not promote local candidates.
+
+### Review scenarios (synthetic; NOT_RUN)
+- A person is learner in personal context and teacher in Team: same identity, context-specific authority; deny unrelated private history.
+- Teacher shares eligible curriculum with two classes: same source reference if authorized, distinct activities/submissions and feedback; no membership side effect.
+- Member leaves after submission: revoke dependent access, keep eligible private data; retention/export of class submission requires policy.
+- User revises method and combines three compatible tasks: preserve prior work, avoid forced sequence and duplicate duration; no automatic ability inference.
+- AI drafts a lesson, saves it and attempts to distribute: enforce each action separately; deny unpermitted destination/distribution; preserve attributable provenance.
+- Team created without first Workspace vs atomic creation: unresolved UC-43, review before implementation/cardinality claim.
+
+Core VI: Danh tính cá nhân độc lập với môi trường hoạt động; quyền sở hữu, quyền truy cập, quan hệ tham gia, hành vi và sự ủy quyền được xác định theo ngữ cảnh và vòng đời tương ứng. BESCOM bảo toàn quyền chủ động, dữ liệu đủ điều kiện và trách nhiệm của người thực hiện.
+Core EN: A user's identity is independent of working contexts. Custody, access, participation, behavior and delegation are determined by their relevant scope and lifecycle, preserving human agency, eligible data continuity and actor accountability.
+
+Chapter 8 review draft consolidated, not Product Owner approval. [R01.04 crosswalk](requirement-traceability.md) is the traceability map; open business behavior routes to Chapters 9–14. No RBAC/ABAC/ACL design, source changes, tests or runtime acceptance.
+
 ## R01.02 — User context clarification
 [UC-24](user-context-register.md) preserves the three-task example: experience reveals beneficial sequence and shared context, potentially combining compatible tasks. No claim that simultaneous execution is always superior. Keep user intent distinct from derived constraints.
