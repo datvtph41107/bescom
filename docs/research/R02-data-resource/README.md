@@ -1,5 +1,8 @@
 # R02 — Data & Resource Domain
 
+**12.11 alignment:** [BR baseline](../business-specification/business-requirements-baseline.md) indexes 60 UC and compatible defaults/handoff. The 77 DR definitions are unchanged; no closure of R02.16.
+
+
 Status: R02.01–14 drafts and R02.15 review available; no accepted physical schema. Purpose: independence with continuity across personal/shared learning and working contexts. Read R01-language.md and human-reality.md (one directory above).
 
 [R02.01 Resource vs Data](R02.01-resource-vs-data.md) · [R02.02 Resource Identity & Classification](R02.02-resource-identity-classification.md)
@@ -30,7 +33,7 @@ Status: R02.01–14 drafts and R02.15 review available; no accepted physical sch
 
 [R02.15 Business Scenarios & Invariants](R02.15-business-scenarios-invariants.md) — scenario coverage and review, no new definitions.
 
-Next: R02.16 Domain Consolidation.
+R02.16 Domain Consolidation remains OPEN / PAUSED; current user-directed checkpoint is 12.11 review hold.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
@@ -54,6 +57,6 @@ All 77 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 77 definiti
 | [R02.13](R02.13-ai-data-context.md) §8 | DR-04.6, DR-03.5, DR-07.11, DR-09.9, DR-10.9 |
 | [R02.14](R02.14-privacy-retention-deletion.md) §7 | DR-10.10, DR-10.11, DR-07.12, DR-10.12 |
 
-Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.16 next: consolidate domain and resolve R02.15 review items; not a new UI or database task by default.
+Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.16 remains pending; consolidate only on explicit resumption, not a new UI/database task.
 
 [Workspace & Application Ecosystem](workspace-application-ecosystem.md) — current product direction, nine scenarios, ten reference apps, app/kit/package boundaries and connected evidence. Complement to R02.16, not closure of all R02.15 review items. Source slice tracked in engineering database queue.
