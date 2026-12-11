@@ -88,3 +88,6 @@ SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Wor
 - C0.4: Home/Library editorial visual refinement PROTOTYPE; user review OPEN. See docs/design/editorial-refinement.md. Next C0.5 component craftsmanship visual study; keep all unapproved design candidates separate from production and unresolved C09 tasks.
 
 - C0.5: editable Figma local builder prepared; synthetic JS test PASS; remote edit blocked. Actual asset atlas, prototype, visual review and component library OPEN. See docs/design/figma-behavioral-frames.md.
+
+## R01 — Business specification recovery (2026-12-11, documentation only)
+USER-DIRECTED research documentation resumed for current checkpoint. [Session ledger](docs/research/business-specification/README.md): Part I, Chapter 7.1–7.15, Chapter 8.1–8.5 and proposed 8.6. DRAFT / UNDER REVIEW; no accepted MVP or runtime claim. Next: review 8.6, crosswalk DR/BC-D and then Chapter 9; keep R02.16, database/runtime and design verification tasks open. Docs review surface must be checked separately.

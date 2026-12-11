@@ -13,3 +13,6 @@ Start with [product context](product-context.md) and [claim/evidence map](claims
 Research process: actor/intent → observed or reported behavior → problem → bounded claim/evidence → alternatives → requirement and denial/failure cases → decision → validation. Keep definitions in primary chapters, IDs/links in domain indexes. Research-only continuation does not imply prototype changes. Distinguish external research, user-provided testimony, business hypotheses and tested product behavior. Do not treat the conceptual catalog as a database schema.
 
 [R02 — Data & Resource](R02-data-resource/README.md). Current task is routed by root TODO.md and HANDOFF.md.
+
+## Business specification session recovery — 2026-12-11
+[Session ledger and review drafts](business-specification/README.md) map the newer product chapters to existing research. User-directed documentation resumes; no implied acceptance or implementation. BC-D31 supersedes the older direct shared workspace candidate. Existing R02 research and exact-ID validation remain open.
