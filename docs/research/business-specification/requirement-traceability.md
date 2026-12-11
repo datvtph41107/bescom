@@ -1,6 +1,6 @@
 # R01.04 — Requirement traceability and domain consolidation
 
-**Current checkpoint:** [Business Requirements Baseline](business-requirements-baseline.md) provides 23 business review locators linked to all 60 registered UC. Original 60 coverage rows (18 DIRECT/35 PARTIAL/6 GAP/1 CONFLICT) remain unchanged; 77 DR remain proposed. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
+**Current checkpoint:** [Business Requirements Baseline](business-requirements-baseline.md) provides 23 business review locators linked to all 61 registered UC. Previous 60 rows preserved; UC-61 PARTIAL added (18 DIRECT/36 PARTIAL/6 GAP/1 CONFLICT); 77 DR remain proposed. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
 
 
 Date: 2026-12-11. Inspected dev base: 4464523899c9d695220e0a10ad7bc26c0c90e917.
@@ -165,3 +165,9 @@ Current conversation 12.3–12.11 reviewed, with 15 synthetic acceptance candida
 
 ## 12.11 — Cross-document requirement standardization
 See [Business Requirements Baseline](business-requirements-baseline.md) for exact source-intent index and acceptance candidates; 23 BR review locators, not competing canonical DR or promoted decisions. No previous coverage changed. All acceptance NOT_RUN. Hold at 12.11.
+
+## R01.04 extension — UC-61 (12.11 review hold)
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-61 | 12.11.2; BR-03/05/06/07/11/12/13/14/17/18/21/22 | UC-51; DR-01.1; DR-05.3; DR-05.4; DR-06.3; DR-07.2; DR-08.1; BC-D31 | PARTIAL | System Module authoring vs Workspace use; authoring scope unresolved under UC-51, reusable artifacts, versioned use, attempts, rubric and outcome independent; no duplication of capability or new infrastructure architecture. |
+61 UC: 18 DIRECT / 36 PARTIAL / 6 GAP / 1 CONFLICT. 23 BR and 77 DR unchanged in count; 10 additional synthetic scenarios NOT_RUN. Hold at 12.11.
