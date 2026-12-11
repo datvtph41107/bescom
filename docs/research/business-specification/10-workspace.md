@@ -1,4 +1,7 @@
 # Chapter 10 — Workspace
+
+**12.11 alignment (current review pointer):** BR-03/04/06–13: Workspace required for actual work, including opening a Module; book context is inside eligible Workspace. Core capabilities are defaults when compatible, not a setup requirement. Library/Package are optional aids; destination handoff explicit, no new Workspace per skill or task. Provisioning/cardinality/duplicate naming unresolved. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
 Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected documentation base 14c00d8a36eaf95251573bb8629bed78686e137b. Explicit user direction UC-51 is preserved independently from analyst proposals. No implementation authorization.
 
 ## 10.0. Workspace — Purpose & Working Context
