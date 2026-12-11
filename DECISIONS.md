@@ -1,4 +1,7 @@
 # Bescom decision register
+
+**12.11.2 — System Module / Workspace boundary:** UC-61 USER_DIRECTION: system Modules provide specialized authoring/capabilities, artifacts saved and reused in selected Workspaces. Provider not inherently artifact owner; Workspace not duplicate capability. Authoring scope under UC-51 explicitly open, implementation/architecture not approved. See Chapter 12.11.2; no new accepted BC-D ID.
+
 2026-12-07. User-defined direction vs proposal distinguished. No runtime acceptance implied.
 
 | ID | Status | Decision / rationale / revisit |
