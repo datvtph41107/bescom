@@ -103,3 +103,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## 9.2 — Team membership and participation
 [Review draft](docs/research/business-specification/09-team-collaboration.md): existing membership source inspected; unresolved stale invitation terms, authority, succession and exit data. No tests or implementation. Next 9.3 collective work and coordination.
+
+## 9.3 — Collective work and coordination
+[Review draft](docs/research/business-specification/09-team-collaboration.md): actual activity vs membership, optional assignments, contribution boundaries, concurrency rules. No implementation or test. Next 9.4; distribution details Chapter 13.

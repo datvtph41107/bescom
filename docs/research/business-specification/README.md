@@ -37,3 +37,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.2 — Membership and participation
 [Chapter 9](09-team-collaboration.md): admission/exit, governance versus learning roles, data continuity, source evidence and eight synthetic acceptance candidates. Invite update/stale consent, admin privilege distinction, transfer/closure and retention remain open. No new UC or canonical ID, UC-43 unchanged. Next 9.3 collective work and coordination.
+
+## Chapter 9.3 — Collective work and coordination
+[Chapter 9](09-team-collaboration.md): collaboration patterns, proportional coordination, UC-24 method evolution, individual vs shared outcomes, eight synthetic review cases. Reuse existing DR/TW; no new UC/decision, UC-20 and UC-43 open. Next 9.4 collective responsibility and governance.

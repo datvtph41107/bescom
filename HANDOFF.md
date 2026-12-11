@@ -104,3 +104,6 @@ Read [Chapter 9](docs/research/business-specification/09-team-collaboration.md).
 
 ## 9.2 — Membership checkpoint (2026-12-11)
 Read [Chapter 9.2](docs/research/business-specification/09-team-collaboration.md), inspected 2782d227057e31bb93267dd4b93270f30db3d3d8. Owner-only invite/role/remove; existing verified recipients, 7-day pending invitation, upsert retains ID; admin/member work privileges same in inspected checks; removal revokes workspace grants; source transfer promotes member and demotes owner. Stale invite consent, differentiated governance/learning roles, successor consent and retention open. No user decision promotion, no new UC, no source/schema/Sheets change or runtime checks. Next 9.3; UC-43 still open. Verify Docs separately.
+
+## 9.3 — Collective work checkpoint (2026-12-11)
+Read [Chapter 9.3](docs/research/business-specification/09-team-collaboration.md), documentation base 516df44465d3e1986d5baa415400790762c0494d. UC-15/16/19/20/21/24/33/37/38/42: reusable configured curricula, no mandatory daily assignments, shared intent with individual evidence, proportional coordination and current authority. R02.11 reused; no new UC, runtime or source change; UC-20 and UC-43 remain open. Next 9.4 collective responsibility and governance; verify Docs separately.
