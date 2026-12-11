@@ -1,4 +1,7 @@
 # User context register — R01.02
+
+**Current register checkpoint:** 60 UC through 12.11. [Business Requirements Baseline](business-requirements-baseline.md) maps all 60 to business review locators. The documentation review/hold request is workflow direction, not a new functional UC.
+
 Date: 2026-12-11. Audit base: 56f05db5559ce18ececd95e13d98e3de39d9aa46.
 Scope: directly visible substantive user additions to Chapter 7–8 and R01 documentation discussion. 26 trace entries from eight product input turns (7.4, 7.9, 7.11–15, 8.4) and governance turns; not a count of functional requirements or all historical messages. Vietnamese paraphrases preserve business meaning, not private transcripts. Earlier Part I and older research context not exhaustively re-audited; no claim of complete chat history. Pure continuation commands have no independent requirement and do not authorize approval or implementation. Custom Instructions changes govern response formatting, not product scope; excluded from public project register.
 
