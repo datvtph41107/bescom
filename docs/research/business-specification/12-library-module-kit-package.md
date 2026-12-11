@@ -1,6 +1,6 @@
 # Chapter 12 — Library, Module, Kit & Package
 
-**CURRENT READING RULE:** Compatible core reading/lookup (meaning, IPA, pronunciation/audio and save when supported)/highlight/notes/resume is default. Module = BESCOM-provided specialized product capability/experience including authoring and bidirectional resource/capability reuse (UC-61/62); Kit = independently useful reusable practice/work; Package = optional reusable setup; Library = authorized discovery; Resource = identified material/reference. Method and plan differ from actual work. Tool/Extension/Application need no separate managed entity. Actual work requires eligible Workspace (UC-51); BC-D31 controls ownership; UC-43 cardinality remains open. See [Business Requirements Baseline](business-requirements-baseline.md). Sections 12.0–12.10 retain research progression; conflicting terms are historical. 12.11 REVIEW HOLD — no continuation to 12.12, R02.16, Chapter 13/14, source or database without explicit direction.
+**CURRENT READING RULE:** Current product baseline: Chapter 12 consolidated at 12.17; 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; all acceptance NOT_RUN. Six core concepts: Module (provided experience/capability), Workspace (owned working context and purpose), Resource (material/reference), Library (authorized discovery), Kit (independently useful practice), Package (optional reusable setup). Four responsibility viewpoints: Platform, System, Composition, Working environment. Common semantics and capabilities; independent scope, content, config, activities and records. No mandatory Package, specialized Module or new entity per noun. UC-43/51/54 and R02.16 remain open; no implementation authorized. See 12.17 and [BR baseline](business-requirements-baseline.md); conflicting earlier proposals and checkpoint instructions are historical.
 
 
 Status: DRAFT / UNDER REVIEW; 2026-12-11; inspected base 728bfed5d6b7c993e3dfb3ad520960cadca450d7. Pure continuation; 55 UC unchanged. This chapter builds on [Workspace & Application Ecosystem](../R02-data-resource/workspace-application-ecosystem.md), [Chapter 7](07-language-learning.md) 7.14/7.15, [Chapter 10](10-workspace.md) 10.5/10.7, [Chapter 11](11-data-resource.md), and [Requirement Traceability](requirement-traceability.md). The earlier ecosystem text proposing User-owned shared workspace and independent workspace membership is superseded by BC-D31; its zero-to-many Team Workspace wording is not an accepted cardinality decision (UC-43). No new source/runtime capability or canonical requirement.
@@ -359,3 +359,105 @@ Contract defines which configuration is legal and what it means; configuration d
 - R12: Module/Workspace entry paths maintain same semantic authority and provenance; authoring scope under UC-51 still open, no implicit unscoped work.
 
 Trace: UC-62 PARTIAL; UC-51/58/59/60/61; BR-02/03/05/06/07/08/09/10/11/12/13/14/17/18/19/20/21/22. Existing DR-01.1/01.2/01.4, DR-02.2, DR-03.1/03.2/03.4, DR-04.2, DR-05.3/05.4, DR-07.1/07.5, DR-08.1, DR-09/09.2/09.8/09.9, DR-10.3. No new canonical DR, technical contract, schema, implementation or executed acceptance. Hold at 12.11.
+
+
+## 12.12. Core Capabilities & Independent Learning Contracts
+
+Consolidate earlier CC-01–08 as behavioral review points within BR-07–14, not new canonical DR/BR IDs. One source sentence (e.g. “She has been working on this project for three years.”) may yield source-linked lexical, expression, sentence-pattern and grammar candidates, then independent activities. Skill is human ability, knowledge is linguistic content, method is approach (e.g. retrieval practice), activity is actual work, capability is system support. No fixed skill→Module mapping or automatic compatibility. Vocabulary recall requires a usable prompt/answer; grammar quiz needs valid questions and criteria; listening needs supported audio; speaking practice requires actual learner output, not TTS playback. Reader/lookup/highlight/save are compatible defaults, not installed kits. Writing Studio or Quiz Module may supply the same practice capability used in Workspace. Do not duplicate capability for new topic.
+| Capability | Meaningful input | Behavior | Output / boundary |
+|---|---|---|---|
+| Read / lookup | Eligible readable text or segment | Navigate, select, understand, save explicitly | Source-bound position, selected annotation, lookup result; transient lookup need not persist |
+| Flashcard | Valid prompt and answer | Recall/reveal/assess recall | Recall attempt, not demonstrated general mastery |
+| Quiz | Valid question/answer/criteria | Respond and evaluate | Attempt, score/feedback tied to actual criteria |
+| Writing | Prompt/source or own draft | Compose/revise | Versioned artifact; assisted vs independent distinct |
+| Speaking / pronunciation | Prompt/model if available | Produce speech, optionally record/replay | Actual recording/feedback where authorized; no unsupported pronunciation judgment |
+| Presentation / assessment | Eligible deck / submitted work and criteria | Present / evaluate | Independent event / evaluation, not modification of source |
+System and imported resources may use identical compatible capabilities; output/history remains attributable. Contract is semantic input/behavior/output/invariant, not API/schema. Existing UC-59–62 and BR anchors cover this clarification; no separate UC for pure continuation.
+
+
+## 12.13. System Learning Programs, Workspace & Learning Profile
+
+UC-63: System Module may provide ready-to-use learning programs (English Levels, IELTS, Conversation), structured curriculum, topic/level, materials, method suggestions, practice templates and assessment criteria. These examples are not a committed product catalog or validated CEFR mapping. Separate a level label in a curriculum from measured learner ability, placement judgment or self-report. Curriculum is reusable organized content/objectives, Plan is intended work for a specific context/time, actual progress is recorded work/evidence. A user can choose full curriculum, a unit, a permitted resource or none. Three formation paths (not workspace types): independent from own resources; adopt a system program; use compatible templates/capabilities with own content. Hybrid allowed. No specialized module prerequisite; a template alone does not implement a capability.
+Learning Profile is a conceptual view of learner goals, target languages, preferences, self-reported needs and suitably authorized evidence/interpretations. User-level preference, workspace-specific target and actual assessed ability distinct; no forced global aggregation of private/Team records, implicit assessment/level promotion or profile entity requirement. User can choose IELTS goal in one Workspace and professional communication in another. Module may recommend appropriate level/resources from eligible selected preferences; learner can decline; Workspace config/plan governs actual work. Assessment details Chapter 13 remain open.
+
+
+## 12.14. System-defined & User/Team-defined Learning Composition
+
+UC-64: origin/provider, custody/authority and semantic kind are independent dimensions. BESCOM provides System Modules and supported execution contracts; BESCOM, User or Team may author eligible resources, curricula, templates or packages using same supported semantics. This does not grant arbitrary runtime/plugin/contract authoring. A Topic (airport, meals, greetings, developers) is content classification, not a module/kit/package by itself. Pronunciation, vocabulary, dialogue and sentence building are knowledge/intent/activity combinations, not automatically entities. Example system Conversation Module supplies dialogues, optional audio, lookup, roleplay, recall and sentence prompts. A user creates workplace or developer dialogue instead; same supported dialogue/flashcard/writing/speaking capabilities, different language content, authority and actual attempts. A curated content-only set is collection; a reusable purposeful arrangement with compatible capability/template/config may be Package. A purpose-specific environment is Workspace (corrects prior “Package by purpose” shorthand). System/user ownership does not imply identical permissions or public visibility.
+
+
+## 12.15. Definition, Configuration & Execution Lifecycle
+
+Three analytical responsibilities (not software layers): reusable definition/content; chosen binding and validated settings; actual execution/records. One system curriculum “Basic Daily Conversation” (greetings, introducing, food, shopping, travel) serves learner A following all units 20 min/day, learner B selecting travel 45 min/day, Team class adapting materials for three meetings/week. Same permitted source versions, different context, schedule, audiences and outcomes. Select/Reference means no new object by default; Configure changes local settings; Extend adds local material/activity; Copy creates explicitly permitted independent artifact with lineage; Derive creates a new artifact/content from eligible source; Compose combines; Update changes authorized definition/version; Remove detaches without blanket deletion. Do not force all these verbs in UI.
+Configuration ownership matrix: system defines supported values and mandatory safety/rights; user preference (theme/font/audio) may be locally overridden where allowed; Team policy controls collective authority; Workspace config organizes resources/goal/method; activity config sets duration, attempts, audience and criteria within authority. No universal last-write-wins hierarchy; cosmetic defaults and mandated access/assessment settings differ. Preview/apply only compatible values; preserve explicit user choices unless deliberate replacement; incompatible values or missing dependencies report/skip/deny with truthful effect; no silent overwrite. Same definition can be used directly without creating Package. Resource, template and module release versions independent when material. Quiz v2 adds ordering questions without recreating Workspaces or silently changing scores under v1; support old version, explicit migration or truthful unavailable state as justified. Old results retain actual criteria/version; historical provenance not erased. No mandatory full version system for every field, generic workflow runtime or configuration graph. LC-01–09 retained as review candidates mapped into existing BR-04/05/07/11–14/17/18/21/22.
+
+
+## 12.16. Workspace Responsibility & Package Boundary
+
+UC-65: Workspace, not Package, establishes the human purpose, owned working context, chosen content, configuration, actual activities and results. IELTS, daily English, books and developer English are purposes/configurations, not new ownership types. Personal exclusive User; collective via Team/Team Workspace per BC-D31. Package only when reusable arrangement provides value: system-provided or user-saved setup, possible resource references/input selection rules, compatible capabilities, method/template/config and optional plan template; no actual activity/history/private records or credentials by default. Saving setup from book workspace and applying to business English or Japanese workspace must validate language/source compatibility and start appropriate independent context. Package may be prepared before Workspace or derived from a subset of existing settings; neither is mandatory. A Workspace need not create Package or adopt full Module.
+| Example Workspace | Purpose and sources | Actual work | Package necessary? |
+|---|---|---|---|
+| Daily English | System dialogue + own audio | pronunciation, sentence practice, recall | No |
+| IELTS Preparation | permitted curriculum/exam materials + own files | targeted practice and mock attempts | No |
+| Learning Through Books | system books + imported PDF | read, save, independent review | No |
+| Developer English | own technical docs/interview prompts; no specialized Module | read, write, speak, present using supported capabilities | No |
+| English Class | Team-approved quiz/deck/curriculum | assignments, presentation, submissions, grading | No |
+Module may provide capability and resources; Library discovers; Resource supplies content; Kit supports independently useful practice; Package saves reusable arrangement; Workspace organizes real work. No strict parent-child nesting. Actual work in eligible Workspace (UC-51); authoring context before destination still explicit open question, not blanket authorization outside Workspace.
+
+
+## 12.17. Domain Levels, Core Objects & Final Consolidation
+
+User requests compact terminology, common levels and lifecycle. The six core product concepts below are the agreed direction for business vocabulary, not six database tables, services or mandatory screens. Platform, User/Team and Language are indispensable foundations/actors, not additional catalog items. Four levels are overlapping responsibility viewpoints, not hierarchy of ownership or deployment.
+| Level | Responsibility | Examples |
+|---|---|---|
+| L0 Platform | Common semantic/runtime foundations and authority | Language, identity, rights, persistence, provenance, supported capabilities/contracts |
+| L1 System | BESCOM-provided specialized experience/program | Books, Quiz, Slides, IELTS, English Levels, Conversation (illustrative) |
+| L2 Composition | Reusable material/definitions and authorized discovery; may originate from System, User or Team | Resource, Kit, Package, template, curriculum, Library; contract governs supported use, not a catalog item |
+| L3 Working environment | Owned context, purpose, selected resources/config and actual activities/records | Personal or Team Workspace |
+| Core object | Purpose | Lifecycle / responsibility boundary |
+|---|---|---|
+| Module | Prepared specialized product capability/experience, optionally catalog/authoring/program | Develop→release→provide→improve/retire; no artifact custody, workspace dependency or duplicate engine implied |
+| Workspace | Actual owned working environment | Establish→organize→work→accumulate→adapt→archive/disposition; independently scoped; no purpose-based types |
+| Resource | Identified material/authorized reference | Create/import→save/version→use/reuse→archive/dispose under rights; source/version/representation/anchor distinguished |
+| Library | Authorized discovery and selection | Discover→select→find again; interaction not mandatory persisted entity or owner/grant |
+| Kit | Independently useful reusable practice/work capability | Define/provide→select/configure when useful→practice; execution records separate, no required installation |
+| Package | Optional reusable arrangement | Compose/save→apply compatible setup→adapt/version/retire; not Workspace or actual plan/history |
+Common terms: Topic (subject), Level (classification or justified assessment—separate), Knowledge (linguistic content), Skill (human ability), Method (approach), Capability (supported action), Contract (semantic invariants and permitted config), Template (initial structure/layout), Configuration (actual values), Curriculum (organized goals/content), Plan (intended activity/time), Activity (actual action), Record (retained observation/artifact), Evidence (claim-relative support), Profile (learner goal/preferences/authorized evidence view). Tool/Extension/Application descriptive. No obligatory independent entity for each.
+```mermaid
+flowchart TD
+ B[Platform foundations] --> M[System Modules]
+ B --> C[Shared capabilities and contracts]
+ M --> R[Eligible reusable resources and definitions]
+ U[User or Team] --> R
+ U -->|ownership / Team boundary| W[Eligible Workspace]
+ R --> L[Authorized discovery]
+ L -->|select or direct use| W
+ C --> W
+ M -->|invoke compatible experience| W
+ W --> A[Actual activity with scoped config]
+ A --> E[Records and evidence]
+ E -->|explicit eligible selection| R
+ W -->|optional reusable setup| P[Package]
+ P -->|compatible apply| W
+```
+Relationships: ownership User/Team→Workspace; provision BESCOM→Module/capability; composition Package→eligible setup; discovery Library→eligible offering; resource reference Workspace→Resource; execution Activity→record; selected derivation record→new reusable material. Not one containment chain.
+**Final behavioral review matrix (F01–F16, NOT_RUN):**
+| Case | Preconditions / action | Expected and negative boundary | BR |
+|---|---|---|---|
+| F01 | Create own Workspace with no specialized Module | Begin supported direct work; no compulsory Package, skill type or catalog | 03/04/07/13 |
+| F02 | System book vs compatible imported PDF | Same default read/lookup/highlight/save; new source state, old records intact; scan limitation explicit | 05/07/08/09/10 |
+| F03 | Review page/book | Distinguish looked-up/saved/highlight/suggested items, source anchors; no forced recap or mastery | 02/10/14 |
+| F04 | Select vocabulary/sentence/pattern to eligible destination | Independent recall/quiz/writing/speaking, selected lineage; no bulk history transfer | 11/12/22 |
+| F05 | Author quiz/deck and select two Workspaces | Shared definition/capability, different attempts/settings; authoring scope must be resolved before actual writes outside Workspace | 03/05/07/12/17 |
+| F06 | Adopt part of system curriculum or own curriculum | Use chosen units/method; no forced sequence, no source mutation | 07/11/13/17 |
+| F07 | Same topic template, new content | Valid compatible inputs/outputs; invalid/unsupported reported; no fake capability | 02/07/11/13 |
+| F08 | Save optional setup then apply in another language | Compatible settings/reference selection only, no automatic private data, secrets or results | 12/13/22 |
+| F09 | Change local font/appearance | Source, contract and other contexts unchanged; mandated Team rule cannot be overwritten | 13/18/21 |
+| F10 | Quiz release or content revision | Preserve delivered version/criteria; explicit migration or truthful limitation; no score rewrite | 05/14/21 |
+| F11 | Same curriculum for self-study and class | Distinct actor, audience, schedule, submission, feedback; no access grant from shared content | 17/18/19 |
+| F12 | Profile recommends level | Disclosed relevant inputs; learner can decline; self-report vs evidence separate; no private Team aggregation | 02/14/16/22 |
+| F13 | Remove package/resource association or revoke | Preserve eligible records; current rights govern retrieval, no blanket deletion or restored grant | 12/18/21/22 |
+| F14 | Switch Workspace during save/assessment, retry | Origin-bound result; no duplicate effect, overwrite or disclosure | 03/21/22 |
+| F15 | Attempt unsupported participant/code/config | Deny/explain scope; no credential copying, no approved guest policy | 18/19/22 |
+| F16 | Compare same task with paper/Docs/basic tool | Observe setup, resume, retrieval, errors and independent learning evidence; no empirical benefit assumed | 01/23 |
+**Decision status:** user requested close/consolidate Chapter 12 vocabulary and behavioral direction. Treat this as the current product baseline; retain detailed BR/DR status and unresolved policies, no blanket acceptance of proposed implementations. Previous 12.11 HOLD superseded for documentation only by this requested consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT); 23 BR, 77 DR unchanged. UC-43 Team creation/cardinality conflict; UC-51 authoring scope, UC-54 guest/privacy, UC-53/55 provisioning/identity, UC-01/02/11/13/20/54 gaps and R02.16/RV-01–12 remain open. Profile/level, concrete compatibility, configuration authority, release/retention and curriculum/assessment details pending. No code/schema/deployment change, empirical study or executed tests. Chapter 12 consolidated at 12.17; next work requires explicit scope; recommended review R02.16 and unresolved decisions before physical design, Chapter 13/14 separately.
