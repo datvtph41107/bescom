@@ -351,3 +351,32 @@ User wording: "kết hợp và được hiểu thế nào, nếu họ học tấ
 User intent: Understand how combinations work when the learner studies all skills or wants more combinations than the illustrated alternatives.
 Candidate trace: Chapter 12.2; UC-21/24/39/41/46/52/55; BC-D03/04; DR-01.3; DR-05.3/05.4; DR-07.1; DR-08.1; DR-09.
 Open / analyst interpretation: Skills, method, resource and capability independent; coexistence, handoff, iteration, alternatives and compatible parallel work. All skills selected does not mean all tools executed or all evidence established. Do not impose predefined Package combinations, generic workflow, arbitrary limits or a separate workspace per skill. Exact compatibility, required teacher steps and composition lifecycle pending. No implementation approved.
+
+## UC-57 — Learning-value justification and intent-led workspace
+Session: 12.3–12.6; 2026-12-11. Source: direct user turns in current conversation, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: User requests exact value of kit/resource/package/module/library beyond self-defined relationships, concrete behaviors, mind maps, daily intent, lifecycle, and complete Workspace formation. Distinguish human learning from tooling; justify each abstraction and compare simple workflows.
+Candidate trace: Chapter 12.3–12.6; UC-21/24/39/40/52/56; BC-D03/04; DR-09; DR-04.2/04.4; DR-05.3/05.4.
+Open / analyst interpretation: Value and intent examples recorded; actual evaluation, default provisioning and lifecycle policy unresolved.
+
+
+## UC-58 — Prepared domain Module and common catalog
+Session: 12.6–12.9; 2026-12-11. Source: direct user turns in current conversation, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: User asks about a GrowMe-like BESCOM-owned/provided book treasury as large Module, curated books and prepared work experience; relate Module to Resource, Library, Kit and Package, including parent/child meaning. User prefers calling book application Module.
+Candidate trace: Chapter 12.6–12.9; UC-21/23/35/39/40/51/55/56; DR-01.1; DR-05.3/05.4; DR-09.3/09.4/09.8.
+Open / analyst interpretation: Module as prepared domain experience; Library discovery, not ownership. No committed catalog, licensing, separate Application entity or fixed hierarchy.
+
+
+## UC-59 — Resource-context practice handoff and personalized learning
+Session: 12.9–12.10; 2026-12-11. Source: direct user turns in current conversation, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: User wants book-local highlights, vocabulary and saved sentences followed by self-organized flashcard review, writing, speaking, rereading, grammar progression and multiple-choice practice in chosen Workspace. Also import PDF/documents, adapt reading experience, read aloud with start/stop/seek and synchronized word/sentence highlighting; organize next learning after reading.
+Candidate trace: Chapter 12.9–12.10; UC-21/23/24/39/41/51/56; DR-01.1/01.3; DR-03.2/03.5; DR-04.2/04.4; DR-05.3/05.4; DR-07.1/07.5; DR-08.1; DR-09.8.
+Open / analyst interpretation: Explicit eligible handoff, source provenance, compatibility, advanced playback alignment and actual output boundaries; no forced copying or required setup.
+
+
+## UC-60 — Default common language interactions; avoid abstraction overload
+Session: 12.11; 2026-12-11. Source: direct user turns in current conversation, consolidated paraphrase; USER_DIRECTION, not approved implementation.
+User intent / situation: Final user correction: reading anything should already have lookup and highlight; dictionary should naturally provide pronunciation/phonetic transcription, audio and save. Separating unchanged common interactions into configurable kits/extensions overloads product. Revisit earlier import/kit setup assumption.
+Candidate trace: Chapter 12.11; UC-23/24/39/40/52/56/59; DR-05.3/05.4; DR-09.3/09.4/09.8.
+Open / analyst interpretation: Core default where compatible vs optional independently valuable practice; Tool descriptive, Extension not separate managed object yet, Package optional. Exact compatibility/availability and acceptance pending.
+
+Recovery boundary: current visible conversation 12.3–12.11 reviewed in order; pure continuation and document-update commands do not add product intent. Assistant alternatives retained in Chapter 12 as provisional/superseded where relevant. Four grouped intent IDs, not a count of messages or functional requirements.
