@@ -77,3 +77,10 @@ Preserve all existing IDs; no alias/supersession of DR definitions in this check
 
 ## Review and verification
 Candidate-level full exhaustive crosswalk beyond the 49 UC rows, exact historical transcript recovery, legal/source-rights review, role matrix, acceptance cases and runtime checks remain open. Use 8.6 consolidation as Chapter 8 review draft, then Chapter 9. No tests/build/DB or Sheets changes. No new requirement promoted.
+
+## R01.04 extension — UC-50 (9.6, 2026-12-11)
+Original 49-row crosswalk and counts are historical and preserved. Additional row is PARTIAL: existing rules cover current action authority and revocation; concrete management/control/review behavior and scoped oversight remain unspecified. Current cumulative assessment: 50 entries, 18 DIRECT / 26 PARTIAL / 5 GAP / 1 CONFLICT; analyst classification, not acceptance.
+
+| UC | Candidate locator | Existing rule / direction | Coverage | Boundary |
+|---|---|---|---|---|
+| UC-50 | 9.6.1; UA-01/02/03/07/08 | TW-03; DR-04.2; DR-06.4; DR-06.5; DR-10.3; DR-10.7; ENG-06; ENG-13 | PARTIAL | Retain basic management/control/review authority; scope and concrete operations remain open; Chapters 10/13. |

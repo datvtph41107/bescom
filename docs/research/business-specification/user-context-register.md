@@ -307,3 +307,10 @@ Open / analyst interpretation: Không áp đặt design/layout cụ thể, khôn
 
 ### Recovery limits and handoff
 Part I scenarios not all recovered verbatim. Historical context search is selective; unavailable exact turns and fuller teaching/assessment cases remain open. No inferred personal records, private transcripts, external evidence reinspection or implementation checks. Known conflict is explicitly governed by BC-D31; earlier research is retained as historical rather than silently rewritten. Paper-to-digital scenario UC-34 was not explicit in inspected Part I digest: carry into Chapter 11/13 for requirements, rights and test design. All candidates still need exact-ID crosswalk and owner review. Next R01.04 — UC → existing DR/BC/ENG crosswalk and 8.6 consolidation, then Chapter 9. 
+
+## UC-50 — Fundamental control, review and management authority
+Session: 9.6; 2026-12-11. Source: direct user message. Prior coverage: New clarification (related concepts already present in 9.2/9.4).
+User wording: "vẫn có các quyền hạn cơ bản của người kiểm soát và rà soát, cũng như quản lý."
+User intent: Team flexibility must retain basic authority for control, review and management.
+Candidate trace: 9.6.1; UA-01/02/03/07/08; TW-03; DR-04.2; DR-06.4/06.5; DR-10.3/10.7; ENG-06/13.
+Open / analyst interpretation: concrete operations, reviewer/manager scopes, inspection vs modification, delegated privileges, evidence/retention; no automatic broad access to private records, new mandatory roles or approved matrix. Not approval of UC-43 or source changes.

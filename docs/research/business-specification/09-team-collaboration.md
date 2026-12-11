@@ -226,3 +226,45 @@ Core VI: BESCOM duy trì tính liên tục của tập thể thông qua vòng đ
 Core EN: BESCOM preserves collective continuity through distinct Team, membership and workspace lifecycles, with explicit consequences for changes to purpose, authority and eligible data. Ending one activity or relationship does not automatically end all related objects.
 
 Next 9.6 — Team & Collaboration Domain Consolidation: consolidate 9.1–9.5, review bounded UC-43 decision and unresolved governance/data questions; present candidate baseline for Product Owner review before Chapter 10 Workspace. Do not promote decisions or modify implementation without authorization.
+
+## 9.6. Team & Collaboration — Domain Consolidation
+
+Status: DRAFT / UNDER REVIEW; 2026-12-11; base 78969e8c4afff83f0702ab62aa0049a39c92abc2. New user direction UC-50: "vẫn có các quyền hạn cơ bản của người kiểm soát và rà soát, cũng như quản lý." Preserve this intent explicitly; continuation is not approval of a complete role matrix or UC-43.
+
+### 9.6.1. Baseline governance clarification (UC-50)
+Flexibility and peer equality in learning do not eliminate essential control, review and management authority. A Team needs accountable authorized actors who can administer collective affairs, enforce access boundaries and review relevant operations and outcomes. Distinguish management (membership, configuration and lifecycle), control (authorize/restrict actions and access), review (inspect relevant changes, shared work and eligible evidence), oversight (recognize issues within responsibility), accountability (attribute decisions and actions). These are proposed interpretations of the explicit user direction, not five new roles, a mandatory audit dashboard or five new requirements. Review may be read-only, correction may require a separate right, and approval may be relevant only to particular operations. Management does not entail access to all private records; no unrestricted surveillance. A review authority must have a useful scope, evidence and a way to respond or refer a problem under applicable authority. Separate actor performing work from actor reviewing it where justified; no universal dual approval.
+
+| Responsibility | Basic candidate capability | Boundary |
+|---|---|---|
+| Team management | Manage member roster, invitations, responsibilities and collective settings | Current Team authority; no independent Workspace membership |
+| Access control | Inspect effective relevant access, grant/revoke where authorized | No escalation or overriding independent private scope |
+| Resource management | Organize, revise, remove or share eligible collective material | Custody/source rights and actual revision |
+| Work review | Inspect submitted/shared outputs and applicable feedback | No blanket access to private drafts or unrelated history |
+| Operational oversight | Review relevant pending work, changes and exceptions, respond under permitted scope | No inference of attention or competence from mere activity |
+| Accountability | Identify actor, action, target and relevant outcome for consequential changes | Proportionate evidence, rights and retention; not indefinite telemetry |
+The matrix is PROPOSED. Owner/admin/member source baseline from 9.2 has owner-only governance and similar admin/member working privileges; UC-50 does not approve that mapping, require an independent reviewer role, or authorize implementation. A reviewer may be teacher, peer or steward depending on actual situation. A manager need not be reviewer. A Team owner must have accountable governance authority, but scope of delegated admin operations, inspection, review and correction remains open.
+
+### 9.6.2. Consolidated domain baseline
+| Session | Consolidated responsibility | Existing trace |
+|---|---|---|
+| 9.1 Purpose | Team establishes collective relationship; Workspace provides working environment | BC-D31, TW-01–05, UC-35/42/43 |
+| 9.2 Membership | Admission, roles, exit and succession distinct from actual participation | TW-02/03, DR-06.5, DR-10.7 |
+| 9.3 Coordination | Shared intent, independent outcomes, optional distribution and assignment | UC-15/16/19/20/24/33, DR-07.2/07.7/07.9, DR-08.3 |
+| 9.4 Governance | Contextual responsibility and action-specific authority | DR-04.2, DR-06.4, DR-10.3, UA-01–08 |
+| 9.5 Lifecycle | Explicit consequences across Team/member/workspace/record | DR-07.5/07.12, DR-10.10–12, UC-37/38/43 |
+| 9.6 Clarification | Essential control, review and management authority retained | UC-50, DR-04.2, DR-06.4/06.5, DR-10.3/10.7, ENG-06/13 |
+Accepted direction retained: BC-D31 and TW-01–05: personal workspace exclusive to its owner; collective working environment via Team; no independent workspace membership; shared resource access distinct from membership; actor and context attribution. Proposed consolidation: preserve collective continuity, proportional coordination, accountable basic governance, and independent eligible records. Membership, participation, authority, custody and review remain distinct.
+
+### 9.6.3. Decision review and handoff
+UC-43 remains CONFLICT: A mandatory exactly one workspace, B default first plus optional others (current inspected source shape), C independent creation and 0..N workspaces (recommended, not accepted). User's current UC-50 is not a decision about cardinality. Carry C as a conditional candidate into Chapter 10; no DDL/API changes. UC-20 remains GAP pending distribution specification in Chapter 13. Open: exact owner/admin/member action matrix, review scope and remediation, admission/expiry/stale consent, succession, teacher/assistant privileges, archive/restore, retention/export, moderation and notice policy. Do not duplicate DR requirements or close R02.16. Chapter 9 research consolidation complete as review draft, not approved specification.
+
+### 9.6.4. Acceptance candidates (synthetic, NOT_RUN)
+- Peer Team can cooperate without hierarchy in learning while authorized manager can invite/remove and manage settings.
+- Reviewer can inspect relevant submitted work but cannot browse unrelated private records or silently replace a submission.
+- Authorized manager revokes membership or dependent access; subsequent protected action cannot rely on stale grants.
+- Authorized reviewer detects an issue and responds within their granted scope or refers to an authorized manager; review does not imply edit/delete.
+- Team administrator cannot redistribute a restricted resource merely by holding a title.
+- Team purpose evolves or workspace closes without automatic destruction of independent eligible records.
+No tests executed; no full role matrix, audit retention policy, security proof or legal review. Core VI: Team là ranh giới cộng tác và quản trị tập thể; bảo toàn quyền quản lý, kiểm soát và rà soát cần thiết theo ngữ cảnh, không đồng nhất với quyền kiểm soát toàn bộ dữ liệu và hoạt động cá nhân. Core EN: A Team establishes collective participation and accountable governance, preserving essential management, control and review within authorized scope without overriding individual agency or private records.
+
+Next Chapter 10 — Workspace; 10.0 Workspace purpose and working context (review draft): establish what a Workspace actually organizes and enables, independence from Team/account, purpose and configuration; then existing 10.1 Personal Workspace and 10.2 Team Workspace. Carry UC-43, UC-50 and existing context traces; no implementation authorization.

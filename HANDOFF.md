@@ -113,3 +113,6 @@ Read [Chapter 9.4](docs/research/business-specification/09-team-collaboration.md
 
 ## 9.5 — Team lifecycle checkpoint (2026-12-11)
 Read [Chapter 9.5](docs/research/business-specification/09-team-collaboration.md), base fb68b18b8d190cdc1488e5a8321cef424c3be759. Separate Team/membership/Workspace/resource/activity/record lifecycle, explicit retention and dependent-access boundaries. UC-43 CONFLICT remains, independent 0..N candidate not accepted. Nine synthetic cases NOT_RUN. No new UC, source/schema/Sheets changes or runtime checks. Next 9.6 consolidate and review before Chapter 10; verify Docs separately.
+
+## 9.6 — Team consolidation checkpoint (2026-12-11)
+Base 78969e8c4afff83f0702ab62aa0049a39c92abc2. [Chapter 9](docs/research/business-specification/09-team-collaboration.md) consolidated as draft. Direct UC-50: basic control/review/management authority retained; scope and operations proposed, no broad private access. UC register 50, crosswalk extension PARTIAL; totals 18/26/5/1. UC-43 conflict not resolved by continuation. Next 10.0 Workspace purpose and working context, then 10.1/10.2. No source/schema/Sheets change, tests or acceptance. Verify Docs separately.

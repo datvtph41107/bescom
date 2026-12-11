@@ -46,3 +46,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 9.5 — Team lifecycle and continuity
 [Chapter 9](09-team-collaboration.md): independent lifecycle, event consequences, data disposition, nine synthetic cases. UC-43 remains unresolved; C remains proposal. Next 9.6 domain consolidation/review before Workspace.
+
+## Chapter 9.6 — Consolidation and UC-50
+[Chapter 9](09-team-collaboration.md) consolidated review draft. [UC-50](user-context-register.md) direct user clarification: retain basic control, review and management authority. [Crosswalk](requirement-traceability.md) extended to 50; UC-50 PARTIAL. UC-43 remains CONFLICT; no role matrix/cardinality approved. Next Chapter 10 Workspace purpose and working context (10.0), then 10.1/10.2.

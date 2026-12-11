@@ -112,3 +112,6 @@ USER-DIRECTED research documentation resumed for current checkpoint. [Session le
 
 ## 9.5 — Team lifecycle and continuity
 [Review draft](docs/research/business-specification/09-team-collaboration.md): formation, purpose change, dormancy, archive, exit, succession and dissolution. No implementation. Next 9.6 domain consolidation; explicitly review UC-43.
+
+## 9.6 — Team consolidation
+Chapter 9 review draft consolidated; UC-50 recorded and mapped; UC-43 open. Next 10.0 Workspace purpose and working context. No implementation or acceptance.
