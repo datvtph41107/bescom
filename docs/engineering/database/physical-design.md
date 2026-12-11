@@ -1,9 +1,12 @@
 # Physical design candidates — PostgreSQL 17
+
+**ACTIVE — DB-01 / R02.16-B:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. Next exact requirement admission; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
 Illustrative fragments, NOT migrations or validated runnable complete schema. Naming follows latest DRX preference; earlier alternate names retained in baseline for traceability. No new table approved merely by this file.
 
 ## Ownership and Team
 Candidate teams(id, name, description, created_by_user_id, created_at, updated_at); team_members(team_id, user_id, role, joined_at), PK(team_id,user_id), FKs and role CHECK owner/admin/member. Creator is not necessarily current owner. Must decide exactly one vs multiple owners and enforce at least one via transactional invariant; partial unique alone cannot guarantee existence. Serialize transfers/removal; define account deletion and team dissolution.
-Candidate workspaces(id, owner_user_id FK users, owner_team_id FK teams, name, description, created_at, updated_at), CHECK(num_nonnulls(owner_user_id,owner_team_id)=1). No redundant type if derivable from ownership. Alternative retain existing single-owner shared workspace if Team adds no value. Workspace membership/access separate; authorization tested at action boundary, including concurrent revocation. Index owner_user_id/owner_team_id if queries justify. Avoid polymorphic owner_type/owner_id without enforceable FK. No separate PostgreSQL schemas/microservices required.
+Candidate workspaces(id, owner_user_id FK users, owner_team_id FK teams, name, description, created_at, updated_at), CHECK(num_nonnulls(owner_user_id,owner_team_id)=1). No redundant type if derivable from ownership. BC-D31 supersedes the former single-owner shared-workspace alternative: Personal Workspace exclusive, Team membership canonical; no separate workspace membership. Team cardinality unresolved; working access separate; authorization tested at action boundary, including concurrent revocation. Index owner_user_id/owner_team_id if queries justify. Avoid polymorphic owner_type/owner_id without enforceable FK. No separate PostgreSQL schemas/microservices required.
 
 ## Language and activity integrity
 Candidate languages(id, code UNIQUE, name, is_learning_enabled); BCP47 canonical tag validation, enabled means selectable target not content/interface availability.
