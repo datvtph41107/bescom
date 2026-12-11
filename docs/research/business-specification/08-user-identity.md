@@ -1,5 +1,8 @@
 # Chapter 8 — User & Identity
 
+**12.11 alignment (current review pointer):** BR-03/04/19/22: actor, account holder, learner, context and authority are distinct. Module does not introduce new identity/membership. Guest/guardian case UC-54 remains GAP. See [Business Requirements Baseline](business-requirements-baseline.md). Historical section status/counts refer to their own checkpoint, not current global counts.
+
+
 Status: DRAFT / UNDER REVIEW — reconstructed from discovery sessions through 2026-12-11. USER_DIRECTION records explicitly stated product intent; PROPOSED records analyst interpretation, not approval. All scenarios are synthetic unless stated. No MVP, schema, algorithm, or runtime acceptance. This is a session digest, not a transcript; private conversation and personal information are excluded.
 
 ## 8.1. User Identity — Danh tính
