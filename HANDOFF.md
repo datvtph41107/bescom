@@ -140,3 +140,6 @@ Base c618d18841ec85ee9c9994c6334ab72c60fe17e6; [Chapter 10.6](docs/research/busi
 
 ## 10.7 — Workspace consolidation checkpoint (2026-12-11)
 Base 98145e7849226c78b1535329d0c53c90d11fddd3; [Chapter 10](docs/research/business-specification/10-workspace.md) consolidated as review draft. 55 UC unchanged. UC-51/52/50 and BC-D31 retained; UC-43/54/55 unresolved. No provisioning/cardinality/naming/guest/lifecycle implementation accepted. Next 11.0 Data & Resource (reuse R02; UC-34/54 and independent evidence). No source/schema/Sheets change, tests or empirical evaluation. Verify Docs separately.
+
+## 11.0 — Data and resource checkpoint (2026-12-11)
+Base afe3ace2e686ecdce5a62ca53e47f4df118bcbe3; [Chapter 11](docs/research/business-specification/11-data-resource.md). Read R02.01/02/03/08 and R01; distinguish reusable content, actual records, observation/evidence and inference, context/custody, paper-to-digital and bounded guest sessions. Eight synthetic cases NOT_RUN. 55 UC unchanged; R02.16/UC-43/54/55 remain open. No source/schema/Sheets change. Next 11.1 Resources & Provenance. Verify Docs separately.

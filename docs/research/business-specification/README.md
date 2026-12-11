@@ -73,3 +73,6 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 
 ## Chapter 10.7 — Workspace consolidation
 [Chapter 10](10-workspace.md) consolidated review draft; explicit directions distinguished from proposed provisioning, cardinality, entry, lifecycle, naming, guest participation and composition. 55 UC unchanged; UC-43 CONFLICT, UC-54 GAP, UC-55 PARTIAL. Next 11.0 Data & Resource.
+
+## Chapter 11.0 — Data and Resource foundation
+[Chapter 11](11-data-resource.md) synthesizes R02.01/02/03/08 and R01; resource vs record/evidence, scope and lifecycle, paper/guest/time cases, eight synthetic checks. R02.16 remains open; 55 UC unchanged. Next 11.1 Resources & Provenance.
