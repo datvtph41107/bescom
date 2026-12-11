@@ -1,4 +1,7 @@
 # Database-first backend refactor queue
+
+**ACTIVE — DB-01 / R02.16-B:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. Next exact requirement admission; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+
 User authorized start of refactor, first action canonical documentation. No physical migration or code change in this checkpoint. One bounded task active. Earlier RDB numbering reconciled here, not additional parallel workstreams.
 
 | ID | Scope | State / exit |
@@ -7,7 +10,7 @@ User authorized start of refactor, first action canonical documentation. No phys
 | RDB.01/A–C | Responsibility, naming, DRX style | DOCUMENTED working standards |
 | RDB.01D | User, Team, Workspace | DOCUMENTED candidates |
 | RDB.02/02.01/02.02 | Connected data architecture, DRX mapping | DOCUMENTED candidates |
-| RDB.03.00 | Runtime baseline and dependency inventory | ACTIVE; verify fresh baseline v21 on a new empty DB, regenerate SQLC, inspect build/errors and caller map; no reset |
+| RDB.03.00 | Runtime baseline and dependency inventory | OPEN runtime gate; verify actual v26 source baseline against a new disposable DB after approval, regenerate SQLC, inspect build/errors and caller map; no reset |
 | RDB.03.01 | User identity/profile and OAuth identity | PARTIAL static preparation ([dossier](user-foundation.md)); runtime gate open; column-level keep/change/remove, canonical email/username, Google association invariant |
 | RDB.03.01-N | Canonical naming across current schema | Historical transition; names retained, migration 26 superseded |
 | RDB.03.01-B | Fresh migration baseline | SOURCE_PRESENT; [fresh baseline](fresh-baseline.md); verify generation and disposable up/down/up |
@@ -29,4 +32,4 @@ Inspect actual branch, preserve unrelated local work, no force. Verify tool vers
 
 
 ## Active correction RDB.03.05-B
-[Team collaboration boundary](team-collaboration.md) is the current design task before RDB.03.06 integrity review. Existing RDB.03.05 source remains unverified; remove conflicting workspace membership only in coherent cross-layer slice.
+[Team collaboration boundary](team-collaboration.md) is historical evidence; current design task is DB-01.B. Existing RDB.03.05 source remains unverified; remove conflicting workspace membership only in coherent cross-layer slice.
