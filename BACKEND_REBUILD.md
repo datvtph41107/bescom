@@ -18,6 +18,8 @@ For each material design decision:
 
 Apply [R02.03 — Data semantics](docs/engineering/rebuild/R02.03-data-semantics.md): purpose → scope/lifecycle → storage responsibility → mechanism and cost displacement → name → verification. Do not mechanically prefix dependent tables with user_ or suffix with _requests; no _identities. Prefer concise unambiguous names, scope qualifiers when meaningful, column admission and explicit trade-offs. This supersedes the mandatory parent-prefix interpretation of historical database standards on rebuild; prior candidate names are not fixed schema.
 
+Maintain cumulative [bescom.dbml](docs/engineering/rebuild/bescom.dbml) using [R02.04 admission rules](docs/engineering/rebuild/R02.04-erd-admission.md): CANDIDATE outside ERD; ADMITTED for design; VERIFIED only with actual bounded execution. Record change impacts and assumptions; user pastes DBML into dbdiagram. No direct diagram editing or migration implied.
+
 ## Stack decision and remaining hypotheses
 
 **PostgreSQL — CHOSEN (USER_DIRECTION, 2026-12-12).** Engine selection closed; version, driver, schema and runtime verification remain open. **Go, chi, SQL-first + sqlc — CHOSEN (USER_DIRECTION, 2026-12-12); GORM not selected.** Do not re-run engine comparisons. [R01.02](docs/engineering/rebuild/R01.02-team-authority.md) records the next mechanism review.
