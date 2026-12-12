@@ -1,10 +1,10 @@
-// BESCOM — cumulative design ERD v0.4
+// BESCOM — cumulative design ERD v0.5
 // ADMITTED for design review only; not executed migration.
 // R02.04 — users and oauth_accounts; R02.05 — auth_sessions
 // See R02.04-erd-admission.md and R02.05-session-architecture.md for assumptions.
 // PostgreSQL-only required index (DBML cannot express its predicate):
 // CREATE UNIQUE INDEX uq_auth_sessions_active_browser ON auth_sessions (browser_id) WHERE revoked_at IS NULL;
-// Additional PostgreSQL CHECK constraints and transaction rules described in R02.05; DBML is not DDL.
+// Additional PostgreSQL CHECK constraints and transaction rules described in R02.05 and R02.06; DBML is not DDL.
 Project bescom {
   database_type: 'PostgreSQL'
 }
@@ -50,3 +50,36 @@ Table auth_sessions {
 }
 
 Ref: auth_sessions.user_id > users.id [delete: restrict]
+
+// R02.06 — current registration and password recovery state.
+// Exact CHECK constraints and proof lifecycle are in R02.06.
+Table registrations {
+  id uuid [pk]
+  email text [not null]
+  browser_id uuid [not null]
+  code_mac bytea [note: 'NULL after verification; keyed OTP MAC']
+  completion_hash bytea [note: 'NULL before verification; digest of completion credential']
+  attempts smallint [not null, default: 0]
+  sends smallint [not null, default: 1]
+  sent_at timestamptz [not null, note: 'Latest send reservation, not delivery confirmation']
+  expires_at timestamptz [not null]
+
+  indexes {
+    (email, browser_id) [unique]
+    expires_at
+  }
+}
+
+Table password_resets {
+  id uuid [pk]
+  user_id bigint [not null, unique]
+  token_hash bytea [not null]
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null]
+
+  indexes {
+    expires_at
+  }
+}
+
+Ref: password_resets.user_id > users.id [delete: restrict]
