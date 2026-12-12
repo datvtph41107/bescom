@@ -1,0 +1,29 @@
+// BESCOM — cumulative design ERD v0.1
+// ADMITTED for design review only; not executed migration.
+// R02.04 — users and oauth_accounts
+// See docs/engineering/rebuild/R02.04-erd-admission.md for assumptions.
+Project bescom {
+  database_type: 'PostgreSQL'
+}
+
+Table users {
+  id bigint [pk, increment]
+  email text [not null, unique, note: 'Current canonical verified email; equality policy to finalize']
+  name text [note: 'Display name; nullable until onboarding completes']
+  password_hash text [note: 'Encoded password verifier; nullable for external-only sign-in']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table oauth_accounts {
+  user_id bigint [not null]
+  issuer text [not null]
+  subject text [not null]
+  linked_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (issuer, subject) [pk]
+    user_id
+  }
+}
+
+Ref: oauth_accounts.user_id > users.id [delete: restrict]
