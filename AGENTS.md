@@ -1,5 +1,7 @@
 # AGENTS — Bescom
 
+**B01 review recorded (2026-12-12):** [Identity, Team & Workspace admission](docs/research/R02-data-resource/R02.16-B01-identity-team-workspace.md). 20 existing table responsibilities inspected, 29 DR IDs touched; provisional, all scenarios NOT_RUN. B02 resource/source/language boundary next. Full B incomplete.
+
 **ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
 
 
