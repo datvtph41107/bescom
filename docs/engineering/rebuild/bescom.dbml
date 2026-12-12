@@ -1,7 +1,8 @@
-// BESCOM — cumulative design ERD v0.1
+// BESCOM — cumulative design ERD v0.2
 // ADMITTED for design review only; not executed migration.
-// R02.04 — users and oauth_accounts
-// See docs/engineering/rebuild/R02.04-erd-admission.md for assumptions.
+// R02.04 — users and oauth_accounts; R02.05 — auth_sessions
+// See R02.04-erd-admission.md and R02.05-session-architecture.md for assumptions.
+// Additional PostgreSQL CHECK constraints and transaction rules described in R02.05; DBML is not DDL.
 Project bescom {
   database_type: 'PostgreSQL'
 }
@@ -27,3 +28,21 @@ Table oauth_accounts {
 }
 
 Ref: oauth_accounts.user_id > users.id [delete: restrict]
+
+Table auth_sessions {
+  id uuid [pk, note: 'New random session generation at every successful sign-in']
+  user_id bigint [not null]
+  browser_id uuid [not null, note: 'App-issued context identifier; not a credential']
+  token_hash bytea [not null, note: 'SHA-256 digest of 256-bit random bearer token']
+  user_agent text [note: 'Optional bounded sign-in observation; not device identity']
+  created_at timestamptz [not null, default: `now()`]
+  last_seen_at timestamptz [not null, note: 'Coalesced qualifying authenticated activity']
+  expires_at timestamptz [not null, note: 'Absolute server-side expiry; not extended by activity']
+
+  indexes {
+    (user_id, browser_id) [unique]
+    expires_at
+  }
+}
+
+Ref: auth_sessions.user_id > users.id [delete: restrict]
