@@ -133,7 +133,7 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Existing anchors: DR-05.3; DR-05.4; DR-07.1; DR-07.5; DR-09.
 - Requirement / boundary: Package là thiết lập tái sử dụng có ích, không bắt buộc; cho phép direct use, compatible combinations, optional plan template; plan là intended activities theo thời gian, khác thực tế. Tool descriptive; Extension chưa là đối tượng quản lý độc lập. Topic collection differs from supplementary reusable Package; Module may offer packages without equating Module with Package. Template is reusable initial structure/layout; Contract defines semantics and permitted config; config values (theme/template/speed/limits) can vary without altering contract. Package optional and config-only reuse by default; no secrets. Workspace specifies purpose; Package optional reusable composition, not purpose or mandatory container. Curriculum vs live plan; template vs validated config vs contract; system/user origin independent of kind.
 - Acceptance candidates (NOT_RUN): Tạo plan grammar với quiz; dùng flashcard+writing mà không tạo package; tái sử dụng config cho sách/ngôn ngữ khác không copy lịch sử; gỡ/đổi thành phần giữ dữ liệu hợp lệ; conflict không tự ghi đè.
-- Decision / coverage state: PROPOSED; compatibility/config lifecycle open; paused before 12.12.
+- Decision / coverage state: PROPOSED; compatibility/config lifecycle open after Chapter 12.17 consolidation.
 
 ### BR-14 — Learning evidence, reflection & progress
 - Source intent: UC-10, UC-12, UC-14, UC-34, UC-36, UC-37, UC-45, UC-59, UC-61, UC-62, UC-63, UC-65.
@@ -202,7 +202,7 @@ Each BR is a review unit with source intent, existing requirement anchors, expec
 - Source intent: UC-25, UC-26, UC-47, UC-48, UC-52, UC-57, UC-65.
 - Existing anchors: ENG-14; ENG-15; BC-D07; BC-D12.
 - Requirement / boundary: User direction, proposal, accepted decision, evidence và implementation status tách riêng; repository versioned, Docs review; record source-intent and acceptance case; preserve IDs, explicit supersession and pause checkpoint. Current Chapter 12 baseline and review gate; no implementation approval or test claims.
-- Acceptance candidates (NOT_RUN): New agent reads HEAD, decisions, requirement, UC and evidence; all 60 UC mapped; verify readback of repo/docs; no promotion from continuation or static crosswalk; Sheets/agent transfer unverified.
+- Acceptance candidates (NOT_RUN): New agent reads HEAD, decisions, requirement, UC and evidence; all 65 UC mapped; verify readback of relevant sources; no promotion from continuation or static crosswalk; independent-agent transfer unverified.
 - Decision / coverage state: USER_DIRECTION; cross-account evaluation NOT_RUN.
 
 ## 4. Review gates and unresolved decisions
