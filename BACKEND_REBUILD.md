@@ -20,7 +20,7 @@ Apply [R02.03 — Data semantics](docs/engineering/rebuild/R02.03-data-semantics
 
 Maintain cumulative [bescom.dbml](docs/engineering/rebuild/bescom.dbml) using [R02.04 admission rules](docs/engineering/rebuild/R02.04-erd-admission.md): CANDIDATE outside ERD; ADMITTED for design; VERIFIED only with actual bounded execution. Record change impacts and assumptions; user pastes DBML into dbdiagram. No direct diagram editing or migration implied.
 
-Session design baseline: [R02.05 decisions D01–D10](docs/engineering/rebuild/R02.05-session-architecture.md). PostgreSQL-backed current session slots with opaque credential and generation-specific cookies; no JWT/Redis/browser table by default. Design-level decisions, runtime verification pending. Cumulative DBML v0.2 adds auth_sessions.
+Session design baseline: [R02.05 decisions D01–D10](docs/engineering/rebuild/R02.05-session-architecture.md). REVISED USER_DIRECTION: exactly zero or one current session/User per Browser Context, all tabs share authentication; account switch replaces prior generation. PostgreSQL-backed opaque session, fixed auth cookie and non-authorizing context cookie; UNIQUE(browser_id), user_id index. No multi-account chooser, per-account cookies, JWT/Redis/browser table by default. Design-level decisions, runtime verification pending. Cumulative DBML v0.3.
 
 ## Stack decision and remaining hypotheses
 
