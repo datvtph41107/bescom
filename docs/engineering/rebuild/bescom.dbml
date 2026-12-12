@@ -1,7 +1,9 @@
-// BESCOM — cumulative design ERD v0.3
+// BESCOM — cumulative design ERD v0.4
 // ADMITTED for design review only; not executed migration.
 // R02.04 — users and oauth_accounts; R02.05 — auth_sessions
 // See R02.04-erd-admission.md and R02.05-session-architecture.md for assumptions.
+// PostgreSQL-only required index (DBML cannot express its predicate):
+// CREATE UNIQUE INDEX uq_auth_sessions_active_browser ON auth_sessions (browser_id) WHERE revoked_at IS NULL;
 // Additional PostgreSQL CHECK constraints and transaction rules described in R02.05; DBML is not DDL.
 Project bescom {
   database_type: 'PostgreSQL'
@@ -32,16 +34,18 @@ Ref: oauth_accounts.user_id > users.id [delete: restrict]
 Table auth_sessions {
   id uuid [pk, note: 'New random session generation at every successful sign-in']
   user_id bigint [not null]
-  browser_id uuid [not null, unique, note: 'One current session per app-issued browser context; not a credential']
+  browser_id uuid [not null, note: 'App-issued browser context; partial unique index on unrevoked rows in PostgreSQL']
   token_hash bytea [not null, note: 'SHA-256 digest of 256-bit random bearer token']
   user_agent text [note: 'Optional bounded sign-in observation; not device identity']
   created_at timestamptz [not null, default: `now()`]
   last_seen_at timestamptz [not null, note: 'Coalesced qualifying authenticated activity']
   expires_at timestamptz [not null, note: 'Absolute server-side expiry; not extended by activity']
+  revoked_at timestamptz [note: 'NULL until explicitly invalidated; expiry checked separately']
 
   indexes {
     user_id
     expires_at
+    revoked_at
   }
 }
 
