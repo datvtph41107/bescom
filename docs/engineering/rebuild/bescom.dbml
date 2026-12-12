@@ -1,5 +1,6 @@
 // BESCOM — cumulative design ERD v0.5
 // ADMITTED for design review only; not executed migration.
+// Registration portion requires revision before DDL: see R02.06.2-authentication-architecture.md.
 // R02.04 — users and oauth_accounts; R02.05 — auth_sessions
 // See R02.04-erd-admission.md and R02.05-session-architecture.md for assumptions.
 // PostgreSQL-only required index (DBML cannot express its predicate):
