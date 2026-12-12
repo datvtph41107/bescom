@@ -14,6 +14,10 @@ For each material design decision:
 6. Verification: define pass/fail before running, happy/denied/concurrent/failure cases as relevant. Performance compare identical workload, version, hardware, data, concurrency; p50/p95/p99 as appropriate, throughput, error rate, CPU/RAM/DB load, cost/time to change. Record NOT_RUN if unavailable. Correctness gate before speed. Small reversible experiment before large commitment.
 7. Decision: adopt for bounded scope / trial / defer / reject, rationale, accepted cost, residual unknown, review trigger, affected files. Reopen if evidence contradicts. Implement smallest complete behavior; tests and operation evidence determine completion. No new framework or table merely for a term.
 
+## Database design and naming
+
+Apply [R02.03 — Data semantics](docs/engineering/rebuild/R02.03-data-semantics.md): purpose → scope/lifecycle → storage responsibility → mechanism and cost displacement → name → verification. Do not mechanically prefix dependent tables with user_ or suffix with _requests; no _identities. Prefer concise unambiguous names, scope qualifiers when meaningful, column admission and explicit trade-offs. This supersedes the mandatory parent-prefix interpretation of historical database standards on rebuild; prior candidate names are not fixed schema.
+
 ## Stack decision and remaining hypotheses
 
 **PostgreSQL — CHOSEN (USER_DIRECTION, 2026-12-12).** Engine selection closed; version, driver, schema and runtime verification remain open. **Go, chi, SQL-first + sqlc — CHOSEN (USER_DIRECTION, 2026-12-12); GORM not selected.** Do not re-run engine comparisons. [R01.02](docs/engineering/rebuild/R01.02-team-authority.md) records the next mechanism review.
