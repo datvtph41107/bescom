@@ -1,6 +1,6 @@
 # R02 — Data & Resource Domain
 
-**ACTIVE — DB-01 / R02.16-B:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. Next exact requirement admission; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](../../engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+**ACTIVE — DB-01 / R02.16-C01:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. [B04 admission reconciliation](R02.16-B04-admission-reconciliation.md) recorded; next conceptual review C01; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](../../engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
 
 
 **Review entry completed — R02.16-A (2026-12-11):** User redirected toward full database redesign via business/requirement review. Chapter 12.17 product vocabulary closed for further open-ended exploration; not blanket acceptance. All 77 DR definition rows read, 10 family routing and RV-01–12 disposition proposals; 65 UC / 23 BR unchanged, all acceptance NOT_RUN. R03.1/2 historical delivery slice and source evidence, not target database scope. Next R02.16-B admission review of exact requirements and platform/TW/ENG obligations, then conceptual/logical design, current-vs-target inventory and physical design. No DDL/reset or implementation authorization; local runtime unverified. [Review gate](R02.16-domain-consolidation.md).
@@ -42,7 +42,7 @@ Status: R02.01–14 drafts and R02.15 review available; no accepted physical sch
 
 [R02.15 Business Scenarios & Invariants](R02.15-business-scenarios-invariants.md) — scenario coverage and review, no new definitions.
 
-R02.16 Domain Consolidation reopened at A (entry and requirement routing); current next task B. Prior hold is superseded for review and design preparation only.
+R02.16 A entry and B01–B04 admission review recorded; current next task C01 conceptual model. Prior hold is superseded for review and design preparation only.
 
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
