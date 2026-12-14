@@ -145,6 +145,14 @@ func (a *authService) listSessions(w http.ResponseWriter, r *http.Request) {
 // Google linking and profile writes. Recheck the credential after the lock.
 // Never keep this lock while talking to an external service.
 func (a *authService) sessionTx(r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.UserSession) error) (bool,error) {
+	return a.sessionTxRaw(r, hash, func(ctx context.Context, _ pgx.Tx, q *db.Queries, s db.UserSession) error {
+		return fn(ctx, q, s)
+	})
+}
+
+// Same session checks, locks and transaction as existing handlers; plain SQL
+// operations can use tx directly without modifying generated SQLC files.
+func (a *authService) sessionTxRaw(r *http.Request, hash []byte, fn func(context.Context, pgx.Tx, *db.Queries, db.UserSession) error) (bool, error) {
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
 	user,err := db.New(a.pool).GetSessionUser(ctx,hash)
 	cancel()
@@ -158,7 +166,7 @@ func (a *authService) sessionTx(r *http.Request, hash []byte, fn func(context.Co
 		if errors.Is(err,pgx.ErrNoRows) { return nil }
 		if err != nil { return err }
 		if s.UserID != user.ID { return nil }
-		if err := fn(ctx,q,s); err != nil { return err }
+		if err := fn(ctx,tx,q,s); err != nil { return err }
 		active=true
 		return nil
 	})

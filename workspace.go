@@ -83,6 +83,12 @@ func workspaceAccess(ctx context.Context, q *db.Queries, id int64, s db.UserSess
 	return "", "", requestProblem(http.StatusForbidden, "workspace_forbidden")
 }
 func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,operation string,fn func(context.Context,*db.Queries,db.UserSession)(any,error)) {
+	a.workspaceRequestTx(w, r, operation, func(ctx context.Context, _ pgx.Tx, q *db.Queries, s db.UserSession) (any, error) {
+		return fn(ctx, q, s)
+	})
+}
+
+func (a *authService) workspaceRequestTx(w http.ResponseWriter, r *http.Request, operation string, fn func(context.Context, pgx.Tx, *db.Queries, db.UserSession) (any, error)) {
 	var hash []byte
 	var ok bool
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
@@ -93,14 +99,20 @@ func (a *authService) workspaceRequest(w http.ResponseWriter,r *http.Request,ope
 		if !ok { return }
 		defer func(){ <-a.work }()
 	}
-	a.workspaceTransaction(w, r, hash, fn)
+	a.workspaceTransactionTx(w, r, hash, fn)
 }
 
 // Called after rate-limit admission. Sensitive operations recheck the password inside the transaction.
 func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.UserSession)(any,error)) {
+	a.workspaceTransactionTx(w, r, hash, func(ctx context.Context, _ pgx.Tx, q *db.Queries, s db.UserSession) (any, error) {
+		return fn(ctx, q, s)
+	})
+}
+
+func (a *authService) workspaceTransactionTx(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context, pgx.Tx, *db.Queries, db.UserSession) (any, error)) {
 	var result any
-	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
-		var err error;result,err=fn(ctx,q,s);return err
+	active,err:=a.sessionTxRaw(r,hash,func(ctx context.Context,tx pgx.Tx,q *db.Queries,s db.UserSession) error {
+		var err error;result,err=fn(ctx,tx,q,s);return err
 	})
 	if err!=nil {writeWorkspaceError(w,err);return}
 	if !active {writeStatus(w,401,"invalid_session");return}
@@ -157,7 +169,7 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
     if !readAuthJSON(w,r,&req){return}
     if req.Action!="rename"&&req.Action!="delete"{writeStatus(w,400,"invalid_workspace_action");return}
     if req.Action=="delete"&&!validCurrentPassword(req.CurrentPassword){writeStatus(w,400,"invalid_request");return}
-    a.workspaceRequest(w,r,"workspace_change",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
+    a.workspaceRequestTx(w,r,"workspace_change",func(ctx context.Context,tx pgx.Tx,q *db.Queries,s db.UserSession)(any,error){
         role,err:=workspaceMembership(ctx,q,id,s.UserID);if err!=nil{return nil,err}
         if role!="owner"{return nil,requestProblem(403,"workspace_forbidden")}
         kind,err:=q.GetWorkspaceKind(ctx,id);if err!=nil{return nil,err}
@@ -173,6 +185,9 @@ func (a *authService) changeWorkspace(w http.ResponseWriter,r *http.Request) {
             if !verifyPassword(req.CurrentPassword,u.PasswordHash.String){return nil,requestProblem(401,"invalid_credentials")}
             count,e:=q.CountWorkspaceResources(ctx,id);if e!=nil{return nil,e}
             if count!=0{return nil,requestProblem(409,"workspace_not_empty")}
+            var hasVocabulary bool
+            if e=tx.QueryRow(ctx,"SELECT EXISTS (SELECT 1 FROM vocabulary_items WHERE origin_workspace_id=$1)",id).Scan(&hasVocabulary);e!=nil{return nil,e}
+            if hasVocabulary{return nil,requestProblem(409,"workspace_not_empty")}
             n,err=q.DeletePersonalWorkspace(ctx,db.DeletePersonalWorkspaceParams{ID:id,UserID:s.UserID})
         }
         if err!=nil{return nil,err};if n!=1{return nil,requestProblem(409,"workspace_changed")}

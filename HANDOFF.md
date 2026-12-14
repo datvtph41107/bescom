@@ -1,5 +1,7 @@
 # Bescom current handoff — full-stack migration
 
+**Implementation slice — 2026-12-14:** [Runtime bridge](docs/engineering/database/foundation/runtime-bridge.md): v27/v28 additive plain SQL and private vocabulary/language APIs; full 50-table fresh history staged separately. NOT_RUN; full port and activation pending. No reset or live migration performed.
+
 **ACTIVE — 2026-12-14 / DB-01 Foundation implementation:** User explicitly authorized source implementation, a plain SQL foundation and basic Go API port, not applying/resetting the existing database. [Foundation v0.2 migrations](db/foundation/README.md) · [v0.1 design and requirement trace](docs/engineering/database/foundation/v0.1/review.md). Full 50-table fresh history staged; existing runtime migration history remains active until compatible API port. No runtime acceptance. Older active/hold headers below are historical where conflicting.
 
 

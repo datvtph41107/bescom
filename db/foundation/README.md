@@ -2,7 +2,7 @@
 
 User-authorized 2026-12-14: implement the initial foundation with basic explicit Go/SQL, without business CHECK, FOREIGN KEY, named CONSTRAINT or non-primary UNIQUE constraints. Preserve v0.1 logical relations and all requirements. Keep PRIMARY KEY (including natural/composite keys), NOT NULL, defaults, identity and nonunique indexes for basic storage. This is an explicit interpretation of the instruction, not a security guarantee.
 
-**Do not apply to the existing BESCOM database.** This directory is a fresh 50-pair history, not an upgrade from `db/migrations` v26. Existing migrations remain immutable and root backend still targets them until callers are ported. No data transfer/reset authorized. A new database is required; use a separately chosen FOUNDATION_DATABASE_URL. Never point the new history at existing records. No migrations run automatically.
+**Do not apply to the existing BESCOM database.** This directory is a fresh 50-pair history, not an upgrade from `db/migrations` v26. Existing migrations remain immutable and root backend still targets that history (now with v27/v28 additive runtime bridge) until callers are ported. No data transfer/reset authorized. A new database is required; use a separately chosen FOUNDATION_DATABASE_URL. Never point the new history at existing records. No migrations run automatically.
 
 Run from repo root with a dedicated empty PostgreSQL 17 database:
 
@@ -70,3 +70,5 @@ Purpose: apply the new history only. Down migrations drop their corresponding ta
 | 000050 | `profile_attempts` | 4 |
 
 All 50 tables are present; no seed, no API coverage claim. Logical dependency levels remain those in v0.1; physical FK count is now zero. Removing uniqueness/FK/CHECK does not remove domain invariants. Validate actor, parent existence, normalized identity and ownership in the same transaction as writes. Serialize concurrent uniqueness checks by stable lock key, consistent ordering for revoke/delete; explicit cleanup or reject dependent deletion. No reliance on ON CONFLICT for removed unique keys, no silent orphan or duplicate handling, no generic CRUD exposing credentials. Complete API port and PostgreSQL execution/negative-case verification are required before activating this history.
+
+[Runtime bridge implementation](../../docs/engineering/database/foundation/runtime-bridge.md).
