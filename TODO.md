@@ -1,6 +1,8 @@
 # Bescom — canonical work queue (dev)
 
-**Context Integrity (ENG-15):** [L0–L4 gate and AE-15–22](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) protocol implemented in repository; independent cold-start trial NOT_RUN. Run with fresh agent and human review, then record case evidence. No new deadline or Master Plan change. Engineering pointer remains T01.01.02 NewRouter.
+**Independent DEV track:** [DEV-01 local MCP source](development/README.md) SOURCE_PRESENT; six core checks PASS in isolated Linux. DEV-02 next for tooling: full SDK build/test, operator-created Secure MCP Tunnel, ChatGPT tool discovery and allowed/denied calls NOT_RUN. Separate from T01; no product cutover or Master Plan schedule change.
+
+**Context Integrity (ENG-15):** [L0–L4 gate and AE-15–22](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) protocol implemented; first supplied cold-start report reviewed as partial case evidence ([AE-R01](docs/engineering/agent-evaluation.md#cold-start-run-ae-r01--user-supplied-report-2026-12-14)), overall NOT_RUN. Correct F02, execute remaining required cases and human review. No new deadline or Master Plan change. Engineering pointer remains T01.01.02 NewRouter.
 
 **Source policy:** [AGENTS](AGENTS.md) defines GitHub-only documentation and Master Plan-only scheduling. No synchronization to retired connectors. T01.01.02 remains NEXT; no schedule change.
 **CURRENT — T01 (IN_PROGRESS, source/design only):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md). T01.01.01 Router struct discussed; T01.01.02 NewRouter NEXT; T01.02 grouping; T01.03 context/adapter; T01.04 parallel getWorkspaceSettings; T01.05 compare; T01.06 authorized cutover; T01.07 verified cleanup. All new runtime verification NOT_RUN. User writes code, old path retained, no synthetic labs or migration. Prior AEL/EP pointer deferred, not closed; no Master Plan schedule change.

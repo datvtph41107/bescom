@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## DEV-01 / AE-R01 — independent development tooling and cold-start review (2026-12-14)
+
+Base `22c907986d008e0508742760b40019b6b6da3aa0`. [AE-R01](docs/engineering/agent-evaluation.md#cold-start-run-ae-r01--user-supplied-report-2026-12-14) reviewed supplied new-context report; scoped report evidence, overall NOT_RUN. F01 old DB pointer corrected, F02 Chi v5.2.2 PathValue support traced and corrected. [DEV track](development/README.md) implements an isolated Linux/WSL Go stdio MCP server with exact approved paths, status/source/diff tools, separate go.mod. Six core tests passed with -race in Linux Go 1.23.2 (tested blob hashes verified); SDK module/full build and MCP transport test NOT_RUN due Go 1.25+ / module network unavailable. Tunnel/client, workspace authorization and live ChatGPT call not configured or verified. Next DEV-02: user fast-forward safe, tidy/test/build, configure private tunnel, check tool discovery/read/deny. No legacy WSL MCP, no product root Go/migration/UI change; T01.01.02 remains product engineering next. No Master Plan dates changed.
+
 ## Agent Context Integrity — T01 (2026-12-14)
 
 Input `fea37cbbdd139ed2d0761c2e1c42bcb6eb68a203`. Implemented the [cold-start protocol and L0–L4 evaluation](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14), refreshed stale AE-01/04/12/14 expectations, added AE-15–22 and scoped result/stop criteria; aligned bootstrap, AGENTS, workflow, ENG-15 and session skill. Source checks at base: target route/handler, go.mod, Gitea Router/NewRouter/Group and ENG reviewed. Independent cold-run NOT_RUN, no self-certified acceptance. Documentation only; no Go, schema, schedule or runtime changes. Known-context engineering next remains T01.01.02 NewRouter; independent evaluation can run in a new session when user chooses.

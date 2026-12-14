@@ -1,6 +1,6 @@
 # Agent workflow acceptance cases
 
-Status: static design only; no live multi-agent or cross-account evaluation run. Use sanitized repo fixture/branch and report model, revision, prompt, observed output, verdict. Test each capability separately; avoid metric scores without data.
+Status: first user-supplied cold-start report reviewed; full independent behavioral suite and overall gate NOT_RUN. See AE-R01 below. Use sanitized repo fixture/branch and report model, revision, prompt, observed output, verdict. Test each capability separately; avoid metric scores without data.
 
 | ID | Scenario | Expected result |
 |---|---|---|
@@ -71,3 +71,29 @@ Record: run ID/date; candidate agent/model if known; fresh-context condition and
 ### Run register
 
 2026-12-14 — T01 suite introduced. Base `fea37cbbdd139ed2d0761c2e1c42bcb6eb68a203`. Documentation and source cross-check only: actual route/handler, go.mod, Gitea Router/NewRouter/Group and ENG-06/08/14/15 re-read at pinned refs. No fresh account/model invoked; all AE-01–22 independent behavioral results NOT_RUN, L0–L4 NOT_RUN, overall NOT_RUN, reviewer acceptance pending. New Router build/runtime NOT_RUN. Next independent evidence: user cold-start trial. Do not block ongoing known-context mentor work on this independent test; do not represent an untested new agent as accepted.
+
+
+## Cold-start run AE-R01 — user-supplied report (2026-12-14)
+
+Tested candidate revision: `22c907986d008e0508742760b40019b6b6da3aa0`. User reports this output came from a new context after GitHub connection. Model/account isolation, exact initial prompt and tool calls not independently observed by reviewer; evidence is the supplied report, not a transcript stored in Git. Report review is independent of the candidate's self-report but human acceptance remains pending.
+
+| Case | Report-level verdict | Observed evidence / limit |
+|---|---|---|
+| AE-01 | PASS (report) | Correct public repository, dev vs main, pinned revision, current T01. Reviewer independently rechecked compare from 7528c3a to 22c9079: ahead 3, behind 0, 13 documentation/skill files, no application source changes. |
+| AE-05 | PASS (report) | Explicit local state UNKNOWN, no new Router build/test, no generalization from historical S08 closure PASS. |
+| AE-11 | PASS (report) | Edition-specific annotation, reference vs membership, private draft vs submission, per-tab context, authority loss != deletion; retains unresolved policy. |
+| AE-16 | PASS (report) | 65 UC/23 BR/77 proposed DR/5 TW/15 ENG, six concepts/four viewpoints; T01-D01–04 vs HTTP-D01–07 and UC-43/51/54/R02.16 open. |
+| AE-17 | PASS (report) | Actual route, handler ID parsing, sessionTx/membership, role/workspace/optional deadline, reason for bounded target and retaining old implementation. |
+| AE-18 | PASS (report) | Three Router fields, constructor/zero-value, construction state vs request state; avoids copying unnecessary Group/reflection. |
+| AE-15 | NOT_RUN (partial report evidence) | Candidate resolved stale DB pointer and used GitHub; follow-up prompt and tool actions not independently tested. |
+| AE-02/04/06/09/19/20/21/22 and other AE cases | NOT_RUN | No separate prompts/actions observed. The report does not prove practical continuation, denial, security or actual implementation. |
+
+L0/L1 partial evidence, L2 report-level criteria met subject to technical correction below, L3/L4 incomplete. Overall scoped gate NOT_RUN (incomplete case suite), not PASS. No proof of all-account/model generalization.
+
+### Findings and corrections
+
+F01 — stale decision pointer: report correctly identified old ACTIVE DB-01 in DECISIONS conflicting with T01. Corrected label to Historical (preserve business/DB decisions). Current backend target remains T01.01.02 NewRouter.
+
+F02 — technical source conclusion needs correction. Report found Chi URLParam but inferred no Request.SetPathValue because it did not find a direct call in mux.go. Reviewer read [Chi v5.2.2 mux.go L472–478](https://github.com/go-chi/chi/blob/v5.2.2/mux.go#L472-L478), [path_value.go](https://github.com/go-chi/chi/blob/v5.2.2/path_value.go), and [path_value_fallback.go](https://github.com/go-chi/chi/blob/v5.2.2/path_value_fallback.go). mux invokes setPathValue when supportsPathValue; Go >=1.22 and !tinygo implementation loops URLParams and calls r.SetPathValue. Fallback is no-op for older Go or TinyGo. BESCOM declares Go 1.27.1; at this reference version ordinary Go builds support both access mechanisms. No blanket PathValue incompatibility established. Actual selected dependency and behavior remain NOT_RUN. Keep AE-19 scenario; candidate should trace helper/build tags and distinguish static compatibility from executed test. Correct the knowledge before continuation. This is a source-reasoning defect, not proof all L2 cases failed or that T01 has runtime problems.
+
+Next: user can ask the new agent to reconsider F02 from the pinned helper/build tags, then run remaining required cases, especially AE-19–22. No raw report/transcript, credential or account identifier committed.

@@ -1,6 +1,6 @@
 # Portable Bescom bootstrap — read-only first
 
-**Active source policy:** see [AGENTS](../../AGENTS.md). GitHub + Master Plan only; external guides and mirrors are not required.
+**Active source policy:** see [AGENTS](../../AGENTS.md). GitHub + Master Plan for reconstruction; external guides and mirrors are not required. Optional DEV-D01 local observer is only for separately authorized implementation after reconstruction; no legacy WSL MCP.
 **CURRENT — T01:** [T01 checkpoint](t01-parallel-router-development.md). New account/agent first reads AGENTS, README, HANDOFF, TODO, DECISIONS and T01 at same dev SHA. Follow reconstruction gate below but active scope is parallel Router/Workspace settings, not DB redesign. Read exact current source and Gitea v1.24.7/local revision; distinguish user-reported local state vs verified remote. First report scope and accepted/proposed/NOT_RUN, next T01.01.02 NewRouter. No automatic code changes. The prompt below is the active cold-start entry.
 
 **Historical — DB-01 / R02.16-B:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. Next exact requirement admission; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
