@@ -4,15 +4,15 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: bescom
-      POSTGRES_PASSWORD: ${BESCOM_POSTGRES_PASSWORD:-bescom_local_only}
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: secret
       POSTGRES_DB: bescom
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U bescom -d bescom"]
+      test: ["CMD-SHELL", "pg_isready -U root -d bescom"]
       interval: 5s
       timeout: 3s
       retries: 12

@@ -25,13 +25,13 @@ From repository root (fresh checkout; never overwrite an existing .env):
 cp -n .env.example .env
 # Generate a new key and set AUTH_OTP_KEY in .env (do not commit it).
 openssl rand -hex 32
-make infra-up
+docker compose up -d --wait
 make migrateup
 make migratev
 make server
 ```
 
-The example uses a loopback-only, local development database with a non-production default password. If changing BESCOM_POSTGRES_PASSWORD, set the matching DATABASE_URL in .env before creating the fresh Compose volume. Do not point it at BDSPro. Mailpit SMTP 1026 and UI 8026; PostgreSQL host 5433; API 8080; web 3000. Stop any process occupying 8080/3000 or configure both Go and Vite coherently. Do not copy old keys; Live Google OAuth needs separate configuration.
+The local-only defaults are PostgreSQL root/secret, database bescom, loopback port 5432. Match DATABASE_URL in .env (Makefile requires it). Existing volumes retain previous roles and schema; select a fresh database/volume without deleting retained data. Do not point it at BDSPro. Mailpit SMTP 1026 and UI 8026; API 8080; web 3000. Check port conflicts before starting. Do not copy old keys; live Google OAuth needs separate configuration.
 
 In a second terminal at repository root:
 
