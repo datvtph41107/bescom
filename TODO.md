@@ -1,6 +1,6 @@
 # Bescom — canonical work queue (dev)
 
-**CURRENT — Architectural Elaboration:** AEL-02.01 value/mutation EXPERIMENTED; [Go Programming Model](docs/engineering/ael-02-go-programming-model.md) records 5 PASS in isolated Go lab, candidate standard PROPOSED. Next AEL-02.02 identity types, methods/interface semantics. [AEL-01](docs/engineering/ael-01-architectural-drivers.md) priorities remain DECISION_PENDING. No production code or migration changes. Existing DB-01/product tasks remain recorded; no schedule change.
+**CURRENT — Architectural Elaboration:** [AEL-02.02 source-based research](docs/engineering/ael-02-go-programming-model.md#ael-0202--documented-engineering-problems): five primary source notes recorded; user rejects further synthetic experiments. Next AEL-03 real package/dependency case studies, with actual callers and source revision. AEL-01 priorities remain DECISION_PENDING; standards PROPOSED. No code or migration changes; no schedule change.
 
 **Requirement organization — 2026-12-14.** The [catalog and traceability matrix](docs/research/business-specification/requirement-traceability.md) standardize the lookup for 65 UC, 23 BR, 77 DR, 5 TW and 15 ENG. Next content decisions remain visible there, including UC-43 cardinality, UC-51 authoring, UC-54 guest scope, R02.16 and S01-02 closure policy.
 

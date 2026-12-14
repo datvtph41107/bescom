@@ -1,6 +1,6 @@
 # AGENTS — Bescom
 
-**CURRENT — Architectural Elaboration (2026-12-14):** user rejects generated backend as design authority; preserve business requirements and accepted invariants. Existing source is a functional prototype only. Read [Architectural Elaboration](docs/engineering/architectural-elaboration.md) for the research method and next AEL-01. No code, migration, reset or architecture approval from documentation. Earlier active implementation instructions are historical for this research phase.
+**CURRENT — Architectural Elaboration (2026-12-14):** user rejects generated backend as design authority; preserve business requirements and accepted invariants. Existing source is a functional prototype only. Read [Architectural Elaboration](docs/engineering/architectural-elaboration.md) for the current research method and checkpoint. Research documented real-world problems and primary sources; no synthetic labs or experiments unless separately requested. No code, migration, reset or architecture approval from documentation. Earlier active implementation instructions are historical for this research phase.
 
 **ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs); `db/query` is the SQL source; SQLC bindings are generated, not tracked. Existing frontend/70 routes only, no new domain features. Fresh empty development database required; no live reset or migration. Source-only delivery; runtime verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
 

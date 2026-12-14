@@ -20,15 +20,15 @@ The previous PCE/C01–15 proposals are research inputs, not separate active que
 
 ## 3. Evidence-based research method
 
-Problem → requirement → architectural driver → source → fundamental implementation → failure/limit → alternative → measurement → decision → reusable standard.
+Documented problem → source evidence → BESCOM requirement/driver → mechanism → actual implementation/reference → alternatives and trade-offs → applicability → candidate decision → reusable standard.
 
-Start with a small runnable example using ordinary Go syntax and standard library where sufficient; add external database/driver or reviewed security primitive when the actual mechanism requires it. Do not invent crypto, OAuth protocol or a production password scheme for the sake of writing manually. Do not introduce extra abstraction to emulate a library. A lab may be deliberately incomplete and must be isolated from production. Compare equal semantics, not an unsafe or incorrect baseline against a safe alternative.
+Start with documented problems in real systems and original sources: specifications, maintainer rationale, incident reports, historical design changes and revision-pinned implementations. Read code excerpts only to understand the mechanism and call path. Do not create or run synthetic labs, benchmarks, or exercises in this research phase. Existing published measurements retain their original conditions and are not BESCOM results. Product implementation and verification are separate explicitly authorized work; if evidence is insufficient, mark the decision pending rather than inventing a lab or conclusion.
 
-Each research unit has exactly one central question and a bounded experiment. Distinguish source statement, interpretation, hypothesis, measured observation, decision and remaining uncertainty. Read original specification, maintainer documentation or paper before secondary tutorials. Pin source version/commit and section; record access date, reading depth and applicability. For external repositories inspect actual callers and runtime lifecycle; do not infer architecture from directory names. Community opinion motivates experiments but cannot certify a choice.
+Each research unit has exactly one central question and a documented real-world problem or concrete maintainer guidance; no mandatory experiment. Distinguish source statement, interpretation, hypothesis, measured observation, decision and remaining uncertainty. Read original specification, maintainer documentation or paper before secondary tutorials. Pin source version/commit and section; record access date, reading depth and applicability. For external repositories inspect actual callers and runtime lifecycle; do not infer architecture from directory names. Community opinion motivates experiments but cannot certify a choice.
 
 ### Reading and stopping rules
 
-Reuse existing source notes and decision references instead of rewriting the same explanation. Before opening a source, name the unresolved question. Stop reading when the necessary claim is supported, or record BLOCKED and the missing evidence. A new iteration is justified only by a changed requirement, conflicting evidence, a failed scenario, or an untested material risk. No generic repeated full audits or expanding lists of patterns. Prefer one small experiment to repeated abstract discussion. Do not optimize without workload; no numerical target without basis. Record actual experiment setup, version, commands, output, latency distribution, errors, resource cost and applicable lock/query observations. NOT_RUN is not failure or success.
+Reuse existing source notes and decision references instead of rewriting the same explanation. Before opening a source, name the unresolved question. Stop reading when the necessary claim is supported, or record BLOCKED and the missing evidence. A new iteration is justified only by a changed requirement, conflicting evidence, a failed scenario, or an untested material risk. No generic repeated full audits or expanding lists of patterns. Prefer primary evidence or a real implementation trace to repeated abstract discussion. Do not optimize without workload; no numerical target without basis. Record actual experiment setup, version, commands, output, latency distribution, errors, resource cost and applicable lock/query observations. NOT_RUN is not failure or success.
 
 ## 4. Primary research index (read 2026-12-14)
 
@@ -52,7 +52,7 @@ No Silver Bullet is a historical argument, not proof of a particular BESCOM stac
 
 ## 5. AEL research roadmap (proposed order; risk can reorder)
 
-| Unit | Problem / requirement link | Next primary reading | Small experiment / output |
+| Unit | Problem / requirement link | Next primary reading | Source-based research output (legacy lab suggestions are not execution instructions) |
 |---|---|---|---|
 | AEL-01 Architectural drivers | Which business invariants and quality scenarios actually constrain the baseline? BR-03/04/21/22, TW, ENG-05–09/13/14 | SRC-01 §§2–3, SRC-02 detailed QAW | Prioritized scenario/risk register; no implementation. |
 | AEL-02 Go programming model | Function, type, method, pointer, value, interface; avoid accidental complexity ENG-08 | [Go spec](https://go.dev/ref/spec), SRC-08/10 | Plain User operation with explicit inputs/errors; compare receiver/function only if needed. |
@@ -78,8 +78,8 @@ Use this compact schema; omit irrelevant sections with reason, not duplicate pri
 - Unit ID / central question / status: OPEN, RESEARCHED, EXPERIMENTED, DECISION_PENDING, ACCEPTED, BLOCKED.
 - Requirement IDs and acceptance boundary; existing decision and affected actor/state.
 - Source notes: URL, author, version/commit, exact section/page, reading depth, what it says, limitations; interpretation separately.
-- Minimal implementation: runnable code location, inputs, commands with purpose, expected output, assumptions and nonproduction limits.
-- Problem reproduction: failure case or demonstrable maintenance/operational burden; if absent, record that and stop.
+- Actual mechanism: link to the original implementation, revision and relevant symbol; explain the simplest underlying code and why the real system uses a different mechanism, when documented.
+- Documented problem: original incident, design rationale, measured burden or maintainer guidance; distinguish these evidence classes. No synthetic reproduction required.
 - Alternatives: simplest correct baseline, optional mechanisms/library, benefits, cost, risks; equal workload/behavior.
 - Verification: scenario, expected/actual, environment/revision, command/result, PASS/FAIL/NOT_RUN/N/A.
 - Decision: PROPOSED/ACCEPTED/REJECTED/DEFERRED, rationale, scope, conditions to revisit; accepted decisions go to DECISIONS once.
@@ -94,4 +94,6 @@ Proposed gate, not passed. All material drivers have a scenario, expected outcom
 
 AEL-01 DECISION_PENDING: [Architectural Drivers](ael-01-architectural-drivers.md) records detailed QAW source review, seven candidate drivers, ten scenarios and five refined cases. Priorities are analyst proposals, not stakeholder votes. Review before AEL-02; detailed ADD/ATAM/CBAM and QAW/ADD integration remain pending; all experiments NOT_RUN. No backend or schema mutation.
 
-AEL-02.01 EXPERIMENTED: [Go Programming Model](ael-02-go-programming-model.md) records primary Go specification reading and five passing isolated tests on Go 1.23.2. Standards PROPOSED; AEL-01 priorities remain pending. Next AEL-02.02 identity types and method/interface semantics. No production mutation.
+AEL-02.01 EXPERIMENTED: [Go Programming Model](ael-02-go-programming-model.md) records primary Go specification reading and five passing isolated tests on Go 1.23.2. Standards PROPOSED; AEL-01 priorities remain pending. Historical lab; superseded as research method by the user direction below. No production mutation.
+
+**Current research-method correction — 2026-12-14 (USER_DIRECTION):** No new experiments or introductory syntax exercises. Use documented real-world engineering problems and primary sources first; compare actual mechanisms and conditions, not hypothetical architectures. The previous AEL-02.01 lab remains historical evidence only. Any roadmap lab or experiment suggestion above is superseded for this research phase. Keep the executable baseline as a later deliverable, not a prerequisite to every research decision. Next: [AEL-02.02 — documented Go engineering problems](ael-02-go-programming-model.md#ael-0202--documented-engineering-problems). Follow with AEL-03 package/dependency case studies when evidence is sufficient. No new implementation or acceptance.

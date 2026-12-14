@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## AEL research-method correction — 2026-12-14
+
+User explicitly requested existing real-world problems and sources rather than experiments. Updated [research method](docs/engineering/architectural-elaboration.md) and [AEL-02.02 evidence notes](docs/engineering/ael-02-go-programming-model.md#ael-0202--documented-engineering-problems). Prior lab retained historically; no new code, experiments or architecture acceptance. Next AEL-03 source-based package/dependency comparison.
+
 ## AEL-02.01 — Go value and mutation
 
 2026-12-14, input `1d999d7293a2a874be45697cdf854b5a57ea77cf`. [Research output](docs/engineering/ael-02-go-programming-model.md): Go spec sections and Effective Go read; isolated Go 1.23.2 linux/amd64 lab ran and five tests passed on retry. Initial test command timed out. Candidate standards PROPOSED; AEL-01 priorities still pending. No production source or migration changes. Next AEL-02.02.
