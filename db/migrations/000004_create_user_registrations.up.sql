@@ -11,3 +11,6 @@ CREATE TABLE user_registrations (
     sent_at TIMESTAMPTZ NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL
 );
+
+CREATE INDEX user_registrations_link_hash_idx ON user_registrations(link_hash);
+CREATE INDEX user_registrations_expires_at_idx ON user_registrations(expires_at);

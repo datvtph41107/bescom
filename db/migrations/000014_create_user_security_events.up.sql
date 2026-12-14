@@ -4,3 +4,5 @@ CREATE TABLE user_security_events (
     event TEXT NOT NULL,
     occurred_at TIMESTAMPTZ NOT NULL DEFAULT statement_timestamp()
 );
+
+CREATE INDEX user_security_events_user_id_occurred_at_idx ON user_security_events(user_id,occurred_at);

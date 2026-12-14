@@ -9,3 +9,6 @@ CREATE TABLE users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX users_email_idx ON users(email);
+CREATE INDEX users_username_idx ON users(username);

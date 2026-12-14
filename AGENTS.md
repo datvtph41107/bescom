@@ -1,6 +1,7 @@
 # AGENTS — Bescom
 
-**ACTIVE — 2026-12-14 / DB-01 Foundation implementation:** User explicitly authorized source implementation, a plain SQL foundation and basic Go API port, not applying/resetting the existing database. [Foundation v0.2 migrations](db/foundation/README.md) · [v0.1 design and requirement trace](docs/engineering/database/foundation/v0.1/review.md). Full 50-table fresh history staged; existing runtime migration history remains active until compatible API port. No runtime acceptance. Older active/hold headers below are historical where conflicting.
+**ACTIVE — 2026-12-14 / DB-01 Runtime Foundation:** One executable migration history at `db/migrations`, 23 pairs for the existing frontend/backend contract. The historical 50-table v0.1 logical design remains reference only; no second runtime schema or new feature APIs. Fresh development DB only, no existing data reset or live migration. SQLC/build/PostgreSQL verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
+
 
 
 **B review progress (2026-12-12):** [B01 Identity/Team/Workspace](docs/research/R02-data-resource/R02.16-B01-identity-team-workspace.md) · [B02 Resource/Language/Knowledge](docs/research/R02-data-resource/R02.16-B02-resource-language-knowledge.md) · [B03 Composition/Execution](docs/research/R02-data-resource/R02.16-B03-composition-execution.md). 23 current table definitions inspected; first-pass 23 BR/77 DR IDs touched, no acceptance or approved schema. [B04 reconciliation](docs/research/R02-data-resource/R02.16-B04-admission-reconciliation.md): 65 UC trace checked, all 23 BR/77 DR and TW/ENG routed; unresolved decisions preserved. Next C01 conceptual model; no final cardinality or DDL.

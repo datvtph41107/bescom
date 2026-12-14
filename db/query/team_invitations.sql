@@ -1,13 +1,26 @@
 -- name: PutTeamInvitation :one
-INSERT INTO team_invitations(team_id,inviter_user_id,user_id,role,expires_at)
-SELECT t.id,t.owner_user_id,u.id,sqlc.arg(role)::text,statement_timestamp()+interval '7 days'
-FROM teams t JOIN users u ON u.id=sqlc.arg(user_id)::bigint
-WHERE t.id=sqlc.arg(team_id)::bigint AND t.owner_user_id=sqlc.arg(inviter_user_id)::bigint
-AND u.email_verified_at IS NOT NULL AND u.id<>t.owner_user_id
-AND NOT EXISTS(SELECT 1 FROM team_members m WHERE m.team_id=t.id AND m.user_id=u.id)
-ON CONFLICT(team_id,user_id) DO UPDATE SET inviter_user_id=EXCLUDED.inviter_user_id,
-role=EXCLUDED.role,created_at=statement_timestamp(),expires_at=EXCLUDED.expires_at
-RETURNING id;
+-- Caller locks Team and recipient User before this operation.
+-- No unique business index required: one Team lock serializes invite writes.
+WITH eligible AS (
+    SELECT t.id AS team_id, t.owner_user_id AS inviter_user_id, u.id AS user_id
+    FROM teams t JOIN users u ON u.id=sqlc.arg(user_id)::bigint
+    WHERE t.id=sqlc.arg(team_id)::bigint AND t.owner_user_id=sqlc.arg(inviter_user_id)::bigint
+      AND u.email_verified_at IS NOT NULL AND u.id<>t.owner_user_id
+      AND NOT EXISTS (SELECT 1 FROM team_members m WHERE m.team_id=t.id AND m.user_id=u.id)
+), updated AS (
+    UPDATE team_invitations i SET inviter_user_id=e.inviter_user_id,
+        role=sqlc.arg(role)::text, created_at=statement_timestamp(),
+        expires_at=statement_timestamp()+interval '7 days'
+    FROM eligible e
+    WHERE i.team_id=e.team_id AND i.user_id=e.user_id
+    RETURNING i.id
+), inserted AS (
+    INSERT INTO team_invitations(team_id,inviter_user_id,user_id,role,expires_at)
+    SELECT team_id,inviter_user_id,user_id,sqlc.arg(role)::text,statement_timestamp()+interval '7 days'
+    FROM eligible WHERE NOT EXISTS (SELECT 1 FROM updated)
+    RETURNING id
+)
+SELECT id FROM updated UNION ALL SELECT id FROM inserted;
 
 -- name: ListTeamInvitations :many
 SELECT jsonb_build_object('id',i.id::text,'userID',i.user_id::text,'username',COALESCE(u.username,''),'displayName',u.display_name,'role',i.role,'expiresAt',i.expires_at)::jsonb AS data

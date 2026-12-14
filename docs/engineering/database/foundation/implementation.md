@@ -1,0 +1,32 @@
+# DB-01 — Single runtime foundation
+
+Date: 2026-12-14. Source before consolidation: 7f0369bfd69f6ba96f90b4247eddadb657a65f96. Current user instruction supersedes parallel staged baseline and speculative vocabulary API. Business baseline still 65 UC / 23 BR / 77 proposed DR and 26 claims; no new feature scope.
+
+## Canonical sources
+
+- Runtime physical schema: [db/migrations](../../../../db/migrations), only executable history; 23 consecutive up/down pairs, one table each. SQLC input and Go embedded version use the same directory. No second runtime migration directory.
+- Runtime behavior: existing Go handlers, db/query and current app frontend contract.
+- [v0.1 logical design](v0.1/review.md), [DBML](v0.1/foundation.dbml), [SQL snapshot](v0.1/foundation.sql): archived **design evidence**, not executable migrations or current schema. Preserve all claims; future candidate tables and changed names remain for object-by-object review, not silently approved or implemented.
+- Prior history available via Git revision 7f0369b; do not maintain copies of old migrations in active code.
+
+## Current scope
+
+23 tables = 15 identity/auth/technical tables + teams/team_members/workspaces/workspace_session_grants/team_invitations + resources/workspace_resources/workspace_notes. Keep current column types/defaults and request/response contracts. No workspace_members or workspace_invitations. No language/vocabulary API or runtime tables: these were added by the prior assistant without a frontend consumer and are now removed. No new business features. The full 50-table design has not been physically implemented in this consolidation; user/team/workspace/invitation/resource semantics remain current runtime contracts until reviewed and ported with frontend.
+
+Primary/composite keys, NOT NULL, identity, defaults and normal indexes retained. No business CHECK, FOREIGN KEY, named CONSTRAINT or non-primary UNIQUE in active migration files. Existing ON CONFLICT targeting primary keys remain valid. Invitation upsert no longer needs UNIQUE(team_id,user_id): existing Team row lock serializes update-or-insert. Recipient User row locked and identifier rechecked before invitation creation. Team deletion explicitly revokes invites. Account deletion explicitly cleans personal notes, resource bindings, owned resources, session grants and inbound/outbound invitations in the existing transaction. Existing guards for nonempty workspace, notes and resource detach remain. Existing identity advisory locks and fail-closed scalar lookup queries retained. These changes do not establish race safety, security or coverage of arbitrary direct SQL writers. No blanket cascade or new generic abstraction.
+
+## Fresh development history
+
+**Not an in-place upgrade.** Previous migration versions 1–28 refer to a different history. Do not run up/down/force against those databases. Create a separate empty PostgreSQL 17 database using a new DATABASE_URL in local configuration. No reset, deletion or data migration performed here.
+
+- `make migrateup`: applies the sole fresh history after choosing a new empty database.
+- `make migratev`: verifies state, expected version 23 and dirty=false.
+- `make sqlc`: regenerates SQLC from current schema and query source.
+- `make server`: generates SQLC and starts current backend.
+- `make app-dev`: starts existing frontend.
+
+Run PostgreSQL clean up/down/up, sqlc generate, go build/test; smoke existing registration/login/Google/reset/profile/session/settings, Team/invite accept/revoke/delete, Workspace/read-resource/notes/delete and account deletion. Test concurrent invite/update/delete and verify no orphans. WSL tunnel unavailable; no runtime acceptance. Do not treat a source commit as passing builds or tests.
+
+## Next
+
+Work with actual existing UI flows, inspect problems in plain Go/HTTP/SQL and only then design core base code. Resume object-level foundation review separately; add new storage and API only when the associated frontend/behavior is in scope.

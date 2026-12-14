@@ -1,8 +1,8 @@
 # Bescom current handoff — full-stack migration
 
-**Implementation slice — 2026-12-14:** [Runtime bridge](docs/engineering/database/foundation/runtime-bridge.md): v27/v28 additive plain SQL and private vocabulary/language APIs; full 50-table fresh history staged separately. NOT_RUN; full port and activation pending. No reset or live migration performed.
+**ACTIVE — 2026-12-14 / DB-01 Runtime Foundation:** One executable migration history at `db/migrations`, 23 pairs for the existing frontend/backend contract. The historical 50-table v0.1 logical design remains reference only; no second runtime schema or new feature APIs. Fresh development DB only, no existing data reset or live migration. SQLC/build/PostgreSQL verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
 
-**ACTIVE — 2026-12-14 / DB-01 Foundation implementation:** User explicitly authorized source implementation, a plain SQL foundation and basic Go API port, not applying/resetting the existing database. [Foundation v0.2 migrations](db/foundation/README.md) · [v0.1 design and requirement trace](docs/engineering/database/foundation/v0.1/review.md). Full 50-table fresh history staged; existing runtime migration history remains active until compatible API port. No runtime acceptance. Older active/hold headers below are historical where conflicting.
+
 
 
 **ACTIVE — DB-01 / R02.16-C01:** Full BESCOM database design is the first Master Plan task. [B01–B04 admission review recorded](docs/research/R02-data-resource/R02.16-B04-admission-reconciliation.md); conceptual identity/Team/Workspace model next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).

@@ -174,6 +174,7 @@ func (a *authService) deleteTeam(w http.ResponseWriter, r *http.Request) {
         if err != nil { return nil, err }
         if !eligible { return nil, requestProblem(http.StatusConflict, "team_name_or_membership_changed") }
         if err := q.DeleteTeamFoundationWorkspaces(ctx,id); err != nil { return nil, err }
+        if err := q.RevokeAllTeamInvitations(ctx,id); err != nil { return nil, err }
         n, err := q.DeleteEmptyTeam(ctx, db.DeleteEmptyTeamParams{TeamID: id, UserID: s.UserID, Name: req.Name})
 		if err != nil {
 			return nil, err

@@ -14,3 +14,6 @@ CREATE TABLE user_sessions (
     revoke_reason TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX user_sessions_token_hash_idx ON user_sessions(token_hash);
+CREATE INDEX user_sessions_user_id_idx ON user_sessions(user_id);

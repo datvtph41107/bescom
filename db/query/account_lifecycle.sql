@@ -1,8 +1,24 @@
 -- name: DeletePersonalWorkspaces :exec
-WITH deleted AS (
-    DELETE FROM workspaces WHERE owner_user_id=sqlc.arg(user_id)::bigint AND kind='personal' RETURNING id
+-- This operation runs under the account identity lock. Explicitly clean
+-- personal reader data that previously relied on cascading foreign keys.
+WITH personal AS (
+    SELECT id FROM workspaces WHERE owner_user_id=sqlc.arg(user_id)::bigint AND kind='personal'
+), owned AS (
+    SELECT id FROM resources WHERE owner_user_id=sqlc.arg(user_id)::bigint
+), notes AS (
+    DELETE FROM workspace_notes WHERE author_user_id=sqlc.arg(user_id)::bigint
+       OR workspace_id IN (SELECT id FROM personal) OR resource_id IN (SELECT id FROM owned)
+), bindings AS (
+    DELETE FROM workspace_resources WHERE workspace_id IN (SELECT id FROM personal)
+       OR resource_id IN (SELECT id FROM owned)
+), materials AS (
+    DELETE FROM resources WHERE id IN (SELECT id FROM owned)
+), grants AS (
+    DELETE FROM workspace_session_grants WHERE workspace_id IN (SELECT id FROM personal)
+), invitations AS (
+    DELETE FROM team_invitations WHERE user_id=sqlc.arg(user_id)::bigint OR inviter_user_id=sqlc.arg(user_id)::bigint
 )
-DELETE FROM workspace_session_grants WHERE workspace_id IN (SELECT id FROM deleted);
+DELETE FROM workspaces WHERE id IN (SELECT id FROM personal);
 
 -- name: DeleteAccountOAuthRequests :exec
 DELETE FROM google_oauth_requests WHERE session_hash IN (SELECT token_hash FROM user_sessions WHERE user_id=sqlc.arg(user_id)::bigint);

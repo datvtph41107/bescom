@@ -34,7 +34,7 @@ func (a *authService) deleteAccount(w http.ResponseWriter,r *http.Request) {
 	if !validCurrentPassword(req.CurrentPassword)||!validEmail(req.ConfirmEmail){writeStatus(w,400,"invalid_request");return}
 	hash,ok:=a.securityActor(w,r,"delete_account");if !ok{return};defer func(){<-a.work}()
 	var email string
-	active,err:=a.sessionTxRaw(r,hash,func(ctx context.Context,tx pgx.Tx,q *db.Queries,s db.UserSession) error {
+	active,err:=a.sessionTx(r,hash,func(ctx context.Context,q *db.Queries,s db.UserSession) error {
 		u,err:=q.GetUserByID(ctx,s.UserID);if err!=nil{return err}
 		if u.Email!=req.ConfirmEmail{return requestProblem(400,"confirmation_email_mismatch")}
 		if !u.PasswordHash.Valid{return requestProblem(409,"password_not_set")}
@@ -46,9 +46,6 @@ func (a *authService) deleteAccount(w http.ResponseWriter,r *http.Request) {
 		if err:=q.PutAccountDeletionGuard(ctx,a.deletionGuard("email",u.Email));err!=nil{return err}
 		o,err:=q.GetUserOAuthAccount(ctx,db.GetUserOAuthAccountParams{UserID:u.ID,Provider:googleProvider})
 		if err==nil {if err:=q.PutAccountDeletionGuard(ctx,a.deletionGuard("google",o.ProviderUserID));err!=nil{return err}} else if !errors.Is(err,pgx.ErrNoRows){return err}
-		// Vocabulary is private in the first slice. No FK cascade: explicitly
-		// remove this user's rows inside the account deletion transaction.
-		if _,err:=tx.Exec(ctx,"DELETE FROM vocabulary_items WHERE user_id=$1",u.ID);err!=nil{return err}
 		if err:=q.DeletePersonalWorkspaces(ctx,u.ID);err!=nil{return err}
 		if err:=q.DeleteAccountOAuthRequests(ctx,u.ID);err!=nil{return err}
 		if err:=q.DeletePasswordResetLink(ctx,u.ID);err!=nil{return err}

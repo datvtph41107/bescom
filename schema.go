@@ -81,7 +81,7 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 	if dirty || version != expected {
 		return fmt.Errorf("schema incompatible: expected=%d actual=%d dirty=%t; inspect migration state before starting", expected, version, dirty)
 	}
-	// The new baseline reuses version numbers from retired migration history.
+	// The fresh runtime baseline reuses version numbers from retired migration history.
 	// Reject retired histories even if the numeric version matches.
 	var canonical bool
 	if err := pool.QueryRow(ctx, `
@@ -96,8 +96,6 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
            AND to_regclass('public.resources') IS NOT NULL
            AND to_regclass('public.workspace_resources') IS NOT NULL
            AND to_regclass('public.workspace_notes') IS NOT NULL
-           AND to_regclass('public.languages') IS NOT NULL
-           AND to_regclass('public.vocabulary_items') IS NOT NULL
 		   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='workspaces' AND column_name='owner_team_id')
 	`).Scan(&canonical); err != nil {
 		return fmt.Errorf("verify canonical schema names: %w", databaseError(err))

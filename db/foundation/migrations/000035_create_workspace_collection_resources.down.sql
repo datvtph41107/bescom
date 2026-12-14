@@ -1,1 +1,0 @@
-DROP TABLE workspace_collection_resources;
