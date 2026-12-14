@@ -12,7 +12,8 @@ WITH eligible AS (
         role=sqlc.arg(role)::text, created_at=statement_timestamp(),
         expires_at=statement_timestamp()+interval '7 days'
     FROM eligible e
-    WHERE i.team_id=e.team_id AND i.user_id=e.user_id
+    WHERE i.id=(SELECT existing.id FROM team_invitations existing
+                WHERE existing.team_id=e.team_id AND existing.user_id=e.user_id)
     RETURNING i.id
 ), inserted AS (
     INSERT INTO team_invitations(team_id,inviter_user_id,user_id,role,expires_at)
@@ -45,6 +46,7 @@ JOIN users u ON u.id=i.user_id
 WHERE i.id=sqlc.arg(id)::bigint AND i.team_id=sqlc.arg(team_id)::bigint
 AND i.user_id=sqlc.arg(user_id)::bigint AND i.expires_at>statement_timestamp()
 AND u.email_verified_at IS NOT NULL AND t.owner_user_id<>i.user_id
+AND i.inviter_user_id=t.owner_user_id AND i.role IN ('admin','member')
 ON CONFLICT(team_id,user_id) DO NOTHING;
 
 -- name: ConsumeTeamInvitation :execrows

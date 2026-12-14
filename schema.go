@@ -51,6 +51,11 @@ func expectedSchemaVersion() (int64, error) {
 	if latest == 0 || len(up) == 0 {
 		return 0, fmt.Errorf("no schema migrations embedded")
 	}
+	for version := int64(1); version <= latest; version++ {
+		if _, ok := up[version]; !ok {
+			return 0, fmt.Errorf("missing migration version %06d", version)
+		}
+	}
 	for version, stem := range up {
 		if down[version] != stem {
 			return 0, fmt.Errorf("missing or mismatched down migration: %s", stem)
@@ -81,27 +86,41 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 	if dirty || version != expected {
 		return fmt.Errorf("schema incompatible: expected=%d actual=%d dirty=%t; inspect migration state before starting", expected, version, dirty)
 	}
-	// The fresh runtime baseline reuses version numbers from retired migration history.
-	// Reject retired histories even if the numeric version matches.
+	// The fresh baseline reuses old version numbers. Derive table names
+	// from the embedded create migrations rather than maintaining a second
+	// table registry. Only inspect this application's tables.
+	paths, err := fs.Glob(schemaFiles, "db/migrations/*_create_*.up.sql")
+	if err != nil || len(paths) == 0 {
+		return fmt.Errorf("cannot enumerate foundation tables")
+	}
+	tables := make([]string, 0, len(paths))
+	for _, path := range paths {
+		_, name, _ := strings.Cut(path, "_create_")
+		tables = append(tables, strings.TrimSuffix(name, ".up.sql"))
+	}
+
 	var canonical bool
 	if err := pool.QueryRow(ctx, `
-		SELECT to_regclass('public.user_registrations') IS NOT NULL
-		   AND to_regclass('public.user_sessions') IS NOT NULL
+		WITH expected AS (
+			SELECT to_regclass('public.' || name) AS rel
+			FROM unnest($1::text[]) AS t(name)
+		)
+		SELECT NOT EXISTS (SELECT 1 FROM expected WHERE rel IS NULL)
+		   AND NOT EXISTS (
+		       SELECT 1 FROM pg_constraint c JOIN expected e ON e.rel=c.conrelid
+		       WHERE c.contype IN ('f','c','u','x')
+		   )
+		   AND NOT EXISTS (
+		       SELECT 1 FROM pg_index i JOIN expected e ON e.rel=i.indrelid
+		       WHERE i.indisunique AND NOT i.indisprimary
+		   )
 		   AND to_regclass('public.workspace_members') IS NULL
-           AND to_regclass('public.workspace_invitations') IS NULL
-		   AND to_regclass('public.user_security_events') IS NOT NULL
-		   AND to_regclass('public.teams') IS NOT NULL
-		   AND to_regclass('public.team_members') IS NOT NULL
-           AND to_regclass('public.team_invitations') IS NOT NULL
-           AND to_regclass('public.resources') IS NOT NULL
-           AND to_regclass('public.workspace_resources') IS NOT NULL
-           AND to_regclass('public.workspace_notes') IS NOT NULL
-		   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='workspaces' AND column_name='owner_team_id')
-	`).Scan(&canonical); err != nil {
-		return fmt.Errorf("verify canonical schema names: %w", databaseError(err))
+		   AND to_regclass('public.workspace_invitations') IS NULL
+	`, tables).Scan(&canonical); err != nil {
+		return fmt.Errorf("verify canonical schema: %w", databaseError(err))
 	}
 	if !canonical {
-		return fmt.Errorf("schema history incompatible: canonical tables missing; use a fresh database or matching historical source")
+		return fmt.Errorf("schema history incompatible: foundation tables or integrity rules differ; use a fresh database or matching historical source")
 	}
 	return nil
 }

@@ -20,3 +20,6 @@ coverage.out
 node_modules/
 app/dist/
 app/coverage/
+
+# SQLC output; regenerate from db/migrations and db/query with make sqlc.
+/db/sqlc/*.go

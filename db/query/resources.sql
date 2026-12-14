@@ -68,4 +68,5 @@ AND EXISTS(SELECT 1 FROM resources r WHERE r.id=wr.resource_id AND r.owner_user_
 
 -- name: DeleteUnusedOwnedResource :execrows
 DELETE FROM resources r WHERE r.id=sqlc.arg(resource_id)::bigint AND r.owner_user_id=sqlc.arg(user_id)::bigint
-AND NOT EXISTS(SELECT 1 FROM workspace_resources wr WHERE wr.resource_id=r.id);
+AND NOT EXISTS(SELECT 1 FROM workspace_resources wr WHERE wr.resource_id=r.id)
+AND NOT EXISTS(SELECT 1 FROM workspace_notes n WHERE n.resource_id=r.id);

@@ -74,6 +74,8 @@ SELECT EXISTS(
     SELECT 1 FROM teams t WHERE t.id=sqlc.arg(team_id)::bigint
     AND t.owner_user_id=sqlc.arg(user_id)::bigint AND t.name=sqlc.arg(name)::text
     AND NOT EXISTS(SELECT 1 FROM team_members m WHERE m.team_id=t.id)
+    AND NOT EXISTS(SELECT 1 FROM workspaces w JOIN workspace_resources wr ON wr.workspace_id=w.id WHERE w.owner_team_id=t.id)
+    AND NOT EXISTS(SELECT 1 FROM workspaces w JOIN workspace_notes n ON n.workspace_id=w.id WHERE w.owner_team_id=t.id)
 )::boolean;
 
 -- name: DeleteTeamFoundationWorkspaces :exec

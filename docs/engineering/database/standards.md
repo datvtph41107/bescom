@@ -1,4 +1,6 @@
 # DRX-inspired database engineering standards
+
+**Current physical practice exception (2026-12-14):** [Runtime foundation](foundation/implementation.md) is authoritative for the executable 23-table history. Keep primary/composite keys, NOT NULL, defaults and ordinary indexes. Do not add business CHECK, foreign keys, non-primary UNIQUE, or named CONSTRAINT during this phase. The earlier integrity recommendations below are research/design references, not permission to change the physical baseline. Go/parameterized SQL and transaction boundaries must enforce the corresponding invariants; this is not proof of concurrency safety. SQLC output is generated from the canonical schema and query files and not committed.
 Working standards for refactor review; not retroactive automatic renames. DRX is the primary organization/naming reference, not authority over Bescom business or PostgreSQL performance.
 
 ## Naming and responsibility

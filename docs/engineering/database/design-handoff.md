@@ -1,4 +1,6 @@
 # BESCOM — Canonical design handoff / Bàn giao nghiệp vụ và kỹ thuật
+
+**2026-12-14 update:** [Current runtime implementation](foundation/implementation.md) supersedes this handoff's earlier design-only status for the existing UI/API scope. The 50-table logical foundation is preserved as research; only the 23-table fresh history is executable. No database reset/application or runtime acceptance. The remainder of this handoff is historical design context.
 2026-12-12 | Active task DB-01, R02.16-C01 (conceptual model review next). [B04 admission reconciliation](../../research/R02-data-resource/R02.16-B04-admission-reconciliation.md) recorded; no schema or policy approval. Business vocabulary checkpoint 12.17; source audit R03.2. Source snapshot for this consolidation: e7f483ee58e80167ebe16880ea8bb48fe4b30908 (dev). DB-01 is review/design, not approval to apply migrations or reset a database.
 
 ## 1. Start here: intent and authority

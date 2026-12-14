@@ -4,7 +4,7 @@ Date: 2026-12-14. Source before consolidation: 7f0369bfd69f6ba96f90b4247eddadb65
 
 ## Canonical sources
 
-- Runtime physical schema: [db/migrations](../../../../db/migrations), only executable history; 23 consecutive up/down pairs, one table each. SQLC input and Go embedded version use the same directory. No second runtime migration directory.
+- Runtime physical schema: [db/migrations](../../../../db/migrations), only executable history; 23 consecutive up/down pairs, one table each. SQLC input and Go embedded version use the same directory. No checked-in partial SQLC bindings: `make sqlc` clears the generated-only `db/sqlc/*.go` files and generates fresh bindings from migrations and queries. No second runtime migration directory.
 - Runtime behavior: existing Go handlers, db/query and current app frontend contract.
 - [v0.1 logical design](v0.1/review.md), [DBML](v0.1/foundation.dbml), [SQL snapshot](v0.1/foundation.sql): archived **design evidence**, not executable migrations or current schema. Preserve all claims; future candidate tables and changed names remain for object-by-object review, not silently approved or implemented.
 - Prior history available via Git revision 7f0369b; do not maintain copies of old migrations in active code.
@@ -25,8 +25,12 @@ Primary/composite keys, NOT NULL, identity, defaults and normal indexes retained
 - `make server`: generates SQLC and starts current backend.
 - `make app-dev`: starts existing frontend.
 
-Run PostgreSQL clean up/down/up, sqlc generate, go build/test; smoke existing registration/login/Google/reset/profile/session/settings, Team/invite accept/revoke/delete, Workspace/read-resource/notes/delete and account deletion. Test concurrent invite/update/delete and verify no orphans. WSL tunnel unavailable; no runtime acceptance. Do not treat a source commit as passing builds or tests.
+Run PostgreSQL clean up/down/up, sqlc generate, go build/test; smoke existing registration/login/Google/reset/profile/session/settings, Team/invite accept/revoke/delete, Workspace/read-resource/notes/delete and account deletion. Test concurrent invite/update/delete and verify no orphans. Source-only delivery directly through GitHub; no WSL/tunnel access requested or used for this follow-up. The isolated editing environment has Go 1.23.2, no PostgreSQL/SQLC and cannot resolve GitHub to download dependencies. No runtime acceptance. Do not treat a source commit as passing builds or tests.
 
 ## Next
 
 Work with actual existing UI flows, inspect problems in plain Go/HTTP/SQL and only then design core base code. Resume object-level foundation review separately; add new storage and API only when the associated frontend/behavior is in scope.
+
+## Source consistency follow-up
+
+Pinned input c7515386c2ac6980bce80089467dcdb2472d1973. Kept the exact existing router and frontend service/RTK Query paths. Inspected the current create migrations, SQL upserts and identity locks, and the invitation and deletion handlers. Corrected the registration primary-key error name; reused normalized login identifier lookup for invitation creation; reject self-invite and revalidate recipient identity after locking. Invitation renewal fails on ambiguous duplicate rows; acceptance checks current owner and a supported role. Workspace/team/resource deletion checks dependent material/notes and final User deletion checks remaining owned material/invite references. Startup checks contiguous migration history, expected table presence from embedded create filenames, and absence of prohibited FK/CHECK/non-primary uniqueness/exclusion rules on those application tables. No new table, endpoint, framework or runtime feature. Derived SQLC output is untracked; generation is required before direct go build/run/test. These are source-level safeguards, not verified behavioral claims. Build, SQLC, PostgreSQL, browser flows and concurrent negative cases remain NOT_RUN. Historical files remain accessible through Git, not through a second migration path.

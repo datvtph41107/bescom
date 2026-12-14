@@ -40,8 +40,10 @@ UPDATE workspaces SET name=sqlc.arg(name)::text WHERE id=sqlc.arg(id)::bigint;
 
 -- name: DeletePersonalWorkspace :one
 WITH deleted AS (
-    DELETE FROM workspaces WHERE id=sqlc.arg(id)::bigint AND kind='personal' AND owner_user_id=sqlc.arg(user_id)::bigint
-    RETURNING id
+    DELETE FROM workspaces w WHERE w.id=sqlc.arg(id)::bigint AND w.kind='personal' AND w.owner_user_id=sqlc.arg(user_id)::bigint
+      AND NOT EXISTS (SELECT 1 FROM workspace_resources wr WHERE wr.workspace_id=w.id)
+      AND NOT EXISTS (SELECT 1 FROM workspace_notes n WHERE n.workspace_id=w.id)
+    RETURNING w.id
 ), grants AS (
     DELETE FROM workspace_session_grants WHERE workspace_id IN (SELECT id FROM deleted)
 )

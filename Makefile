@@ -19,10 +19,9 @@ build: sqlc
 	go build -o $(BINARY) .
 
 sqlc:
+	# db/sqlc contains generated Go bindings only.
+	rm -f db/sqlc/*.go
 	sqlc generate
-	# Remove stale generated files from retired or renamed SQL sources.
-	rm -f db/sqlc/email_verifications.sql.go db/sqlc/password_reset_links.sql.go db/sqlc/email_change_requests.sql.go db/sqlc/sessions.sql.go db/sqlc/reauthentication_proofs.sql.go db/sqlc/security_events.sql.go db/sqlc/notification_preferences.sql.go db/sqlc/sign_in_browsers.sql.go db/sqlc/workspace.sql.go
-	rm -f db/sqlc/mfa_key_lifecycle.sql.go db/sqlc/mfa_login_proofs.sql.go db/sqlc/mfa_verification_budgets.sql.go db/sqlc/pending_totp_enrollments.sql.go db/sqlc/totp_recovery_codes.sql.go db/sqlc/user_totp_credentials.sql.go
 
 # Database
 migrate:

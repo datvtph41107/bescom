@@ -148,7 +148,7 @@ func (a *authService) register(w http.ResponseWriter, r *http.Request) {
 		return err
 	})
 	if err != nil {
-		if violatesUniqueConstraint(err, "email_verifications_pkey") {
+		if violatesUniqueConstraint(err, "user_registrations_pkey") {
 			w.Header().Set("Retry-After", "60")
 			writeStatus(w, http.StatusTooManyRequests, "resend_cooldown")
 			return

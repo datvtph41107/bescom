@@ -13,7 +13,9 @@ Source: [BDSPro V2 dev 9f5362b0f2a7532fe140979bc2db95294f64dcef](https://github.
 - Root module github.com/datvtph41107/bescom; headers X-Bescom-Session / X-Bescom-Transport; cookies and mail branding Bescom. Browser gate and deployment paths use app/. Independent DB name bescom, Compose project/volume and host ports.
 - Frontend service/RTK Query route registrations inspected against inherited router; method/path agreement is a source-level check only, not response/schema/security acceptance. Team/workspace behavior is inherited candidate, not the final Personal/Shared model.
 
-## Local development
+## Local development — current fresh v23
+
+**Read [current runtime foundation](database/foundation/implementation.md) first.** Select a NEW, empty Bescom development database in DATABASE_URL. Old migration histories, including old databases reporting version 23, are incompatible. Do not use force/down/reset to convert existing data. The steps below assume a new database; a previous Compose volume may contain old history.
 
 Prerequisites: Go 1.27.1 or compatible, Node >=22.12, npm, Docker Compose, golang-migrate with PostgreSQL driver; sqlc v1.31.1 for explicit generation/drift check.
 
@@ -45,7 +47,7 @@ Review and commit the generated package-lock.json before switching to npm ci. It
 
 Source path inventory and db blob parity verified on the staged Git tree; inspect dev HEAD after commit. Go build, gofmt, Go tests, SQLC generation, npm install/typecheck/lint/build, migration execution, browser checks, live OAuth/SMTP, deployment, secret scan and comprehensive semantic/security audit: NOT RUN. The execution environment had no GitHub/registry DNS access and only Go 1.23.2. No test success is claimed.
 
-Run make sqlc after schema/query edits (use sqlc v1.31.1). Because the repository's old generated bindings were incomplete, server/build also run direct sqlc generation until the clean generated snapshot is committed. Exercise registration, login/account switching, session revocation, password recovery, profile, notifications, workspace membership and permissions. The root script-based gate and standalone db/checks inventory were retired during development cleanup; the retained integration tests require manually provisioned disposable fixtures. Preserve security checks and production block; do not use fake API success. This is an inherited source foundation, not release acceptance. Business research checkpoint remains unchanged.
+Run make sqlc after schema/query edits (use sqlc v1.31.1). Current server/build targets regenerate SQLC from the sole schema/query source. Generated Go files are ignored, not committed. Exercise registration, login/account switching, session revocation, password recovery, profile, notifications, workspace membership and permissions. The root script-based gate and standalone db/checks inventory were retired during development cleanup; the retained integration tests require manually provisioned disposable fixtures. Preserve security checks and production block; do not use fake API success. This is an inherited source foundation, not release acceptance. Business research checkpoint remains unchanged.
 
 ## M01-R fidelity review
 
@@ -55,11 +57,11 @@ Source 9f5362b, pre-correction destination d88b3a7. All 66 root Go files match s
 
 Migration 000025 preserves historical versions, checks that there are no active TOTP credentials and removes five tables plus sessions.second_factor. Stop old backend instances first; never run against a database with active enrolled accounts. If the guard fails, inspect dirty state and disable factors with the previous application before retrying. No database commands were executed by the source edit. The down migration reconstructs empty table definitions, not deleted proofs. Keep historical migrations until a separately authorized fresh baseline. Source queries and API remove MFA; generated output requires local sqlc regeneration (v1.31.1). No production approval; build and runtime not verified in the remote editing environment.
 
-## RDB.03.01-N naming transition
-Current target version 26. Stop older backend before migration; inspect existing version/dirty and catalog, back up retained data, honor migration 25 active-credential guard if upgrading from earlier versions. Run make migrateup only on intended Bescom DB. Regenerate with make sqlc (v1.31.1), build, then exercise authentication/account/workspace operations. v26 rollback renames objects back; use matching v25 source after rollback. No force, reset or volume deletion. See [naming transition](database/naming-transition.md). NOT RUN in remote source editing session.
+## Historical — RDB.03.01-N naming transition
+Historical target version 26. Stop older backend before migration; inspect existing version/dirty and catalog, back up retained data, honor migration 25 active-credential guard if upgrading from earlier versions. Run make migrateup only on intended Bescom DB. Regenerate with make sqlc (v1.31.1), build, then exercise authentication/account/workspace operations. v26 rollback renames objects back; use matching v25 source after rollback. No force, reset or volume deletion. See [naming transition](database/naming-transition.md). NOT RUN in remote source editing session.
 
-## CURRENT — RDB.03.01-B fresh baseline
+## Historical — RDB.03.01-B fresh baseline
 The preceding v25/v26 commands are historical, not instructions for current source. Active migration directory has new v1–19 history. Use a new empty Bescom DB; do not run up/down/force on an old-history database. Preserve old data and matching source; no automatic conversion. Check intended DATABASE_URL before running make migrateup; then make sqlc, make build and local checks. See [fresh baseline](database/fresh-baseline.md).
 
-## CURRENT — RDB.03.05 v21 fresh baseline
+## Historical — RDB.03.05 v21 fresh baseline
 Supersedes older migration instructions. New 1–21 history; only new empty Bescom DB. Do not run new files on v19 or legacy v1–26 databases. Preserve existing data and matching revision. `make migrateup` on confirmed empty DB, `make sqlc`, `make build`, `make server`; see [Team/Workspace foundation](database/team-workspace-foundation.md). NOT RUN remotely.

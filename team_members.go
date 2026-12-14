@@ -41,23 +41,27 @@ func (a *authService) inviteTeamMember(w http.ResponseWriter,r *http.Request) {
     a.workspaceRequest(w,r,"team_invite",func(ctx context.Context,q *db.Queries,s db.UserSession)(any,error){
         if _,err:=q.LockOwnedTeam(ctx,db.LockOwnedTeamParams{TeamID:id,UserID:s.UserID});err!=nil{return nil,teamNotFound(err)}
         identifier:=strings.TrimSpace(req.Identifier)
-        var user db.User
-        var err error
-        if strings.Contains(identifier,"@"){
-            identifier=normalizeEmail(identifier);if !validEmail(identifier){return nil,requestProblem(400,"invalid_invitation")}
-            user,err=q.GetUserByEmail(ctx,identifier)
-        }else{
-            identifier=normalizeUsername(identifier);if !validUsername(identifier){return nil,requestProblem(400,"invalid_invitation")}
-            user,err=q.GetUserByUsername(ctx,usernameValue(identifier))
+        if strings.Contains(identifier,"@") {
+            identifier=normalizeEmail(identifier)
+            if !validEmail(identifier){return nil,requestProblem(400,"invalid_invitation")}
+        } else {
+            identifier=normalizeUsername(identifier)
+            if !validUsername(identifier){return nil,requestProblem(400,"invalid_invitation")}
         }
-        if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")};if err!=nil{return nil,err}
+        user,err:=loginUser(ctx,q,identifier)
+        if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")}
+        if err!=nil{return nil,err}
         if !user.EmailVerifiedAt.Valid{return nil,requestProblem(404,"invite_account_not_found")}
-        // Account closure takes this same row lock before removing references.
+        if user.ID==s.UserID{return nil,requestProblem(409,"already_team_member")}
+        // Account closure takes the same row lock before deleting references.
         if _,err=q.LockUserForDeletion(ctx,user.ID);err!=nil{
-            if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")};return nil,err
+            if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")}
+            return nil,err
         }
-        // Recheck the originally selected identifier after waiting for the lock.
-        if strings.Contains(identifier,"@"){current,e:=q.GetUserByEmail(ctx,identifier);if errors.Is(e,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")};if e!=nil{return nil,e};if current.ID!=user.ID{return nil,requestProblem(404,"invite_account_not_found")}}else{current,e:=q.GetUserByUsername(ctx,usernameValue(identifier));if errors.Is(e,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")};if e!=nil{return nil,e};if current.ID!=user.ID{return nil,requestProblem(404,"invite_account_not_found")}}
+        current,err:=loginUser(ctx,q,identifier)
+        if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")}
+        if err!=nil{return nil,err}
+        if current.ID!=user.ID||!current.EmailVerifiedAt.Valid{return nil,requestProblem(404,"invite_account_not_found")}
         invitation,err:=q.PutTeamInvitation(ctx,db.PutTeamInvitationParams{TeamID:id,InviterUserID:s.UserID,UserID:user.ID,Role:req.Role})
         if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(409,"already_team_member")};if err!=nil{return nil,err}
         return map[string]string{"id":strconv.FormatInt(invitation,10),"status":"invitation_created"},nil
