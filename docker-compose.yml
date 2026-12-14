@@ -3,6 +3,7 @@ name: bescom
 services:
   postgres:
     image: postgres:17-alpine
+    container_name: postgres17
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: secret
@@ -18,6 +19,7 @@ services:
       retries: 12
   mailpit:
     image: axllent/mailpit:latest
+    container_name: mailpit
     ports:
       - "127.0.0.1:1026:1025"
       - "127.0.0.1:8026:8025"

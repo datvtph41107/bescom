@@ -5,7 +5,7 @@ Date: 2026-12-14. Source before consolidation: 7f0369bfd69f6ba96f90b4247eddadb65
 ## Canonical sources
 
 - Runtime physical schema: [db/migrations](../../../../db/migrations), only executable history; 23 consecutive up/down pairs, one table each. SQLC input and Go embedded version use the same directory. No checked-in partial SQLC bindings: `make sqlc` directly runs `sqlc generate` from migrations and queries. If stale generated files remain from an older checkout, remove only those obsolete generated files before regeneration. No second runtime migration directory.
-- Runtime behavior: existing Go handlers, db/query and current app frontend contract.
+- Runtime behavior: existing Go handlers, the [SQL query groups and result contracts](../../../../db/query/README.md) and current app frontend contract.
 - [v0.1 logical design](v0.1/review.md), [DBML](v0.1/foundation.dbml), [SQL snapshot](v0.1/foundation.sql): archived **design evidence**, not executable migrations or current schema. Preserve all claims; future candidate tables and changed names remain for object-by-object review, not silently approved or implemented.
 - Prior history available via Git revision 7f0369b; do not maintain copies of old migrations in active code.
 
@@ -25,7 +25,7 @@ Primary/composite keys, NOT NULL, identity, defaults and normal indexes retained
 - `make server`: generates SQLC and starts current backend.
 - `cd app && npm run dev`: starts existing frontend.
 
-Run PostgreSQL clean up/down/up, sqlc generate, go build/test; smoke existing registration/login/Google/reset/profile/session/settings, Team/invite accept/revoke/delete, Workspace/read-resource/notes/delete and account deletion. Test concurrent invite/update/delete and verify no orphans. Source-only delivery directly through GitHub; no WSL/tunnel access requested or used for this follow-up. The isolated editing environment has Go 1.23.2, no PostgreSQL/SQLC and cannot resolve GitHub to download dependencies. No runtime acceptance. Do not treat a source commit as passing builds or tests.
+Run PostgreSQL clean up/down/up, `sqlc generate` and `go build ./...`. Smoke-test existing registration/login/Google/reset/profile/session/settings, Team/invite accept/revoke/delete, Workspace/read-resource/notes/delete and account deletion. Test concurrent invite/update/delete and verify no orphans. Source-only delivery directly through GitHub; no WSL/tunnel access requested or used for this follow-up. The isolated editing environment has Go 1.23.2, no PostgreSQL/SQLC and cannot resolve GitHub to download dependencies. No runtime acceptance. Do not treat a source commit as passing builds or tests.
 
 ## Next
 
@@ -49,4 +49,4 @@ Reference: [Simple Bank store.go](https://github.com/techschool/simplebank/blob/
 - Existing email and Google subject locks remain application operation boundaries. Both use Store.ExecTx with the same caller-owned timeout and lock ordering as before. Their callbacks now receive the transaction-bound Queries directly, not pgx.Tx; session-based operations still revalidate the actor and execute within that transaction. No changed endpoints, schema, frontend or domain behavior intended.
 - Simple Bank also defines named business transactions such as TransferTx. BESCOM intentionally does not extract every handler into a named transaction API yet: session verification/authority and business mutation must remain atomic. Review actual operation boundaries before moving those methods into the Store. No new generic repository, ORM or service layer.
 
-Source validation only. `make sqlc` then `go build ./...` and `go test ./...` on a suitable environment; existing disposable auth integration gate must be run separately for runtime behavior. Go 1.23.2 in isolated environment; SQLC/PostgreSQL unavailable and dependency network DNS failed. No WSL, migration execution or CI setup in this task.
+The Store change received source validation only. Go 1.23.2 was available in the isolated environment, SQLC and PostgreSQL were unavailable, and dependency downloads failed at DNS resolution. For the current source, run `make sqlc`, `go build ./...`, and the fresh database and HTTP smoke checks above. The Go test files, including the disposable auth integration suite, were subsequently removed.

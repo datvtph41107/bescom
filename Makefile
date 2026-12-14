@@ -8,6 +8,12 @@ include .env
 sqlc:
 	sqlc generate
 
+createdb:
+	docker compose exec postgres createdb --username=root --owner=root bescom
+
+dropdb:
+	docker compose exec postgres dropdb --username=root bescom
+
 migrate:
 	migrate create -ext sql -dir $(MIGRATION_DIR) -seq $(name)
 

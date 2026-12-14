@@ -2,6 +2,15 @@
 
 **ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs); `db/query` is the SQL source; SQLC bindings are generated, not tracked. Existing frontend/70 routes only, no new domain features. Fresh empty development database required; no live reset or migration. Source-only delivery; runtime verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
 
+## DB-01 query organization and result contracts
+
+Base `dev` at `6e2c62161371a4c40359413e7636eef44b721fc3`. Organized 133 queries from 23 flat SQL files into 30 files in six responsibility groups and registered those directories in `sqlc.yaml`. Documented transaction boundaries and success, denial and repeat results in the [query guide](db/query/README.md). Six audited writes now count their primary mutation's `RETURNING` rows. Account export, Reader resource detail, invitation acceptance and grant issuance expose candidate selection separately within their SQL statements. Renamed the account workspace/invitation cleanup and shared user row lock methods and updated their Go callers in `account_lifecycle.go` and `team_members.go`.
+
+SQLC v1.31.1 compile and generation, Go 1.27.4 build and whitespace checks passed. Static comparison matched SQL tokens and annotations for 118 queries and generated Go signatures and types after accounting for two method renames. Regenerated local bindings after removing the obsolete generated `maintenance.sql.go`. PostgreSQL behavior, concurrency and HTTP smoke checks remain NOT_RUN. Next runtime check is the success, denial, retry and rollback cases in the query guide on a fresh disposable database.
+
+## DB-01 backend test cleanup
+
+Base `dev` at `6e2c62161371a4c40359413e7636eef44b721fc3`. Removed the 12 root `*_test.go` files at user direction, including the disposable auth integration suite. Updated the migration and foundation runbooks to point to the remaining runtime checks. `go build ./...` passed with Go 1.27.4, existing generated SQLC bindings and a temporary build cache. No Go test files remain. Fresh database and HTTP smoke checks are NOT_RUN and remain the next runtime verification step. The cached `origin/dev` matched the base. Live remote verification could not resolve GitHub.
 
 
 

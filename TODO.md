@@ -2,6 +2,9 @@
 
 **ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs); `db/query` is the SQL source; SQLC bindings are generated, not tracked. Existing frontend/70 routes only, no new domain features. Fresh empty development database required; no live reset or migration. Source-only delivery; runtime verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
 
+**DB-01 query organization — source verified.** The 133 queries are grouped by responsibility. SQLC generation and Go build passed. Verify affected rows, audit events and rollback on a fresh disposable database. [Query guide](db/query/README.md) · [Handoff](HANDOFF.md#db-01-query-organization-and-result-contracts)
+
+**DB-01 backend test cleanup — complete in working tree.** Removed 12 Go test files. Fresh database and HTTP smoke checks remain open. [Handoff](HANDOFF.md#db-01-backend-test-cleanup)
 
 
 

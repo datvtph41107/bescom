@@ -54,7 +54,7 @@ func (a *authService) inviteTeamMember(w http.ResponseWriter,r *http.Request) {
         if !user.EmailVerifiedAt.Valid{return nil,requestProblem(404,"invite_account_not_found")}
         if user.ID==s.UserID{return nil,requestProblem(409,"already_team_member")}
         // Account closure takes the same row lock before deleting references.
-        if _,err=q.LockUserForDeletion(ctx,user.ID);err!=nil{
+        if _,err=q.LockUserByID(ctx,user.ID);err!=nil{
             if errors.Is(err,pgx.ErrNoRows){return nil,requestProblem(404,"invite_account_not_found")}
             return nil,err
         }
