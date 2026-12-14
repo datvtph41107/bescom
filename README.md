@@ -1,5 +1,7 @@
 # Bescom
 
+**Current engineering checkpoint (2026-12-14):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md) — parallel router development, Gitea reference, preserve legacy path until verified; first endpoint Workspace settings. Next NewRouter. [Portable agent bootstrap](docs/engineering/agent-bootstrap.md).
+
 **Danh mục requirement hiện hành.** Tra UC, BR, DR, TW và ENG, quyết định đang mở và bằng chứng nghiệm thu tại [Danh mục và truy vết yêu cầu](docs/research/business-specification/requirement-traceability.md).
 
 **DB-01 Runtime Foundation (2026-12-14).** The existing frontend and 70 routes define current scope. Use the single v23 migration history and SQLC generated from `db/query`. User closure passed the documented disposable PostgreSQL cases. Use a fresh development database for this history. [Implementation](docs/engineering/database/foundation/implementation.md) · [Runtime verification](HANDOFF.md#s08-user-deletion-runtime-verification)

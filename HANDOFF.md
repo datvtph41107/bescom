@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## T01 — Parallel Router Development — 2026-12-14
+
+Input `7528c3aea98b6af6fc8497bf8786c90b1283d1b2`. [T01 checkpoint](docs/engineering/t01-parallel-router-development.md) records source findings HTTP-01–07, user decisions, candidate contracts, T01 milestones and exact verification boundary. User reports local directories routers/ and modules/ and cloned Gitea; not inspected; remote base has no tracked paths there. T01.01.01 Router struct discussed; next T01.01.02 NewRouter. No production code or DB changes, no new runtime checks, WSL tunnel previously disconnected. Existing AEL/DB evidence retained; active pointer superseded. New agent must use [portable bootstrap](docs/engineering/agent-bootstrap.md) read-only gate, not assume authority.
+
 ## Engineering Problem Space — 2026-12-14
 
 Input `78539b4068749752bbd38e14c4eaed7c81ebc766`. Added [problem mapping](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) to existing AEL-01 rather than a separate requirement catalog. Twelve proposed design questions, four trigger conditions, one illustrative source-bound note scenario; no new primary external research or experiments. Prior solution knowledge remains separate. Next EP-01/AEL-04; AEL-03 linked to EP-08. No technical acceptance or product code changes.

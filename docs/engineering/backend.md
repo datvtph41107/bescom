@@ -1,5 +1,7 @@
 # Backend engineering baseline
 
+**Current development direction (2026-12-14):** [T01 checkpoint](t01-parallel-router-development.md). Legacy root router/handlers retained; user-approved parallel modules/ and routers/ development, Gitea reference. T01 first endpoint Workspace settings, no cutover before verification. Root main and SQLC/database history unchanged. New package structure beyond two directories remains candidate.
+
 **Current database access (2026-12-14):** [Store implementation](database/foundation/implementation.md#sqlc-store-ownership) follows Simple Bank's pgx/SQLC pattern: main owns the connection pool; db.SQLStore owns generated queries and transaction execution; application handlers own business behavior, identity lock ordering and operation deadlines. Older design notes below are historical where conflicting.
 
 **Historical design review — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).

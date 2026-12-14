@@ -1,5 +1,7 @@
 # BESCOM — Architectural Elaboration
 
+**Current continuation (2026-12-14):** [T01 checkpoint](t01-parallel-router-development.md) supersedes the previous EP-01 next pointer with user-directed parallel Router development. AEL findings remain research inputs, not prerequisite framework build list. No new synthetic labs or blanket approval; current target T01.01.02 NewRouter, actual endpoint getWorkspaceSettings. See scoped status and verification boundary.
+
 Date: 2026-12-14. Status: USER-DIRECTION for research and foundation rebuilding; specific technical alternatives, thresholds and architecture PROPOSED; experiments NOT_RUN. Input revision: `c23362106c1216f768b637af0ed46703dd21ad14`. This document owns the phase method, research index and exit gate. Existing requirement definitions, DECISIONS, TODO, HANDOFF and Master Plan retain their respective responsibilities.
 
 ## 1. Purpose and boundary
