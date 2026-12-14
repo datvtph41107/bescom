@@ -93,3 +93,5 @@ Proposed gate, not passed. All material drivers have a scenario, expected outcom
 ## 8. Current checkpoint
 
 AEL-01 DECISION_PENDING: [Architectural Drivers](ael-01-architectural-drivers.md) records detailed QAW source review, seven candidate drivers, ten scenarios and five refined cases. Priorities are analyst proposals, not stakeholder votes. Review before AEL-02; detailed ADD/ATAM/CBAM and QAW/ADD integration remain pending; all experiments NOT_RUN. No backend or schema mutation.
+
+AEL-02.01 EXPERIMENTED: [Go Programming Model](ael-02-go-programming-model.md) records primary Go specification reading and five passing isolated tests on Go 1.23.2. Standards PROPOSED; AEL-01 priorities remain pending. Next AEL-02.02 identity types and method/interface semantics. No production mutation.

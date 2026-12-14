@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## AEL-02.01 — Go value and mutation
+
+2026-12-14, input `1d999d7293a2a874be45697cdf854b5a57ea77cf`. [Research output](docs/engineering/ael-02-go-programming-model.md): Go spec sections and Effective Go read; isolated Go 1.23.2 linux/amd64 lab ran and five tests passed on retry. Initial test command timed out. Candidate standards PROPOSED; AEL-01 priorities still pending. No production source or migration changes. Next AEL-02.02.
+
 ## AEL-01 — Architectural Drivers checkpoint
 
 2026-12-14, input `3ae4a4d35381ec537902f6e02413c2d233f9fca5`. [Research output](docs/engineering/ael-01-architectural-drivers.md): QAW §§3–4 and refinement templates reviewed (text and selected page images); seven proposed drivers, ten scenarios, five refined. DECISION_PENDING; no formal stakeholder workshop, numerical SLO or experiments. Documentation only; next review then AEL-02.
