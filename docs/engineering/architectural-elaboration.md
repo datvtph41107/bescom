@@ -92,4 +92,4 @@ Proposed gate, not passed. All material drivers have a scenario, expected outcom
 
 ## 8. Current checkpoint
 
-AEL-01 OPEN. The SEI report sections and initial sources in §4 were inspected for methodology; detailed QAW/ADD/ATAM/CBAM procedures and all practical experiments remain pending. No backend or schema mutation. Existing prototype may remain as a reference until an explicit disposition. The next work is to define architectural drivers from the canonical requirements and read QAW's actual procedure before building a lab.
+AEL-01 DECISION_PENDING: [Architectural Drivers](ael-01-architectural-drivers.md) records detailed QAW source review, seven candidate drivers, ten scenarios and five refined cases. Priorities are analyst proposals, not stakeholder votes. Review before AEL-02; detailed ADD/ATAM/CBAM and QAW/ADD integration remain pending; all experiments NOT_RUN. No backend or schema mutation.

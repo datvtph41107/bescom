@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## AEL-01 — Architectural Drivers checkpoint
+
+2026-12-14, input `3ae4a4d35381ec537902f6e02413c2d233f9fca5`. [Research output](docs/engineering/ael-01-architectural-drivers.md): QAW §§3–4 and refinement templates reviewed (text and selected page images); seven proposed drivers, ten scenarios, five refined. DECISION_PENDING; no formal stakeholder workshop, numerical SLO or experiments. Documentation only; next review then AEL-02.
+
 ## Architectural Elaboration checkpoint — 2026-12-14
 
 Input revision `c23362106c1216f768b637af0ed46703dd21ad14`. Documentation-only phase change: user treats generated backend as an untrusted functional prototype. Added [Architectural Elaboration](docs/engineering/architectural-elaboration.md) with source reading depth, research roadmap, output contract and proposed executable baseline gate. SEI report sections inspected by extracted text (page screenshots unavailable); official abstracts and author/project notes distinguished from detailed readings. AEL-01 OPEN; all experiments NOT_RUN. Existing requirement IDs/status and runtime/migration evidence retained. No backend/frontend/schema change, no Master Plan or Notion mutation. Older source/runtime checkpoints below describe their historical scope.
