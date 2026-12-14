@@ -1,6 +1,6 @@
 # Bescom — canonical work queue (dev)
 
-**CURRENT — Architectural Elaboration:** [AEL-02.02 source-based research](docs/engineering/ael-02-go-programming-model.md#ael-0202--documented-engineering-problems): five primary source notes recorded; user rejects further synthetic experiments. Next AEL-03 real package/dependency case studies, with actual callers and source revision. AEL-01 priorities remain DECISION_PENDING; standards PROPOSED. No code or migration changes; no schedule change.
+**CURRENT — Architectural Elaboration:** [Engineering Problem Space](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) (DECISION_PENDING): twelve questions derived from existing BR/TW/ENG/AD/QS. Next EP-01/AEL-04 execution and resource lifetime; select relevant prior knowledge only after defining problem. No synthetic labs, source redesign, schema/migration changes or schedule change. Earlier research remains evidence.
 
 **Requirement organization — 2026-12-14.** The [catalog and traceability matrix](docs/research/business-specification/requirement-traceability.md) standardize the lookup for 65 UC, 23 BR, 77 DR, 5 TW and 15 ENG. Next content decisions remain visible there, including UC-43 cardinality, UC-51 authoring, UC-54 guest scope, R02.16 and S01-02 closure policy.
 

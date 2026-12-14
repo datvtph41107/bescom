@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## Engineering Problem Space — 2026-12-14
+
+Input `78539b4068749752bbd38e14c4eaed7c81ebc766`. Added [problem mapping](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) to existing AEL-01 rather than a separate requirement catalog. Twelve proposed design questions, four trigger conditions, one illustrative source-bound note scenario; no new primary external research or experiments. Prior solution knowledge remains separate. Next EP-01/AEL-04; AEL-03 linked to EP-08. No technical acceptance or product code changes.
+
 ## AEL research-method correction — 2026-12-14
 
 User explicitly requested existing real-world problems and sources rather than experiments. Updated [research method](docs/engineering/architectural-elaboration.md) and [AEL-02.02 evidence notes](docs/engineering/ael-02-go-programming-model.md#ael-0202--documented-engineering-problems). Prior lab retained historically; no new code, experiments or architecture acceptance. Next AEL-03 source-based package/dependency comparison.
