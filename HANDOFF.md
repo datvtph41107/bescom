@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## Agent Context Integrity — T01 (2026-12-14)
+
+Input `fea37cbbdd139ed2d0761c2e1c42bcb6eb68a203`. Implemented the [cold-start protocol and L0–L4 evaluation](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14), refreshed stale AE-01/04/12/14 expectations, added AE-15–22 and scoped result/stop criteria; aligned bootstrap, AGENTS, workflow, ENG-15 and session skill. Source checks at base: target route/handler, go.mod, Gitea Router/NewRouter/Group and ENG reviewed. Independent cold-run NOT_RUN, no self-certified acceptance. Documentation only; no Go, schema, schedule or runtime changes. Known-context engineering next remains T01.01.02 NewRouter; independent evaluation can run in a new session when user chooses.
+
 ## T01 — Source consolidation (2026-12-14)
 
 Input `ad95758ccb6661c41255480ca8b491bd73867d5c`. User directs GitHub-only documentation and Master Plan for scheduling; no WSL MCP, Notion, Google Docs or other project connectors. See [AGENTS](AGENTS.md) and [bootstrap](docs/engineering/agent-bootstrap.md). Existing evidence retained; external mirrors retired, not deleted. No task/date, code, schema or runtime change. Next remains T01.01.02 NewRouter. Local state from user-provided evidence only; no WSL MCP recovery required.

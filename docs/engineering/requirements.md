@@ -18,7 +18,7 @@ This document owns ENG-01–15. Use the [requirement catalog](../research/busine
 | <a name="eng-12"></a>ENG-12 | Deployment | Build only artifacts, same origin ingress, TLS, static cache, API fallback exclusions, non-root container if used, secret injection, rollback/version compatibility. |
 | <a name="eng-13"></a>ENG-13 | Data governance | Source rights, consent, personal/shared visibility, export/deletion, backup/restore and AI scope; audit sensitive access. |
 | <a name="eng-14"></a>ENG-14 | Evidence | Record exact commit, commands, outcomes and known gaps. No invented benchmark, tests, CI, security or production acceptance. |
-| <a name="eng-15"></a>ENG-15 | Agent continuity | New agent resolves current branch/revision, requirements/decisions/queue and scoped skills; handoff/evidence updates atomically; no account-memory dependency; verify AE-01–14; reconstruct product context and distinguish claim/evidence/decision before continuing. |
+| <a name="eng-15"></a>ENG-15 | Agent continuity | New agent resolves current branch/revision, requirements/decisions/queue and scoped skills; handoff/evidence updates atomically; no account-memory dependency; verify applicable [AE cases and Context Integrity gate](agent-evaluation.md); reconstruct product context and distinguish claim/evidence/decision before continuing. |
 
 ## Evidence pointers
 
