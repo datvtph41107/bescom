@@ -5,7 +5,7 @@ Date: 2026-12-14. Source before consolidation: 7f0369bfd69f6ba96f90b4247eddadb65
 ## Canonical sources
 
 - Runtime physical schema: [db/migrations](../../../../db/migrations), only executable history; 23 consecutive up/down pairs, one table each. SQLC input and Go embedded version use the same directory. No checked-in partial SQLC bindings: `make sqlc` directly runs `sqlc generate` from migrations and queries. If stale generated files remain from an older checkout, remove only those obsolete generated files before regeneration. No second runtime migration directory.
-- Runtime behavior: existing Go handlers, the [SQL query groups and result contracts](../../../../db/query/README.md) and current app frontend contract.
+- Runtime behavior: existing Go handlers, the [SQL query ownership and result contracts](../../../../db/query/README.md) and current app frontend contract. Each data owner defines its retention queries, and the schedule lives in `retention.go`. Identity advisory locks are handled by transaction infrastructure before the operations re-read state.
 - [v0.1 logical design](v0.1/review.md), [DBML](v0.1/foundation.dbml), [SQL snapshot](v0.1/foundation.sql): archived **design evidence**, not executable migrations or current schema. Preserve all claims; future candidate tables and changed names remain for object-by-object review, not silently approved or implemented.
 - Prior history available via Git revision 7f0369b; do not maintain copies of old migrations in active code.
 
@@ -30,6 +30,26 @@ Run PostgreSQL clean up/down/up, `sqlc generate` and `go build ./...`. Smoke-tes
 ## Next
 
 Work with actual existing UI flows, inspect problems in plain Go/HTTP/SQL and only then design core base code. Resume object-level foundation review separately; add new storage and API only when the associated frontend/behavior is in scope.
+
+## User deletion operation
+
+[`user_delete.go`](../../../../user_delete.go) coordinates the existing session transaction. Authentication owns the [deletion guard](../../../../account_deletion_guard.go). The guarded `DeleteUser` query deletes one User before registration cleanup, notification preference cleanup and `account.deleted` recording. These are separate queries in the same transaction, so an error in any of them still rolls back the entire closure. An ownership conflict in personal Workspace data prevents closure before dependent writes. The existing route and response use the same contract. Migration v23 is unchanged. [SQL return contracts](../../../../db/query/README.md#verify-the-return-contract)
+
+### S08 disposable PostgreSQL verification
+
+`migrate up`, `migrate down -all` and `migrate up` passed on a newly initialized PostgreSQL 17.12 cluster. The connection used a private Unix socket. Bescom `verifySchema` passed at version 23 with a clean migration state. The temporary Go overlay ran twelve scenarios through the real router and cookie transport using fixture records and a loopback SMTP sink. [Zonky Linux AMD64 testing bundle](https://central.sonatype.com/artifact/io.zonky.test.postgres/embedded-postgres-binaries-linux-amd64/17.12.0)
+
+| Case | Observed result |
+|---|---|
+| Close and retry with the same cookie | `200 account_deleted`, target rows removed, independent data preserved, one audit event and one notice. Reused cookie returned `401`. |
+| Missing cookie, wrong password, expired Session | `401`. The inspected closure data stayed unchanged and no notice was delivered. |
+| Team owner or Team member | `409 leave_teams_before_deletion`. The inspected closure data stayed unchanged. |
+| Note by another author or cross-owner Resource binding | `409 account_data_resolution_required`. Linked data and Session stayed intact. |
+| Audit insertion fails after deleting User | `500 internal_error`. An injected trigger confirmed execution after the User deletion. The inspected domain rows matched their pre-request state, and no notice was delivered. |
+| Two closure requests overlap at the same email advisory lock | One `200`, one `401`, one deletion event and one closure notice. |
+| Team invitation creation and closure overlap at the User row lock | If the invitation commits first, closure removes it. If closure commits first, the invitation request returns `404 invite_account_not_found`. Neither commit order leaves a dangling invitation. |
+
+The state comparison excludes authentication rate-limit counters because admission writes them before the closure transaction. The run covered only the route and concurrency case above. It used no existing database and left no running cluster.
 
 ## Source consistency follow-up
 

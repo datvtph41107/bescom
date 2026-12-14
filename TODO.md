@@ -1,6 +1,16 @@
 # Bescom — canonical work queue (dev)
 
-**ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs); `db/query` is the SQL source; SQLC bindings are generated, not tracked. Existing frontend/70 routes only, no new domain features. Fresh empty development database required; no live reset or migration. Source-only delivery; runtime verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
+**Requirement organization — 2026-12-14.** The [catalog and traceability matrix](docs/research/business-specification/requirement-traceability.md) standardize the lookup for 65 UC, 23 BR, 77 DR, 5 TW and 15 ENG. Next content decisions remain visible there, including UC-43 cardinality, UC-51 authoring, UC-54 guest scope, R02.16 and S01-02 closure policy.
+
+**ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs). `db/query` is the SQL source and SQLC bindings are generated. The existing frontend and 70 routes define current scope. Fresh development database required. User closure passed its disposable PostgreSQL check. Other application flows remain outside that run. [Implementation](docs/engineering/database/foundation/implementation.md)
+
+**S08-01 — User closure runtime verification complete for the defined cases.** PostgreSQL 17.12 disposable migration up/down/up and twelve scenarios passed, including conflict, failure after User deletion, overlapping closure requests and both commit orders of invitation creation versus closure. Google callback concurrency, broader runtime coverage and closure policy questions remain open. [Handoff](HANDOFF.md#s08-user-deletion-runtime-verification)
+
+**S07-01 — Legacy closure boundary removed.** User deletion now lives in `user_delete.go`. SQLC generation, Go build and ten isolated operation cases passed. The later PostgreSQL run verified the bounded route contract. [Handoff](HANDOFF.md#s07-user-deletion-ownership)
+
+**S01-01 — Closure ownership rule implemented and verified for the tested cases.** Cross-owner notes and Resource bindings blocked closure, and the inspected data and Session remained intact. Record separate decisions for retention and shared custody before extending closure policy. [Decision register](DECISIONS.md#s01-d01--preserve-data-across-ownership-boundaries-during-account-closure)
+
+**S01 — Query ownership organized.** Retention queries are next to their data. Resource content, Workspace bindings and notes, and Team invitations have separate owners. The transaction layer keeps existing advisory lock behavior without a standalone SQLC lock query. [Query map](db/query/README.md)
 
 **DB-01 query organization — source verified.** The 133 queries are grouped by responsibility. SQLC generation and Go build passed. Verify affected rows, audit events and rollback on a fresh disposable database. [Query guide](db/query/README.md) · [Handoff](HANDOFF.md#db-01-query-organization-and-result-contracts)
 

@@ -7,9 +7,9 @@ sql:
           - "db/query/account"
           - "db/query/auth"
           - "db/query/session"
-          - "db/query/collaboration"
-          - "db/query/reader"
-          - "db/query/maintenance"
+          - "db/query/team"
+          - "db/query/workspace"
+          - "db/query/resource"
       gen:
           go:
               package: "db"

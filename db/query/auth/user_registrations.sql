@@ -7,6 +7,10 @@ WHERE email = $1;
 DELETE FROM user_registrations
 WHERE email = $1;
 
+-- name: DeleteVerifiedRegistrationsByUserID :exec
+DELETE FROM user_registrations
+WHERE verified_user_id = sqlc.arg(user_id)::bigint;
+
 -- name: CreateEmailVerification :exec
 INSERT INTO user_registrations (
     email,
@@ -61,3 +65,21 @@ SET
     expires_at = sqlc.arg(expires_at)
 WHERE email = sqlc.arg(email)
     AND verified_user_id IS NULL;
+
+-- name: PurgeEmailVerifications :execrows
+DELETE FROM user_registrations
+WHERE email IN (
+    SELECT email
+    FROM user_registrations
+    WHERE (
+        verified_user_id IS NOT NULL
+        AND expires_at <= statement_timestamp()
+    )
+        OR (
+            verified_user_id IS NULL
+            AND sent_at <= statement_timestamp() - interval '24 hours'
+        )
+    ORDER BY expires_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

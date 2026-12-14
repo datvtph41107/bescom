@@ -536,6 +536,7 @@
     "workspace_changed": "Workspace changed. Return to the list and refresh before continuing.",
     "leave_teams_before_deletion": "Leave every team or transfer ownership before deleting your account.",
     "confirmation_email_mismatch": "Type your current account email to confirm.",
+    "account_data_resolution_required": "Your account could not be closed because some linked workspace data is outside your account's ownership. Your account and the linked data were kept.",
     "account_recently_deleted": "This account was recently deleted. Start a new Google sign-up after ten minutes.",
     "invalid_request": "Invalid request data.",
     "invalid_proof": "Invalid email, OTP or proof token format.",

@@ -1,6 +1,8 @@
 # Business specification — session ledger / R01 checkpoint
 
-**ACTIVE — DB-01 / R02.16-B:** Full database design review is priority 01; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR. Next exact requirement admission; no physical DDL/reset or acceptance. Older task labels are historical. [Canonical design handoff](../../engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+**Điểm vào requirement hiện hành.** [Danh mục và truy vết yêu cầu](requirement-traceability.md) tra toàn bộ UC, BR, DR, TW và ENG theo đúng nguồn. Các chương dưới đây là source nghiệp vụ và lịch sử review.
+
+**DB-01 design review.** B04 recorded the admission review. C01 is the next conceptual review for Team and Workspace. [B04 reconciliation](../R02-data-resource/R02.16-B04-admission-reconciliation.md) · [Design handoff](../../engineering/database/design-handoff.md) · [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
 
 
 **Review entry completed — R02.16-A:** User-directed full database review and design preparation. Chapter 12.17 remains vocabulary baseline; all 77 DR proposed and 65 UC coverage unchanged; review exact requirements and blocking decisions before schema. R03.2 source audit is evidence, not scope. No migration/reset authorized. [R02.16 review gate](../R02-data-resource/R02.16-domain-consolidation.md).

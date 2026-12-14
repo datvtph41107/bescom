@@ -47,3 +47,26 @@ recorded_security_event AS (
 )
 SELECT count(*)::bigint AS affected
 FROM updated_user;
+
+-- name: PurgeEmailChangeRequests :execrows
+WITH active_sessions AS (
+    SELECT s.id, s.user_id, s.token_hash
+    FROM user_sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.revoked_at IS NULL
+        AND s.expires_at > statement_timestamp()
+        AND s.idle_expires_at > statement_timestamp()
+        AND u.email_verified_at IS NOT NULL
+)
+DELETE FROM user_email_change_requests
+WHERE session_id IN (
+    SELECT session_id
+    FROM user_email_change_requests
+    WHERE expires_at <= statement_timestamp()
+        OR session_id NOT IN (
+            SELECT id
+            FROM active_sessions
+        )
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

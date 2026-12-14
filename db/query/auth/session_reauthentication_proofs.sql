@@ -41,3 +41,26 @@ WHERE p.session_id IN (
     FROM user_sessions AS s
     WHERE s.user_id = $1
 );
+
+-- name: PurgeReauthenticationProofs :execrows
+WITH active_sessions AS (
+    SELECT s.id, s.user_id, s.token_hash
+    FROM user_sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.revoked_at IS NULL
+        AND s.expires_at > statement_timestamp()
+        AND s.idle_expires_at > statement_timestamp()
+        AND u.email_verified_at IS NOT NULL
+)
+DELETE FROM session_reauthentication_proofs
+WHERE (session_id, purpose) IN (
+    SELECT session_id, purpose
+    FROM session_reauthentication_proofs
+    WHERE expires_at <= statement_timestamp()
+        OR session_id NOT IN (
+            SELECT id
+            FROM active_sessions
+        )
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

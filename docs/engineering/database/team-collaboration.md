@@ -2,11 +2,11 @@
 2026-12-08. Evidence base: 76329a79f5b1937214d426b0e96bec621e32b666. User direction supersedes the shared User-owned workspace and independent workspace membership assumptions in BC-D30. Source is unchanged in this checkpoint.
 
 ## Canonical business requirements (user direction)
-- TW-01: Personal Workspace is exclusively for its owning User. No participant invitation or workspace membership.
-- TW-02: Collaboration between two or more people requires a Team. User creates Team, invites another User, and works in the Team's Workspace.
-- TW-03: Team is the canonical membership and invitation boundary. Team Workspace access derives from current Team authority; no separate workspace member or invitation relation.
-- TW-04: Personal and Team Workspace have distinct ownership, access and data contexts. Sharing a resource does not convert a personal workspace or grant access to it.
-- TW-05: Actual activity remains attributable to the acting User and Workspace; no automatic mixing of personal and collective records.
+- <a name="tw-01"></a>TW-01: Personal Workspace is exclusively for its owning User. No participant invitation or workspace membership.
+- <a name="tw-02"></a>TW-02: Collaboration between two or more people requires a Team. User creates Team, invites another User, and works in the Team's Workspace.
+- <a name="tw-03"></a>TW-03: Team is the canonical membership and invitation boundary. Team Workspace access derives from current Team authority; no separate workspace member or invitation relation.
+- <a name="tw-04"></a>TW-04: Personal and Team Workspace have distinct ownership, access and data contexts. Sharing a resource does not convert a personal workspace or grant access to it.
+- <a name="tw-05"></a>TW-05: Actual activity remains attributable to the acting User and Workspace; no automatic mixing of personal and collective records.
 ## Proposed, not yet accepted
 One Team Workspace per Team for the initial slice, created atomically with Team. Multiple personal workspaces retained. Physical storage may retain workspaces with strict owner XOR and kind consistency, plus unique non-null owner_team_id if cardinality approved. Team owner remains on teams; team_members contains non-owner participants. Initial roles admin/member require operation-level authorization review. Do not introduce resource-level ACL or workspace membership by implication.
 ## Source discrepancy and implementation queue

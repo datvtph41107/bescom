@@ -47,24 +47,26 @@ R02.16 A entry and B01–B04 admission review recorded; current next task C01 co
 Sequence: R02.02 resource identity/classification → .03 personal/learning data → .04 ownership/authority → .05 references → .06 organization/discovery → .07 lifecycle/versioning → .08 knowledge/evidence → .09 sharing → .10 portability → .11 concurrency → .12 external resources → .13 AI boundaries → .14 privacy/retention/deletion → .15 cases/invariants → .16 consolidation. Merge research sessions if redundant; not software modules.
 
 ## Requirement navigation (definitions remain in chapters)
+Use the [current requirement matrix](../business-specification/requirement-traceability.md) for UC/BR/ENG links and evidence. The exact DR IDs below link to their primary definitions.
+
 All 77 definitions currently PROPOSED, acceptance scenarios NOT_RUN. 77 definitions inspected at 6b6cc25; R02.15 maps all 77 exact IDs to 10 synthetic cases; no new IDs. Parent DR-01–10 are defined in R02.01; refinements are not separate feature counts. Use exact ID to find its canonical definition. Chapter historical Next sections are not the current task pointer.
 
 | Canonical chapter | IDs |
 |---|---|
-| [R02.01](R02.01-resource-vs-data.md) §7 | DR-01, DR-02, DR-03, DR-04, DR-05, DR-06, DR-07, DR-08, DR-09, DR-10 |
-| [R02.02](R02.02-resource-identity-classification.md) §8 | DR-01.1, DR-01.2, DR-01.3, DR-02.1, DR-03.1, DR-09.1, DR-10.1 |
-| [R02.03](R02.03-personal-learning-data.md) §8 | DR-02.2, DR-03.2, DR-04.1, DR-05.1, DR-07.1, DR-08.1, DR-08.2, DR-09.2, DR-10.2 |
-| [R02.04](R02.04-ownership-authority-scope.md) Requirements | DR-04.2, DR-06.1, DR-07.2, DR-10.3, DR-09.3 |
-| [R02.05](R02.05-reference-content-granularity.md) §7 | DR-01.4, DR-02.3, DR-03.3, DR-09.4, DR-10.4 |
-| [R02.06](R02.06-organization-discovery.md) §7 | DR-01.5, DR-04.3, DR-07.3, DR-09.5, DR-10.5 |
-| [R02.07](R02.07-lifecycle-version-history.md) §7 | DR-03.4, DR-07.4, DR-07.5, DR-07.6, DR-10.6 |
-| [R02.08](R02.08-personal-knowledge-evidence.md) §7 | DR-08.3, DR-08.4, DR-05.2, DR-09.6 |
-| [R02.09](R02.09-sharing-resource-access.md) §7 | DR-06.2, DR-06.3, DR-06.4, DR-06.5, DR-09.7 |
-| [R02.10](R02.10-cross-workspace-portability.md) §7 | DR-05.3, DR-05.4, DR-05.5, DR-05.6 |
-| [R02.11](R02.11-concurrent-operations.md) §8 | DR-04.4, DR-07.7, DR-07.8, DR-07.9, DR-10.7 |
-| [R02.12](R02.12-external-resources-integrations.md) §7 | DR-04.5, DR-07.10, DR-09.8, DR-10.8 |
-| [R02.13](R02.13-ai-data-context.md) §8 | DR-04.6, DR-03.5, DR-07.11, DR-09.9, DR-10.9 |
-| [R02.14](R02.14-privacy-retention-deletion.md) §7 | DR-10.10, DR-10.11, DR-07.12, DR-10.12 |
+| [R02.01](R02.01-resource-vs-data.md) §7 | [DR-01](R02.01-resource-vs-data.md#dr-01), [DR-02](R02.01-resource-vs-data.md#dr-02), [DR-03](R02.01-resource-vs-data.md#dr-03), [DR-04](R02.01-resource-vs-data.md#dr-04), [DR-05](R02.01-resource-vs-data.md#dr-05), [DR-06](R02.01-resource-vs-data.md#dr-06), [DR-07](R02.01-resource-vs-data.md#dr-07), [DR-08](R02.01-resource-vs-data.md#dr-08), [DR-09](R02.01-resource-vs-data.md#dr-09), [DR-10](R02.01-resource-vs-data.md#dr-10) |
+| [R02.02](R02.02-resource-identity-classification.md) §8 | [DR-01.1](R02.02-resource-identity-classification.md#dr-01-1), [DR-01.2](R02.02-resource-identity-classification.md#dr-01-2), [DR-01.3](R02.02-resource-identity-classification.md#dr-01-3), [DR-02.1](R02.02-resource-identity-classification.md#dr-02-1), [DR-03.1](R02.02-resource-identity-classification.md#dr-03-1), [DR-09.1](R02.02-resource-identity-classification.md#dr-09-1), [DR-10.1](R02.02-resource-identity-classification.md#dr-10-1) |
+| [R02.03](R02.03-personal-learning-data.md) §8 | [DR-02.2](R02.03-personal-learning-data.md#dr-02-2), [DR-03.2](R02.03-personal-learning-data.md#dr-03-2), [DR-04.1](R02.03-personal-learning-data.md#dr-04-1), [DR-05.1](R02.03-personal-learning-data.md#dr-05-1), [DR-07.1](R02.03-personal-learning-data.md#dr-07-1), [DR-08.1](R02.03-personal-learning-data.md#dr-08-1), [DR-08.2](R02.03-personal-learning-data.md#dr-08-2), [DR-09.2](R02.03-personal-learning-data.md#dr-09-2), [DR-10.2](R02.03-personal-learning-data.md#dr-10-2) |
+| [R02.04](R02.04-ownership-authority-scope.md) Requirements | [DR-04.2](R02.04-ownership-authority-scope.md#dr-04-2), [DR-06.1](R02.04-ownership-authority-scope.md#dr-06-1), [DR-07.2](R02.04-ownership-authority-scope.md#dr-07-2), [DR-10.3](R02.04-ownership-authority-scope.md#dr-10-3), [DR-09.3](R02.04-ownership-authority-scope.md#dr-09-3) |
+| [R02.05](R02.05-reference-content-granularity.md) §7 | [DR-01.4](R02.05-reference-content-granularity.md#dr-01-4), [DR-02.3](R02.05-reference-content-granularity.md#dr-02-3), [DR-03.3](R02.05-reference-content-granularity.md#dr-03-3), [DR-09.4](R02.05-reference-content-granularity.md#dr-09-4), [DR-10.4](R02.05-reference-content-granularity.md#dr-10-4) |
+| [R02.06](R02.06-organization-discovery.md) §7 | [DR-01.5](R02.06-organization-discovery.md#dr-01-5), [DR-04.3](R02.06-organization-discovery.md#dr-04-3), [DR-07.3](R02.06-organization-discovery.md#dr-07-3), [DR-09.5](R02.06-organization-discovery.md#dr-09-5), [DR-10.5](R02.06-organization-discovery.md#dr-10-5) |
+| [R02.07](R02.07-lifecycle-version-history.md) §7 | [DR-03.4](R02.07-lifecycle-version-history.md#dr-03-4), [DR-07.4](R02.07-lifecycle-version-history.md#dr-07-4), [DR-07.5](R02.07-lifecycle-version-history.md#dr-07-5), [DR-07.6](R02.07-lifecycle-version-history.md#dr-07-6), [DR-10.6](R02.07-lifecycle-version-history.md#dr-10-6) |
+| [R02.08](R02.08-personal-knowledge-evidence.md) §7 | [DR-08.3](R02.08-personal-knowledge-evidence.md#dr-08-3), [DR-08.4](R02.08-personal-knowledge-evidence.md#dr-08-4), [DR-05.2](R02.08-personal-knowledge-evidence.md#dr-05-2), [DR-09.6](R02.08-personal-knowledge-evidence.md#dr-09-6) |
+| [R02.09](R02.09-sharing-resource-access.md) §7 | [DR-06.2](R02.09-sharing-resource-access.md#dr-06-2), [DR-06.3](R02.09-sharing-resource-access.md#dr-06-3), [DR-06.4](R02.09-sharing-resource-access.md#dr-06-4), [DR-06.5](R02.09-sharing-resource-access.md#dr-06-5), [DR-09.7](R02.09-sharing-resource-access.md#dr-09-7) |
+| [R02.10](R02.10-cross-workspace-portability.md) §7 | [DR-05.3](R02.10-cross-workspace-portability.md#dr-05-3), [DR-05.4](R02.10-cross-workspace-portability.md#dr-05-4), [DR-05.5](R02.10-cross-workspace-portability.md#dr-05-5), [DR-05.6](R02.10-cross-workspace-portability.md#dr-05-6) |
+| [R02.11](R02.11-concurrent-operations.md) §8 | [DR-04.4](R02.11-concurrent-operations.md#dr-04-4), [DR-07.7](R02.11-concurrent-operations.md#dr-07-7), [DR-07.8](R02.11-concurrent-operations.md#dr-07-8), [DR-07.9](R02.11-concurrent-operations.md#dr-07-9), [DR-10.7](R02.11-concurrent-operations.md#dr-10-7) |
+| [R02.12](R02.12-external-resources-integrations.md) §7 | [DR-04.5](R02.12-external-resources-integrations.md#dr-04-5), [DR-07.10](R02.12-external-resources-integrations.md#dr-07-10), [DR-09.8](R02.12-external-resources-integrations.md#dr-09-8), [DR-10.8](R02.12-external-resources-integrations.md#dr-10-8) |
+| [R02.13](R02.13-ai-data-context.md) §8 | [DR-04.6](R02.13-ai-data-context.md#dr-04-6), [DR-03.5](R02.13-ai-data-context.md#dr-03-5), [DR-07.11](R02.13-ai-data-context.md#dr-07-11), [DR-09.9](R02.13-ai-data-context.md#dr-09-9), [DR-10.9](R02.13-ai-data-context.md#dr-10-9) |
+| [R02.14](R02.14-privacy-retention-deletion.md) §7 | [DR-10.10](R02.14-privacy-retention-deletion.md#dr-10-10), [DR-10.11](R02.14-privacy-retention-deletion.md#dr-10-11), [DR-07.12](R02.14-privacy-retention-deletion.md#dr-07-12), [DR-10.12](R02.14-privacy-retention-deletion.md#dr-10-12) |
 
 Related [claims](../claims.md), [product context](../product-context.md), root DECISIONS and engineering requirements. Maintain ID uniqueness and parent existence as definitions evolve. R02.16 remains pending; consolidate only on explicit resumption, not a new UI/database task.
 

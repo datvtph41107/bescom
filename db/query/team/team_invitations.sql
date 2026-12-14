@@ -124,3 +124,19 @@ WHERE id = sqlc.arg(id)::bigint
 -- name: RevokeAllTeamInvitations :exec
 DELETE FROM team_invitations
 WHERE team_id = sqlc.arg(team_id)::bigint;
+
+-- name: DeleteTeamInvitationsForUser :exec
+DELETE FROM team_invitations
+WHERE user_id = sqlc.arg(user_id)::bigint
+    OR inviter_user_id = sqlc.arg(user_id)::bigint;
+
+-- name: PurgeTeamInvitations :execrows
+DELETE FROM team_invitations
+WHERE id IN (
+    SELECT id
+    FROM team_invitations
+    WHERE expires_at <= statement_timestamp()
+    ORDER BY expires_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

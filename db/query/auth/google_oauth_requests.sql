@@ -28,3 +28,22 @@ RETURNING *;
 -- name: DeleteExpiredGoogleOAuthRequests :exec
 DELETE FROM google_oauth_requests
 WHERE expires_at <= NOW();
+
+-- name: PurgeGoogleOAuthRequests :execrows
+DELETE FROM google_oauth_requests
+WHERE state_hash IN (
+    SELECT state_hash
+    FROM google_oauth_requests
+    WHERE expires_at <= statement_timestamp()
+    ORDER BY expires_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);
+
+-- name: DeleteAccountOAuthRequests :exec
+DELETE FROM google_oauth_requests
+WHERE session_hash IN (
+    SELECT token_hash
+    FROM user_sessions
+    WHERE user_id = sqlc.arg(user_id)::bigint
+);

@@ -83,3 +83,7 @@ WHERE s.id = (
     AND s.expires_at > statement_timestamp()
     AND s.idle_expires_at > statement_timestamp()
     AND u.email_verified_at IS NOT NULL;
+
+-- name: DeleteAccountProfile :exec
+DELETE FROM user_profiles
+WHERE user_id = sqlc.arg(user_id)::bigint;

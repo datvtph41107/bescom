@@ -93,15 +93,15 @@ func run() error {
 	}
 	defer listener.Close()
 
-	maintenanceCtx, stopMaintenance := context.WithCancel(ctx)
-	maintenanceDone := make(chan struct{})
+	retentionCtx, stopRetention := context.WithCancel(ctx)
+	retentionDone := make(chan struct{})
 	go func() {
-		defer close(maintenanceDone)
-		runMaintenance(maintenanceCtx, store, cfg.DBQueryTimeout)
+		defer close(retentionDone)
+		runRetentionCleanup(retentionCtx, store, cfg.DBQueryTimeout)
 	}()
 	defer func() {
-		stopMaintenance()
-		<-maintenanceDone
+		stopRetention()
+		<-retentionDone
 	}()
 	defer server.Close()
 

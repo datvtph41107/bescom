@@ -10,3 +10,7 @@ VALUES ($1, $2, $3, $4)
 ON CONFLICT (user_id, topic, channel) DO UPDATE
 SET
     enabled = EXCLUDED.enabled;
+
+-- name: DeleteNotificationPreferencesByUserID :exec
+DELETE FROM user_notification_preferences
+WHERE user_id = sqlc.arg(user_id)::bigint;

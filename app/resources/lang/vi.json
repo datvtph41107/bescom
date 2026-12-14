@@ -883,6 +883,7 @@
     "workspace_changed": "Không gian làm việc đã thay đổi. Quay lại danh sách và làm mới trước khi tiếp tục.",
     "leave_teams_before_deletion": "Rời tất cả các nhóm hoặc chuyển quyền sở hữu trước khi xóa tài khoản.",
     "confirmation_email_mismatch": "Nhập email hiện tại của tài khoản để xác nhận.",
+    "account_data_resolution_required": "Chưa thể đóng tài khoản vì một số dữ liệu liên kết trong Workspace nằm ngoài quyền sở hữu của tài khoản. Tài khoản và dữ liệu liên quan vẫn được giữ.",
     "account_recently_deleted": "Tài khoản này vừa bị xóa. Bắt đầu đăng ký Google mới sau mười phút.",
     "invalid_request": "Dữ liệu không hợp lệ.",
     "invalid_proof": "Email, mã OTP hoặc token không đúng định dạng.",

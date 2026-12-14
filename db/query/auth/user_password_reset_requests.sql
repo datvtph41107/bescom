@@ -15,3 +15,14 @@ SET
 -- name: DeletePasswordResetLink :exec
 DELETE FROM user_password_reset_requests
 WHERE user_id = $1;
+
+-- name: PurgePasswordResetLinks :execrows
+DELETE FROM user_password_reset_requests
+WHERE user_id IN (
+    SELECT user_id
+    FROM user_password_reset_requests
+    WHERE expires_at <= statement_timestamp()
+    ORDER BY expires_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

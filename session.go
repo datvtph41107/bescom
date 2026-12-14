@@ -33,7 +33,7 @@ func issueSession(ctx context.Context, q *db.Queries, r *http.Request, userID in
 	if staySignedIn { mode = "remembered" }
 	// The random hash is a second namespace, always acquired after identity.
 	if len(hash) != 32 { return db.UserSession{}, errors.New("invalid session token hash") }
-	if err := q.LockIdentity(ctx, "session-token:"+hex.EncodeToString(hash)); err != nil { return db.UserSession{}, err }
+	if err := q.SerializeIdentityChange(ctx, "session-token:"+hex.EncodeToString(hash)); err != nil { return db.UserSession{}, err }
 	if _, err := q.GetSessionByToken(ctx, hash); err == nil {
 		return db.UserSession{}, errors.New("session token collision")
 	} else if !errors.Is(err, pgx.ErrNoRows) { return db.UserSession{}, err }

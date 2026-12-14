@@ -231,7 +231,7 @@ func (a *authService) googleTx(ctx context.Context, subject string, fn func(cont
 	ctx, cancel := context.WithTimeout(ctx, a.timeout)
 	defer cancel()
 	return a.store.ExecTx(ctx, func(q *db.Queries) error {
-		if err := q.LockIdentity(ctx, "oauth:google:"+subject); err != nil {
+		if err := q.SerializeIdentityChange(ctx, "oauth:google:"+subject); err != nil {
 			return err
 		}
 		return fn(ctx, q)
@@ -266,7 +266,7 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 			user,err = q.GetUserByID(ctx,linked.UserID)
 			if err != nil { return err }
 			lockedEmail := user.Email
-			if err := q.LockIdentity(ctx,"email:"+lockedEmail); err != nil { return err }
+			if err := q.SerializeIdentityChange(ctx,"email:"+lockedEmail); err != nil { return err }
 			user,err = q.GetUserByID(ctx,linked.UserID)
 			if err != nil { return err }
 			if user.Email != lockedEmail {
@@ -278,8 +278,8 @@ func (a *authService) loginGoogle(w http.ResponseWriter,r *http.Request,p google
 				status,message=http.StatusForbidden,"email_verification_required"
 				return nil
 			}
-			if err := q.LockIdentity(ctx,"email:"+p.Email); err != nil { return err }
-			blocked,err:=a.googleDeletionGuard(ctx,q,p.Email,p.Sub)
+			if err := q.SerializeIdentityChange(ctx,"email:"+p.Email); err != nil { return err }
+			blocked,err:=a.hasGoogleAccountDeletionGuard(ctx,q,p.Email,p.Sub)
 			if err!=nil{return err}
 			if blocked {status,message=http.StatusConflict,"account_recently_deleted";return nil}
 			user,err = q.GetUserByEmail(ctx,p.Email)
@@ -349,7 +349,7 @@ func (a *authService) linkGoogle(w http.ResponseWriter,r *http.Request,p googleP
 		if errors.Is(err,pgx.ErrNoRows) { status,message=http.StatusUnauthorized,"invalid_session"; return nil }
 		if err != nil { return err }
 		lockedUserID, lockedEmail := user.ID, user.Email
-		if err := q.LockIdentity(ctx, "email:"+lockedEmail); err != nil { return err }
+		if err := q.SerializeIdentityChange(ctx, "email:"+lockedEmail); err != nil { return err }
 		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
 		// Revalidate identity after waiting for the email and context locks.
 		user,err = q.GetSessionUser(ctx,sessionHash)

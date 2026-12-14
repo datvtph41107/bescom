@@ -72,3 +72,14 @@ recorded_security_event AS (
 )
 SELECT count(*)::bigint AS affected
 FROM deleted_google_account;
+
+-- name: DeleteAccountOAuthMappings :exec
+WITH changed AS (
+    DELETE FROM user_oauth_accounts
+    WHERE user_id = sqlc.arg(user_id)::bigint
+    RETURNING user_id, provider
+)
+INSERT INTO user_security_events (user_id, event)
+SELECT user_id, 'google.unlinked'
+FROM changed
+WHERE provider = 'google';

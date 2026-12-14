@@ -178,5 +178,5 @@ func lockBrowserContext(ctx context.Context,q *db.Queries,r *http.Request) error
 	hash:=cookieSession(r).contextHash
 	if len(hash)==0 { return nil }
 	if len(hash)!=32 { return errors.New("invalid browser context hash") }
-	return q.LockIdentity(ctx,"browser-context:"+hex.EncodeToString(hash))
+	return q.SerializeIdentityChange(ctx,"browser-context:"+hex.EncodeToString(hash))
 }

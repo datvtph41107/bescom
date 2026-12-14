@@ -4,12 +4,14 @@ Start from the `q.Method` call in Go and search for `-- name: Method` here. Each
 
 | Directory | Responsibility | Examples |
 |---|---|---|
-| [`account`](account) | User identity, profile, preferences, export, security history and account closure | `GetUserByID`, `GetOwnAccountExport`, `DeleteCanonicalUser` |
+| [`account`](account) | User identity, profile, preferences, export and security history | `GetUserByID`, `GetOwnAccountExport`, `DeleteUser` |
 | [`auth`](auth) | Registration, credential changes, OAuth, proofs and authentication limits | `CompleteEmailVerification`, `UpdateUserEmail`, `ConsumeReauthenticationProof` |
 | [`session`](session) | Session issuance, browser bindings, activity and revocation | `GetActiveSession`, `BindBrowserContext`, `RevokeSessionByID` |
-| [`collaboration`](collaboration) | Teams, membership, invitations, workspace ownership and grants | `AcceptTeamInvitation`, `GetWorkspaceRole`, `IssueWorkspaceGrant` |
-| [`reader`](reader) | Owned resources, workspace attachments and notes | `AttachOwnedResource`, `GetWorkspaceResource`, `DeleteOwnWorkspaceNote` |
-| [`maintenance`](maintenance) | Scheduled retention by account, authentication, session and collaboration lifecycle | `PurgeSessions`, `PurgeTeamInvitations` |
+| [`team`](team) | Team ownership, membership, invitations and invitation expiry | `GetTeamRole`, `AcceptTeamInvitation`, `PurgeTeamInvitations` |
+| [`workspace`](workspace) | Workspace ownership, grants, resource bindings and notes | `GetWorkspaceRole`, `AttachOwnedResource`, `DeleteOwnWorkspaceNote` |
+| [`resource`](resource) | Content and ownership of Resources | `GetOwnResource`, `DeleteUnusedOwnedResource` |
+
+Retention queries live alongside the state they remove. For example, `PurgeSessions` lives in `session/user_sessions.sql` and `PurgeTeamInvitations` lives in `team/team_invitations.sql`. [`retention.go`](../../retention.go) schedules the batches. Advisory locks for identity changes run in the transaction implementation in [`exec_tx.go`](../sqlc/exec_tx.go). The calling operations choose their key and keep the read after lock acquisition in a separate statement.
 
 ## Read a write query
 
@@ -22,7 +24,8 @@ Start from the `q.Method` call in Go and search for `-- name: Method` here. Each
 
 | Operation | Successful result | Denied or repeated operation |
 |---|---|---|
-| `DeleteCanonicalUser` | Counts the deleted user. Registration and preference cleanup and the audit insert use the deleted ID. | A surviving ownership or membership reference gives `0`. The Go caller expects `1` and rolls the transaction back on any other count or an error. |
+| `DeleteUser` | `:execrows` counts deleted rows in `users`. The Go operation continues with verified registration cleanup, notification preference cleanup and the security event after exactly one deletion. All steps share the transaction. | A surviving ownership, membership or other guarded reference gives `0`. Any count other than `1` or any later query error rolls the closure back. |
+| `DeletePersonalWorkspaceData` | Returns `true` if cleanup is allowed and deletes only owned personal workspaces, owned resources and their eligible dependents. Zero personal rows is a valid result. | Returns `false` for a binding or note outside the user's ownership scope. Both deletion sets are empty, and the closure operation rolls back. |
 | `UpdateUserEmail`, `DeleteGoogleAccountWithPassword`, session revocation | Count updated or deleted rows from the main operation. | A predicate that does not match gives `0` and produces no audit event. |
 | `PutTeamInvitation`, `AcceptTeamInvitation` | Invitation renewal or creation returns an ID. Acceptance counts inserted memberships. | An ineligible recipient gives no invitation row. Expired or invalid invitations and an existing membership yield `0` on acceptance. The existing Go transaction coordinates membership and invitation consumption. |
 | `IssueWorkspaceGrant`, `AttachOwnedResource` | Grant issuance counts new grants. Resource attachment returns the eligible resource ID. | An existing grant gives `0` on issuance. An existing resource attachment still returns the eligible ID. An ineligible attachment gives no row. |
@@ -30,4 +33,4 @@ Start from the `q.Method` call in Go and search for `-- name: Method` here. Each
 
 Source verification runs `sqlc compile`, `sqlc generate` and `go build ./...`. Runtime verification on a fresh disposable database covers success, denial and a repeat attempt. For multi-table writes, inspect the affected rows and audit events after commit and after rollback. For Team invitation writes and session or grant changes, include concurrent requests through the Go entry points so the operation locks are exercised.
 
-When updating a checkout that generated SQLC output for the previous layout, remove the obsolete generated `db/sqlc/maintenance.sql.go` if it is still present, then regenerate. The maintenance methods now come from the four retention files.
+When updating a checkout that generated SQLC output for a previous layout, remove the obsolete generated files if present and regenerate. The files are `account_lifecycle.sql.go`, `account_retention.sql.go`, `auth_retention.sql.go`, `collaboration_retention.sql.go`, `session_retention.sql.go`, `locks.sql.go` and `maintenance.sql.go`.

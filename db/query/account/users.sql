@@ -116,3 +116,39 @@ SELECT id
 FROM users
 WHERE id = $1
 FOR UPDATE;
+
+-- name: DeleteUser :execrows
+-- The caller holds the user row lock. Block deletion while references survive.
+DELETE FROM users u
+WHERE u.id = sqlc.arg(id)::bigint
+    AND NOT EXISTS (
+        SELECT 1
+        FROM workspaces w
+        WHERE w.owner_user_id = u.id
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM teams t
+        WHERE t.owner_user_id = u.id
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM team_members m
+        WHERE m.user_id = u.id
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM resources r
+        WHERE r.owner_user_id = u.id
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM workspace_notes n
+        WHERE n.author_user_id = u.id
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM team_invitations i
+        WHERE i.user_id = u.id
+            OR i.inviter_user_id = u.id
+    );

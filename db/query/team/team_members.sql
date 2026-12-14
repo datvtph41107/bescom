@@ -51,3 +51,10 @@ WHERE team_id = sqlc.arg(team_id)::bigint
 -- name: AddFormerTeamOwner :execrows
 INSERT INTO team_members (team_id, user_id, role)
 VALUES (sqlc.arg(team_id)::bigint, sqlc.arg(user_id)::bigint, 'member');
+
+-- name: HasTeamResponsibilities :one
+SELECT EXISTS (
+    SELECT 1 FROM teams WHERE owner_user_id = sqlc.arg(user_id)::bigint
+    UNION ALL
+    SELECT 1 FROM team_members WHERE user_id = sqlc.arg(user_id)::bigint
+) AS has_responsibilities;

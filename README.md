@@ -1,6 +1,8 @@
 # Bescom
 
-**ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs); `db/query` is the SQL source; SQLC bindings are generated, not tracked. Existing frontend/70 routes only, no new domain features. Fresh empty development database required; no live reset or migration. Source-only delivery; runtime verification NOT_RUN. [Implementation](docs/engineering/database/foundation/implementation.md)
+**Danh mục requirement hiện hành.** Tra UC, BR, DR, TW và ENG, quyết định đang mở và bằng chứng nghiệm thu tại [Danh mục và truy vết yêu cầu](docs/research/business-specification/requirement-traceability.md).
+
+**DB-01 Runtime Foundation (2026-12-14).** The existing frontend and 70 routes define current scope. Use the single v23 migration history and SQLC generated from `db/query`. User closure passed the documented disposable PostgreSQL cases. Use a fresh development database for this history. [Implementation](docs/engineering/database/foundation/implementation.md) · [Runtime verification](HANDOFF.md#s08-user-deletion-runtime-verification)
 
 
 
@@ -15,7 +17,7 @@
 
 Bescom is an independent language-learning and working platform. English first, multilingual-ready. Its purpose is to help people understand, practice and use language with less operational friction and more continuity, not to maximize time spent managing tools.
 
-**Status:** Current runtime source is the 23-table clean foundation. Business Chapter 12.17 and 50-table logical research remain reference for later domain review. No new features or runtime acceptance. [Implementation](docs/engineering/database/foundation/implementation.md).
+**Status.** The runtime source uses the 23-table foundation. Chapter 12.17 owns the business vocabulary, and the 50-table logical model remains design evidence. [Implementation](docs/engineering/database/foundation/implementation.md).
 
 Repository target: one Go module at root, root main.go and package main, matching the inherited BDSPro V2 executable, browser application under app, migrations under db. No separate backend/ directory.
 
@@ -26,9 +28,9 @@ Start from [AGENTS.md](AGENTS.md), [HANDOFF.md](HANDOFF.md), [TODO.md](TODO.md),
 
 Research prototype: [workspace preview](docs/engineering/workspace-preview.md), dev-only, synthetic data.
 
-### Development schema — fresh v23, runtime unverified
+### Development schema — fresh v23
 
 Use only a new empty development PostgreSQL 17 database with the 23-pair `db/migrations` history. Old v23/v26/v28 numbers describe different histories; do not apply or force them against retained data. `make migrateup`, `make migratev`, `make server` after selecting the new database. `make server` regenerates SQLC bindings; generated files are not canonical. [Current implementation and runbook](docs/engineering/database/foundation/implementation.md).
 
 ### Application source (static evidence)
-Settings navigation does not grant working access. Personal Workspace Reader and own-resource Library have source paths for text, bindings and quote notes. See R03.2 for limitations. Runtime verification pending.
+Settings navigation does not grant working access. Personal Workspace Reader and own-resource Library have source paths for text, bindings and quote notes. R03.2 records a static audit at its pinned revision. [Reader audit and limits](docs/research/business-specification/R03.2-source-readiness.md).

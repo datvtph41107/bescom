@@ -22,3 +22,14 @@ FROM (
 -- Application callers supply fixed event names, never request data.
 INSERT INTO user_security_events (user_id, event)
 VALUES (sqlc.arg(user_id)::bigint, sqlc.arg(event)::text);
+
+-- name: PurgeSecurityEvents :execrows
+DELETE FROM user_security_events
+WHERE id IN (
+    SELECT id
+    FROM user_security_events
+    WHERE occurred_at < statement_timestamp() - interval '30 days'
+    ORDER BY occurred_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

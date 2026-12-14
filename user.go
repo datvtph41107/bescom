@@ -157,7 +157,7 @@ func (a *authService) emailsTx(ctx context.Context, emails []string, fn func(con
 			if i > 0 && email == emails[i-1] {
 				continue
 			}
-			if err := q.LockIdentity(ctx, "email:"+email); err != nil {
+			if err := q.SerializeIdentityChange(ctx, "email:"+email); err != nil {
 				return err
 			}
 		}

@@ -14,3 +14,14 @@ SET
     END
 WHERE auth_rate_limits.window_ends_at <= statement_timestamp()
     OR auth_rate_limits.attempts < sqlc.arg(max_attempts)::integer;
+
+-- name: PurgeAuthRateLimits :execrows
+DELETE FROM auth_rate_limits
+WHERE bucket_hash IN (
+    SELECT bucket_hash
+    FROM auth_rate_limits
+    WHERE window_ends_at <= statement_timestamp()
+    ORDER BY window_ends_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

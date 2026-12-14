@@ -75,7 +75,7 @@ func (a *authService) unlinkGoogle(w http.ResponseWriter, r *http.Request) {
 	status, message := http.StatusBadRequest, "invalid_or_expired_reauth_proof"
 	var email string
 	err = a.googleTx(r.Context(), mapping.ProviderUserID, func(ctx context.Context, q *db.Queries) error {
-		if err := q.LockIdentity(ctx, "email:"+user.Email); err != nil { return err }
+		if err := q.SerializeIdentityChange(ctx, "email:"+user.Email); err != nil { return err }
 		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
 		// Re-read after the identity and browser context locks. Email change revokes sessions; mapping
 		// replacement may have changed either ID or subject while waiting.

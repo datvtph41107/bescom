@@ -32,3 +32,14 @@ func (store *SQLStore) ExecTx(ctx context.Context, fn func(*Queries) error) erro
 	}
 	return tx.Commit(ctx)
 }
+
+// SerializeIdentityChange takes a transaction-scoped advisory lock before the
+// caller reads the identity again in a fresh statement snapshot.
+func (q *Queries) SerializeIdentityChange(ctx context.Context, key string) error {
+	tx, ok := q.db.(pgx.Tx)
+	if !ok {
+		return errors.New("serializing an identity change requires a transaction")
+	}
+	_, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))", key)
+	return err
+}

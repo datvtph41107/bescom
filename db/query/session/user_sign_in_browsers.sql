@@ -48,3 +48,14 @@ FROM state;
 -- name: DeleteSignInBrowsers :exec
 DELETE FROM user_sign_in_browsers
 WHERE user_id = $1;
+
+-- name: PurgeSignInBrowsers :execrows
+DELETE FROM user_sign_in_browsers
+WHERE (user_id, browser_hash) IN (
+    SELECT user_id, browser_hash
+    FROM user_sign_in_browsers
+    WHERE last_seen_at <= statement_timestamp() - interval '90 days'
+    ORDER BY last_seen_at
+    LIMIT 500
+    FOR UPDATE SKIP LOCKED
+);

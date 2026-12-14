@@ -55,7 +55,7 @@ func reserveUsername(ctx context.Context, q *db.Queries, username pgtype.Text) e
 	if !validUsername(username.String) {
 		return errors.New("invalid username")
 	}
-	if err := q.LockIdentity(ctx, "username:"+username.String); err != nil {
+	if err := q.SerializeIdentityChange(ctx, "username:"+username.String); err != nil {
 		return err
 	}
 	_, err := q.GetUserByUsername(ctx, username)
