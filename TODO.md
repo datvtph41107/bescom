@@ -1,8 +1,9 @@
 # Bescom — canonical work queue (dev)
 
+**Source policy:** [AGENTS](AGENTS.md) defines GitHub-only documentation and Master Plan-only scheduling. No synchronization to retired connectors. T01.01.02 remains NEXT; no schedule change.
 **CURRENT — T01 (IN_PROGRESS, source/design only):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md). T01.01.01 Router struct discussed; T01.01.02 NewRouter NEXT; T01.02 grouping; T01.03 context/adapter; T01.04 parallel getWorkspaceSettings; T01.05 compare; T01.06 authorized cutover; T01.07 verified cleanup. All new runtime verification NOT_RUN. User writes code, old path retained, no synthetic labs or migration. Prior AEL/EP pointer deferred, not closed; no Master Plan schedule change.
 
-**CURRENT — Architectural Elaboration:** [Engineering Problem Space](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) (DECISION_PENDING): twelve questions derived from existing BR/TW/ENG/AD/QS. Next EP-01/AEL-04 execution and resource lifetime; select relevant prior knowledge only after defining problem. No synthetic labs, source redesign, schema/migration changes or schedule change. Earlier research remains evidence.
+**Historical — Architectural Elaboration:** [Engineering Problem Space](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) (DECISION_PENDING): twelve questions derived from existing BR/TW/ENG/AD/QS. Next EP-01/AEL-04 execution and resource lifetime; select relevant prior knowledge only after defining problem. No synthetic labs, source redesign, schema/migration changes or schedule change. Earlier research remains evidence.
 
 **Requirement organization — 2026-12-14.** The [catalog and traceability matrix](docs/research/business-specification/requirement-traceability.md) standardize the lookup for 65 UC, 23 BR, 77 DR, 5 TW and 15 ENG. Next content decisions remain visible there, including UC-43 cardinality, UC-51 authoring, UC-54 guest scope, R02.16 and S01-02 closure policy.
 

@@ -1,5 +1,8 @@
 # Bescom current handoff — full-stack migration
 
+## T01 — Source consolidation (2026-12-14)
+
+Input `ad95758ccb6661c41255480ca8b491bd73867d5c`. User directs GitHub-only documentation and Master Plan for scheduling; no WSL MCP, Notion, Google Docs or other project connectors. See [AGENTS](AGENTS.md) and [bootstrap](docs/engineering/agent-bootstrap.md). Existing evidence retained; external mirrors retired, not deleted. No task/date, code, schema or runtime change. Next remains T01.01.02 NewRouter. Local state from user-provided evidence only; no WSL MCP recovery required.
 ## T01 — Parallel Router Development — 2026-12-14
 
 Input `7528c3aea98b6af6fc8497bf8786c90b1283d1b2`. [T01 checkpoint](docs/engineering/t01-parallel-router-development.md) records source findings HTTP-01–07, user decisions, candidate contracts, T01 milestones and exact verification boundary. User reports local directories routers/ and modules/ and cloned Gitea; not inspected; remote base has no tracked paths there. T01.01.01 Router struct discussed; next T01.01.02 NewRouter. No production code or DB changes, no new runtime checks, WSL tunnel previously disconnected. Existing AEL/DB evidence retained; active pointer superseded. New agent must use [portable bootstrap](docs/engineering/agent-bootstrap.md) read-only gate, not assume authority.

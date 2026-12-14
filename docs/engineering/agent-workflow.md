@@ -1,5 +1,6 @@
 # Agent continuity and skill lifecycle — v1.1.0
 
+**Active source policy:** [AGENTS](../../AGENTS.md) is authoritative. All durable project documentation and agent context in GitHub; [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) only for task/schedule. No WSL MCP or synchronization/access to retired external document connectors. Record user-supplied local evidence with limitations; do not make local access a prerequisite for remote source research.
 ## Why
 A project's knowledge must outlive chat windows, models and user accounts. Git tracks source, durable requirements, decisions and methods. An AI account supplies execution capability, not project authority. A new account needs repository access (public read or explicitly authorized write), not the old account's chat history or secrets. Do not assume all ChatGPT clients automatically load repository skills: Codex discovery depends on environment; ordinary chat can read named files via supported connector or user-provided content. If access is absent, say so.
 

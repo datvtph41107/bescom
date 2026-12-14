@@ -1,5 +1,10 @@
 # Bescom decision register
 
+## T01-D04 — Canonical source consolidation (ACCEPTED, 2026-12-14)
+
+**Current source policy — 2026-12-14 (USER_DIRECTION):** GitHub BESCOM dev is the sole durable owner of documentation, requirements, research, decisions, agent instructions, code and evidence. [BESCOM Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) is the only other project connector/source, for task status and schedule. Do not use WSL MCP, Notion, Google Docs, dbdiagram or other project connectors for BESCOM; do not require external operating guide or synchronize copies. Historical links and evidence remain archival, not active dependencies. Public technical references (especially Gitea on GitHub) remain valid source evidence. Local code/build state is unknown unless user supplies it; user runs commands locally, or explicitly authorizes a native IDE agent in its own checkout, without WSL MCP. If needed context is missing from GitHub, identify the gap rather than opening retired sources. No deletion or connection revocation implied.
+
+Supersedes earlier directions to synchronize project documents or use WSL MCP. Existing artifacts/history remain untouched. No scope, task schedule or code acceptance change.
 ## T01 — Scoped HTTP development decisions (2026-12-14)
 
 - T01-D01 ACCEPTED: preserve old architecture; develop new side-by-side; verify before cutover and remove old code gradually only after caller review.

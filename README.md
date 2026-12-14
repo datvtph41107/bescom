@@ -1,5 +1,6 @@
 # Bescom
 
+**Nguồn làm việc hiện hành:** GitHub dev chứa toàn bộ tài liệu, code và contract của agent. [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) chỉ quản lý task/lịch. Không dùng Notion, Google Docs, WSL MCP hoặc nguồn dự án khác. Xem [AGENTS.md](AGENTS.md) và [Agent Bootstrap](docs/engineering/agent-bootstrap.md).
 **Current engineering checkpoint (2026-12-14):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md) — parallel router development, Gitea reference, preserve legacy path until verified; first endpoint Workspace settings. Next NewRouter. [Portable agent bootstrap](docs/engineering/agent-bootstrap.md).
 
 **Danh mục requirement hiện hành.** Tra UC, BR, DR, TW và ENG, quyết định đang mở và bằng chứng nghiệm thu tại [Danh mục và truy vết yêu cầu](docs/research/business-specification/requirement-traceability.md).
