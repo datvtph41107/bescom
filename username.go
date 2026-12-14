@@ -34,7 +34,7 @@ func usernameValue(value string) pgtype.Text {
 }
 
 // Email and username have disjoint namespaces: usernames never contain @.
-func loginUser(ctx context.Context,q *db.Queries,identifier string) (db.User,error) {
+func loginUser(ctx context.Context,q db.Querier,identifier string) (db.User,error) {
 	if strings.Contains(identifier,"@") { return q.GetUserByEmail(ctx,identifier) }
 	return q.GetUserByUsername(ctx,usernameValue(identifier))
 }

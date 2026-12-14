@@ -51,7 +51,7 @@ func (a *authService) publicProfile(w http.ResponseWriter,r *http.Request) {
 	username:=normalizeUsername(r.PathValue("username"))
 	if !validUsername(username){writeStatus(w,404,"profile_not_found");return}
 	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout);defer cancel()
-	p,err:=db.New(a.pool).GetPublicProfile(ctx,username)
+	p,err:=a.store.GetPublicProfile(ctx,username)
 	if errors.Is(err,pgx.ErrNoRows){writeStatus(w,404,"profile_not_found");return}
 	if err!=nil{authFailure(w,"read public profile",err);return}
 	authJSON(w, http.StatusOK, struct {
@@ -75,7 +75,7 @@ func (a *authService) getProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), a.timeout)
 	defer cancel()
-	p, err := db.New(a.pool).GetProfileSnapshot(ctx, hash)
+	p, err := a.store.GetProfileSnapshot(ctx, hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeStatus(w, http.StatusUnauthorized, "invalid_session")
 		return
@@ -131,14 +131,13 @@ func (a *authService) saveProfile(w http.ResponseWriter,r *http.Request) {
 		writeStatus(w,http.StatusBadRequest,"invalid_profile"); return
 	}
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
-	user,err := db.New(a.pool).GetSessionUser(ctx,hash)
+	user,err := a.store.GetSessionUser(ctx,hash)
 	cancel()
 	if errors.Is(err,pgx.ErrNoRows) { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	if err != nil { authFailure(w,"profile session",err); return }
 	updated := false
 	usernameConflict := false
-	err = a.emailTx(r.Context(),user.Email,func(ctx context.Context,tx pgx.Tx) error {
-		q:=db.New(tx)
+	err = a.emailTx(r.Context(),user.Email,func(ctx context.Context, q *db.Queries) error {
 		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
 		current,err:=q.GetSessionUser(ctx,hash)
 		if errors.Is(err,pgx.ErrNoRows) { return nil }

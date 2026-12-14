@@ -48,7 +48,7 @@ func (a *authService) googleStart(w http.ResponseWriter, r *http.Request) {
 	if !a.allow(w,r,"google_start",googleSource(r),20) { return }
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
 	defer cancel()
-	q := db.New(a.pool)
+	q := a.store
 	var sessionHash []byte
 	if req.Intent == "link" {
 		var ok bool
@@ -195,7 +195,7 @@ func (a *authService) googleComplete(w http.ResponseWriter,r *http.Request) {
 	}
 	if !a.allow(w,r,"google_complete",googleSource(r),20) { return }
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
-	flow,err := db.New(a.pool).ConsumeGoogleOAuthRequest(ctx,db.ConsumeGoogleOAuthRequestParams{StateHash:state,BrowserHash:browser})
+	flow,err := a.store.ConsumeGoogleOAuthRequest(ctx,db.ConsumeGoogleOAuthRequestParams{StateHash:state,BrowserHash:browser})
 	cancel()
 	if errors.Is(err,pgx.ErrNoRows) { writeStatus(w,http.StatusBadRequest,"invalid_or_expired_google_state"); return }
 	if err != nil { authFailure(w,"consume google request",err); return }
@@ -228,8 +228,9 @@ func (a *authService) googleComplete(w http.ResponseWriter,r *http.Request) {
 // among cooperating application writers. The development baseline deliberately
 // has no secondary uniqueness indexes; direct SQL writers are unsupported.
 func (a *authService) googleTx(ctx context.Context, subject string, fn func(context.Context, *db.Queries) error) error {
-	return a.transaction(ctx, func(ctx context.Context, tx pgx.Tx) error {
-		q := db.New(tx)
+	ctx, cancel := context.WithTimeout(ctx, a.timeout)
+	defer cancel()
+	return a.store.ExecTx(ctx, func(q *db.Queries) error {
 		if err := q.LockIdentity(ctx, "oauth:google:"+subject); err != nil {
 			return err
 		}

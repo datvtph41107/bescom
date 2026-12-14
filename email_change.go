@@ -116,7 +116,7 @@ func (a *authService) verifyEmailChange(w http.ResponseWriter,r *http.Request) {
 	if !ok { return }
 	defer func(){ <-a.work }()
 	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
-	user,err:=db.New(a.pool).GetSessionUser(ctx,hash)
+	user,err:=a.store.GetSessionUser(ctx,hash)
 	cancel()
 	if errors.Is(err,pgx.ErrNoRows) { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	if err!=nil { authFailure(w,"email change actor",err); return }
@@ -124,8 +124,7 @@ func (a *authService) verifyEmailChange(w http.ResponseWriter,r *http.Request) {
 	status,message:=http.StatusBadRequest,"invalid_or_expired_email_change_link"
 	// No provider lock here. The existing provider subject remains attached
 	// to the immutable user ID. Lock both email names before re-reading.
-	err=a.emailsTx(r.Context(),[]string{user.Email,req.NewEmail},func(ctx context.Context,tx pgx.Tx) error {
-		q:=db.New(tx)
+	err=a.emailsTx(r.Context(),[]string{user.Email,req.NewEmail},func(ctx context.Context, q *db.Queries) error {
 		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
 		s,err:=q.GetActiveSession(ctx,hash)
 		if errors.Is(err,pgx.ErrNoRows) { status,message=http.StatusUnauthorized,"invalid_session"; return nil }

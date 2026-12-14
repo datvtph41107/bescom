@@ -44,8 +44,7 @@ func (a *authService) resetPassword(w http.ResponseWriter,r *http.Request) {
 		return
 	}
 	changed := false
-	err = a.emailTx(r.Context(),req.Email,func(ctx context.Context,tx pgx.Tx) error {
-		q := db.New(tx)
+	err = a.emailTx(r.Context(),req.Email,func(ctx context.Context, q *db.Queries) error {
 		user,err := q.GetUserByEmail(ctx,req.Email)
 		if errors.Is(err,pgx.ErrNoRows) {
 			return nil

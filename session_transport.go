@@ -134,7 +134,7 @@ func (a *authService) sessionTransport(next http.Handler) http.Handler {
 		hash,valid:=tokenHash(token)
 		if contextCount!=1||!validContext||count!=1||!valid { writeStatus(w,401,"invalid_session");return }
 		ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
-		s,err:=db.New(a.pool).GetBoundBrowserSession(ctx,db.GetBoundBrowserSessionParams{ContextHash:contextHash,TokenHash:hash})
+		s,err:=a.store.GetBoundBrowserSession(ctx,db.GetBoundBrowserSessionParams{ContextHash:contextHash,TokenHash:hash})
 		cancel()
 		if errors.Is(err,pgx.ErrNoRows)||(err==nil&&strconv.FormatInt(s.ID,10)!=id) {
 			// Never clear a shared fixed-name cookie from a stale read:

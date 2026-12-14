@@ -19,7 +19,7 @@ func (a *authService) signInMethods(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), a.timeout)
 	defer cancel()
-	methods, err := db.New(a.pool).GetSignInMethods(ctx, hash)
+	methods, err := a.store.GetSignInMethods(ctx, hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeStatus(w, http.StatusUnauthorized, "invalid_session")
 		return
@@ -53,7 +53,7 @@ func (a *authService) unlinkGoogle(w http.ResponseWriter, r *http.Request) {
 	defer func(){ <-a.work }()
 
 	ctx, cancel := context.WithTimeout(r.Context(), a.timeout)
-	q := db.New(a.pool)
+	q := a.store
 	user, err := q.GetSessionUser(ctx, hash)
 	if err != nil {
 		cancel()

@@ -23,3 +23,5 @@ app/coverage/
 
 # SQLC output; regenerate from db/migrations and db/query with make sqlc.
 /db/sqlc/*.go
+!/db/sqlc/store.go
+!/db/sqlc/exec_tx.go

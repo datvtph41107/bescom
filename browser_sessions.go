@@ -34,7 +34,7 @@ func (a *authService) browserSessions(w http.ResponseWriter,r *http.Request) {
 	if count==1&&valid&&len(contextHash)==32 {
 		ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
 		defer cancel()
-		row,err:=db.New(a.pool).GetBoundBrowserCandidate(ctx,db.GetBoundBrowserCandidateParams{ContextHash:contextHash,TokenHash:hash})
+		row,err:=a.store.GetBoundBrowserCandidate(ctx,db.GetBoundBrowserCandidateParams{ContextHash:contextHash,TokenHash:hash})
 		if err!=nil&&!errors.Is(err,pgx.ErrNoRows) { authFailure(w,"discover browser session",err);return }
 		if err==nil {
 			c:=browserSessionCandidate{ID:strconv.FormatInt(row.ID,10),CreatedAt:row.CreatedAt.Time,Mode:row.SessionMode}

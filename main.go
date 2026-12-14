@@ -11,6 +11,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	db "github.com/datvtph41107/bescom/db/sqlc"
 )
 
 func main() {
@@ -67,7 +69,8 @@ func run() error {
 	}
 	log.Printf("PostgreSQL schema verified: version=%d", expected)
 
-	auth, err := newAuth(pool, cfg)
+	store := db.NewStore(pool)
+	auth, err := newAuth(store, cfg)
 	if err != nil {
 		return fmt.Errorf("initialize authentication: %w", err)
 	}
@@ -94,7 +97,7 @@ func run() error {
 	maintenanceDone := make(chan struct{})
 	go func() {
 		defer close(maintenanceDone)
-		runMaintenance(maintenanceCtx, pool, cfg.DBQueryTimeout)
+		runMaintenance(maintenanceCtx, store, cfg.DBQueryTimeout)
 	}()
 	defer func() {
 		stopMaintenance()

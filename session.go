@@ -90,7 +90,7 @@ func (a *authService) sessionStatus(w http.ResponseWriter, r *http.Request) {
 	if !ok { writeStatus(w, http.StatusUnauthorized, "invalid_session"); return }
 	ctx, cancel := context.WithTimeout(r.Context(), a.timeout)
 	defer cancel()
-	q := db.New(a.pool)
+	q := a.store
 	s, err := q.GetActiveSession(ctx, hash)
 	if err == nil {
 		authJSON(w, http.StatusOK, map[string]any{"status":"active","session":sessionView(s,true)})
@@ -116,7 +116,7 @@ func (a *authService) listSessions(w http.ResponseWriter, r *http.Request) {
 	if !ok { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
 	defer cancel()
-	q := db.New(a.pool)
+	q := a.store
 	current,err := q.GetActiveSession(ctx,hash)
 	if errors.Is(err,pgx.ErrNoRows) { writeStatus(w,http.StatusUnauthorized,"invalid_session"); return }
 	if err != nil { authFailure(w,"list sessions identity",err); return }
@@ -146,13 +146,12 @@ func (a *authService) listSessions(w http.ResponseWriter, r *http.Request) {
 // Never keep this lock while talking to an external service.
 func (a *authService) sessionTx(r *http.Request, hash []byte, fn func(context.Context,*db.Queries,db.UserSession) error) (bool,error) {
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
-	user,err := db.New(a.pool).GetSessionUser(ctx,hash)
+	user,err := a.store.GetSessionUser(ctx,hash)
 	cancel()
 	if errors.Is(err,pgx.ErrNoRows) { return false,nil }
 	if err != nil { return false,err }
 	active := false
-	err = a.emailTx(r.Context(),user.Email,func(ctx context.Context,tx pgx.Tx) error {
-		q := db.New(tx)
+	err = a.emailTx(r.Context(),user.Email,func(ctx context.Context, q *db.Queries) error {
 		if err:=lockBrowserContext(ctx,q,r);err!=nil{return err}
 		s,err := q.GetActiveSession(ctx,hash)
 		if errors.Is(err,pgx.ErrNoRows) { return nil }

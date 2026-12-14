@@ -113,8 +113,7 @@ func (a *authService) register(w http.ResponseWriter, r *http.Request) {
 	conflict := "email_already_exists"
 	var issuedVerification db.UserRegistration
 	retryAfter:=60
-	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, tx pgx.Tx) error {
-		q := db.New(tx)
+	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, q *db.Queries) error {
 		_, err := q.GetUserByEmail(ctx, req.Email)
 		if err == nil {
 			status = http.StatusConflict
@@ -208,8 +207,7 @@ func (a *authService) resendRegistration(w http.ResponseWriter, r *http.Request)
 	status := http.StatusAccepted
 	var issuedVerification db.UserRegistration
 	retryAfter:=60
-	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, tx pgx.Tx) error {
-		q := db.New(tx)
+	err = a.emailTx(r.Context(), req.Email, func(ctx context.Context, q *db.Queries) error {
 		v, err := q.GetEmailVerification(ctx, req.Email)
 		if errors.Is(err, pgx.ErrNoRows) {
 			status = http.StatusBadRequest
@@ -302,8 +300,7 @@ func (a *authService) completeRegistration(w http.ResponseWriter,r *http.Request
 	verified:=false
 	failure:="invalid_or_expired_code"
 	if link!=nil { failure="invalid_or_expired_verification_link" }
-	err:=a.emailTx(r.Context(),email,func(ctx context.Context,tx pgx.Tx)error{
-		q:=db.New(tx)
+	err:=a.emailTx(r.Context(),email,func(ctx context.Context, q *db.Queries)error{
 		v,err:=q.GetEmailVerification(ctx,email)
 		if errors.Is(err,pgx.ErrNoRows) { return nil }
 		if err!=nil { return err }
@@ -347,8 +344,7 @@ func (a *authService) registrationStatus(w http.ResponseWriter,r *http.Request) 
 	if !ok { return }
 	status:="invalid_challenge"
 	var timing registrationResponse
-	err:=a.emailTx(r.Context(),req.Email,func(ctx context.Context,tx pgx.Tx)error{
-		q:=db.New(tx)
+	err:=a.emailTx(r.Context(),req.Email,func(ctx context.Context, q *db.Queries)error{
 		v,err:=q.GetEmailVerification(ctx,req.Email)
 		if errors.Is(err,pgx.ErrNoRows) { return nil }
 		if err!=nil { return err }

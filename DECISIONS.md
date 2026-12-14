@@ -99,3 +99,6 @@ User directs one source of truth, clean initial migrations and only APIs already
 
 ### 2026-12-14 — Derived output and direct repository delivery
 Keep `db/migrations` and `db/query` as the only executable schema/SQL inputs. SQLC Go bindings are generated-only, not tracked; server/build regenerate them. User requests direct repository implementation without WSL tunnel. Keep existing frontend/API scope; source verification is distinct from runtime acceptance. [Current implementation](docs/engineering/database/foundation/implementation.md).
+
+### 2026-12-14 — SQLC Store
+Use Simple Bank's pgx/SQLC Store pattern in `db/sqlc` for the existing backend. Store embeds generated Querier, owns transaction execution and shares one pool-backed instance injected at startup. Application owns business operations, lock order and deadline; callbacks receive transaction-bound Queries. Keep generated output untracked and handwritten store source tracked. Do not add layers, change migrations or expand frontend/API scope. [Implementation and rationale](docs/engineering/database/foundation/implementation.md#sqlc-store-ownership). Runtime NOT_RUN.

@@ -86,7 +86,7 @@ func TestAuthenticationIntegrationGate(t *testing.T) {
 	t.Run("independent team foundation", func(t *testing.T) { testTeamFoundation(t, ctx, pool) })
 	// Deliberately fail SMTP before any network dial. Exercise committed
 	// mutation behavior under delivery failure; delivery itself is NOT tested.
-	a,err:=newAuth(pool,config{
+	a,err:=newAuth(db.NewStore(pool),config{
 		DBQueryTimeout:10*time.Second,
 		AuthKey:bytes.Repeat([]byte{0x42},32),
 		SMTP:smtpConfig{TLSMode:"test-disabled",Timeout:time.Second},

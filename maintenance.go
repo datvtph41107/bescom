@@ -6,13 +6,12 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Expiry is enforced by auth queries even when retention maintenance is stopped.
 // Each operation owns one bounded batch; session removal includes its dependents.
-func runMaintenance(ctx context.Context, pool *pgxpool.Pool, timeout time.Duration) {
-	q := db.New(pool)
+func runMaintenance(ctx context.Context, store db.Store, timeout time.Duration) {
+	q := store
 	cleanup := []struct {
 		name string
 		run  func(context.Context) (int64, error)

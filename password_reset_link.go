@@ -29,8 +29,7 @@ func (a *authService) forgotPasswordLink(w http.ResponseWriter,r *http.Request) 
 	if err!=nil { authFailure(w,"reset link token",err); return }
 	hash,_:=tokenHash(token)
 	send:=false
-	err=a.emailTx(r.Context(),req.Email,func(ctx context.Context,tx pgx.Tx) error {
-		q:=db.New(tx)
+	err=a.emailTx(r.Context(),req.Email,func(ctx context.Context, q *db.Queries) error {
 		user,err:=q.GetUserByEmail(ctx,req.Email)
 		if errors.Is(err,pgx.ErrNoRows) { return nil }
 		if err!=nil { return err }
@@ -69,7 +68,7 @@ func (a *authService) validatePasswordResetLink(w http.ResponseWriter,r *http.Re
 	if !a.allow(w,r,"reset_link_validate",req.Email,15) { return }
 	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
 	defer cancel()
-	q:=db.New(a.pool)
+	q:=a.store
 	user,err:=q.GetUserByEmail(ctx,req.Email)
 	if err!=nil && !errors.Is(err,pgx.ErrNoRows) { authFailure(w,"validate reset link user",err); return }
 	if err==nil && user.EmailVerifiedAt.Valid {

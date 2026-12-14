@@ -8,7 +8,6 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
-	"github.com/jackc/pgx/v5"
 )
 
 func welcomeMessage(email, frontendURL string) mailMessage {
@@ -76,9 +75,9 @@ func (a *authService) notifyLogin(w http.ResponseWriter, r *http.Request, user u
 	name, token, hash, secure, err := a.signInBrowser(r)
 	if err != nil { log.Printf("sign-in browser token generation failed session_id=%d", issued.ID) }
 	var notify bool
-	err = a.emailTx(r.Context(), user.Email, func(ctx context.Context, tx pgx.Tx) error {
+	err = a.emailTx(r.Context(), user.Email, func(ctx context.Context, q *db.Queries) error {
 		var err error
-		notify, err = db.New(tx).RecordSignInBrowser(ctx, db.RecordSignInBrowserParams{
+		notify, err = q.RecordSignInBrowser(ctx, db.RecordSignInBrowserParams{
 			UserID: user.ID, SessionID: issued.ID, Email: user.Email, BrowserHash: hash,
 		})
 		return err

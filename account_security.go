@@ -30,7 +30,7 @@ func (a *authService) securityActor(w http.ResponseWriter, r *http.Request, oper
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), a.timeout)
 	defer cancel()
-	user, err := db.New(a.pool).GetSessionUser(ctx, hash)
+	user, err := a.store.GetSessionUser(ctx, hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeStatus(w, http.StatusUnauthorized, "invalid_session")
 		return nil, false

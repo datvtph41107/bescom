@@ -19,11 +19,10 @@ import (
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type authService struct {
-	pool *pgxpool.Pool
+	store db.Store
 	passwordBlocklist map[string]struct{}
 	mail *mailer
 	key []byte
@@ -35,7 +34,7 @@ type authService struct {
 	cookieOnly bool
 }
 
-func newAuth(pool *pgxpool.Pool, cfg config) (*authService, error) {
+func newAuth(store db.Store, cfg config) (*authService, error) {
 	if _,err:=loadMailRenderer();err!=nil {return nil,fmt.Errorf("load mail resources: %w",err)}
 	blocklist,err:=loadPasswordBlocklist(cfg.PasswordBlocklistFile)
 	if err!=nil{return nil,err}
@@ -44,7 +43,7 @@ func newAuth(pool *pgxpool.Pool, cfg config) (*authService, error) {
 		return nil, err
 	}
 	return &authService{
-		pool: pool,
+		store: store,
 		google: cfg.Google,
 		frontendURL: cfg.FrontendURL,
 		cookieOnly: cfg.Environment == "dev" || cfg.Environment == "production",
@@ -99,7 +98,7 @@ func (a *authService) allow(w http.ResponseWriter,r *http.Request,operation,targ
 	if ip:=net.ParseIP(host);ip!=nil { host=ip.String() } else { host="unknown" }
 	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
 	defer cancel()
-	q:=db.New(a.pool)
+	q:=a.store
 	for _,bucket:=range []struct{kind,value string;limit int32}{
 		{"ip",host,60},{"target",target,int32(targetLimit)},
 	} {
@@ -142,17 +141,18 @@ func tokenHash(token string) ([]byte, bool) {
 // All email writers (registration, login, verification and reset) take the
 // same transaction-scoped lock before reading/writing identity. This is not
 // a replacement for database integrity against out-of-band SQL writers.
-func (a *authService) emailTx(ctx context.Context, email string, fn func(context.Context, pgx.Tx) error) error {
+func (a *authService) emailTx(ctx context.Context, email string, fn func(context.Context, *db.Queries) error) error {
 	return a.emailsTx(ctx, []string{email}, fn)
 }
 
 // The only multi-email lock path. All email locks are acquired in lexical
 // order; never acquire a provider lock after an email lock.
-func (a *authService) emailsTx(ctx context.Context, emails []string, fn func(context.Context, pgx.Tx) error) error {
+func (a *authService) emailsTx(ctx context.Context, emails []string, fn func(context.Context, *db.Queries) error) error {
 	emails = append([]string(nil), emails...)
 	sort.Strings(emails)
-	return a.transaction(ctx, func(ctx context.Context, tx pgx.Tx) error {
-		q := db.New(tx)
+	ctx, cancel := context.WithTimeout(ctx, a.timeout)
+	defer cancel()
+	return a.store.ExecTx(ctx, func(q *db.Queries) error {
 		for i, email := range emails {
 			if i > 0 && email == emails[i-1] {
 				continue
@@ -161,7 +161,7 @@ func (a *authService) emailsTx(ctx context.Context, emails []string, fn func(con
 				return err
 			}
 		}
-		return fn(ctx, tx)
+		return fn(ctx, q)
 	})
 }
 
@@ -187,7 +187,7 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 	if !a.allow(w,r,"login",identifier,10) || !a.acquire(w) { return }
 	defer func(){ <-a.work }()
 	ctx,cancel:=context.WithTimeout(r.Context(),a.timeout)
-	candidate,err:=loginUser(ctx,db.New(a.pool),identifier)
+	candidate,err:=loginUser(ctx,a.store,identifier)
 	cancel()
 	if errors.Is(err,pgx.ErrNoRows) {
 		verifyPassword(req.Password,a.dummyPassword)
@@ -205,8 +205,7 @@ func (a *authService) login(w http.ResponseWriter, r *http.Request) {
 	var result userResponse
 	status := http.StatusUnauthorized
 	var issued db.UserSession
-	err = a.emailTx(r.Context(),candidate.Email,func(ctx context.Context,tx pgx.Tx) error {
-		q := db.New(tx)
+	err = a.emailTx(r.Context(),candidate.Email,func(ctx context.Context,q *db.Queries) error {
 		user,err := q.GetUserByID(ctx,candidate.ID)
 		if errors.Is(err,pgx.ErrNoRows) {
 			verifyPassword(req.Password,a.dummyPassword)
@@ -268,7 +267,7 @@ func (a *authService) me(w http.ResponseWriter,r *http.Request) {
 	}
 	ctx,cancel := context.WithTimeout(r.Context(),a.timeout)
 	defer cancel()
-	user, err := db.New(a.pool).GetSessionUser(ctx, hash)
+	user, err := a.store.GetSessionUser(ctx, hash)
 	if errors.Is(err,pgx.ErrNoRows) {
 		writeStatus(w,http.StatusUnauthorized,"invalid_session")
 		return
