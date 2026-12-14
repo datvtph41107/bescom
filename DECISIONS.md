@@ -1,5 +1,7 @@
 # Bescom decision register
 
+**User direction — 2026-12-14: Architectural Elaboration.** The existing generated backend is a functional prototype, not a trusted design baseline. Preserve requirement semantics and accepted business decisions; evaluate manual fundamentals, mechanisms, risks and operating costs before adopting technical patterns. [Phase method](docs/engineering/architectural-elaboration.md) records proposed research units and exit gate; no technical architecture, rewrite or database action is approved by this entry.
+
 **ACTIVE — DB-01 / R02.16-B:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
 
 

@@ -1,5 +1,7 @@
 # Bescom — canonical work queue (dev)
 
+**CURRENT — Architectural Elaboration:** AEL-01 Architectural Drivers (OPEN): read the applicable SEI QAW procedure, derive prioritized quality scenarios and risks from canonical BR/TW/ENG; no code/migration changes. [Research method and roadmap](docs/engineering/architectural-elaboration.md). Existing DB-01 and product tasks remain recorded; their implementation is not the current research action. No Master Plan schedule change.
+
 **Requirement organization — 2026-12-14.** The [catalog and traceability matrix](docs/research/business-specification/requirement-traceability.md) standardize the lookup for 65 UC, 23 BR, 77 DR, 5 TW and 15 ENG. Next content decisions remain visible there, including UC-43 cardinality, UC-51 authoring, UC-54 guest scope, R02.16 and S01-02 closure policy.
 
 **ACTIVE — DB-01 Runtime Foundation (2026-12-14):** `db/migrations` is the sole runtime history (23 create/drop pairs). `db/query` is the SQL source and SQLC bindings are generated. The existing frontend and 70 routes define current scope. Fresh development database required. User closure passed its disposable PostgreSQL check. Other application flows remain outside that run. [Implementation](docs/engineering/database/foundation/implementation.md)

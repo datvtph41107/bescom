@@ -1,5 +1,9 @@
 # Bescom current handoff — full-stack migration
 
+## Architectural Elaboration checkpoint — 2026-12-14
+
+Input revision `c23362106c1216f768b637af0ed46703dd21ad14`. Documentation-only phase change: user treats generated backend as an untrusted functional prototype. Added [Architectural Elaboration](docs/engineering/architectural-elaboration.md) with source reading depth, research roadmap, output contract and proposed executable baseline gate. SEI report sections inspected by extracted text (page screenshots unavailable); official abstracts and author/project notes distinguished from detailed readings. AEL-01 OPEN; all experiments NOT_RUN. Existing requirement IDs/status and runtime/migration evidence retained. No backend/frontend/schema change, no Master Plan or Notion mutation. Older source/runtime checkpoints below describe their historical scope.
+
 ## Requirement catalog consolidation — 2026-12-14
 
 Base dev at 839e9992107195341bd516388d0f0551ddbbf7b4 with prior implementation work retained. The user asked to standardize the complete requirement organization. The existing [traceability document](docs/research/business-specification/requirement-traceability.md) is the main lookup. It brings the 65 UC rows into one matrix with reverse BR links and exact links for DR, TW, ENG and decisions. The 23 BR are also grouped for navigation by the existing five domains. Source definitions, decision scope and UC coverage classifications are preserved. The audit reconciled 210 UC-to-BR links in both directions, and all 77 exact DR IDs against their R02 index. The older coverage checkpoints remain in the traceability document. This turn made documentation changes only. Business decisions still open are listed in the matrix.
