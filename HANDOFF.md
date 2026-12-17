@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**T01.01 · Router và NewRouter · Nền dev `5ecc33614a2ad80084bedec8b6875e39cadd02e9`** · T01-D06/D15/D16, HTTP-D01, ENG-03/04/08/14. [modules/web/router.go](modules/web/router.go) khởi tạo Chi v5.5.0, pin trong go.mod và go.sum. Chưa có ServeHTTP trên wrapper, chưa gắn vào router chính. [Đối chiếu field, lifecycle và khác biệt runtime](docs/engineering/t01-parallel-router-development.md#chi-router).
+
+**Kiểm chứng** · Linux amd64 Go 1.27.1. go mod tidy -diff, go mod verify, sqlc generate, build root, vet ./..., go test -race -count=1 ./... và biên dịch test modules/web cho Windows amd64 qua. [Test router](modules/web/router_test.go) qua 30 lượt với -race -shuffle=on. Thử riêng qua overlay dùng Chi trực tiếp cho 12 ca mỗi handler settings với DB mô phỏng. HEAD và captureMatchedRoute cần xử lý khi tích hợp. Chưa chạy PostgreSQL, migration, Windows runtime, CI hoặc production. [Bước kế](TODO.md#current).
+
+### Trước khi khởi tạo router Chi
+
 **util.OptionalArg · Nền dev `40ded53dad2142079de9fa82c6fa65970f842feb`** · T01-D06/D14/D15, ENG-08/14. [Quy tắc, caller và phép đo](docs/engineering/t01-parallel-router-development.md#optional-arg). APIErrorNotFound và writeLoginSession dùng chung cách chọn tham số. Không đổi contract HTTP hay chính sách thông báo.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1. Test helper và APIErrorNotFound qua 30 lượt đảo thứ tự với -race. Bốn kết quả HTTP trùng trước và sau. Build root, vet ./... và go test -race -count=1 ./... với -mod=readonly qua. Chưa chạy đăng nhập thật, gửi mail, PostgreSQL, CI hoặc production. [Bước kế](TODO.md#current).

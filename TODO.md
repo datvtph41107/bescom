@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — T01 · Kiểm tra tích hợp settings.** [Handler song song](docs/engineering/t01-parallel-router-development.md#workspace-settings) mới được thử với SQL mô phỏng. Xác định điều kiện chạy thử riêng với PostgreSQL và session thật, ưu tiên thu hồi membership giữa hai lần đọc và hai tab khác workspace. Chưa chạy migration hoặc đổi router chính.
+**NEXT — T01.01 · Router.ServeHTTP.** Đối chiếu normalizeRequestPath của Gitea, thử đường dẫn có slash cuối và ID được encode trên GET settings. Giữ router chính. [Hai khác biệt cần giữ khi tích hợp](docs/engineering/t01-parallel-router-development.md#chi-router) gồm HEAD và vị trí captureMatchedRoute.
+
+**Tạm hoãn** · Kiểm tra settings với PostgreSQL thật, thu hồi membership và hai tab khác workspace. Chưa chạy migration.
 
 **Phạm vi** · [OptionalArg](docs/engineering/t01-parallel-router-development.md#optional-arg) đã dùng tại hai caller. Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 

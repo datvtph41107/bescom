@@ -3,13 +3,38 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–15](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–16](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
 - **Đường hiện hữu:** [router.go](../../router.go#L81) → [getWorkspaceSettings](../../workspace.go#L355) → workspaceRequest / session / membership → view, role, teamAccessExpiresAt nếu có. So sánh cả ca từ chối và thất bại, không mặc nhiên coi prototype là quyết định sản phẩm.
 - **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
+
+<a id="chi-router"></a>
+### T01.01 · Chi, web.Router và NewRouter
+
+**Nguồn** · Gitea [Routes](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/api.go#L950-L967) gọi [web.NewRouter](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/router.go#L68-L109). [go.mod](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/go.mod#L36) và hai checksum trong go.sum khớp Chi v5.5.0, commit 3a33ba57. [chi.NewRouter](https://github.com/go-chi/chi/blob/3a33ba578e0dd93444e0ff386cc26e665d92e31e/chi.go#L62-L64) gọi [NewMux](https://github.com/go-chi/chi/blob/3a33ba578e0dd93444e0ff386cc26e665d92e31e/mux.go#L21-L92).
+
+| Field chi.Mux | Sau NewMux | Consumer |
+| --- | --- | --- |
+| tree | node gốc rỗng | InsertRoute khi đăng ký, FindRoute khi match |
+| pool | sync.Pool có New | ServeHTTP lấy và reset routing context nếu request chưa có context của router cha, trả lại sau khi handler kết thúc bình thường |
+| handler | nil | ServeHTTP dùng 404 khi chưa có handler. Chi tạo chuỗi middleware và routeHTTP khi đăng ký route thường đầu tiên hoặc khi gọi With |
+| middlewares | nil | Use thêm middleware trước khi tạo chuỗi |
+| notFoundHandler | nil | Dự phòng 404 khi thiếu đường dẫn |
+| methodNotAllowedHandler | nil | Dự phòng 405 khi sai method |
+| parent | nil | With tạo mux con tham chiếu mux cha |
+| inline | false | With bật cho mux dùng chung tree và pool với middleware riêng |
+
+[BESCOM](../../modules/web/router.go) giữ chiRouter riêng, gọi constructor trong lúc lắp router. Giá trị zero có con trỏ nil. Sao chép Router theo giá trị vẫn chia sẻ mux. Muốn bảng route độc lập phải gọi NewRouter lần nữa. Đăng ký xong mới nhận request. Không giữ user, session hay workspace trên Router. Gitea có thêm afterRouting tích lũy middleware sau match, curGroupPrefix và curMiddlewares được Group lưu rồi khôi phục khi dựng route. Chưa có consumer tương ứng trong wrapper BESCOM.
+
+**Tái hiện** · `go test -mod=readonly -race -count=1 -v ./modules/web`. [Test](../../modules/web/router_test.go) truy cập mux nội bộ cùng package. Router A trả 200 cho GET settings với id 42, router B trả 404, POST và HEAD trên A trả 405. Mỗi lượt có 32 GET loopback đồng thời với ID riêng. Chưa có Router.ServeHTTP.
+
+**Thử nghiệm riêng ngoài repo** · Dùng go test -overlay thay mux trong [test settings](../../workspace_settings_parallel_test.go) bằng chi.NewRouter và mux.Method("GET", pattern, handler), giữ nguyên handler và dữ liệu thử. Cả 24 ca qua. So sánh thêm cùng pattern với recorder cho thấy hai khác biệt.
+
+1. ServeMux nhận HEAD cho GET, Chi thuần trả 405. Với [GetHead](https://github.com/go-chi/chi/blob/3a33ba578e0dd93444e0ff386cc26e665d92e31e/middleware/get_head.go), Chi trả 200 và handler vẫn thấy HEAD. Chưa bật middleware mặc định.
+2. [Chi routeHTTP](https://github.com/go-chi/chi/blob/3a33ba578e0dd93444e0ff386cc26e665d92e31e/mux.go#L483-L492) gọi SetPathValue và đặt Pattern trên request bên trong, không kèm method. [captureMatchedRoute](../../ingress.go#L37) bọc ngoài ServeMux lấy được pattern kèm GET. Bọc ngoài Chi nhận chuỗi rỗng do Chi tạo request qua WithContext. Thử mux.With(captureMatchedRoute).Get(...) lấy được pattern không kèm GET. Phải kiểm tra lại với chuỗi middleware hoàn chỉnh trước khi chuyển router.
 
 <a id="workspace-settings"></a>
 ### T01 · GET /api/v1/me/workspaces/{id}/settings
@@ -324,9 +349,7 @@ HTTP-D06: operations interpret cause (e.g. no rows != universally 404); preserve
 
 ## 5. Development sequence and verification
 
-T01.01 Router engine: IN_PROGRESS (design/source reading only).
-- T01.01.01 Router struct: discussed; minimal candidate `type Router struct { chiRouter *chi.Mux }` in modules/web/router.go. Do not presume file exists.
-- T01.01.02 (previous ordering): NewRouter() — inspect actual local Gitea method and compare constructor ownership, Go zero value, why pointer, lifecycle, dependency. User writes smallest necessary implementation; inspect actual files/go.mod first. Do not create Group, adapter, APIContext or errors in same step. No independent toy labs.
+T01.01 Router engine · [Router và NewRouter đã triển khai](#chi-router). Tiếp theo là ServeHTTP. Các số dưới đây mô tả thứ tự nghiên cứu ban đầu, xem TODO cho công việc hiện hành.
 - T01.02 Group/Route/middleware declaration; only add construction state if actual API needs it.
 - T01.03 Handler adaptation and context on actual endpoint; settle typed signature and dependency injection from demonstrated need.
 - T01.04 Write parallel GetWorkspaceSettings (same real request/operation). Do not migrate all handlers or create a framework upfront.
