@@ -3,9 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — F04.04.03.04.10.02 · Gỡ và thay toàn bộ writer.** Review [RemoveWriter, ReplaceAllWriters và syncLevelInternal](modules/log/logger_impl.go) đã có cùng bản .10. Đối chiếu [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L70-L144). Dùng [TestLifecycle và TestRemoveTimeout](modules/log/logger_lifecycle_test.go) để phân biệt tên không tồn tại, tập rỗng và worker còn ghi sau khi gỡ. Giữ phạm vi writer riêng. [Bằng chứng .10.01](HANDOFF.md#current).
+**NEXT — F04.04.03.05.04 · Kiểm tra cấu hình logging theo môi trường.** Đối chiếu [config.go](config.go), [main.go](main.go) và [T01-D07–09](DECISIONS.md#t01-current). Xác định consumer nào cần ngưỡng khác INFO, cách xử lý giá trị sai trước khi tạo worker và cách kiểm thử. Chỉ mở rộng cấu hình nếu có nhu cầu rõ. [Bằng chứng .05.02–03](HANDOFF.md#current).
 
-**Sau bước này:** xem xét writer file và chính sách lỗi ghi, manager, setting theo consumer. Base.JSON và APIContext đã có trong luồng song song. Khi quay lại, review contract lỗi API trước khi nối endpoint. JSON và fields có kiểu cần nhu cầu vận hành cụ thể.
+**Sau bước này** · Xem xét writer file, chính sách lỗi ghi và manager theo consumer. Giữ riêng quyết định nối middleware vào router chính. Khi quay lại APIContext, review contract lỗi API trước khi nối endpoint.
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 

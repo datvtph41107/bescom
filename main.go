@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"net"
 	"net/http"
 	"os"
@@ -13,11 +12,12 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/datvtph41107/bescom/modules/log"
 )
 
 func main() {
 	if err := run(); err != nil {
-		log.Printf("application failed: %v", err)
+		log.Error("application failed: %v", err)
 		os.Exit(1)
 	}
 }
@@ -35,6 +35,14 @@ func run() error {
 	if cfg.Environment == "production" {
 		return errors.New("canonical development schema is not approved for production; restore production integrity requirements first")
 	}
+
+	// Register first so deferred HTTP, retention and database cleanup can still log.
+	stopLogging := log.StartDefault(log.NewEventWriterConsole("console-stderr", log.WriterMode{
+		Level:        log.INFO,
+		Colorize:     log.CanColorStderr,
+		WriterOption: log.WriterConsoleOption{Stderr: true},
+	}))
+	defer stopLogging()
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -55,11 +63,10 @@ func run() error {
 
 	defer func() {
 		pool.Close()
-		log.Print("PostgreSQL pool closed")
+		log.Info("PostgreSQL pool closed")
 	}()
 
-	log.Print("PostgreSQL connection verified")
-
+	log.Info("PostgreSQL connection verified")
 
 	schemaCtx, cancelSchema := context.WithTimeout(ctx, cfg.DBQueryTimeout)
 	err = verifySchema(schemaCtx, pool, expected)
@@ -67,7 +74,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	log.Printf("PostgreSQL schema verified: version=%d", expected)
+	log.Info("PostgreSQL schema verified: version=%d", expected)
 
 	store := db.NewStore(pool)
 	auth, err := newAuth(store, cfg)
@@ -105,7 +112,7 @@ func run() error {
 	}()
 	defer server.Close()
 
-	log.Printf(
+	log.Info(
 		"HTTP listener ready: environment=%s addr=%s read_header_timeout=%s idle_timeout=%s shutdown_timeout=%s",
 		cfg.Environment,
 		listener.Addr(),
@@ -128,7 +135,7 @@ func run() error {
 		stop()
 	}
 
-	log.Print("shutdown requested; draining HTTP requests")
+	log.Info("shutdown requested; draining HTTP requests")
 
 	shutdownCtx, cancel := context.WithTimeout(
 		context.Background(),
@@ -147,7 +154,7 @@ func run() error {
 		return fmt.Errorf("serve HTTP: %w", err)
 	}
 
-	log.Print("HTTP server stopped gracefully")
+	log.Info("HTTP server stopped gracefully")
 
 	return nil
 }

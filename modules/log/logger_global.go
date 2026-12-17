@@ -2,8 +2,11 @@
 package log
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"sync"
+	"sync/atomic"
 )
 
 // FallbackErrorf reports internal diagnostics without re-entering a logger.
@@ -14,7 +17,7 @@ func FallbackErrorf(format string, args ...any) {
 
 // Early diagnostics must be available before the application reads settings.
 // No queue, file ownership or global standard-log redirection in this stage.
-var defaultLogger = LoggerImpl{
+var bootstrapLogger = LoggerImpl{
 	mode: WriterMode{
 		Level:           INFO,
 		StacktraceLevel: NONE,
@@ -23,8 +26,36 @@ var defaultLogger = LoggerImpl{
 	out: os.Stderr,
 }
 
+// A nil pointer selects synchronous stderr, including before main and after shutdown.
+var operational atomic.Pointer[LoggerImpl]
+
+// StartDefault installs a single application-owned logger with fresh private writers.
+// Stop producers before invoking the returned function. Stop restores synchronous
+// stderr before draining the old queues. Never bind this worker to a request or
+// signal context: cancellation would interrupt the drain. Stop returns false
+// on a drain timeout. Avoid reporting a blocked stream back to that stream.
+func StartDefault(writers ...EventWriter) func() bool {
+	if len(writers) == 0 {
+		panic("log: default logger requires a writer")
+	}
+	live := NewLoggerWithWriters(context.Background(), "default", writers...)
+	if !operational.CompareAndSwap(nil, live) {
+		live.Close()
+		panic("log: default logger already running")
+	}
+	return sync.OnceValue(func() bool {
+		operational.Store(nil)
+		live.Close()
+		return live.DrainTimeouts() == 0
+	})
+}
+
 func Log(skip int, level Level, format string, v ...any) {
-	defaultLogger.Log(skip+1, &Event{Level: level}, format, v...)
+	logger := operational.Load()
+	if logger == nil {
+		logger = &bootstrapLogger
+	}
+	logger.Log(skip+1, &Event{Level: level}, format, v...)
 }
 
 func Trace(format string, v ...any) {

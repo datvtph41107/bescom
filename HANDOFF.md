@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**F04.04.03.05.02–03 · Nền dev `5d634bfc3cb375beba62c2eaa5d56b6a941a65a6`** · [T01-D06–09](DECISIONS.md#t01-current), ENG-08/09/13/14. [main.go](main.go) chuyển log vòng đời ứng dụng sang [logger mặc định](modules/log/logger_global.go) sau kiểm tra cấu hình. Bootstrap vẫn đồng bộ. [T01](docs/engineering/t01-parallel-router-development.md#default-logging) ghi rõ giới hạn. Đã đối chiếu RemoveWriter, ReplaceAllWriters và syncLevelInternal của .10.02 qua TestLifecycle và TestRemoveTimeout. Chưa cần manager dùng chung.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1, tạo lại mã bằng sqlc v1.30.0 từ file trong repo. Build root, vet và go test -race -count=1 ./... với -mod=readonly trong bản sao ứng dụng và các package liên quan đều qua. Build chéo modules/log Windows amd64 qua. [Test logger](modules/log/logger_global_test.go) bao gồm trả lại bootstrap, từ chối khởi tạo trùng, 400 dòng, dừng đồng thời, hết hạn khi Write bị chặn. [Test recovery](routers/common/recovery_logging_test.go) trả 500, ghi một ERROR có caller và không lộ giá trị panic hay URL mẫu. Các test mới ngoài timeout qua 30 lượt đảo thứ tự với -race. Chạy binary với APP_ENV sai và với cấu hình local có DATABASE_URL sai cú pháp, cả hai exit 1, stdout trống và stderr có [E] đúng giai đoạn. Không chạy database, migration, server thật, CI hoặc production. [Bước kế](TODO.md#current).
+
+### Trước khi kết nối logger mặc định
+
 **F04.04.03.04.10.01 · Nền dev `9c3b0c561bb1248974eec6225f37cf0e9118a724`** · [T01-D06–08](DECISIONS.md#t01-current), ENG-08/09/13/14. [LoggerImpl](modules/log/logger_impl.go) hỗ trợ thêm, thay, gỡ writer riêng lúc chạy. AddWriters kiểm tra quyền sở hữu cho cả đợt, giữ nguyên writer khác tên và chờ worker cũ sau khi nhả khóa. [T01](docs/engineering/t01-parallel-router-development.md#async-logging) mô tả khác biệt với Gitea và giới hạn khi thay cùng tên. Bootstrap, router và logger mặc định giữ nguyên. Chưa có manager cho writer dùng chung.
 
 **Kiểm chứng .10** · Go 1.27.1, Linux amd64 trên bản sao các package liên quan. Build, vet và go test -race -count=1 với -mod=readonly cho modules/..., services/context và routers/common thành công. Cả 6 [test vòng đời](modules/log/logger_lifecycle_test.go) qua. 5 ca ngoài TestRemoveTimeout qua 30 lượt đảo thứ tự với -race. Writer giữ lại nhận 800 dòng. Ca gỡ writer chờ khoảng 2 giây, DrainTimeouts tăng 1, Dropped bằng 0. 8 ca hồi quy dispatch .09 qua overlay riêng với -race. Build chéo modules/log cho Windows amd64 thành công.

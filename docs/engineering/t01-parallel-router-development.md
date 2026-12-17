@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–08](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–09](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -52,6 +52,14 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 3. [prepareArgs](../../modules/log/logger.go) dùng LogString cho đối số trực tiếp, kể cả khi dùng %#v. URL HTTP(S) truyền riêng mất userinfo, query và fragment. Không dựa vào cơ chế này để lọc path, cấu trúc lồng nhau, lỗi thô hay thông tin riêng tư. ColoredValue chỉ phục vụ hiển thị. Chỉ truyền dữ liệu được phép ghi.
 4. [Flags](../../modules/log/flags.go) phân biệt mặc định và none. [Formatter](../../modules/log/event_format.go) dùng cùng logic dựng text cho logger và EventFormatTextMessage. Đường dẫn [trong project](../../modules/log/init.go) rút từ tiền tố của chính binary. Khi không nhận diện được tiền tố, chỉ hiện tên file. Medfile có thể trùng hậu tố, chọn longfile để điều tra. Màu có thể bật qua WriterMode. Logger ban đầu ghi đồng bộ vào stderr, dùng [CanColorStderr](../../modules/log/color_console.go) và có thể bị chặn bởi đầu ra chậm. Không retry nếu stderr ghi lỗi.
 5. Giữ INFO dưới dạng printf. Ví dụ `log.Info("status=%d aborted=%t", 503, false)` tạo message `status=503 aborted=false`. [slog](https://pkg.go.dev/log/slog) coi đối số tiếp theo msg là thuộc tính. Nếu cần lọc theo status dạng số, giữ dữ liệu có tên ngay ở caller như [ingress](../../ingress.go#L75-L76), đánh giá slog.Attr và JSONHandler trước khi thêm API. Không parse ngược chuỗi và không thay hợp đồng hiện tại. Chưa chọn JSON hoặc thay đổi ingress.
+
+<a id="default-logging"></a>
+### T01 · Logger mặc định và recovery · F04.04.03.05.02–03
+
+1. [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/manager.go#L29-L50) lưu con trỏ mặc định và tra logger theo tên. [Setting](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/log.go#L217-L258) thay tập writer trên logger có context. Trong BESCOM, bootstrap ghi thẳng ra stderr. installWriters bỏ qua logger thiếu context nên thay danh sách writer tại chỗ không chuyển được đường ghi.
+2. [StartDefault](../../modules/log/logger_global.go) tạo logger riêng rồi công bố con trỏ nguyên tử. Con trỏ nil chọn bootstrap. Thiếu writer hoặc cài hai lần là lỗi lập trình. Nếu xung đột, đóng logger vừa tạo trước khi panic. [main.run](../../main.go) dùng INFO và màu theo terminal sau loadConfig và kiểm tra môi trường. Không chuyển hướng standard log hay slog của package khác. Không thay router hiện hành.
+3. Worker có context riêng để tín hiệu dừng HTTP không hủy queue. Dừng producer trước. Thứ tự defer giúp đóng server, dừng retention và đóng pool trước khi dừng logging. Hàm dừng trả đường ghi về bootstrap, đóng logger cũ và chờ tối đa 2 giây cho cả đợt. Gọi lại nhận cùng kết quả. false báo timeout, true chỉ xác nhận không hết hạn chờ. run giữ exit code cũ và không ghi ngược cảnh báo vào stderr có thể đang nghẽn. Lỗi trả từ run được main ghi đồng bộ trước os.Exit. Lệnh ghi đồng bộ vẫn có thể bị chặn. Sự kiện đang format lúc đóng, queue đầy hay I/O lỗi vẫn có thể mất.
+4. [TestDefaultHandoff](../../modules/log/logger_global_test.go) kiểm tra hai chiều. [TestRecoveryUsesOperationalLogger](../../routers/common/recovery_logging_test.go) gắn writer bộ nhớ và gọi middleware bằng httptest. Đây là consumer kiểm thử của luồng song song. Chưa xác nhận router chính đi qua middleware này.
 
 <a id="async-logging"></a>
 ### T01 · Logger bất đồng bộ · F04.04.03.04.10.01
