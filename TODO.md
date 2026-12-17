@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — F04.04.03.05.04 · Kiểm tra cấu hình logging theo môi trường.** Đối chiếu [config.go](config.go), [main.go](main.go) và [T01-D07–09](DECISIONS.md#t01-current). Xác định consumer nào cần ngưỡng khác INFO, cách xử lý giá trị sai trước khi tạo worker và cách kiểm thử. Chỉ mở rộng cấu hình nếu có nhu cầu rõ. [Bằng chứng .05.02–03](HANDOFF.md#current).
+**NEXT — F04.04.03.05.05 · Kiểm tra giới hạn khi ghi stderr.** Theo [T01-D08–10](DECISIONS.md#t01-current), dùng writer thử có Write trả lỗi, ghi thiếu hoặc bị chặn. Đối chiếu [Run](modules/log/event_writer_base.go), [StartDefault](modules/log/logger_global.go) và [main.run](main.go). Xác định cách quan sát lỗi ghi và timeout mà không phụ thuộc cùng stream đang nghẽn. [Bằng chứng .05.04](HANDOFF.md#current).
 
 **Sau bước này** · Xem xét writer file, chính sách lỗi ghi và manager theo consumer. Giữ riêng quyết định nối middleware vào router chính. Khi quay lại APIContext, review contract lỗi API trước khi nối endpoint.
 

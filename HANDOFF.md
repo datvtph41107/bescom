@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**F04.04.03.05.04 · Nền dev `bee5dcb18479b41d5e572c1db7e414763982fee7`** · [T01-D07–10](DECISIONS.md#t01-current), ENG-08/09/13/14. [.env.example](.env.example) → [config.go](config.go) → [main.go](main.go) cho phép chọn LOG_LEVEL khi khởi động. [Quy tắc và Gitea](docs/engineering/t01-parallel-router-development.md#log-level). Giữ INFO nếu chưa khai báo. DEBUG bổ sung mốc trước openDatabase.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1 và sqlc v1.30.0. Tạo lại mã, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly thành công. [Hai test mới](config_logging_test.go) qua 10 lượt đảo thứ tự với -race. Chạy binary trong thư mục tạm với DATABASE_URL sai cú pháp, chỉ debug trong ba ca thiếu biến, debug và error hiện mốc mở pool. Giá trị sai dừng ở load config trước mốc này và không lộ giá trị nhập. Cả bốn ca exit 1, stdout rỗng, stderr có ERROR. Chưa chạy DB, migration, server thật, CI hoặc production. [Bước kế](TODO.md#current).
+
+### Trước khi cấu hình ngưỡng console
+
 **F04.04.03.05.02–03 · Nền dev `5d634bfc3cb375beba62c2eaa5d56b6a941a65a6`** · [T01-D06–09](DECISIONS.md#t01-current), ENG-08/09/13/14. [main.go](main.go) chuyển log vòng đời ứng dụng sang [logger mặc định](modules/log/logger_global.go) sau kiểm tra cấu hình. Bootstrap vẫn đồng bộ. [T01](docs/engineering/t01-parallel-router-development.md#default-logging) ghi rõ giới hạn. Đã đối chiếu RemoveWriter, ReplaceAllWriters và syncLevelInternal của .10.02 qua TestLifecycle và TestRemoveTimeout. Chưa cần manager dùng chung.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1, tạo lại mã bằng sqlc v1.30.0 từ file trong repo. Build root, vet và go test -race -count=1 ./... với -mod=readonly trong bản sao ứng dụng và các package liên quan đều qua. Build chéo modules/log Windows amd64 qua. [Test logger](modules/log/logger_global_test.go) bao gồm trả lại bootstrap, từ chối khởi tạo trùng, 400 dòng, dừng đồng thời, hết hạn khi Write bị chặn. [Test recovery](routers/common/recovery_logging_test.go) trả 500, ghi một ERROR có caller và không lộ giá trị panic hay URL mẫu. Các test mới ngoài timeout qua 30 lượt đảo thứ tự với -race. Chạy binary với APP_ENV sai và với cấu hình local có DATABASE_URL sai cú pháp, cả hai exit 1, stdout trống và stderr có [E] đúng giai đoạn. Không chạy database, migration, server thật, CI hoặc production. [Bước kế](TODO.md#current).

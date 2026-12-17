@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/datvtph41107/bescom/modules/log"
 )
 
 // Additional HTTP write budget beyond the configured SMTP timeout.
@@ -19,6 +21,7 @@ const httpWriteAllowance = 15 * time.Second
 
 type config struct {
 	Environment string
+	LogLevel log.Level
 	TrustedProxyIP net.IP
 	Addr              string
 	ReadHeaderTimeout time.Duration
@@ -69,6 +72,12 @@ func loadConfig() (config, error) {
 	case "local", "dev", "production":
 	default:
 		return config{}, errors.New("APP_ENV must be local, dev or production")
+	}
+
+	var err error
+	cfg.LogLevel, err = logLevelEnv()
+	if err != nil {
+		return config{}, err
 	}
 
 	if value, ok := os.LookupEnv("HTTP_ADDR"); ok {
@@ -322,6 +331,28 @@ func loadEnv(path string) error {
 	}
 
 	return nil
+}
+
+// Keep operational errors visible, including recovery diagnostics.
+func logLevelEnv() (log.Level, error) {
+	value, ok := os.LookupEnv("LOG_LEVEL")
+	if !ok {
+		return log.INFO, nil
+	}
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "trace":
+		return log.TRACE, nil
+	case "debug":
+		return log.DEBUG, nil
+	case "info":
+		return log.INFO, nil
+	case "warn", "warning":
+		return log.WARN, nil
+	case "error":
+		return log.ERROR, nil
+	default:
+		return log.UNDEFINED, errors.New("LOG_LEVEL must be trace, debug, info, warn, warning or error")
+	}
 }
 
 func durationEnv(

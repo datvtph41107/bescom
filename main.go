@@ -38,7 +38,7 @@ func run() error {
 
 	// Register first so deferred HTTP, retention and database cleanup can still log.
 	stopLogging := log.StartDefault(log.NewEventWriterConsole("console-stderr", log.WriterMode{
-		Level:        log.INFO,
+		Level:        cfg.LogLevel,
 		Colorize:     log.CanColorStderr,
 		WriterOption: log.WriterConsoleOption{Stderr: true},
 	}))
@@ -56,6 +56,7 @@ func run() error {
 		return err
 	}
 
+	log.Debug("Opening PostgreSQL connection pool")
 	pool, err := openDatabase(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
