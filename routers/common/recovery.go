@@ -1,10 +1,10 @@
 package common
 
 import (
-	"log"
+	"fmt"
 	"net/http"
-	"runtime/debug"
 
+	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/services/context"
 )
 
@@ -17,13 +17,9 @@ func handlePanic(
 		panic(err)
 	}
 
-	log.Printf(
-		"PANIC: %s %s: %v\n%s",
-		r.Method,
-		r.URL.Path,
-		err,
-		debug.Stack(),
-	)
+	// Never format the panic value or raw request path. The source prefix
+	// identifies this recovery boundary. The stack identifies the failing call.
+	log.Error("request panic method=%q type=%s\n%s", r.Method, fmt.Sprintf("%T", err), log.Stack(0))
 
 	if w.WrittenStatus() != 0 {
 		panic(http.ErrAbortHandler)

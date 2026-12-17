@@ -3,9 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — F04.04.03.03.01 · Source Directory Formatting (hướng dẫn/review).** Quay lại [T01 và luồng APIContext → log](docs/engineering/t01-parallel-router-development.md#contract) sau khi xác nhận quy ước bàn giao. Đọc [bằng chứng remote/local](HANDOFF.md#current) trước. Từ source caller thật, xác định cách hiển thị `[services/workspace] settings.go:42` thay nhãn APP. Kiểm tra đường dẫn theo project, build dùng `-trimpath`, file ngoài module, thiếu caller, hai file trùng tên; giữ Event gốc, tên logger và tương thích flags. Đường dẫn và dòng trên chỉ là output mẫu. Nếu chưa có file local để review, giải thích từ source tham chiếu, không nhận đã triển khai. Không tự thêm dependency, test, cutover hay sửa runtime.
+**NEXT — F04.04.03.04 · Console writer và màu.** Review [kết quả logger khởi động](HANDOFF.md#current) trên checkout local. Đối chiếu SetupStderrLogger và CanColorStderr của Gitea. Từ [caller recovery](routers/common/recovery.go), kiểm chứng nhãn và màu trong TTY, stderr redirect, CI và khi không hỗ trợ ANSI. Chọn cách phát hiện TTY sau khi kiểm tra chi phí dependency. Giữ [stdflags](docs/engineering/t01-parallel-router-development.md#contract). Chưa chuyển router chính.
 
-**Sau bước này:** F04.04.03.04 level và màu → message/stack → writer, manager và setting theo nơi sử dụng → quay lại recovery, Base.JSON, APIContext và endpoint thật. Đây là thứ tự dự kiến; không yêu cầu xây đủ framework trước khi tiếp tục HTTP. NewRouter và đường cũ chưa mặc nhiên hoàn tất. Việc thiết lập tài khoản độc lập với code dự án.
+**Sau bước này:** xem xét writer file và chính sách lỗi ghi, manager, setting theo consumer. Quay lại Base.JSON, APIContext và endpoint sau khi có source tương ứng. JSON và fields có kiểu cần nhu cầu vận hành cụ thể.
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 
