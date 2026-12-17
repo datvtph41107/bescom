@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–13](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–14](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -97,6 +97,23 @@ if !ok {
 3. Hàm riêng apiError nhận thêm nhãn cause, chỉ ghi một ERROR ở nhánh 5xx trước khi gọi Base.JSON. Hai lần tăng skip bỏ qua hai helper và phương thức ngoài để log đúng caller. Không in lỗi thô. committed=true giữ body đã ghi. APIError(status, msg) cũ vẫn yêu cầu caller duyệt msg 4xx.
 
 **Kiểm chứng** · `go test -mod=readonly -race -count=1 -v -run '^TestAPIError' ./services/context`. Lỗi bọc ErrNotExist trả 404 không log, cùng câu chữ từ errors.New trả 500 cause=unknown. Timeout trả 500 cause=deadline_exceeded. Lỗi hủy mô phỏng sau 200 giữ nguyên JSON và ghi committed=true. Đây là thử nghiệm HTTP với lỗi đưa vào handler, chưa chứng minh hành vi khi client thực sự ngắt kết nối.
+
+<a id="api-not-found"></a>
+### T01 · APIErrorNotFound và quyền xem workspace
+
+**Gitea** · Sau khi tìm cả redirect, [repo không tồn tại](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/api.go#L182-L198) và [không có quyền xem](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/api.go#L223-L226) cùng gọi APIErrorNotFound() rồi return. [Helper](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L76-L82) dùng [OptionalArg](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/util/util.go#L292-L302) và SwaggerURL.
+
+**BESCOM hiện hữu** · Giả sử ID hợp lệ, phiên còn hiệu lực. [Settings](../../workspace.go#L355) kiểm tra membership trong transaction, trước khi đọc view.
+
+| Tình huống | Căn cứ | Kết quả |
+| --- | --- | --- |
+| Workspace vắng mặt | [GetWorkspaceTeamID](../../db/query/workspace/team_workspaces.sql#L48) không có hàng. [writeWorkspaceError](../../workspace.go#L18) xử lý pgx.ErrNoRows | 404 workspace_not_found |
+| Có workspace, không có role hợp lệ | [GetWorkspaceRole](../../db/query/workspace/workspaces.sql#L49) trả chuỗi rỗng. [workspaceMembership](../../workspace.go#L56) trả requestProblem | 404 workspace_not_found |
+| Thành viên Team, thiếu grant | [Settings](../../workspace.go#L379) bỏ qua deadline vắng mặt. [workspaceAccess](../../workspace.go#L79) yêu cầu grant khi đọc nội dung | Có thể đọc settings nếu các bước khác thành công. Đọc nội dung trả 403 team_access_required |
+
+**Luồng song song** · [APIErrorNotFound](../../services/context/api.go#L28) chọn thông báo trực tiếp theo độ dài msg vì chỉ có một nơi cần giá trị mặc định, rồi gọi Base.JSON một lần. Không truyền msg thì nhận `{"message":"not found","url":""}`. Truyền chuỗi rỗng giữ message rỗng. Chỉ dùng thông báo công khai. URL để rỗng như D12. Handler phải return sau khi phản hồi. Khi tích hợp, ánh xạ hai nhánh 404 ở cùng nơi sau transaction và gọi cùng helper không đối số. APIErrorInternal(util.ErrNotExist) trả message khác, nên trộn hai cách sẽ tiết lộ sự khác biệt. Không quy mọi pgx.ErrNoRows thành 404 hay đổi lỗi hệ thống thành lỗi quyền.
+
+**Tái hiện** · `go test -mod=readonly -race -count=1 -v -run '^(TestAPIErrorNotFound|TestWorkspaceSettingsVisibility|TestWorkspaceContentWithoutGrant)$' . ./services/context`. [Test root](../../workspace_visibility_test.go) mô phỏng Scan, chạy kiểm tra membership, grant và ánh xạ lỗi thật. [Test helper](../../services/context/api_test.go) chạy HTTP loopback kiểm tra status, JSON, no-store, log và trường hợp đã trả 200. Hai nhóm kiểm tra độc lập, chưa xác nhận endpoint tích hợp, thời gian phản hồi hay quyền trên dữ liệu thật.
 
 ### Cách review một hàm
 

@@ -135,3 +135,22 @@ func checkAPIError(t *testing.T, call func(*context.APIContext), committed bool,
 	}
 	t.Logf("HTTP %d %s log=%q", resp.StatusCode, body, strings.TrimSpace(got))
 }
+
+func TestAPIErrorNotFound(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		msg       []string
+		committed bool
+		status    int
+		body      string
+	}{
+		{"default", nil, false, 404, `{"message":"not found","url":""}`},
+		{"public message", []string{"Workspace not found"}, false, 404, `{"message":"Workspace not found","url":""}`},
+		{"explicit empty", []string{""}, false, 404, `{"message":"","url":""}`},
+		{"already committed", nil, true, 200, `{"ok":true}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkAPIError(t, func(ctx *context.APIContext) { ctx.APIErrorNotFound(tc.msg...) }, tc.committed, tc.status, tc.body, "", "")
+		})
+	}
+}

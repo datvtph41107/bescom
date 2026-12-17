@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**APIErrorNotFound · Nền dev `4512f83e97e16e22d11a0acdea6966bd71a2085d`** · [T01-D06/D12–14](DECISIONS.md#t01-current), ENG-04/06/08/09/14. [APIContext](services/context/api.go) chọn thông báo mặc định ngay trong APIErrorNotFound. [T01](docs/engineering/t01-parallel-router-development.md#api-not-found) phân biệt hai lý do trả 404 và trường hợp 403. Chưa gắn helper vào router chính.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1. [Bốn ca workspace](workspace_visibility_test.go) dùng kết quả SQL mô phỏng và recorder. [Bốn ca helper mới](services/context/api_test.go) dùng HTTP loopback. Các test APIError và workspace này qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./..., go test -race -count=1 ./... với -mod=readonly và biên dịch test services/context Windows amd64 qua. Chưa chạy PostgreSQL, migration, phiên thật, đo timing, Windows runtime, CI hay production. [Bước kế](TODO.md#current).
+
+### Trước khi kiểm tra 404
+
 **APIErrorInternal và APIErrorAuto · Nền dev `3a3579973de9d8ad2025640757e89defd9086958`** · [T01-D06/D12/D13](DECISIONS.md#t01-current), ENG-08/09/13/14. [APIContext](services/context/api.go) dùng [ErrorUnwrapForUser](modules/util/error.go), giữ caller và phân loại nguyên nhân bằng nhãn cố định. [Giới hạn và nguồn Gitea](docs/engineering/t01-parallel-router-development.md#api-internal). Chưa gắn router chính, chưa ánh xạ lỗi DB sang lỗi nghiệp vụ ở luồng song song.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1. [Test HTTP](services/context/api_test.go) qua 9 ca mới và 7 ca cũ. services/context và routers/common qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./..., go test -race -count=1 ./... với -mod=readonly và biên dịch test services/context Windows amd64 đều qua. Mô phỏng error trên loopback, chưa chạy DB, migration, phiên thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).
