@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–12](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–13](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -82,6 +82,21 @@ if !ok {
 | 500, 503, 599 | Giữ status, lần lượt Internal Server Error, Service Unavailable, Internal Server Error | Một ERROR, committed=false |
 | 200 truyền nhầm vào APIError | 500, Internal Server Error | Một ERROR, status=500 |
 | Đã trả 200 rồi gọi APIError(500, ...) | 200 và `{"ok":true}` | Một ERROR, status=500 committed=true |
+
+<a id="api-internal"></a>
+### T01 · APIErrorInternal(err) và APIErrorAuto(err)
+
+**Caller hiện hữu** · [GetWorkspaceView](../../db/query/workspace/workspaces.sql#L69) đọc một hàng. Khi Scan lỗi, [getWorkspaceSettings](../../workspace.go#L370) trả err khỏi callback. Sau sessionTx, [workspaceTransaction](../../workspace.go#L135) giao lỗi cho [writeWorkspaceError](../../workspace.go#L18). Tại đây pgx.ErrNoRows thành 404. [writeRequestError](../../http.go#L56) nhận requestError đã phân loại hoặc chuyển cho authFailure. Không ghi response từ giữa transaction. Chưa chuyển handler này sang APIContext.
+
+**Gitea** · [Caller](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/repo/repo.go#L255-L264) dùng APIErrorAuto và APIErrorInternal. [Hai hàm](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L106-L121) cùng gọi apiErrorAuto. [ErrorUnwrapForUser](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/util/error.go#L79-L91) tìm kiểu lỗi, có thể lấy err.Error() của lớp bọc và hỗ trợ dịch. Gitea dựa vào nơi tạo lỗi để giữ message an toàn.
+
+**BESCOM** · [Test handler](../../services/context/api_test.go) là caller hiện tại. Khi operation trả lỗi, handler dự kiến gọi ctx.APIErrorInternal(err) rồi return sau khi đã xử lý ánh xạ nghiệp vụ.
+
+1. [ErrorUnwrapForUser](../../modules/util/error.go) lần theo Unwrap() error, trả message cố định từ ErrInvalidArgument (400) hoặc ErrNotExist (404). Không chuyển tiếp nội dung lớp bọc, không dịch, không dò theo chuỗi. Dừng ở lỗi nhiều nhánh để tránh che lỗi hệ thống. Đánh đổi là cả lỗi ghép chỉ gồm lỗi công khai cũng về 500.
+2. [apiErrorAuto](../../services/context/api.go) chuyển lỗi còn lại sang 500. errors.Is nhận diện deadline_exceeded, canceled và connection_refused theo thứ tự, mặc định unknown. Kể cả nil cũng về 500 nếu gọi sai. Chỉ gọi khi err khác nil. Không phân loại pgx.ErrNoRows ở tầng HTTP dùng chung.
+3. Hàm riêng apiError nhận thêm nhãn cause, chỉ ghi một ERROR ở nhánh 5xx trước khi gọi Base.JSON. Hai lần tăng skip bỏ qua hai helper và phương thức ngoài để log đúng caller. Không in lỗi thô. committed=true giữ body đã ghi. APIError(status, msg) cũ vẫn yêu cầu caller duyệt msg 4xx.
+
+**Kiểm chứng** · `go test -mod=readonly -race -count=1 -v -run '^TestAPIError' ./services/context`. Lỗi bọc ErrNotExist trả 404 không log, cùng câu chữ từ errors.New trả 500 cause=unknown. Timeout trả 500 cause=deadline_exceeded. Lỗi hủy mô phỏng sau 200 giữ nguyên JSON và ghi committed=true. Đây là thử nghiệm HTTP với lỗi đưa vào handler, chưa chứng minh hành vi khi client thực sự ngắt kết nối.
 
 ### Cách review một hàm
 

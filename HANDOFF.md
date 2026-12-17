@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**APIErrorInternal và APIErrorAuto · Nền dev `3a3579973de9d8ad2025640757e89defd9086958`** · [T01-D06/D12/D13](DECISIONS.md#t01-current), ENG-08/09/13/14. [APIContext](services/context/api.go) dùng [ErrorUnwrapForUser](modules/util/error.go), giữ caller và phân loại nguyên nhân bằng nhãn cố định. [Giới hạn và nguồn Gitea](docs/engineering/t01-parallel-router-development.md#api-internal). Chưa gắn router chính, chưa ánh xạ lỗi DB sang lỗi nghiệp vụ ở luồng song song.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1. [Test HTTP](services/context/api_test.go) qua 9 ca mới và 7 ca cũ. services/context và routers/common qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./..., go test -race -count=1 ./... với -mod=readonly và biên dịch test services/context Windows amd64 đều qua. Mô phỏng error trên loopback, chưa chạy DB, migration, phiên thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).
+
+### Trước khi phân loại error
+
 **APIContext.APIError · Nền dev `047a5a0e5e9e106c6f60aca63e1da2b487213d9c`** · [T01-D03/D06/D09/D12](DECISIONS.md#t01-current), ENG-08/09/13/14. [api.go](services/context/api.go) và [api_test.go](services/context/api_test.go) chỉ áp dụng cho luồng song song. Handler test là caller hiện tại. [Cách gọi, khác biệt Gitea và kết quả](docs/engineering/t01-parallel-router-development.md#api-error). Chưa đổi writeStatus, quyền, router chính hoặc contract frontend.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1. Test ban đầu báo ctx.APIError undefined. Sau triển khai, 7/7 ca HTTP qua loopback đạt. services/context và routers/common qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Biên dịch test services/context cho Windows amd64 qua. Dùng input mô phỏng, chưa chạy DB, migration, endpoint settings với phiên thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).

@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — T01 · APIErrorInternal(err).** Từ [APIError](docs/engineering/t01-parallel-router-development.md#api-error), đối chiếu Gitea APIErrorAuto và ErrorUnwrapForUser với [writeRequestError](http.go) và [writeWorkspaceError](workspace.go). Phân biệt lỗi đã duyệt cho client với lỗi hệ thống, giữ caller, tránh log trùng. Chưa thay router chính hoặc cấp mã nghiệp vụ.
+**NEXT — T01 · APIErrorNotFound().** Đối chiếu Gitea và [writeWorkspaceError](workspace.go) để xác định nơi ánh xạ pgx.ErrNoRows, so sánh thông báo 404 khi thiếu workspace hoặc thiếu quyền. Giữ kiểm tra membership và router chính. [Phân loại lỗi](docs/engineering/t01-parallel-router-development.md#api-internal).
 
 **Phạm vi** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 
