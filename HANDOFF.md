@@ -1,8 +1,21 @@
-# Bescom current handoff — full-stack migration
+# BESCOM — bàn giao
+
+<a id="current"></a>
+## Hiện hành · T01 · 2026-12-17
+
+**Phạm vi:** khôi phục cách làm việc và tiến độ từ Git. Đã ghi [quyết định T01-D05–07](DECISIONS.md#t01-current), [hướng dẫn tài khoản/agent mới](docs/engineering/agent-bootstrap.md) và [contract kỹ thuật](docs/engineering/t01-parallel-router-development.md#contract). [TODO](TODO.md#current) giữ duy nhất bước kế. Lịch sử bên dưới không phải hàng đợi.
+
+**Đã kiểm tra trên GitHub** tại `baea8e28db55b6174689549b6cd83cfd22979403` trước thay đổi tài liệu. [Middleware](routers/common/middleware.go#L15) gọi [NewRequestContext](modules/reqctx/context.go#L71), defer cleanup, gắn context, defer recover và gọi handler. [Recovery](routers/common/recovery.go#L11) còn dùng log.Printf và debug.Stack; [Response](services/context/response.go#L74) có WrittenStatus và WrittenSize. [Endpoint hiện hữu](router.go#L81) vẫn trỏ tới [getWorkspaceSettings](workspace.go#L355). Có Chi v5.5.0 trong [go.mod](go.mod#L6); không suy ra đã chuyển router hoặc middleware song song đã phục vụ endpoint.
+
+**Tách local và đề xuất:** người dùng từng báo có services/context/{api,base}.go và modules/httplib/server_request.go ở local. Tại SHA trên không tìm thấy ba file này, modules/web/router.go, modules/log/{flags,event_format}.go hoặc modules/setting/log.go bằng truy vấn đúng đường dẫn. Chưa biết trạng thái máy hiện tại. Ví dụ về Level, Event, WriterMode, Flags, formatter, slog hay tint không chứng minh file đã có. Nếu cần review local thì dùng diff có nguồn do người dùng cung cấp/cho phép; không tự truy cập máy.
+
+**Trạng thái:** thay đổi tài liệu và hướng dẫn, không sửa source ứng dụng, không đổi yêu cầu nghiệp vụ. Build, test, benchmark, kiểm chứng đầu ra terminal, thay đổi cài đặt tài khoản và đánh giá độc lập ở tài khoản khác đều chưa thực hiện trong đợt này. Không tự nhận PASS. Chỉ báo runtime theo bằng chứng thực thi riêng.
+
+## Lịch sử theo revision — các ưu tiên cũ đã được thay thế
 
 ## DEV-01 / AE-R01 — independent development tooling and cold-start review (2026-12-14)
 
-Base `22c907986d008e0508742760b40019b6b6da3aa0`. [AE-R01](docs/engineering/agent-evaluation.md#cold-start-run-ae-r01--user-supplied-report-2026-12-14) reviewed supplied new-context report; scoped report evidence, overall NOT_RUN. F01 old DB pointer corrected, F02 Chi v5.2.2 PathValue support traced and corrected. [DEV track](development/README.md) implements an isolated Linux/WSL Go stdio MCP server with exact approved paths, status/source/diff tools, separate go.mod. Six core tests passed with -race in Linux Go 1.23.2 (tested blob hashes verified); SDK module/full build and MCP transport test NOT_RUN due Go 1.25+ / module network unavailable. Tunnel/client, workspace authorization and live ChatGPT call not configured or verified. Next DEV-02: user fast-forward safe, tidy/test/build, configure private tunnel, check tool discovery/read/deny. No legacy WSL MCP, no product root Go/migration/UI change; T01.01.02 remains product engineering next. No Master Plan dates changed.
+Base `22c907986d008e0508742760b40019b6b6da3aa0`. [AE-R01](docs/engineering/agent-evaluation.md#cold-start-run-ae-r01--user-supplied-report-2026-12-14) reviewed supplied new-context report; scoped report evidence, overall NOT_RUN. F01 old DB pointer corrected, F02 Chi v5.2.2 PathValue support traced and corrected. [DEV track](development/README.md) implements an isolated Linux/WSL Go stdio MCP server with exact approved paths, status/source/diff tools, separate go.mod. Six core tests passed with -race in Linux Go 1.23.2 (tested blob hashes verified); SDK module/full build and MCP transport test NOT_RUN due Go 1.25+ / module network unavailable. Tunnel/client, workspace authorization and live ChatGPT call not configured or verified. Next DEV-02: user fast-forward safe, tidy/test/build, configure private tunnel, check tool discovery/read/deny. No legacy WSL MCP, no product root Go/migration/UI change; T01.01.02 was next at that checkpoint. No Master Plan dates changed.
 
 ## Agent Context Integrity — T01 (2026-12-14)
 
@@ -143,10 +156,10 @@ Evidence base 3323ba6f203631b0a465e08a328d6627bcb8ea41, dev. All up migrations a
 ## ACTIVE implementation checkpoint — RDB.03.01-N
 User requested cleanup/naming across migrations. Source base de789590477e457f548789cfa6ad504dcf4c303a. Migration 26 renames eight tables, existing PK constraints and two identity sequences; 1–25 unchanged. SQL query source and root Go model references/raw SQL test fixtures updated; obsolete or affected generated files removed rather than hand-edited; make sqlc regenerates and cleans obsolete local files. API/JSON and business behavior intended unchanged. All 19 query SQL files and 43 root Go paths inspected by static name scan. No local SQLC, PostgreSQL, build/test, migration execution or benchmark. No reset authorized; RDB.03.00 still ACTIVE. Next: verify v25/v26 catalog and disposable migration up/down/up, regenerate v1.31.1 and build; then identity integrity review. See naming-transition.md. R02.16 remains paused.
 
-## CURRENT — RDB.03.01-B fresh migration baseline
+## Historical — RDB.03.01-B fresh migration baseline
 User clarified direct rewrite of db/migrations, not additional ALTER migration. Evidence base 7d61124aa03dcc8bef7a4475115fa550d0e3cc4f. Active source now 19 consecutive create/drop pairs, canonical table names from naming-transition, no MFA or rename migration. Existing column definitions/defaults/constraints retained; column order cleaned in users, user_registrations, user_sessions, workspaces; no new FK/UNIQUE or business changes. Old history remains at the pinned Git commit, not active directory. Version 19 overlaps old history: startup adds canonical table existence check, but not a full schema fingerprint or migration CLI guard. Use only new empty DB; old DB requires separate verified transition, no reset/data deletion authorized. SQLC query/Go business API unchanged. SQLC/build/runtime NOT RUN. RDB.03.00 remains ACTIVE. Next: isolated fresh DB migration and generation/build, then identity integrity review. R02.16 paused. See fresh-baseline.md.
 
-## CURRENT — RDB.03.05 Team/Workspace creation and application ecosystem
+## Historical — RDB.03.05 Team/Workspace creation and application ecosystem
 Base 9b9284468287319e810311ba8dd800bf324b2f9c. User requested repository implementation of first User-Team-Workspace creation APIs and documentation. Fresh migration history 21 pairs: 16 teams, 17 team_members, 18 workspaces, 19 members, 20 invitations, 21 grants. Old v19 history not compatible; no live DB reset. Team owner canonical on teams, ordinary members separate; exactly one Workspace owner User or Team; role/access queries, grants and deletion/export adapted. Existing personal creation allows multiple; legacy kind=team still denotes shared access, not Team ID; new /me/teams API canonical. Existing UI still needs canonical Team integration; no team membership mutation or ownership transfer API. Resource/Kit/Package/Language and evidence/progress documented candidates, not DDL. Claims CL-22–26 distinguish provider docs/standards from acceptance. GitHub connector source changes; container Go 1.23.2, no sqlc/psql/postgres and GitHub DNS failed; SQLC/build/DB/runtime NOT RUN. Added disposable contract fixture; no test pass asserted. Next: fresh DB v21, regenerate v1.31.1, build, run contract and HTTP permission gates; then membership/transfer and FE. See foundation and ecosystem.
 
 
@@ -197,7 +210,7 @@ C0.4: read docs/design/editorial-refinement.md. External standalone Home/Library
 
 C0.5: see docs/design/figma-behavioral-frames.md. External local plugin archive builds native frame studies and clones v3 source assets when run with edit access. Remote Figma Starter limit/View seat; actual run NOT_RUN. No application changes. Next inspect actual Figma report and visual review.
 
-## CURRENT CHAT RESEARCH CHECKPOINT — R01 (2026-12-11)
+## Historical CHAT RESEARCH CHECKPOINT — R01 (2026-12-11)
 User explicitly requests saving each business research session in repo and Docs rather than relying on chat context. Read [business specification ledger](docs/research/business-specification/README.md) first for Chapter 1–8 digest, source status, conflicts and next action, alongside canonical decisions and research. Inspected base de4ca116898e11576466d450264fc2d0900f66c3. This checkpoint is documentation-only, not runtime acceptance or replacement of older canonical requirements. BC-D31 takes precedence over old direct shared workspace assumptions. Previous engineering/design queues remain open; no code/schema edits. Docs sync is independently verified or reported pending. Next: 8.6 review and DR/BC crosswalk, then Chapter 9.
 
 ## R01.03 — Historical context checkpoint (2026-12-11)

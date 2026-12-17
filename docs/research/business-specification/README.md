@@ -2,7 +2,7 @@
 
 **Điểm vào requirement hiện hành.** [Danh mục và truy vết yêu cầu](requirement-traceability.md) tra toàn bộ UC, BR, DR, TW và ENG theo đúng nguồn. Các chương dưới đây là source nghiệp vụ và lịch sử review.
 
-**DB-01 design review.** B04 recorded the admission review. C01 is the next conceptual review for Team and Workspace. [B04 reconciliation](../R02-data-resource/R02.16-B04-admission-reconciliation.md) · [Design handoff](../../engineering/database/design-handoff.md) · [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+**Historical — DB-01 design review.** B04 recorded the admission review. C01 is the next conceptual review for Team and Workspace. [B04 reconciliation](../R02-data-resource/R02.16-B04-admission-reconciliation.md) · [Design handoff](../../engineering/database/design-handoff.md) · [Chỉ dẫn hiện hành](../../../DECISIONS.md#t01-current) · [Việc tiếp theo](../../../TODO.md#current).
 
 
 **Review entry completed — R02.16-A:** User-directed full database review and design preparation. Chapter 12.17 remains vocabulary baseline; all 77 DR proposed and 65 UC coverage unchanged; review exact requirements and blocking decisions before schema. R03.2 source audit is evidence, not scope. No migration/reset authorized. [R02.16 review gate](../R02-data-resource/R02.16-domain-consolidation.md).
@@ -40,11 +40,11 @@ Status: DRAFT / UNDER REVIEW — reconstructed from discovery sessions through 2
 - [Business Requirements Baseline](business-requirements-baseline.md) — 23 BR review units and UC mapping
 - [User Context Register](user-context-register.md) and [Requirement Traceability](requirement-traceability.md)
 
-Google Docs review surface: https://docs.google.com/document/d/1BPOwIvzkDvEFSo8vSa3WtEOTNcf4zM5LRBMWDUBLjic/edit
+Current documentation policy: [T01-D05](../../../DECISIONS.md#t01-current).
 These documents are business research digests, not duplicate authoritative requirement registers. Existing [product context](../product-context.md), [R01](../R01-language.md), [R02 index](../R02-data-resource/README.md), [claims](../claims.md), [decisions](../../../DECISIONS.md) and [engineering requirements](../../engineering/requirements.md) retain their roles. New session IDs are chapter locators, not replacements for R01/R02 or DR/BC IDs. Preserve source intent and candidate IDs; reconcile before promotion.
 
 ## Governance — user-directed workflow
-User requests documentation of each research session to repository and Docs to prevent accumulating chat-only context. Record session ID/title, scope, user direction, proposals, rationale, examples, candidate rules, open issues and next action. Save research even when not approved. Repository is versioned record; Docs is review surface derived from same content. Use explicit acceptance and evidence separately; do not assume approval from “continue”. Do not expose private transcripts or personal data in public repo. Future session: read actual dev HEAD and relevant ledger/primary docs; append or supersede scoped content, verify repo and Docs readback, update HANDOFF/TODO. No automatic sync or unattended monitoring established.
+Store substantive, sanitized research in the relevant primary chapter on dev, including intent, question, rationale, evidence, alternatives, limitations and open decisions. Keep proposals separate from approval. When authorized, update the affected index, TODO and HANDOFF in the same change and verify the new revision. No external copy or transcript.
 ## Audit findings and open discrepancies
 - BC-D31 explicitly supersedes old direct shared-workspace assumption in product-context.md and R02 workspace-application-ecosystem.md; personal workspace exclusive to its user, collaboration via Team (including two participants). Cardinality of team workspaces not settled. Do not silently edit historical research.
 - 12.11 refines Module/Kit/Package and default core capability; exact compatibility/configuration and acceptance remain open. No generic workflow engine or global repository required.
@@ -53,7 +53,9 @@ User requests documentation of each research session to repository and Docs to p
 - Daily fresh content diversity differs from deliberate review; define timezone/scope/budget and fallback later. External references mentioned in past discussion not reopened here; no new research evidence claimed.
 - No complete transcript reconstruction or independent agent evaluation; earlier Part I source is summarized from available chat context. No actual product or runtime check. No source code/schema changes.
 ## Next bounded action
-Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D, then Chapter 9 Team & Collaboration (respect BC-D31). Do not promote unapproved proposals or close prior engineering tasks. Verify Docs and Git checkpoint separately.
+
+Historical R01 review only. See [current TODO](../../../TODO.md#current) for work order.
+Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D, then Chapter 9 Team & Collaboration (respect BC-D31). Do not promote unapproved proposals or close prior engineering tasks. This record does not authorize external synchronization.
 
 ## R01.02 — User input audit
 [User context register](user-context-register.md) records UC-01–26 (not functional requirements), including specific nuances and prior coverage. New substantive user context must be captured separately from analyst proposals, even when bundled with continuation requests. Next: complete candidate-to-DR/BC/ENG crosswalk and 8.6 review. Historical input coverage outside the visible scope remains unverified.
@@ -113,7 +115,7 @@ Review Chapter 8 consolidation, crosswalk 7/8 candidate IDs to existing DR/BC-D,
 [Chapter 11](11-data-resource.md): resource identity, optional facets, reference/segment, selective acquisition/reuse, rights and lifecycle; ten synthetic checks. Reuses R02.02/05/06/07/09/10/12. 55 UC unchanged; next 11.2 Learning Data.
 
 ## Chapter 11.2 — Learning data, accumulation and evidence
-[Chapter 11](11-data-resource.md): task-native capture, multidimensional knowledge, original/assisted output, time reconciliation, paper and guest cases, purpose-bound retention. Eleven synthetic checks NOT_RUN; 55 UC unchanged. Next 11.3 data scope/ownership/authority. Docs 11.1 previously rate-limited; verify mirror separately.
+[Chapter 11](11-data-resource.md): task-native capture, multidimensional knowledge, original/assisted output, time reconciliation, paper and guest cases, purpose-bound retention. Eleven synthetic checks NOT_RUN; 55 UC unchanged. Next 11.3 data scope/ownership/authority. Earlier mirror status is archival.
 
 ## Chapter 11.3 — Data scope and coverage checkpoint
 [Chapter 11](11-data-resource.md) and [coverage review](requirement-traceability.md): 55 UC, 77 unique DR, explicit DR refs resolve, no status promotion. Candidate data authority and ten synthetic checks. Next 11.4 lifecycle/retention/portability.

@@ -1,9 +1,8 @@
 # Bescom
 
-**Development Engineering (independent of product runtime):** [DEV track](development/README.md) contains the new opt-in read-only local MCP tooling and connection runbook. GitHub remains canonical; no automatic connection or legacy WSL MCP.
+**Bắt đầu từ [AGENTS.md](AGENTS.md) trên dev.** Toàn bộ hồ sơ dự án và code nằm trong repo. [Dùng với ChatGPT, tài khoản mới hoặc IDE agent](docs/engineering/agent-bootstrap.md) · [Việc tiếp theo](TODO.md#current) · [Bằng chứng gần nhất](HANDOFF.md#current) · [Quyết định](DECISIONS.md#t01-current).
 
-**Nguồn làm việc hiện hành:** GitHub dev chứa toàn bộ tài liệu, code và contract của agent. [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) chỉ quản lý task/lịch. Không dùng Notion, Google Docs, WSL MCP hoặc nguồn dự án khác. Xem [AGENTS.md](AGENTS.md) và [Agent Bootstrap](docs/engineering/agent-bootstrap.md).
-**Current engineering checkpoint (2026-12-14):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md) — parallel router development, Gitea reference, preserve legacy path until verified; first endpoint Workspace settings. Next NewRouter. [Portable agent bootstrap](docs/engineering/agent-bootstrap.md).
+**T01 — phát triển song song.** [Hợp đồng kỹ thuật và đối chiếu Gitea](docs/engineering/t01-parallel-router-development.md#contract) nối middleware, recovery, APIContext, logging và Workspace settings. Các mốc dưới đây thuộc phạm vi riêng, không chỉ định bước tiếp theo. [DEV](development/README.md) là công cụ tùy chọn, không cần để khôi phục.
 
 **Danh mục requirement hiện hành.** Tra UC, BR, DR, TW và ENG, quyết định đang mở và bằng chứng nghiệm thu tại [Danh mục và truy vết yêu cầu](docs/research/business-specification/requirement-traceability.md).
 
@@ -11,7 +10,7 @@
 
 
 
-**Historical — DB-01 requirement/design review:** Full BESCOM database design is the first Master Plan task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Master Plan](https://docs.google.com/spreadsheets/d/1Lrl4DuV3q4EXklerJ7wZ-pOlKDxrHvcsn0pz8y1xY5M/edit) · [ERD workspace](https://dbdiagram.io/d/6b17b78e7fe2b5c71241854f).
+**Historical — DB-01 requirement/design review:** DB-01 was a prior design task. Requirement admission next; 12.17 vocabulary baseline, 65 UC / 23 BR / 77 proposed DR; all acceptance NOT_RUN. No approved DDL, migration/reset or runtime claim. Older task labels are historical. [Canonical design handoff](docs/engineering/database/design-handoff.md). [Queue](TODO.md#current).
 
 
 **Business baseline — Chapter 12 consolidated at 12.17 (2026-12-11):** User requested vocabulary/behavior consolidation. 65 UC (18 DIRECT/40 PARTIAL/6 GAP/1 CONFLICT), 23 BR, 77 DR; acceptance NOT_RUN. Six core concepts: Module, Workspace, Resource, Library, Kit, Package. Four responsibility viewpoints: Platform, System, Composition, Working environment; shared semantics/capabilities, independent context/authority/content/config/records. Workspace owns purpose; Package optional reusable setup; specialized Module not prerequisite for Workspace. UC-43, UC-51 authoring scope, UC-54 and R02.16 remain open. Previous 12.11 hold superseded for documentation only. No implementation, schema or further research automatically authorized. Read [current BR baseline](docs/research/business-specification/business-requirements-baseline.md).

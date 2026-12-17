@@ -20,6 +20,10 @@ This document owns ENG-01–15. Use the [requirement catalog](../research/busine
 | <a name="eng-14"></a>ENG-14 | Evidence | Record exact commit, commands, outcomes and known gaps. No invented benchmark, tests, CI, security or production acceptance. |
 | <a name="eng-15"></a>ENG-15 | Agent continuity | New agent resolves current branch/revision, requirements/decisions/queue and scoped skills; handoff/evidence updates atomically; no account-memory dependency; verify applicable [AE cases and Context Integrity gate](agent-evaluation.md); reconstruct product context and distinguish claim/evidence/decision before continuing. |
 
+### Áp dụng cho T01
+
+[Quyết định D05–07](../../DECISIONS.md#t01-current) và [bản đồ caller](t01-parallel-router-development.md#contract) cụ thể hóa ENG-04/08/09/13/14/15. Review đường dẫn thư mục/file/line, nguồn gọi qua wrapper, điều kiện màu và đích ghi, dữ liệu bị lộ, lỗi khi output đã bắt đầu và trạng thái build. Đây là tiêu chí review, chưa chứng nhận implementation. Đánh giá phiên độc lập theo [ENG-15](agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14).
+
 ## Evidence pointers
 
 | Scope | Recorded evidence | Remaining verification |
@@ -39,4 +43,4 @@ Agent workflow: [lifecycle](agent-workflow.md) and [evaluation cases](agent-eval
 
 ## Database refactor amendment — 2026-12-08
 
-User-directed active order is database baseline -> identity/auth/session -> team/workspace -> integrity/performance -> migration/SQLC -> backend organization -> acceptance. Product research remains paused; see [database entry](database/README.md) and [queue](database/refactor.md). ENG-05/06/07/08/10/13/14 still apply. Naming and table/column admission standards in database/standards.md; candidate SQL in physical-design.md is not acceptance. No tests/build/benchmark executed by documentation checkpoint.
+Historical ordering (for the current pointer see [TODO](../../TODO.md#current)) was database baseline -> identity/auth/session -> team/workspace -> integrity/performance -> migration/SQLC -> backend organization -> acceptance. Product research remains paused; see [database entry](database/README.md) and [queue](database/refactor.md). ENG-05/06/07/08/10/13/14 still apply. Naming and table/column admission standards in database/standards.md; candidate SQL in physical-design.md is not acceptance. No tests/build/benchmark executed by documentation checkpoint.

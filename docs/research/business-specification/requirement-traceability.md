@@ -1,6 +1,8 @@
 # BESCOM — Danh mục và truy vết yêu cầu
 
-**Hiện hành — 2026-12-14.** Chuẩn hóa cách tổ chức requirement của Bescom theo yêu cầu của người dùng. Chapter 12.17 tiếp tục là từ vựng nghiệp vụ. Bản này giữ nguyên định nghĩa và mức bao phủ đã ghi nhận, đồng thời nối nguồn, quyết định và bằng chứng về đúng nơi quản lý. Revision kiểm tra dev là 839e9992107195341bd516388d0f0551ddbbf7b4, cùng trạng thái làm việc đã ghi trong [HANDOFF](../../../HANDOFF.md).
+**Chỉ dẫn hiện hành — 2026-12-17.** [T01-D05–07](../../../DECISIONS.md#t01-current) quy định nguồn và cách làm việc. Tra [TODO](../../../TODO.md#current) và [HANDOFF](../../../HANDOFF.md#current) trên dev. Chỉ dẫn về nơi lưu trong UC lịch sử (như UC-48) không thay chính sách hiện hành. Xem [T01](../../engineering/t01-parallel-router-development.md#contract) để nối ENG với caller. Không thay định nghĩa hay trạng thái nghiệm thu.
+
+**Mốc chuẩn hóa — 2026-12-14.** Chuẩn hóa cách tổ chức requirement của Bescom theo yêu cầu của người dùng. Chapter 12.17 tiếp tục là từ vựng nghiệp vụ. Bản này giữ nguyên định nghĩa và mức bao phủ đã ghi nhận, đồng thời nối nguồn, quyết định và bằng chứng về đúng nơi quản lý. Revision kiểm tra dev là 839e9992107195341bd516388d0f0551ddbbf7b4, cùng trạng thái làm việc đã ghi trong [HANDOFF](../../../HANDOFF.md).
 
 ## Nguồn chuẩn theo loại hồ sơ
 
@@ -13,7 +15,7 @@
 | ENG | 15 yêu cầu kỹ thuật và tiêu chí bằng chứng. | [Engineering Requirements](../../engineering/requirements.md) |
 | Quyết định | BC-D, S01-D và các quyết định có phạm vi cụ thể. Tôn trọng nội dung, trạng thái và phần supersession của từng mục. | [DECISIONS](../../../DECISIONS.md) |
 | Luận cứ và nghiên cứu | 26 CL ghi loại bằng chứng và giới hạn. Các mã DL, LL, LT, RC và LD trong từng chương là locator cục bộ. | [Claims](../claims.md) · [Các chương nghiệp vụ](README.md#reading-map) |
-| Ca đối chiếu và nghiệm thu | R02.15 có 10 ca tổng hợp ánh xạ 77 DR. BR có F01–F16. R03.1 có 12 LTC và 18 ca A01–A18 cho lát cắt Learning Through Content. AE-01–14 dùng riêng cho chuyển giao agent. | [R02.15](../R02-data-resource/R02.15-business-scenarios-invariants.md) · [F01–F16](business-requirements-baseline.md#10-chapter-12-final-consolidation--current-behavior-and-acceptance) · [R03.1](R03.1-learning-through-content.md) · [Agent evaluation](../../engineering/agent-evaluation.md) |
+| Ca đối chiếu và nghiệm thu | R02.15 có 10 ca tổng hợp ánh xạ 77 DR. BR có F01–F16. R03.1 có 12 LTC và 18 ca A01–A18 cho lát cắt Learning Through Content. AE-01–22 dùng riêng cho chuyển giao agent. | [R02.15](../R02-data-resource/R02.15-business-scenarios-invariants.md) · [F01–F16](business-requirements-baseline.md#10-chapter-12-final-consolidation--current-behavior-and-acceptance) · [R03.1](R03.1-learning-through-content.md) · [Agent evaluation](../../engineering/agent-evaluation.md) |
 | Source và kết quả thực thi | Mỗi bản ghi gồm phạm vi, revision, môi trường, bước chạy, kết quả và giới hạn. | [Foundation runtime](../../engineering/database/foundation/implementation.md) · [HANDOFF](../../../HANDOFF.md) · [TODO](../../../TODO.md) |
 
 Khi các tài liệu khác nhau, dùng chỉ đạo hiện hành và quyết định đã duyệt đúng phạm vi để đọc requirement. Source cho biết hệ thống đang thực hiện gì. Đề xuất từ research, ERD, đặc tả R03 và source audit vẫn theo trạng thái tại nguồn.

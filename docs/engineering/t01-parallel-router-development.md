@@ -1,6 +1,40 @@
 # T01 — Parallel Router Development / HTTP architecture checkpoint
 
-Date: 2026-12-14. Evidence base BESCOM dev `7528c3aea98b6af6fc8497bf8786c90b1283d1b2`; Gitea reference tag `v1.24.7`. Current checkpoint T01.01.01 — Router type/ownership discussed; next T01.01.02 — NewRouter. Documentation only in this commit. This record owns the scoped HTTP research and implementation handoff, not new domain requirements.
+<a id="contract"></a>
+## Hợp đồng T01 — 2026-12-17
+
+[Quyết định T01-D05–07](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+
+**Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
+
+- **Đường hiện hữu:** [router.go](../../router.go#L81) → [getWorkspaceSettings](../../workspace.go#L355) → workspaceRequest / session / membership → view, role, teamAccessExpiresAt nếu có. So sánh cả ca từ chối và thất bại, không mặc nhiên coi prototype là quyết định sản phẩm.
+- **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L15) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
+- **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
+
+### Cách review một hàm
+
+1. Từ một sự cố hoặc thao tác thật, chỉ ra thiếu cơ chế thì ai mất gì. Xác định caller đang dùng hay mới là target. Mở file và method hai phía cùng revision của từng repo; lịch sử PR giúp hiểu bối cảnh, không thay bằng chứng trong source.
+2. Cho một input, theo giá trị qua từng tham số và dòng có tác dụng tới consumer, cả nhánh lỗi. Chỉ ra output người học/client thấy và output phục vụ debug. Phân biệt kết quả dự đoán với output đã chạy. Khi hướng dẫn, đưa đoạn nhỏ tại đúng file, giải thích lệnh, để người dùng tự viết và review diff. Không tự tạo test/lab hay đổi code.
+3. Giữ cách tổ chức và API tương ứng. So sánh cách cũ với phương án Go hiện có trên cùng dữ liệu. Ví dụ AppendFormat thay itoa cho giờ phải bảo toàn padding, flags, UTC và microseconds. Không suy ra ít allocation hay nhanh hơn từ số dòng. Nếu đổi contract, ghi lý do, caller bị tác động, tương thích, cách kiểm tra và trạng thái quyết định trước khi đổi.
+4. Đóng phạm vi khi đã trả lời vấn đề, nêu phần chưa kiểm chứng và cách quay lại caller gốc. Không thay cả framework từ một ví dụ.
+
+### Bản đồ source đối chiếu và đầu ra
+
+Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11). Phần router cũ dùng v1.24.7, không trộn hai revision.
+
+| Nơi tiêu thụ | Căn cứ Gitea | Target BESCOM và giới hạn |
+|---|---|---|
+| JSON và lỗi HTTP | [Base.JSON](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go#L97-L103), [APIError](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L85-L117) | Log lỗi encode và sự cố hệ thống tại nơi có ý nghĩa. Không ghi trùng nguyên nhân ở mọi tầng. Tách log nội bộ, status, message công khai và tài liệu. |
+| Contract logging | [logger_global.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_global.go#L20-L64), [LoggerImpl.Log](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L195-L239) | Giữ log.Info(format, args...), log.Error, log.ErrorWithSkip(skip, format, args...), log.GetLogger(name). Skip chọn vị trí gọi; không tái tạo nơi lỗi ban đầu. Panic cần stack riêng. |
+| Cơ chế | [Manager](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/manager.go#L15-L90), [SendLogEvent](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L39-L69), [setting/log.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/log.go#L207-L258) | Tách khởi tạo sớm, cấu hình theo môi trường, named logger và writer. Manager quản lý vòng đời, dùng chung destination. Xem xét nghẽn, mất log, đóng và flush nếu buffer. Không mặc định cần mọi primitive concurrency. |
+| Hiển thị | [Flags](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/flags.go#L22-L89), [EventFormatTextMessage](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_format.go#L90-L204), [TTY](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/color_console_other.go#L14-L20) | Giữ hợp đồng Event, WriterMode, Flags, EventFormatter. Bản text mong muốn: `11:32:10.501 [ERROR] [services/workspace] settings.go:42 Load workspace settings failed`. Directory rút từ source, không bắt caller tự gõ; không thay logger name. ERROR đỏ, WARN vàng; nhãn đọc được khi không màu. Tự phát hiện terminal, không nhúng ANSI vào JSON/file, mặc định không màu khi redirect/CI. Cơ chế màu và flag chính xác còn mở. |
+| Từng tầng | [Router](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/routing/requestinfo.go#L15-L30), [Access](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/access_log.go#L99-L118), [XORM](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/log.go#L17-L33) | Phân biệt default, router (trạng thái request), access (kết quả, status/bytes), database. Tên db và pgx tracer thay xorm là phương án theo sqlc/pgx, cần quyết định khi có consumer. |
+
+**Đã học/đề xuất:** Level → Event → WriterMode → Flags → buffer, thời gian và caller. Các ví dụ slog, tint, helper, output, màu và benchmark kế hoạch không phải bằng chứng đã triển khai. Đối chiếu [HANDOFF](../../HANDOFF.md#current) và file thực tế trước khi tiếp tục. Không mở lại quyết định đã xác nhận chỉ vì agent không nhớ hội thoại.
+
+## Hồ sơ router trước đây — 2026-12-14
+
+Evidence base BESCOM dev `7528c3aea98b6af6fc8497bf8786c90b1283d1b2`; Gitea tag `v1.24.7`. Sections 1–6 and AE-R01 below are dated evidence. For current policy and queue use the links above. In particular the absence of Chi at that older base is historical.
 
 ## 1. Authority and scope
 
@@ -56,7 +90,7 @@ HTTP-D06: operations interpret cause (e.g. no rows != universally 404); preserve
 
 T01.01 Router engine: IN_PROGRESS (design/source reading only).
 - T01.01.01 Router struct: discussed; minimal candidate `type Router struct { chiRouter *chi.Mux }` in modules/web/router.go. Do not presume file exists.
-- T01.01.02 NEXT: NewRouter() — inspect actual local Gitea method and compare constructor ownership, Go zero value, why pointer, lifecycle, dependency. User writes smallest necessary implementation; inspect actual files/go.mod first. Do not create Group, adapter, APIContext or errors in same step. No independent toy labs.
+- T01.01.02 (previous ordering): NewRouter() — inspect actual local Gitea method and compare constructor ownership, Go zero value, why pointer, lifecycle, dependency. User writes smallest necessary implementation; inspect actual files/go.mod first. Do not create Group, adapter, APIContext or errors in same step. No independent toy labs.
 - T01.02 Group/Route/middleware declaration; only add construction state if actual API needs it.
 - T01.03 Handler adaptation and context on actual endpoint; settle typed signature and dependency injection from demonstrated need.
 - T01.04 Write parallel GetWorkspaceSettings (same real request/operation). Do not migrate all handlers or create a framework upfront.
@@ -68,9 +102,9 @@ Sequence is provisional, ordered by dependency discovered in code, not an obliga
 
 ## 6. Handoff / evidence
 
-Remote dev inspected at evidence SHA above. User reports local routers/ and modules/ directories and local Gitea clone; no tracked paths under those directories at base. Historical WSL MCP attempt was disconnected; user now explicitly prohibits WSL MCP; no local inspection, code write, build, test, runtime comparison, migration or cross-account acceptance executed in this checkpoint. Status NOT_RUN for all new checks. Current update is documentation, not code delivery. Provide small snippets/commands with purpose for the user to run locally when relevant; do not invent checkout state or attempt WSL MCP. GitHub is now the sole canonical documentation and agent context source; Master Plan only for task/schedule. No Notion, Google Docs, dbdiagram or legacy WSL MCP use. DEV-D01 adds a separately authorized read-only local observer, not a canonical source or runtime dependency. Earlier synchronization is historical; no external documents deleted.
+Remote dev inspected at evidence SHA above. User reports local routers/ and modules/ directories and local Gitea clone; no tracked paths under those directories at base. Historical WSL MCP attempt was disconnected; user now explicitly prohibits WSL MCP; no local inspection, code write, build, test, runtime comparison, migration or cross-account acceptance executed in this checkpoint. Status NOT_RUN for all new checks. Current update is documentation, not code delivery. Provide small snippets/commands with purpose for the user to run locally when relevant; do not invent checkout state or attempt WSL MCP. Current policy: see [T01-D05](../../DECISIONS.md#t01-current).
 
-New agent reads AGENTS, README, HANDOFF, TODO, DECISIONS and this file at same dev SHA. Read relevant requirement and exact source (including current local diff). First response report reconstructed state, source revision, access limits, accepted vs candidate, current target, next bounded step, no automatic changes. Follow repository AGENTS.md and agent-bootstrap.md; no external operating guide dependency. User leads implementation; no blanket authority to edit. Preserve old code and unrelated work. Verify each actual milestone before advancing.
+New agent reads AGENTS, README, HANDOFF, TODO, DECISIONS and this file at same dev SHA. Read relevant requirement and exact source (including local diff only if supplied or authorized). First response report reconstructed state, source revision, access limits, accepted vs candidate, current target, next bounded step, no automatic changes. Follow repository AGENTS.md and agent-bootstrap.md; no external operating guide dependency. User leads implementation; no blanket authority to edit. Preserve old code and unrelated work. Verify each actual milestone before advancing.
 
 
 ## Follow-up source correction (AE-R01, 2026-12-14)

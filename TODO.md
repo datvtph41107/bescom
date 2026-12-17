@@ -1,11 +1,15 @@
 # Bescom — canonical work queue (dev)
 
-**Independent DEV track:** [DEV-01 local MCP source](development/README.md) SOURCE_PRESENT; six core checks PASS in isolated Linux. DEV-02 next for tooling: full SDK build/test, operator-created Secure MCP Tunnel, ChatGPT tool discovery and allowed/denied calls NOT_RUN. Separate from T01; no product cutover or Master Plan schedule change.
+<a id="current"></a>
+## Hiện hành · T01 · 2026-12-17
 
-**Context Integrity (ENG-15):** [L0–L4 gate and AE-15–22](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) protocol implemented; first supplied cold-start report reviewed as partial case evidence ([AE-R01](docs/engineering/agent-evaluation.md#cold-start-run-ae-r01--user-supplied-report-2026-12-14)), overall NOT_RUN. Correct F02, execute remaining required cases and human review. No new deadline or Master Plan change. Engineering pointer remains T01.01.02 NewRouter.
+**NEXT — F04.04.03.03.01 · Source Directory Formatting (hướng dẫn/review).** Quay lại [T01 và luồng APIContext → log](docs/engineering/t01-parallel-router-development.md#contract) sau khi xác nhận quy ước bàn giao. Đọc [bằng chứng remote/local](HANDOFF.md#current) trước. Từ source caller thật, xác định cách hiển thị `[services/workspace] settings.go:42` thay nhãn APP. Kiểm tra đường dẫn theo project, build dùng `-trimpath`, file ngoài module, thiếu caller, hai file trùng tên; giữ Event gốc, tên logger và tương thích flags. Đường dẫn và dòng trên chỉ là output mẫu. Nếu chưa có file local để review, giải thích từ source tham chiếu, không nhận đã triển khai. Không tự thêm dependency, test, cutover hay sửa runtime.
 
-**Source policy:** [AGENTS](AGENTS.md) defines GitHub-only documentation and Master Plan-only scheduling. No synchronization to retired connectors. T01.01.02 remains NEXT; no schedule change.
-**CURRENT — T01 (IN_PROGRESS, source/design only):** [T01 checkpoint](docs/engineering/t01-parallel-router-development.md). T01.01.01 Router struct discussed; T01.01.02 NewRouter NEXT; T01.02 grouping; T01.03 context/adapter; T01.04 parallel getWorkspaceSettings; T01.05 compare; T01.06 authorized cutover; T01.07 verified cleanup. All new runtime verification NOT_RUN. User writes code, old path retained, no synthetic labs or migration. Prior AEL/EP pointer deferred, not closed; no Master Plan schedule change.
+**Sau bước này:** F04.04.03.04 level và màu → message/stack → writer, manager và setting theo nơi sử dụng → quay lại recovery, Base.JSON, APIContext và endpoint thật. Đây là thứ tự dự kiến; không yêu cầu xây đủ framework trước khi tiếp tục HTTP. NewRouter và đường cũ chưa mặc nhiên hoàn tất. Việc thiết lập tài khoản độc lập với code dự án.
+
+**Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
+
+## Lịch sử và các nhánh khác — không dùng để suy ra bước hiện hành
 
 **Historical — Architectural Elaboration:** [Engineering Problem Space](docs/engineering/ael-01-architectural-drivers.md#8-engineering-problem-space--from-drivers-to-design-questions) (DECISION_PENDING): twelve questions derived from existing BR/TW/ENG/AD/QS. Next EP-01/AEL-04 execution and resource lifetime; select relevant prior knowledge only after defining problem. No synthetic labs, source redesign, schema/migration changes or schedule change. Earlier research remains evidence.
 
@@ -111,7 +115,7 @@ SOURCE_PRESENT: migration 26, query source and Go caller naming synchronized; se
 ### RDB.03.01-B — Fresh migration baseline (current)
 SOURCE_PRESENT: user requested direct cleanup of db/migrations; 19 create/drop pairs, no MFA/rename migration. Supersedes RDB.03.01-N forward transition as active source. [Fresh baseline](docs/engineering/database/fresh-baseline.md). RDB.03.00 runtime gate ACTIVE: use new empty DB, verify v19, SQLC/build and disposable up/down/up. Do not apply new history to old DB. Integrity/column review remains partial; no learning-domain expansion.
 
-### CURRENT — RDB.03.05 first Team/Workspace slice
+### Historical — RDB.03.05 first Team/Workspace slice
 SOURCE_PRESENT: independent Team, team members relation, exclusive User/Team Workspace owner, multiple personal workspaces, create/list/detail Team and team-owned workspace creation, empty Team deletion, guarded existing workspace access/deletion/export. Fresh 21 pairs. [Foundation](docs/engineering/database/team-workspace-foundation.md). [Application ecosystem](docs/research/R02-data-resource/workspace-application-ecosystem.md) and CL-22–26 documented; no learning-family migrations. RDB.03.00 runtime gate remains ACTIVE: fresh disposable DB v21, SQLC/build, contract gate and HTTP smoke tests. Next: canonical Team membership/invite/transfer and UI transition after verification; no production acceptance.
 
 
