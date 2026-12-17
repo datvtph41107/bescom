@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–07](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–08](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -50,8 +50,27 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 1. [handlePanic](../../routers/common/recovery.go) giữ nguyên nhánh ErrAbortHandler. Với panic khác, truyền method qua %q, tên kiểu thay cho giá trị panic và [Stack(0)](../../modules/log/stack.go). Dòng đầu chỉ nơi xử lý, frame sau runtime.gopanic giúp tìm nơi phát sinh. Tối đa 64 frame. Khác [Stack của Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/stack.go), không đọc source trên máy triển khai, không in địa chỉ hay đối số. Mất nội dung dòng code, cần tra đúng revision khi điều tra.
 2. [Error](../../modules/log/logger_global.go) gọi Log(1, ERROR, ...). Log cộng 1 và [LoggerImpl.Log](../../modules/log/logger_impl.go) dùng runtime.Caller(3) để qua LoggerImpl.Log, Log và Error. ErrorWithSkip(1, ...) bỏ thêm một hàm bọc. Ngưỡng INFO chặn DEBUG trước khi lấy caller và định dạng. Go vẫn tính đối số tại nơi gọi trước khi vào hàm.
 3. [prepareArgs](../../modules/log/logger.go) dùng LogString cho đối số trực tiếp, kể cả khi dùng %#v. URL HTTP(S) truyền riêng mất userinfo, query và fragment. Không dựa vào cơ chế này để lọc path, cấu trúc lồng nhau, lỗi thô hay thông tin riêng tư. ColoredValue chỉ phục vụ hiển thị. Chỉ truyền dữ liệu được phép ghi.
-4. [Flags](../../modules/log/flags.go) phân biệt mặc định và none. [Formatter](../../modules/log/event_format.go) dùng cùng logic dựng text cho logger và EventFormatTextMessage. Đường dẫn [trong project](../../modules/log/init.go) rút từ tiền tố của chính binary. Khi không nhận diện được tiền tố, chỉ hiện tên file. Medfile có thể trùng hậu tố, chọn longfile để điều tra. Màu có thể bật qua WriterMode. Logger ban đầu ghi đồng bộ vào stderr, chưa tự bật màu và có thể bị chặn bởi đầu ra chậm. Không retry nếu stderr ghi lỗi.
+4. [Flags](../../modules/log/flags.go) phân biệt mặc định và none. [Formatter](../../modules/log/event_format.go) dùng cùng logic dựng text cho logger và EventFormatTextMessage. Đường dẫn [trong project](../../modules/log/init.go) rút từ tiền tố của chính binary. Khi không nhận diện được tiền tố, chỉ hiện tên file. Medfile có thể trùng hậu tố, chọn longfile để điều tra. Màu có thể bật qua WriterMode. Logger ban đầu ghi đồng bộ vào stderr, dùng [CanColorStderr](../../modules/log/color_console.go) và có thể bị chặn bởi đầu ra chậm. Không retry nếu stderr ghi lỗi.
 5. Giữ INFO dưới dạng printf. Ví dụ `log.Info("status=%d aborted=%t", 503, false)` tạo message `status=503 aborted=false`. [slog](https://pkg.go.dev/log/slog) coi đối số tiếp theo msg là thuộc tính. Nếu cần lọc theo status dạng số, giữ dữ liệu có tên ngay ở caller như [ingress](../../ingress.go#L75-L76), đánh giá slog.Attr và JSONHandler trước khi thêm API. Không parse ngược chuỗi và không thay hợp đồng hiện tại. Chưa chọn JSON hoặc thay đổi ingress.
+
+<a id="async-logging"></a>
+### T01 · Logger bất đồng bộ · F04.04.03.04.09
+
+[NewLoggerWithWriters](../../modules/log/logger_impl.go) nhận context ứng dụng và các writer riêng, mới tạo, tên khác nhau. Mỗi writer chạy một lần. Giữ nguyên cấu hình khi đã giao quyền sở hữu. [Console](../../modules/log/event_writer_console.go) nhận WriterConsoleOption bằng value, mượn stream qua [NopCloser](../../modules/util/io.go). Chỉ đăng ký provider lúc init. Tập writer cố định nên ngưỡng Level và StacktraceLevel thấp nhất được tính riêng một lần. Tạo logger này không thay đổi logger mặc định.
+
+```go
+w := log.NewEventWriterConsole("errors", log.WriterMode{
+    Level: log.ERROR, Colorize: log.CanColorStderr,
+    WriterOption: log.WriterConsoleOption{Stderr: true},
+})
+logger := log.NewLoggerWithWriters(appCtx, "api", w)
+defer logger.Close()
+logger.Log(0, &log.Event{Level: log.ERROR}, "status=%d", 503)
+```
+
+1. Theo [Gitea SendLogEvent](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L38-L68), Log chuẩn bị caller, text và đối số trên goroutine gọi. Mỗi lời gọi đang chạy cần Event riêng. SendLogEvent nhận event đã chuẩn bị, giữ một bản chụp chỉ đọc không có đối số cho mọi worker. Bỏ qua writer dưới ngưỡng trước khi format. Formatter phải trả buffer riêng. Expression áp dụng khi worker lấy sự kiện ra, regex sai sẽ cảnh báo rồi bỏ lọc.
+2. RWMutex chỉ bảo vệ thao tác gửi với thao tác đóng queue. Khi queue đầy, select/default bỏ bản ghi của riêng writer đó. [Dropped()](../../modules/log/event_writer_base.go) đếm số lần đầy. Worker báo số tăng trên stderr khi có thể, tránh ghi đồng bộ lại payload từ producer. Không tính lỗi I/O, sự kiện bị lọc hay hủy vào bộ đếm này. Không dùng cho dữ liệu bắt buộc ghi đủ.
+3. Dừng producer rồi gọi Close trước khi hủy appCtx. Close chặn gửi mới, đóng các queue một lần và chờ tối đa 2 giây chung cho các worker, khác mốc từng writer của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L161-L169). Sự kiện còn đang format có thể chưa tới mọi writer khi đóng. Cancel có thể bỏ bản ghi còn chờ và không ngắt được Write đang nghẽn. Close hiện không trả trạng thái timeout. Chưa hỗ trợ dùng chung writer hoặc thay đổi danh sách khi chạy.
 
 ## Hồ sơ router trước đây — 2026-12-14
 

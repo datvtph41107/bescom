@@ -17,6 +17,17 @@ type Event struct {
 	Level         Level
 	MsgSimpleText string
 	Stacktrace    string
+
+	// Producer-only fields, cleared on the snapshot passed to workers.
+	msgFormat string
+	msgArgs   []any
+}
+
+// EventFormatted belongs to one writer. Treat Origin as read-only after dispatch.
+// The producer must not reuse a message buffer while the writer can read it.
+type EventFormatted struct {
+	Origin *Event
+	Msg    any
 }
 
 type EventFormatter func(

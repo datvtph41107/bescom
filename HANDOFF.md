@@ -3,6 +3,14 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**F04.04.03.04.07–09 · Nền dev `d7c06a72355179bd4125a44dc9e7a4e791ebc414`** · [T01-D06–08](DECISIONS.md#t01-current), ENG-08/09/13/14. Đã nối [LoggerImpl.Log → SendLogEvent](modules/log/logger_impl.go) với [writer base](modules/log/event_writer_base.go), [console](modules/log/event_writer_console.go) và [util.NopCloser](modules/util/io.go) cho logger tạo bằng NewLoggerWithWriters. Đã thêm thông báo MIT. [Contract và giới hạn](docs/engineering/t01-parallel-router-development.md#async-logging). Global log.Error và recovery vẫn đồng bộ với CanColorStderr. Chưa có manager, thay writer động, file writer, setting hay chuyển router.
+
+**Kiểm chứng trên bản sao các package liên quan** · Linux amd64, Go 1.27.1. Build, vet và go test -race -count=1 với -mod=readonly cho modules/log, modules/util, modules/reqctx, modules/httplib, services/context, routers/common đều thành công. Chỉ reqctx có test sẵn. Build chéo log/util cho Windows amd64 thành công. Ví dụ ngoài repo chạy -race đã xác nhận stdout và stderr vẫn mở, đúng nhãn và màu ở 7 cấu hình pipe/PTY, CI, NO_COLOR, TERM=dumb. Kiểm tra riêng bằng httptest cho panic trước response trả 500, nhãn [E] tại recovery.go:22.
+
+**Dispatch** · 8 ca tạm qua go test -race -overlay, không đưa overlay vào source. Đã kiểm tra lọc level, format và ẩn dữ liệu mẫu, bản chụp khi caller dùng lại Event, 8 producer gửi đủ 8.000 dòng riêng khi đủ chỗ, một queue đầy bỏ đúng 1 bản ghi trong khi đích khác nhận đủ, đóng đồng thời lúc format/gửi, hủy, không có writer và timeout với Write bị chặn. Close trả về sau khoảng 2 giây trong ca cuối, worker chỉ kết thúc sau khi giải phóng Write. Chưa kiểm chứng toàn ứng dụng, tải thực, Windows runtime, CI, DB hoặc production. [Bước kế](TODO.md#current).
+
+### Mốc trước .07–09
+
 **Bổ sung trên nền dev `8c9520722f1e056974e9447f2084f6fcf994cea7`** · Đã đối chiếu 10 file logger trên GitHub, gồm Flags.Bits. Bản vá mới bổ sung [httplib](modules/httplib/server_request.go), [Base](services/context/base.go), [APIContext](services/context/api.go), nối middleware chung vào httplib và khôi phục thông báo giấy phép còn thiếu của logger. Chưa chuyển ingress, main hoặc endpoint. APIContexter chỉ chạy khi được gắn rõ ràng. [Cách sử dụng](docs/engineering/t01-parallel-router-development.md#contract).
 
 **Kiểm chứng riêng bản vá context** · Go 1.27.1 Linux amd64, build và vet modules/httplib, services/context, routers/common. Chạy handler trong bộ nhớ bình thường và -trimpath. JSON 200, giữ deadline con, panic và encode lỗi trả 500, giữ 201 và body cũ khi đã ghi, tạo Base trùng được recovery bắt. Cả sáu trường hợp đều hủy context và xóa file multipart tạm. Không chạy cả ứng dụng, CI, DB hoặc go test. Bằng chứng bên dưới thuộc bản vá logger trước đó.
