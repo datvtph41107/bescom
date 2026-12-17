@@ -3,6 +3,14 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**F04.04.03.04.10.01 · Nền dev `9c3b0c561bb1248974eec6225f37cf0e9118a724`** · [T01-D06–08](DECISIONS.md#t01-current), ENG-08/09/13/14. [LoggerImpl](modules/log/logger_impl.go) hỗ trợ thêm, thay, gỡ writer riêng lúc chạy. AddWriters kiểm tra quyền sở hữu cho cả đợt, giữ nguyên writer khác tên và chờ worker cũ sau khi nhả khóa. [T01](docs/engineering/t01-parallel-router-development.md#async-logging) mô tả khác biệt với Gitea và giới hạn khi thay cùng tên. Bootstrap, router và logger mặc định giữ nguyên. Chưa có manager cho writer dùng chung.
+
+**Kiểm chứng .10** · Go 1.27.1, Linux amd64 trên bản sao các package liên quan. Build, vet và go test -race -count=1 với -mod=readonly cho modules/..., services/context và routers/common thành công. Cả 6 [test vòng đời](modules/log/logger_lifecycle_test.go) qua. 5 ca ngoài TestRemoveTimeout qua 30 lượt đảo thứ tự với -race. Writer giữ lại nhận 800 dòng. Ca gỡ writer chờ khoảng 2 giây, DrainTimeouts tăng 1, Dropped bằng 0. 8 ca hồi quy dispatch .09 qua overlay riêng với -race. Build chéo modules/log cho Windows amd64 thành công.
+
+**Đối chứng** · TestReplacedDuringFormat giữ producer trong formatter rồi thay writer cùng tên. Kiểm tra đúng con trỏ base cho kết quả writer cũ rỗng, writer mới chỉ nhận dòng [I] fresh, overflow bằng 0. Bản thử ngoài repo chỉ kiểm tra tên còn tồn tại gây panic "send on closed channel". Chưa chạy toàn ứng dụng, Windows runtime, tải thực, CI hay production. [Bước kế](TODO.md#current).
+
+### Mốc trước khi có thay đổi writer động
+
 **F04.04.03.04.07–09 · Nền dev `d7c06a72355179bd4125a44dc9e7a4e791ebc414`** · [T01-D06–08](DECISIONS.md#t01-current), ENG-08/09/13/14. Đã nối [LoggerImpl.Log → SendLogEvent](modules/log/logger_impl.go) với [writer base](modules/log/event_writer_base.go), [console](modules/log/event_writer_console.go) và [util.NopCloser](modules/util/io.go) cho logger tạo bằng NewLoggerWithWriters. Đã thêm thông báo MIT. [Contract và giới hạn](docs/engineering/t01-parallel-router-development.md#async-logging). Global log.Error và recovery vẫn đồng bộ với CanColorStderr. Chưa có manager, thay writer động, file writer, setting hay chuyển router.
 
 **Kiểm chứng trên bản sao các package liên quan** · Linux amd64, Go 1.27.1. Build, vet và go test -race -count=1 với -mod=readonly cho modules/log, modules/util, modules/reqctx, modules/httplib, services/context, routers/common đều thành công. Chỉ reqctx có test sẵn. Build chéo log/util cho Windows amd64 thành công. Ví dụ ngoài repo chạy -race đã xác nhận stdout và stderr vẫn mở, đúng nhãn và màu ở 7 cấu hình pipe/PTY, CI, NO_COLOR, TERM=dumb. Kiểm tra riêng bằng httptest cho panic trước response trả 500, nhãn [E] tại recovery.go:22.

@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — F04.04.03.04.10 · Vòng đời writer và shutdown.** Từ [SendLogEvent và Close](modules/log/logger_impl.go), đối chiếu AddWriters, RemoveWriter, ReplaceAllWriters và LoggerManager của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L88-L148). Xác định ai dừng producer, đóng queue và theo dõi timeout khi writer bị thay thế hoặc chia sẻ. Kiểm tra gửi đồng thời với thay/đóng, phân biệt đầy queue với hủy và lỗi I/O. Không đổi bootstrap hoặc router chính. [Bằng chứng .09](HANDOFF.md#current).
+**NEXT — F04.04.03.04.10.02 · Gỡ và thay toàn bộ writer.** Review [RemoveWriter, ReplaceAllWriters và syncLevelInternal](modules/log/logger_impl.go) đã có cùng bản .10. Đối chiếu [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L70-L144). Dùng [TestLifecycle và TestRemoveTimeout](modules/log/logger_lifecycle_test.go) để phân biệt tên không tồn tại, tập rỗng và worker còn ghi sau khi gỡ. Giữ phạm vi writer riêng. [Bằng chứng .10.01](HANDOFF.md#current).
 
 **Sau bước này:** xem xét writer file và chính sách lỗi ghi, manager, setting theo consumer. Base.JSON và APIContext đã có trong luồng song song. Khi quay lại, review contract lỗi API trước khi nối endpoint. JSON và fields có kiểu cần nhu cầu vận hành cụ thể.
 

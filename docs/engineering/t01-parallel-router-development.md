@@ -54,9 +54,9 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 5. Giữ INFO dưới dạng printf. Ví dụ `log.Info("status=%d aborted=%t", 503, false)` tạo message `status=503 aborted=false`. [slog](https://pkg.go.dev/log/slog) coi đối số tiếp theo msg là thuộc tính. Nếu cần lọc theo status dạng số, giữ dữ liệu có tên ngay ở caller như [ingress](../../ingress.go#L75-L76), đánh giá slog.Attr và JSONHandler trước khi thêm API. Không parse ngược chuỗi và không thay hợp đồng hiện tại. Chưa chọn JSON hoặc thay đổi ingress.
 
 <a id="async-logging"></a>
-### T01 · Logger bất đồng bộ · F04.04.03.04.09
+### T01 · Logger bất đồng bộ · F04.04.03.04.10.01
 
-[NewLoggerWithWriters](../../modules/log/logger_impl.go) nhận context ứng dụng và các writer riêng, mới tạo, tên khác nhau. Mỗi writer chạy một lần. Giữ nguyên cấu hình khi đã giao quyền sở hữu. [Console](../../modules/log/event_writer_console.go) nhận WriterConsoleOption bằng value, mượn stream qua [NopCloser](../../modules/util/io.go). Chỉ đăng ký provider lúc init. Tập writer cố định nên ngưỡng Level và StacktraceLevel thấp nhất được tính riêng một lần. Tạo logger này không thay đổi logger mặc định.
+[NewLoggerWithWriters](../../modules/log/logger_impl.go) nhận context ứng dụng và các writer riêng, mới tạo, tên khác nhau. Mỗi writer chạy một lần. Giữ nguyên cấu hình khi đã giao quyền sở hữu. [Console](../../modules/log/event_writer_console.go) nhận WriterConsoleOption bằng value, mượn stream qua [NopCloser](../../modules/util/io.go). Chỉ đăng ký provider lúc init. Tính lại ngưỡng Level và StacktraceLevel thấp nhất riêng biệt khi thay danh sách writer. Tạo logger này không thay đổi logger mặc định.
 
 ```go
 w := log.NewEventWriterConsole("errors", log.WriterMode{
@@ -69,8 +69,15 @@ logger.Log(0, &log.Event{Level: log.ERROR}, "status=%d", 503)
 ```
 
 1. Theo [Gitea SendLogEvent](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L38-L68), Log chuẩn bị caller, text và đối số trên goroutine gọi. Mỗi lời gọi đang chạy cần Event riêng. SendLogEvent nhận event đã chuẩn bị, giữ một bản chụp chỉ đọc không có đối số cho mọi worker. Bỏ qua writer dưới ngưỡng trước khi format. Formatter phải trả buffer riêng. Expression áp dụng khi worker lấy sự kiện ra, regex sai sẽ cảnh báo rồi bỏ lọc.
-2. RWMutex chỉ bảo vệ thao tác gửi với thao tác đóng queue. Khi queue đầy, select/default bỏ bản ghi của riêng writer đó. [Dropped()](../../modules/log/event_writer_base.go) đếm số lần đầy. Worker báo số tăng trên stderr khi có thể, tránh ghi đồng bộ lại payload từ producer. Không tính lỗi I/O, sự kiện bị lọc hay hủy vào bộ đếm này. Không dùng cho dữ liệu bắt buộc ghi đủ.
-3. Dừng producer rồi gọi Close trước khi hủy appCtx. Close chặn gửi mới, đóng các queue một lần và chờ tối đa 2 giây chung cho các worker, khác mốc từng writer của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L161-L169). Sự kiện còn đang format có thể chưa tới mọi writer khi đóng. Cancel có thể bỏ bản ghi còn chờ và không ngắt được Write đang nghẽn. Close hiện không trả trạng thái timeout. Chưa hỗ trợ dùng chung writer hoặc thay đổi danh sách khi chạy.
+2. RWMutex bảo vệ cấu hình, danh sách worker và thao tác gửi với thao tác đóng queue. Khi queue đầy, select/default bỏ bản ghi của riêng writer đó. [Dropped()](../../modules/log/event_writer_base.go) đếm số lần đầy. Worker báo số tăng trên stderr khi có thể, tránh ghi đồng bộ lại payload từ producer. Không tính lỗi I/O, sự kiện bị lọc hay hủy vào bộ đếm này. Không dùng cho dữ liệu bắt buộc ghi đủ.
+3. Dừng producer rồi gọi Close trước khi hủy appCtx. Close chặn gửi mới, đóng các queue một lần và chờ tối đa 2 giây chung cho các worker, khác mốc từng writer của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L161-L169). Sự kiện còn đang format có thể chưa tới mọi writer khi đóng. Cancel có thể bỏ bản ghi còn chờ và không ngắt được Write đang nghẽn. DrainTimeouts() đếm số lần hết hạn chờ, kể cả khi gỡ hoặc thay writer.
+
+#### Thêm và thay writer riêng trong lúc chạy
+
+- [Gitea AddWriters và addWritersInternal](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L89-L117) giữ khóa khi gỡ và chờ từng writer riêng. [LoggerManager](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/manager.go#L108-L125) quản lý writer dùng chung bên Gitea. BESCOM hiện chỉ hỗ trợ writer riêng.
+- [AddWriters](../../modules/log/logger_impl.go) giữ tên khác, thay tên trùng và bỏ qua việc khởi động lại cùng instance. updateWriters đọc getter trước khóa. Trùng tên trong cùng đầu vào hoặc cấu hình thiếu là lỗi lập trình. installWriters giữ khóa ghi, sao chép map để các producer có thể duyệt bản cũ, chỉ công bố cấu hình khi giành được quyền sở hữu mọi writer mới. Xung đột khiến cả đợt bị từ chối và cảnh báo qua fallback. Writer đã gỡ không thể dùng lại. Logger đã đóng hay context đã hủy bỏ qua cập nhật hợp lệ.
+- Logger đóng queue cũ dưới khóa, khởi động worker mới và cập nhật ngưỡng. Sau khi nhả khóa, caller chờ tối đa 2 giây chung cho đợt. Close theo dõi cả worker đã gỡ đang ghi. Cách này tốn thêm bản sao map khi thêm writer và cho phép đầu ra cũ và mới ghi xen kẽ. Caller phải chọn đầu ra an toàn nếu có ghi đồng thời.
+- [TestReplacedDuringFormat](../../modules/log/logger_lifecycle_test.go) kiểm tra producer đang format cho writer vừa bị thay. Trước khi gửi, producer giữ khóa đọc và so sánh con trỏ base hiện tại với bản đã đọc. Nếu khác thì bỏ qua đích cũ, không chuyển sự kiện sang đích mới và không tính là đầy queue.
 
 ## Hồ sơ router trước đây — 2026-12-14
 
