@@ -3,6 +3,7 @@ package common
 import (
 	"net/http"
 
+	"github.com/datvtph41107/bescom/modules/httplib"
 	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/services/context"
 )
@@ -20,7 +21,7 @@ func RequestContextHandler() func(http.Handler) http.Handler {
 			ctx, finished := reqctx.NewRequestContext(r.Context())
 			defer finished()
 
-			r = r.WithContext(ctx)
+			r = httplib.RequestWithContext(r, reqctx.FromContext(ctx))
 
 			defer func() {
 				if err := recover(); err != nil {

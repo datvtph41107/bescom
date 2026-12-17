@@ -3,6 +3,10 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**Bổ sung trên nền dev `8c9520722f1e056974e9447f2084f6fcf994cea7`** · Đã đối chiếu 10 file logger trên GitHub, gồm Flags.Bits. Bản vá mới bổ sung [httplib](modules/httplib/server_request.go), [Base](services/context/base.go), [APIContext](services/context/api.go), nối middleware chung vào httplib và khôi phục thông báo giấy phép còn thiếu của logger. Chưa chuyển ingress, main hoặc endpoint. APIContexter chỉ chạy khi được gắn rõ ràng. [Cách sử dụng](docs/engineering/t01-parallel-router-development.md#contract).
+
+**Kiểm chứng riêng bản vá context** · Go 1.27.1 Linux amd64, build và vet modules/httplib, services/context, routers/common. Chạy handler trong bộ nhớ bình thường và -trimpath. JSON 200, giữ deadline con, panic và encode lỗi trả 500, giữ 201 và body cũ khi đã ghi, tạo Base trùng được recovery bắt. Cả sáu trường hợp đều hủy context và xóa file multipart tạm. Không chạy cả ứng dụng, CI, DB hoặc go test. Bằng chứng bên dưới thuộc bản vá logger trước đó.
+
 **Mốc đối chiếu** · Bản vá T01 dựa trên dev `7e480c0674f013057007258c8235974823b219eb`. Tại mốc này có 8 file ở modules/reqctx, routers/common và services/context, gồm 1 file test. Chưa có modules/log, modules/setting, services/context/{api,base}.go và modules/httplib/server_request.go. Ba file sau từng được báo có tại local, chưa kiểm tra máy cá nhân. Đọc [TODO](TODO.md#current) để biết bước kế.
 
 **Thay đổi trong bản vá** · [T01-D07](DECISIONS.md#t01-current) và [contract](docs/engineering/t01-parallel-router-development.md#contract) dùng stdflags theo Gitea. Thêm [modules/log](modules/log/) và nối [handlePanic](routers/common/recovery.go#L22) của nhánh song song. Không đổi main, ingress, router hiện hữu, DB, dependency hay API. Chưa có manager, queue, file writer, JSON, cấu hình setting hoặc tự nhận diện TTY.

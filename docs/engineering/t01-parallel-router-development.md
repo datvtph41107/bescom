@@ -8,8 +8,23 @@
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
 - **Đường hiện hữu:** [router.go](../../router.go#L81) → [getWorkspaceSettings](../../workspace.go#L355) → workspaceRequest / session / membership → view, role, teamAccessExpiresAt nếu có. So sánh cả ca từ chối và thất bại, không mặc nhiên coi prototype là quyết định sản phẩm.
-- **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L15) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
+- **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
+
+### T01 · Request HTTP và APIContext
+
+Trong luồng song song, [RequestContextHandler](../../routers/common/middleware.go) sở hữu finished và recovery. [RequestWithContext](../../modules/httplib/server_request.go) lưu bản request truyền cho handler, đọc MultipartForm khi cleanup để thu hồi file tạm phát sinh muộn. [NewBaseContext](../../services/context/base.go) dùng chung store và giữ deadline khi middleware tạo bản sao. Nếu request đã gắn đúng, không tạo bản sao thứ hai. [APIContexter](../../services/context/api.go) tạo APIContext một lần bên trong RequestContextHandler, lưu vào store và đặt Cache-Control no-store. Thứ tự mẫu, chưa gắn vào router chính:
+
+```go
+handler := common.RequestContextHandler()(context.APIContexter()(http.HandlerFunc(
+    func(w http.ResponseWriter, r *http.Request) {
+        ctx := context.GetAPIContext(r)
+        ctx.JSON(http.StatusOK, map[string]bool{"ok": true})
+    },
+)))
+```
+
+Đối chiếu Gitea [httplib](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/httplib/server_request.go), [Base](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go), [APIContext](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go). BESCOM gọi JSON(status, content) một lần cho response hữu hạn. Không gọi Status trước JSON. Marshal toàn bộ trước khi ghi status tốn bộ nhớ theo kích thước payload, cho phép trả 500 chung khi encode thất bại. Lỗi ghi sau khi gửi chỉ log kiểu lỗi. Thiếu middleware hoặc tạo Base trùng là lỗi lập trình. Chưa quyết định APIError công khai, locale, Swagger hoặc ánh xạ quyền truy cập.
 
 ### Cách review một hàm
 

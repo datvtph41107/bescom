@@ -5,7 +5,7 @@
 
 **NEXT — F04.04.03.04 · Console writer và màu.** Review [kết quả logger khởi động](HANDOFF.md#current) trên checkout local. Đối chiếu SetupStderrLogger và CanColorStderr của Gitea. Từ [caller recovery](routers/common/recovery.go), kiểm chứng nhãn và màu trong TTY, stderr redirect, CI và khi không hỗ trợ ANSI. Chọn cách phát hiện TTY sau khi kiểm tra chi phí dependency. Giữ [stdflags](docs/engineering/t01-parallel-router-development.md#contract). Chưa chuyển router chính.
 
-**Sau bước này:** xem xét writer file và chính sách lỗi ghi, manager, setting theo consumer. Quay lại Base.JSON, APIContext và endpoint sau khi có source tương ứng. JSON và fields có kiểu cần nhu cầu vận hành cụ thể.
+**Sau bước này:** xem xét writer file và chính sách lỗi ghi, manager, setting theo consumer. Base.JSON và APIContext đã có trong luồng song song. Khi quay lại, review contract lỗi API trước khi nối endpoint. JSON và fields có kiểu cần nhu cầu vận hành cụ thể.
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 
