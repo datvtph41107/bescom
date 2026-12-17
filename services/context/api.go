@@ -18,6 +18,7 @@ func GetAPIContext(req *http.Request) *APIContext {
 	if !ok {
 		panic("context: APIContexter must run before GetAPIContext")
 	}
+
 	return ctx
 }
 
@@ -28,6 +29,7 @@ func APIContexter() func(http.Handler) http.Handler {
 			ctx := &APIContext{Base: NewBaseContext(w, r)}
 			ctx.SetContextValue(apiContextKey, ctx)
 			ctx.RespHeader().Set("Cache-Control", "no-store")
+
 			next.ServeHTTP(ctx.Resp, ctx.Req)
 		})
 	}

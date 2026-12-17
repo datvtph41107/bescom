@@ -19,20 +19,28 @@ type Event struct {
 	Stacktrace    string
 }
 
-type EventFormatter func(mode *WriterMode, event *Event, msgFormat string, msgArgs ...any) []byte
+type EventFormatter func(
+	mode *WriterMode,
+	event *Event,
+	msgFormat string,
+	msgArgs ...any,
+) []byte
 
 // EventFormatTextMessage never modifies the input event.
 func EventFormatTextMessage(mode *WriterMode, event *Event, msgFormat string, msgArgs ...any) []byte {
 	plain, colored := prepareArgs(msgArgs, mode.Colorize)
+
 	value := *event
 	if value.MsgSimpleText == "" && msgFormat != "" {
 		value.MsgSimpleText = fmt.Sprintf(msgFormat, plain...)
 	}
+
 	return formatText(mode, &value, msgFormat, colored)
 }
 
 func formatText(mode *WriterMode, event *Event, format string, colored []any) []byte {
 	flags := mode.Flags.Bits()
+
 	buf := make([]byte, 0, len(mode.Prefix)+len(event.MsgSimpleText)+len(event.Filename)+len(event.Caller)+64)
 	buf = append(buf, mode.Prefix...)
 	if flags&(Ldate|Ltime|Lmicroseconds) != 0 {
@@ -44,31 +52,39 @@ func formatText(mode *WriterMode, event *Event, format string, colored []any) []
 			buf = append(buf, resetBytes...)
 		}
 	}
+
 	buf = appendSource(buf, event, flags, mode.Colorize)
 	if flags&(Llevel|Llevelinitial) != 0 {
 		label := strings.ToUpper(event.Level.String())
+
 		if flags&Llevelinitial != 0 {
 			label = label[:1]
 		}
+
 		if mode.Colorize {
 			buf = append(buf, levelColors[event.Level]...)
 		}
+
 		buf = append(buf, '[')
 		buf = append(buf, label...)
 		buf = append(buf, ']')
 		if mode.Colorize {
 			buf = append(buf, resetBytes...)
 		}
+
 		buf = append(buf, ' ')
 	}
+
 	if flags&Lgopid != 0 {
 		buf = append(buf, "[no-gopid] "...)
 	}
 	msg := event.MsgSimpleText
+
 	if colored != nil {
 		msg = fmt.Sprintf(format, colored...)
 	}
 	buf = append(buf, strings.TrimSuffix(msg, "\n")...)
+
 	if event.Stacktrace != "" && mode.StacktraceLevel != UNDEFINED && mode.StacktraceLevel <= event.Level {
 		for line := range strings.SplitSeq(event.Stacktrace, "\n") {
 			buf = append(buf, '\n', '\t')
@@ -76,6 +92,7 @@ func formatText(mode *WriterMode, event *Event, format string, colored []any) []
 		}
 		buf = append(buf, '\n')
 	}
+
 	return append(buf, '\n')
 }
 
@@ -97,6 +114,7 @@ func appendSource(buf []byte, event *Event, flags uint32, colorize bool) []byte 
 	case 0:
 		file = ""
 	}
+
 	if flags&(Lfuncname|Lshortfuncname) == 0 {
 		caller = ""
 	} else if flags&Lshortfuncname != 0 {
@@ -105,6 +123,7 @@ func appendSource(buf []byte, event *Event, flags uint32, colorize bool) []byte 
 			caller = strings.ReplaceAll(name, ".func", ".")
 		}
 	}
+
 	if file == "" && caller == "" {
 		return buf
 	}

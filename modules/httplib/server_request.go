@@ -14,14 +14,20 @@ const contextKeyRequest contextKeyType = "request"
 
 // RequestWithContext binds the request copy passed to the next handler.
 // MultipartForm may be populated long after this function returns.
-func RequestWithContext(req *http.Request, ctx reqctx.RequestContext) *http.Request {
+func RequestWithContext(
+	req *http.Request,
+	ctx reqctx.RequestContext,
+) *http.Request {
 	bound := req.WithContext(ctx)
+
 	ctx.AddCleanUp(func() {
 		if form := bound.MultipartForm; form != nil {
 			_ = form.RemoveAll()
 		}
 	})
+
 	ctx.SetContextValue(contextKeyRequest, bound)
+
 	return bound
 }
 

@@ -14,7 +14,16 @@ const (
 	CRITICAL = ERROR
 )
 
-var labels = [...]string{"undefined", "trace", "debug", "info", "warn", "error", "fatal", "none"}
+var labels = [...]string{
+	"undefined",
+	"trace",
+	"debug",
+	"info",
+	"warn",
+	"error",
+	"fatal",
+	"none",
+}
 
 func (level Level) String() string {
 	if level < UNDEFINED || level > NONE {

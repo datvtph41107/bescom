@@ -16,13 +16,16 @@ var BaseContextKey BaseContextKeyType
 // Base shares request state with middleware. The outer middleware owns cleanup.
 type Base struct {
 	reqctx.RequestContext
+
 	Resp ResponseWriter
 	Req  *http.Request
+
 	Data reqctx.ContextData
 }
 
 func NewBaseContext(resp http.ResponseWriter, req *http.Request) *Base {
 	rc := reqctx.FromContext(req.Context())
+
 	if rc == nil {
 		panic("context: RequestContextHandler must run before NewBaseContext")
 	}
@@ -34,6 +37,7 @@ func NewBaseContext(resp http.ResponseWriter, req *http.Request) *Base {
 	if httplib.RequestFromContext(rc) != req {
 		req = httplib.RequestWithContext(req, rc)
 	}
+
 	b := &Base{
 		RequestContext: rc,
 		Resp:           WrapResponseWriter(resp),
@@ -41,14 +45,29 @@ func NewBaseContext(resp http.ResponseWriter, req *http.Request) *Base {
 		Data:           rc.GetData(),
 	}
 	rc.SetContextValue(BaseContextKey, b)
+
 	return b
 }
 
-func (b *Base) Written() bool                { return b.WrittenStatus() != 0 }
-func (b *Base) WrittenStatus() int           { return b.Resp.WrittenStatus() }
-func (b *Base) Status(status int)            { b.Resp.WriteHeader(status) }
-func (b *Base) Write(bs []byte) (int, error) { return b.Resp.Write(bs) }
-func (b *Base) RespHeader() http.Header      { return b.Resp.Header() }
+func (b *Base) Written() bool {
+	return b.WrittenStatus() != 0
+}
+
+func (b *Base) WrittenStatus() int {
+	return b.Resp.WrittenStatus()
+}
+
+func (b *Base) Status(status int) {
+	b.Resp.WriteHeader(status)
+}
+
+func (b *Base) Write(bs []byte) (int, error) {
+	return b.Resp.Write(bs)
+}
+
+func (b *Base) RespHeader() http.Header {
+	return b.Resp.Header()
+}
 
 // JSON is for one complete, non-streaming response. Encode before committing
 // the status, so an unsupported value cannot turn into a successful response.
@@ -56,14 +75,17 @@ func (b *Base) JSON(status int, content any) {
 	if b.Written() {
 		return
 	}
+
 	data, err := json.Marshal(content)
 	if err != nil {
 		log.ErrorWithSkip(1, "JSON encoding failed type=%T", err)
 		http.Error(b.Resp, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
+
 	b.RespHeader().Set("Content-Type", "application/json;charset=utf-8")
 	b.Status(status)
+
 	if _, err = b.Write(data); err != nil {
 		log.ErrorWithSkip(1, "JSON response write failed type=%T", err)
 	}
