@@ -24,8 +24,7 @@ type Response struct {
 	beforeExecuted bool
 }
 
-// flush -> chưa có requirement used
-// bổ sung để toàn diện về http - ResponseWriter
+// Flush commits an implicit 200 when the underlying writer supports flushing.
 func (r *Response) Flush() {
 	f, ok := r.ResponseWriter.(http.Flusher)
 	if !ok {
@@ -55,7 +54,9 @@ func (r *Response) Write(bs []byte) (int, error) {
 	n, err := r.ResponseWriter.Write(bs)
 	r.written += n
 
-	if err == nil && r.status == 0 {
+	// net/http selects 200 before checking Content-Length. Even a failed
+	// first Write can leave the final status committed and zero bytes written.
+	if r.status == 0 {
 		r.status = http.StatusOK
 	}
 
@@ -65,10 +66,17 @@ func (r *Response) Write(bs []byte) (int, error) {
 func (r *Response) WriteHeader(statusCode int) {
 	r.runBefore()
 
-	if r.status == 0 {
-		r.ResponseWriter.WriteHeader(statusCode)
-		r.status = statusCode
+	if r.status != 0 {
+		return
 	}
+
+	r.ResponseWriter.WriteHeader(statusCode)
+	// Informational responses can precede a final response. As in ingress,
+	// switching protocols ends the normal HTTP response.
+	if statusCode >= 100 && statusCode < 200 && statusCode != http.StatusSwitchingProtocols {
+		return
+	}
+	r.status = statusCode
 }
 
 func (r *Response) WrittenStatus() int {
@@ -88,9 +96,10 @@ func (r *Response) runBefore() {
 		return
 	}
 
+	// Claim the hooks first. A hook may itself write or panic, and recovery
+	// may write an error response through this same wrapper.
+	r.beforeExecuted = true
 	for _, before := range r.beforeFuncs {
 		before(r)
 	}
-
-	r.beforeExecuted = true
 }

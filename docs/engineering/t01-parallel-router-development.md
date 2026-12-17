@@ -11,6 +11,33 @@
 - **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
 
+<a id="http-recovery"></a>
+### T01 · HTTP recovery qua kết nối thật
+
+[handlePanic](../../routers/common/recovery.go) dùng [WrittenStatus](../../services/context/response.go) để quyết định còn được trả 500 hay phải dừng bằng `http.ErrAbortHandler`. Giá trị 0 nghĩa là chưa chọn status cuối. WrittenSize cộng số byte Write chấp nhận. Cả hai đều không xác nhận client đọc thành công.
+
+| Trước panic | Client HTTP/1.1 trong thử nghiệm |
+| --- | --- |
+| Chưa ghi, chỉ gửi 103 hoặc Before panic trước khi ghi | 500 và `Internal Server Error\n`. Với Early Hints, client quan sát 103 trước 500 |
+| Chỉ chọn 200 hoặc ghi 7 byte còn trong buffer | Lỗi EOF trước khi nhận status cuối |
+| Flush khi body trống hoặc sau khi ghi `partial`, chưa khai báo độ dài | 200, đọc được phần đã gửi rồi gặp unexpected EOF |
+| Content-Length bằng 7, ghi đủ `partial` rồi Flush | 200 và 7 byte, đọc thành công dù server ghi một ERROR |
+| Write vượt Content-Length ngay lần đầu | Server đã chọn 200, Write trả 0 byte và ErrContentLength. Client gặp EOF sau khi recovery dừng kết nối |
+| Chủ động panic(http.ErrAbortHandler) trước khi ghi | EOF, không có log panic |
+
+**Ba lỗi đã tái hiện trên nền 96dccb6.** 103 từng chặn 500. Write lỗi làm mất dấu 200 khiến recovery ghi header lần hai. Before panic từng chạy lại khi ghi 500, gây panic thứ hai trong net/http. Wrapper giờ chuyển tiếp 1xx, chỉ coi 101 là kết thúc trong nhóm này, theo dõi 200 ngầm định kể cả khi Write trả lỗi và đánh dấu đã bắt đầu Before trước khi gọi callback. Nếu một callback panic, các callback còn lại cũng không chạy lại trong recovery. [Unit test](../../services/context/response_test.go) kiểm tra thêm chuỗi 102 → 103 → 201, 101 và callback tự ghi 403.
+
+**Đối chiếu** · Go 1.27.1, `src/net/http/server.go`, ResponseWriter, response.WriteHeader, response.write và conn.serve. [Gitea Response](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/response.go) giữ status đầu tiên và đánh dấu Before sau khi gọi. [Middleware](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/common/middleware.go#L81-L85) chuyển panic sang [renderPanicErrorPage](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/common/errpage.go#L49-L71). BESCOM giữ API wrapper, tránh ghi thêm lỗi vào body đã bắt đầu và giữ giá trị panic ngoài thông báo log.
+
+**Tái hiện** · [TestRecoveryHTTP1](../../routers/common/recovery_http_test.go) chạy từng ca trên một kết nối mới, kiểm tra cleanup đúng một lần, log và lỗi đọc body. Chạy từ gốc repo để xem output từng ca.
+
+```bash
+go test -mod=readonly -race -count=1 -v -run '^TestRecoveryHTTP1$' ./routers/common
+go test -mod=readonly -race -count=1 ./services/context
+```
+
+Kết quả giới hạn ở middleware song song với Go 1.27.1 trên loopback, dữ liệu nhỏ, không qua proxy. Trong thử nghiệm TLS riêng với HTTP/2, client báo lỗi stream INTERNAL_ERROR ngay cả sau khi nhận đủ 7 byte đã flush. Bộ test lưu trong repo chỉ cố định các quan sát HTTP/1.1. [main.go](../../main.go) vẫn dùng [ingress](../../ingress.go).
+
 ### T01 · Request HTTP và APIContext
 
 Trong luồng song song, [RequestContextHandler](../../routers/common/middleware.go) sở hữu finished và recovery. [RequestWithContext](../../modules/httplib/server_request.go) lưu bản request truyền cho handler, đọc MultipartForm khi cleanup để thu hồi file tạm phát sinh muộn. [NewBaseContext](../../services/context/base.go) dùng chung store và giữ deadline khi middleware tạo bản sao. Nếu request đã gắn đúng, không tạo bản sao thứ hai. [APIContexter](../../services/context/api.go) tạo APIContext một lần bên trong RequestContextHandler, lưu vào store và đặt Cache-Control no-store. Thứ tự mẫu, chưa gắn vào router chính:

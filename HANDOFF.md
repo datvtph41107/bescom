@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**HTTP recovery · Nền dev `96dccb650c12edd554df117704df040d00134fa6`** · [T01-D06, D09](DECISIONS.md#t01-current), ENG-08/09/13/14. Sửa [Response](services/context/response.go) trong luồng song song để phân biệt 1xx với status cuối, ghi nhận 200 ngầm định cả khi Write vượt Content-Length và ngăn Before chạy lại. Giữ nguyên handlePanic và router chính. [Cơ chế và cách tái hiện](docs/engineering/t01-parallel-router-development.md#http-recovery).
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1. [HTTP/1.1 qua loopback](routers/common/recovery_http_test.go) qua 7/10 với Response cũ và 10/10 sau sửa. [Ba unit test](services/context/response_test.go) qua. Hai package qua 30 lượt đảo thứ tự với -race. Build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Biên dịch test routers/common cho Windows amd64 thành công. HTTP/2 chỉ thử riêng qua TLS. Chưa chạy ứng dụng với DB, CI, Windows runtime hay production. [Bước kế](TODO.md#current).
+
+### Trước khi kiểm tra HTTP recovery
+
 **F04.04.03.05.05–06 · Nền dev `a9dc8be872f841bec7e105e52ed1b0886e8784a9`** · [T01-D08–11](DECISIONS.md#t01-current), ENG-08/09/13/14. [main.go](main.go) giữ exit 0/1 và giới hạn ghi lỗi cuối. [Worker](modules/log/event_writer_base.go) đếm lỗi ghi riêng. [Console](modules/log/event_writer_console.go) nhận diện stderr. [Kết quả và cách tái hiện](docs/engineering/t01-parallel-router-development.md#log-delivery). Hoãn File Writer, manager và rotation trong ứng dụng.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc v1.30.0. Tạo lại mã, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Build chéo Windows amd64 thành công. [Test lỗi ghi](modules/log/event_writer_failure_test.go) qua 20 lượt với race detector. [Test pipe Linux](logging_exit_linux_test.go) cho thấy DEBUG và INFO thoát 1 sau khoảng 2,02–2,06 giây khi stderr đầy. Cùng điều kiện, binary nền vẫn chờ sau 3,2 giây. Bản thử ngoài repo trả nil sau khởi tạo logger, giữ cleanup thật và bỏ phần DB/HTTP, thoát 0 kể cả khi drain timeout. Đã đo PTY, chuyển hướng và Supervisor. systemd-analyze verify báo thiếu binary tại /opt/bescom/bin/bescom trên máy thử, qua trên bản sao trỏ ExecStart tới binary thử. Chưa chạy systemd/journald, database, migration, HTTP server thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).

@@ -3,9 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — T01 · Quay lại HTTP recovery.** Theo [ca đã có](routers/common/recovery_logging_test.go), kiểm tra [handlePanic](routers/common/recovery.go) với ErrAbortHandler và panic sau khi response đã bắt đầu. Đối chiếu status, body, hành vi abort và log bằng httptest trước khi bàn contract APIError. Giữ router chính nguyên trạng. [Bằng chứng logging](HANDOFF.md#current).
+**NEXT — T01 · APIError.** Theo [kết quả recovery](docs/engineering/t01-parallel-router-development.md#http-recovery), đối chiếu [APIContext](services/context/api.go) và [Base](services/context/base.go) với Gitea. Dùng lỗi đọc workspace settings để xác định caller, status, dữ liệu được trả cho client và dữ liệu chỉ ghi log trước khi chốt contract. Giữ router chính nguyên trạng.
 
-**Sau bước này** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
+**Phạm vi** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 
