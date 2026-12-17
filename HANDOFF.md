@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**APIContext.APIError · Nền dev `047a5a0e5e9e106c6f60aca63e1da2b487213d9c`** · [T01-D03/D06/D09/D12](DECISIONS.md#t01-current), ENG-08/09/13/14. [api.go](services/context/api.go) và [api_test.go](services/context/api_test.go) chỉ áp dụng cho luồng song song. Handler test là caller hiện tại. [Cách gọi, khác biệt Gitea và kết quả](docs/engineering/t01-parallel-router-development.md#api-error). Chưa đổi writeStatus, quyền, router chính hoặc contract frontend.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1. Test ban đầu báo ctx.APIError undefined. Sau triển khai, 7/7 ca HTTP qua loopback đạt. services/context và routers/common qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Biên dịch test services/context cho Windows amd64 qua. Dùng input mô phỏng, chưa chạy DB, migration, endpoint settings với phiên thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).
+
+### Trước khi triển khai APIError
+
 **HTTP recovery · Nền dev `96dccb650c12edd554df117704df040d00134fa6`** · [T01-D06, D09](DECISIONS.md#t01-current), ENG-08/09/13/14. Sửa [Response](services/context/response.go) trong luồng song song để phân biệt 1xx với status cuối, ghi nhận 200 ngầm định cả khi Write vượt Content-Length và ngăn Before chạy lại. Giữ nguyên handlePanic và router chính. [Cơ chế và cách tái hiện](docs/engineering/t01-parallel-router-development.md#http-recovery).
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1. [HTTP/1.1 qua loopback](routers/common/recovery_http_test.go) qua 7/10 với Response cũ và 10/10 sau sửa. [Ba unit test](services/context/response_test.go) qua. Hai package qua 30 lượt đảo thứ tự với -race. Build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Biên dịch test routers/common cho Windows amd64 thành công. HTTP/2 chỉ thử riêng qua TLS. Chưa chạy ứng dụng với DB, CI, Windows runtime hay production. [Bước kế](TODO.md#current).

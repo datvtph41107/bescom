@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — T01 · APIError.** Theo [kết quả recovery](docs/engineering/t01-parallel-router-development.md#http-recovery), đối chiếu [APIContext](services/context/api.go) và [Base](services/context/base.go) với Gitea. Dùng lỗi đọc workspace settings để xác định caller, status, dữ liệu được trả cho client và dữ liệu chỉ ghi log trước khi chốt contract. Giữ router chính nguyên trạng.
+**NEXT — T01 · APIErrorInternal(err).** Từ [APIError](docs/engineering/t01-parallel-router-development.md#api-error), đối chiếu Gitea APIErrorAuto và ErrorUnwrapForUser với [writeRequestError](http.go) và [writeWorkspaceError](workspace.go). Phân biệt lỗi đã duyệt cho client với lỗi hệ thống, giữ caller, tránh log trùng. Chưa thay router chính hoặc cấp mã nghiệp vụ.
 
 **Phạm vi** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 

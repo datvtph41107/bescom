@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–11](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–12](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -52,6 +52,36 @@ handler := common.RequestContextHandler()(context.APIContexter()(http.HandlerFun
 ```
 
 Đối chiếu Gitea [httplib](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/httplib/server_request.go), [Base](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go), [APIContext](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go). BESCOM gọi JSON(status, content) một lần cho response hữu hạn. Không gọi Status trước JSON. Marshal toàn bộ trước khi ghi status tốn bộ nhớ theo kích thước payload, cho phép trả 500 chung khi encode thất bại. Lỗi ghi sau khi gửi chỉ log kiểu lỗi. Thiếu middleware hoặc tạo Base trùng là lỗi lập trình. Chưa quyết định APIError công khai, locale, Swagger hoặc ánh xạ quyền truy cập.
+
+<a id="api-error"></a>
+### T01 · APIContext.APIError(status, msg)
+
+**Vấn đề thực tế** · [getWorkspaceSettings](../../workspace.go#L355) đang gọi [writeStatus](../../http.go#L37) với 400 và `invalid_workspace` nếu ID không hợp lệ. [writeWorkspaceError](../../workspace.go#L18) ánh xạ pgx.ErrNoRows sang 404. Khi lỗi hệ thống qua [writeRequestError](../../http.go#L56) đến [authFailure](../../user.go#L87), client nhận 500 và `internal_error`. Router hiện tại dùng trường status. Không thay trực tiếp bằng message vì client có thể đang phân nhánh theo status. Không suy ra quyền truy cập từ 404.
+
+**Gitea** · [Caller khi search mode sai](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/repo/repo.go#L175-L177) gọi APIError rồi return. [APIContext](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L57-L104) dùng message để hiển thị, lấy url từ setting.API.SwaggerURL, log message với 500 và làm rỗng message ở production trừ admin. [Base.JSON](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go#L96-L104) ghi status rồi encode.
+
+**BESCOM** · Ví dụ cho handler dự kiến sau khi kiểm tra ID. Chỉ [test](../../services/context/api_test.go) đang gọi phương thức này.
+
+```go
+if !ok {
+    ctx.APIError(http.StatusBadRequest, "Invalid workspace ID")
+    return
+}
+```
+
+1. Handler chọn status và message 4xx đã duyệt. Không truyền err.Error(), input thô hay nội dung riêng tư. return dừng nghiệp vụ sau khi trả lỗi.
+2. [APIError](../../services/context/api.go#L15-L40) truyền skip bằng 1 cho apiError. Với đầu vào ngoài 400–599, dùng 500 để tránh báo thành công do nhầm status.
+3. Mọi 5xx gọi ErrorWithSkip với skip+1 để bỏ qua hai hàm trên, ghi vị trí handler, status yêu cầu và committed. Không đưa msg vào log. Dùng http.StatusText cho client, dự phòng Internal Server Error nếu không có mô tả. Chưa có ngoại lệ admin hay SwaggerURL. URL rỗng. Mất chi tiết nguyên nhân, cần xem lại chỗ xử lý error ở bước kế.
+4. [Base.JSON](../../services/context/base.go) kiểm tra Written trước khi marshal. Nếu đã chọn status cuối, giữ nguyên body. committed=true chỉ phản ánh trạng thái wrapper ở thời điểm gọi. APIError không tự abort kết nối hay xử lý panic.
+
+**Tái hiện** · `go test -mod=readonly -race -count=1 -v -run '^TestAPIError$' ./services/context` chạy RequestContextHandler → APIContexter → handler thử với HTTP client và writer bộ nhớ. Mỗi ca kiểm tra JSON, Content-Type và Cache-Control no-store.
+
+| Input mô phỏng | Client | Log APIError |
+| --- | --- | --- |
+| 400 hoặc 404 | Giữ status và thông báo công khai | Không có |
+| 500, 503, 599 | Giữ status, lần lượt Internal Server Error, Service Unavailable, Internal Server Error | Một ERROR, committed=false |
+| 200 truyền nhầm vào APIError | 500, Internal Server Error | Một ERROR, status=500 |
+| Đã trả 200 rồi gọi APIError(500, ...) | 200 và `{"ok":true}` | Một ERROR, status=500 committed=true |
 
 ### Cách review một hàm
 
