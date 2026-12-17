@@ -3,9 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
-**NEXT — F04.04.03.05.05 · Kiểm tra giới hạn khi ghi stderr.** Theo [T01-D08–10](DECISIONS.md#t01-current), dùng writer thử có Write trả lỗi, ghi thiếu hoặc bị chặn. Đối chiếu [Run](modules/log/event_writer_base.go), [StartDefault](modules/log/logger_global.go) và [main.run](main.go). Xác định cách quan sát lỗi ghi và timeout mà không phụ thuộc cùng stream đang nghẽn. [Bằng chứng .05.04](HANDOFF.md#current).
+**NEXT — T01 · Quay lại HTTP recovery.** Theo [ca đã có](routers/common/recovery_logging_test.go), kiểm tra [handlePanic](routers/common/recovery.go) với ErrAbortHandler và panic sau khi response đã bắt đầu. Đối chiếu status, body, hành vi abort và log bằng httptest trước khi bàn contract APIError. Giữ router chính nguyên trạng. [Bằng chứng logging](HANDOFF.md#current).
 
-**Sau bước này** · Xem xét writer file, chính sách lỗi ghi và manager theo consumer. Giữ riêng quyết định nối middleware vào router chính. Khi quay lại APIContext, review contract lỗi API trước khi nối endpoint.
+**Sau bước này** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 

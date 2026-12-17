@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**F04.04.03.05.05–06 · Nền dev `a9dc8be872f841bec7e105e52ed1b0886e8784a9`** · [T01-D08–11](DECISIONS.md#t01-current), ENG-08/09/13/14. [main.go](main.go) giữ exit 0/1 và giới hạn ghi lỗi cuối. [Worker](modules/log/event_writer_base.go) đếm lỗi ghi riêng. [Console](modules/log/event_writer_console.go) nhận diện stderr. [Kết quả và cách tái hiện](docs/engineering/t01-parallel-router-development.md#log-delivery). Hoãn File Writer, manager và rotation trong ứng dụng.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc v1.30.0. Tạo lại mã, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly đều qua. Build chéo Windows amd64 thành công. [Test lỗi ghi](modules/log/event_writer_failure_test.go) qua 20 lượt với race detector. [Test pipe Linux](logging_exit_linux_test.go) cho thấy DEBUG và INFO thoát 1 sau khoảng 2,02–2,06 giây khi stderr đầy. Cùng điều kiện, binary nền vẫn chờ sau 3,2 giây. Bản thử ngoài repo trả nil sau khởi tạo logger, giữ cleanup thật và bỏ phần DB/HTTP, thoát 0 kể cả khi drain timeout. Đã đo PTY, chuyển hướng và Supervisor. systemd-analyze verify báo thiếu binary tại /opt/bescom/bin/bescom trên máy thử, qua trên bản sao trỏ ExecStart tới binary thử. Chưa chạy systemd/journald, database, migration, HTTP server thật, Windows runtime, CI hay production. [Bước kế](TODO.md#current).
+
+### Trước khi xử lý lỗi ghi
+
 **F04.04.03.05.04 · Nền dev `bee5dcb18479b41d5e572c1db7e414763982fee7`** · [T01-D07–10](DECISIONS.md#t01-current), ENG-08/09/13/14. [.env.example](.env.example) → [config.go](config.go) → [main.go](main.go) cho phép chọn LOG_LEVEL khi khởi động. [Quy tắc và Gitea](docs/engineering/t01-parallel-router-development.md#log-level). Giữ INFO nếu chưa khai báo. DEBUG bổ sung mốc trước openDatabase.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1 và sqlc v1.30.0. Tạo lại mã, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly thành công. [Hai test mới](config_logging_test.go) qua 10 lượt đảo thứ tự với -race. Chạy binary trong thư mục tạm với DATABASE_URL sai cú pháp, chỉ debug trong ba ca thiếu biến, debug và error hiện mốc mở pool. Giá trị sai dừng ở load config trước mốc này và không lộ giá trị nhập. Cả bốn ca exit 1, stdout rỗng, stderr có ERROR. Chưa chạy DB, migration, server thật, CI hoặc production. [Bước kế](TODO.md#current).

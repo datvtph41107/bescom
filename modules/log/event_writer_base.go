@@ -33,9 +33,11 @@ type EventWriterBaseImpl struct {
 	FormatMessage     EventFormatter
 	OutputWriteCloser io.WriteCloser
 
-	claimed atomic.Bool
-	stopped chan struct{}
-	dropped atomic.Uint64
+	claimed       atomic.Bool
+	stopped       chan struct{}
+	dropped       atomic.Uint64
+	writeFailures atomic.Uint64
+	usesStderr    bool
 }
 
 var _ EventWriterBase = (*EventWriterBaseImpl)(nil)
@@ -74,17 +76,33 @@ func (b *EventWriterBaseImpl) GetLevel() Level            { return b.Mode.Level 
 // Dropped counts queue overflows, excluding filtered messages and I/O errors.
 func (b *EventWriterBaseImpl) Dropped() uint64 { return b.dropped.Load() }
 
+// WriteFailures counts failed events. An error after a partial write is one failure.
+// It is independent of queue overflow and shutdown timeouts.
+func (b *EventWriterBaseImpl) WriteFailures() uint64 { return b.writeFailures.Load() }
+
+// Guard against a sink that returns fewer bytes without the required error.
+// A prefix may already be visible, so never replay the record.
+type checkedOutput struct{ io.Writer }
+
+func (w checkedOutput) Write(p []byte) (int, error) {
+	n, err := w.Writer.Write(p)
+	if n != len(p) && err == nil {
+		err = io.ErrShortWrite
+	}
+	return n, err
+}
+
 // Run must be started once per writer with an application-scoped context.
 // Closing Queue drains pending messages. Cancellation may discard them and
 // cannot interrupt a blocked Write. Wait for Run to return to observe completion.
 func (b *EventWriterBaseImpl) Run(ctx context.Context) {
-	out := b.OutputWriteCloser
-	if out == nil {
+	if b.OutputWriteCloser == nil {
 		FallbackErrorf("log: writer has no output")
 		return
 	}
+	out := checkedOutput{b.OutputWriteCloser}
 	defer func() {
-		if err := out.Close(); err != nil {
+		if err := b.OutputWriteCloser.Close(); err != nil {
 			FallbackErrorf("log: close failed (%T)", err)
 		}
 	}()
@@ -143,7 +161,10 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 				_, err = fmt.Fprint(out, msg)
 			}
 			if err != nil {
-				FallbackErrorf("log: write failed (%T)", err)
+				b.writeFailures.Add(1)
+				if !b.usesStderr {
+					FallbackErrorf("log: write failed (%T)", err)
+				}
 			}
 		}
 	}

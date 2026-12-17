@@ -15,14 +15,21 @@ import (
 	"github.com/datvtph41107/bescom/modules/log"
 )
 
+var errLogDrainTimeout = errors.New("default logger drain timed out")
+
 func main() {
 	if err := run(); err != nil {
-		log.Error("application failed: %v", err)
+		// Cleanup is complete. Don't write back to a stream that stalled
+		// the worker. Even the first bootstrap write may block on a full pipe.
+		if !errors.Is(err, errLogDrainTimeout) {
+			time.AfterFunc(2*time.Second, func() { os.Exit(1) })
+			log.Error("application failed: %v", err)
+		}
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run() (runErr error) {
 	if len(os.Args) > 1 {
 		return errors.New("unknown command")
 	}
@@ -42,7 +49,12 @@ func run() error {
 		Colorize:     log.CanColorStderr,
 		WriterOption: log.WriterConsoleOption{Stderr: true},
 	}))
-	defer stopLogging()
+	defer func() {
+		// A logging timeout alone must not turn a graceful stop into a failure.
+		if !stopLogging() && runErr != nil {
+			runErr = errors.Join(runErr, errLogDrainTimeout)
+		}
+	}()
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),

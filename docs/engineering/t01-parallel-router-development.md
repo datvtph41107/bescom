@@ -3,7 +3,7 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–10](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–11](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
@@ -53,6 +53,52 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 4. [Flags](../../modules/log/flags.go) phân biệt mặc định và none. [Formatter](../../modules/log/event_format.go) dùng cùng logic dựng text cho logger và EventFormatTextMessage. Đường dẫn [trong project](../../modules/log/init.go) rút từ tiền tố của chính binary. Khi không nhận diện được tiền tố, chỉ hiện tên file. Medfile có thể trùng hậu tố, chọn longfile để điều tra. Màu có thể bật qua WriterMode. Logger ban đầu ghi đồng bộ vào stderr, dùng [CanColorStderr](../../modules/log/color_console.go) và có thể bị chặn bởi đầu ra chậm. Không retry nếu stderr ghi lỗi.
 5. Giữ INFO dưới dạng printf. Ví dụ `log.Info("status=%d aborted=%t", 503, false)` tạo message `status=503 aborted=false`. [slog](https://pkg.go.dev/log/slog) coi đối số tiếp theo msg là thuộc tính. Nếu cần lọc theo status dạng số, giữ dữ liệu có tên ngay ở caller như [ingress](../../ingress.go#L75-L76), đánh giá slog.Attr và JSONHandler trước khi thêm API. Không parse ngược chuỗi và không thay hợp đồng hiện tại. Chưa chọn JSON hoặc thay đổi ingress.
 
+<a id="log-delivery"></a>
+### T01 · Ghi lỗi, dừng tiến trình và lưu lịch sử · F04.04.03.05.05–06
+
+**Xác định nơi mất dữ liệu.** [Run](../../modules/log/event_writer_base.go) dùng checkedOutput để bổ sung io.ErrShortWrite nếu output trả sai số byte nhưng không báo lỗi. [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L99-L112) chỉ kiểm tra err và fallback có kèm message. BESCOM không gửi lại payload. Nếu console dùng stderr, bỏ qua fallback cho lỗi Write của chính stream đó. Writer khác chỉ báo kiểu lỗi. Mỗi event lỗi tăng WriteFailures một lần. Đọc bộ đếm qua writer.Base() khi còn giữ writer. Chưa xuất metrics ra ngoài process.
+
+| Quan sát | Ý nghĩa | Giới hạn |
+|---|---|---|
+| Dropped() | Hàng đợi đã đầy khi gửi | Không đếm lỗi I/O |
+| WriteFailures() | Worker gặp lỗi khi ghi event | Write đang kẹt chưa trả lỗi. Không đếm lỗi Close |
+| DrainTimeouts() | Hết hạn chờ worker | Không thể ngắt một Write đang chặn |
+
+**Kết thúc.** [main.go](../../main.go) đăng ký dừng logger trước các cleanup khác. Nếu ứng dụng gặp lỗi và stopLogging trả false, không chờ thêm một lần ghi đồng bộ vào stderr. Nếu chưa timeout, một timer ở biên process giới hạn lần ghi lỗi cuối trong 2 giây sau cleanup. Không cam kết toàn bộ shutdown dưới 2 giây. Trạng thái trả về phụ thuộc kết quả ứng dụng. Một timeout khi dừng bình thường không tự gây lỗi cho [mẫu service](../../deploy/bescom.service) có Restart=on-failure. Không dùng làm kênh kiểm toán bảo đảm ghi đủ.
+
+**Thực nghiệm lưu log.** Cùng binary Linux amd64, thư mục tạm, DEBUG, DATABASE_URL sai cú pháp. Mỗi lượt phát sinh một DEBUG và một ERROR. Dữ liệu bên dưới là kết quả của ca thử, không phải cấu hình dung lượng đề xuất.
+
+| Nơi nhận stderr | Kết quả | Ai giữ lịch sử |
+|---|---|---|
+| PTY, 3 process | Mỗi lượt có 2 dòng, thư mục làm việc vẫn rỗng | Terminal hoặc công cụ ghi phiên nếu có |
+| Bash 2>>bescom.log, 3 process | 6 dòng, 522 byte, đọc lại được 3 lỗi | Người chạy quản lý file và dung lượng |
+| Supervisor 4.3.0, 8 lượt khởi động lại cả trình quản lý và process | Sau lượt 8, file hiện tại trống và hai bản xoay vòng 348 byte mỗi bản giữ tổng cộng 4 lỗi gần nhất | Trình quản lý thu stderr và xoay file |
+
+Supervisor chạy độc lập trong thư mục tạm, không có control server. Dùng autostart=true, autorestart=false, startsecs=0, stderr_logfile_maxbytes=320 và stderr_logfile_backups=2 để ép rotation. Có lúc file vượt ngưỡng trước khi xoay. Cần tìm cả bản lưu. Không đưa Supervisor vào dependency BESCOM. [Mẫu systemd](../../deploy/README.md) chưa triển khai. Cần kiểm tra đích stderr, khả năng tìm lại sau restart, quyền đọc và chính sách giữ log trên môi trường thực trước khi kết luận.
+
+**Tái hiện với Bash** từ root đã tạo mã sqlc. Chỉ dùng dữ liệu thử trong thư mục tạm. Dự kiến mỗi lần exit 1 trước kết nối DB. Lệnh cuối đếm 3 lỗi trong file.
+
+```bash
+(
+  umask 077
+  d=$(mktemp -d) || exit 1
+  go build -mod=readonly -o "$d/bescom" . || exit 1
+  cd "$d" || exit 1
+  run_demo() {
+    env -i APP_ENV=local LOG_LEVEL=debug NO_COLOR=1 \
+      SMTP_TLS_MODE=none SMTP_HOST=127.0.0.1 SMTP_PORT=2525 \
+      SMTP_FROM=check@example.invalid DATABASE_URL='postgres://%zz' \
+      AUTH_OTP_KEY="$(openssl rand -hex 32)" ./bescom
+  }
+  run_demo || test "$?" = 1 || exit 1
+  for i in 1 2 3; do
+    run_demo 2>>bescom.log || test "$?" = 1 || exit 1
+  done
+  pwd
+  grep -cF '[E]' bescom.log
+)
+```
+
 <a id="log-level"></a>
 ### T01 · Ngưỡng console khi khởi động · F04.04.03.05.04
 
@@ -66,7 +112,7 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 
 1. [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/manager.go#L29-L50) lưu con trỏ mặc định và tra logger theo tên. [Setting](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/log.go#L217-L258) thay tập writer trên logger có context. Trong BESCOM, bootstrap ghi thẳng ra stderr. installWriters bỏ qua logger thiếu context nên thay danh sách writer tại chỗ không chuyển được đường ghi.
 2. [StartDefault](../../modules/log/logger_global.go) tạo logger riêng rồi công bố con trỏ nguyên tử. Con trỏ nil chọn bootstrap. Thiếu writer hoặc cài hai lần là lỗi lập trình. Nếu xung đột, đóng logger vừa tạo trước khi panic. [main.run](../../main.go) dùng cfg.LogLevel (mặc định INFO) và màu theo terminal sau loadConfig và kiểm tra môi trường. Không chuyển hướng standard log hay slog của package khác. Không thay router hiện hành.
-3. Worker có context riêng để tín hiệu dừng HTTP không hủy queue. Dừng producer trước. Thứ tự defer giúp đóng server, dừng retention và đóng pool trước khi dừng logging. Hàm dừng trả đường ghi về bootstrap, đóng logger cũ và chờ tối đa 2 giây cho cả đợt. Gọi lại nhận cùng kết quả. false báo timeout, true chỉ xác nhận không hết hạn chờ. run giữ exit code cũ và không ghi ngược cảnh báo vào stderr có thể đang nghẽn. Lỗi trả từ run được main ghi đồng bộ trước os.Exit. Lệnh ghi đồng bộ vẫn có thể bị chặn. Sự kiện đang format lúc đóng, queue đầy hay I/O lỗi vẫn có thể mất.
+3. Worker có context riêng để tín hiệu dừng HTTP không hủy queue. Dừng producer trước. Thứ tự defer giúp đóng server, dừng retention và đóng pool trước khi dừng logging. Hàm dừng trả đường ghi về bootstrap, đóng logger cũ và chờ tối đa 2 giây cho cả đợt. Gọi lại nhận cùng kết quả. false báo timeout, true chỉ xác nhận không hết hạn chờ. run giữ exit code cũ và không ghi ngược cảnh báo vào stderr có thể đang nghẽn. Xem [xử lý lỗi cuối](#log-delivery) khi stderr bị chặn. Sự kiện đang format lúc đóng, queue đầy hay I/O lỗi vẫn có thể mất.
 4. [TestDefaultHandoff](../../modules/log/logger_global_test.go) kiểm tra hai chiều. [TestRecoveryUsesOperationalLogger](../../routers/common/recovery_logging_test.go) gắn writer bộ nhớ và gọi middleware bằng httptest. Đây là consumer kiểm thử của luồng song song. Chưa xác nhận router chính đi qua middleware này.
 
 <a id="async-logging"></a>

@@ -31,6 +31,7 @@ func NewEventWriterConsole(name string, mode WriterMode) EventWriter {
 	}
 
 	base := NewEventWriterBase(name, "console", mode)
+	base.usesStderr = opt.Stderr
 	base.OutputWriteCloser = util.NopCloser{Writer: stream}
 	return &eventWriterConsole{EventWriterBaseImpl: base}
 }
