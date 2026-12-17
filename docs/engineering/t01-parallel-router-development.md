@@ -3,13 +3,41 @@
 <a id="contract"></a>
 ## Hợp đồng T01 — 2026-12-17
 
-[Quyết định T01-D05–14](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–15](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
 - **Đường hiện hữu:** [router.go](../../router.go#L81) → [getWorkspaceSettings](../../workspace.go#L355) → workspaceRequest / session / membership → view, role, teamAccessExpiresAt nếu có. So sánh cả ca từ chối và thất bại, không mặc nhiên coi prototype là quyết định sản phẩm.
 - **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
+
+<a id="workspace-settings"></a>
+### T01 · GET /api/v1/me/workspaces/{id}/settings
+
+**Consumer thực tế** · [WorkspaceSettings](../../app/src/views/workspaces/WorkspaceSettings/WorkspaceSettings.jsx#L48-L57) dùng [workspaceService.settings](../../app/src/services/workspaceService.ts#L12) cho detail. RTK Query workspace.api.ts đang phục vụ danh sách. [Schema](../../app/src/schemas/workspace.schema.ts#L25-L42) kiểm tra ID chuỗi khớp request, role, kind và ownership. View đối chiếu tiếp ownerTeamID hoặc ownerUserID với scope. Không dùng kiểm tra phía client để cấp quyền.
+
+**Khi request lỗi** · [request.ts](../../app/src/core/http/request.ts#L90-L102) truyền HTTP status và body cho [ApiError](../../app/src/core/http/error.ts#L15-L33). body.status hợp lệ trở thành error.code. [useScopedRead](../../app/src/hooks/useScopedRead.ts#L51-L56) chọn [thông báo theo mã](../../app/src/core/i18n/message.js) và gọi onInvalidSession khi HTTP 401 kèm invalid_session. Thử cùng 401 với message thay cho status cho kết quả unexpected_response và isSessionInvalid=false. D12–14 vẫn dùng được cho consumer chấp nhận message/url.
+
+| Điều kiện | HTTP và JSON |
+| --- | --- |
+| Đọc thành công | 200, workspace và role ở cấp ngoài. teamAccessExpiresAt là ngày giờ khi Team có grant, bỏ trường nếu không có. Không bọc data |
+| ID sai định dạng, ví dụ 042 | 400, status invalid_workspace |
+| Thiếu credential, selector khác session cookie hoặc phiên bị thu hồi | 401, status invalid_session |
+| Origin sai khi dùng selector | 403, status invalid_request_origin từ sessionTransport |
+| Workspace vắng mặt hoặc không có role hợp lệ | 404, status workspace_not_found |
+| Lỗi truy vấn hoặc commit mô phỏng | 500, status internal_error |
+
+**Triển khai** · [parallelWorkspaceSettings](../../workspace_settings_parallel.go) dùng sessionTransport → RequestContextHandler → APIContexter → getWorkspaceSettingsAPI. Chỉ đăng ký GET trên mux riêng trong test. authService, sessionTx và kiểm tra membership thuộc package main, chưa tách package hay tạo router mới. [readWorkspaceSettings](../../workspace.go#L373) dùng cùng q trong transaction cho membership, kind, view và grant của phiên. Thiếu grant không chặn đọc settings. Chỉ ánh xạ ErrNoRows từ thao tác đọc ở đây thành requestProblem 404. Trả lỗi sau khi sessionTx kết thúc qua [writeRequestError và writeStatus](../../http.go#L37-L63). Khi thành công dùng Base.JSON. So sánh JSON đã decode, media type application/json và Cache-Control no-store. Charset và newline có thể khác. Lỗi panic hoặc lỗi encode của Base.JSON vẫn theo cơ chế riêng, ngoài các ca này.
+
+**Tái hiện** · Từ gốc repo với SQLC và dependencies frontend đã chuẩn bị.
+
+```bash
+sqlc generate
+go test -mod=readonly -race -count=1 -v -run '^TestWorkspaceSettingsContract$' .
+node --test app/tests/contract/workspace-contract.test.js
+```
+
+[Test Go](../../workspace_settings_parallel_test.go) dùng HTTP client thật và cookie thử, giả lập db.Store và pgx.Tx. [Test frontend](../../app/tests/contract/workspace-contract.test.js) kiểm tra schema và cách chọn mã lỗi. Thử nghiệm riêng ngoài repo phát lại status và body của 12 ca song song bằng mock fetch qua workspaceService.settings, decoder, isSessionInvalid và renderMessage tiếng Anh. Node nạp JSON qua hook. Hai ca 404 đều cho cùng thông báo. Không chạy React, SQL thật, ingress đầy đủ hoặc kiểm tra cạnh tranh giữa các phiên.
 
 <a id="http-recovery"></a>
 ### T01 · HTTP recovery qua kết nối thật
@@ -111,7 +139,7 @@ if !ok {
 | Có workspace, không có role hợp lệ | [GetWorkspaceRole](../../db/query/workspace/workspaces.sql#L49) trả chuỗi rỗng. [workspaceMembership](../../workspace.go#L56) trả requestProblem | 404 workspace_not_found |
 | Thành viên Team, thiếu grant | [Settings](../../workspace.go#L379) bỏ qua deadline vắng mặt. [workspaceAccess](../../workspace.go#L79) yêu cầu grant khi đọc nội dung | Có thể đọc settings nếu các bước khác thành công. Đọc nội dung trả 403 team_access_required |
 
-**Luồng song song** · [APIErrorNotFound](../../services/context/api.go#L28) chọn thông báo trực tiếp theo độ dài msg vì chỉ có một nơi cần giá trị mặc định, rồi gọi Base.JSON một lần. Không truyền msg thì nhận `{"message":"not found","url":""}`. Truyền chuỗi rỗng giữ message rỗng. Chỉ dùng thông báo công khai. URL để rỗng như D12. Handler phải return sau khi phản hồi. Khi tích hợp, ánh xạ hai nhánh 404 ở cùng nơi sau transaction và gọi cùng helper không đối số. APIErrorInternal(util.ErrNotExist) trả message khác, nên trộn hai cách sẽ tiết lộ sự khác biệt. Không quy mọi pgx.ErrNoRows thành 404 hay đổi lỗi hệ thống thành lỗi quyền.
+**Luồng song song** · [APIErrorNotFound](../../services/context/api.go#L28) chọn thông báo trực tiếp theo độ dài msg vì chỉ có một nơi cần giá trị mặc định, rồi gọi Base.JSON một lần. Không truyền msg thì nhận `{"message":"not found","url":""}`. Truyền chuỗi rỗng giữ message rỗng. Chỉ dùng thông báo công khai. URL để rỗng như D12. Handler phải return sau khi phản hồi. Với GET settings, [D15](#workspace-settings) giữ cùng body.status sau transaction để tương thích client. Với API dùng message/url, dùng cùng helper không đối số cho hai nhánh. APIErrorInternal(util.ErrNotExist) trả message khác, nên trộn hai cách sẽ tiết lộ sự khác biệt. Không quy mọi pgx.ErrNoRows thành 404 hay đổi lỗi hệ thống thành lỗi quyền.
 
 **Tái hiện** · `go test -mod=readonly -race -count=1 -v -run '^(TestAPIErrorNotFound|TestWorkspaceSettingsVisibility|TestWorkspaceContentWithoutGrant)$' . ./services/context`. [Test root](../../workspace_visibility_test.go) mô phỏng Scan, chạy kiểm tra membership, grant và ánh xạ lỗi thật. [Test helper](../../services/context/api_test.go) chạy HTTP loopback kiểm tra status, JSON, no-store, log và trường hợp đã trả 200. Hai nhóm kiểm tra độc lập, chưa xác nhận endpoint tích hợp, thời gian phản hồi hay quyền trên dữ liệu thật.
 

@@ -3,6 +3,12 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-17
 
+**GET workspace settings · Nền dev `fa96f813ad18cb45947c02b715ce3f1c6ec0c9ff`** · [T01-D14–15](DECISIONS.md#t01-current), ENG-04/06/08/09/14. [Handler song song](workspace_settings_parallel.go) và handler hiện hành dùng chung [readWorkspaceSettings](workspace.go#L373). Giữ body.status cho client, giữ nguyên router.go và app/src. [Bằng chứng và giới hạn](docs/engineering/t01-parallel-router-development.md#workspace-settings).
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc v1.30.0. [12 ca mỗi handler](workspace_settings_parallel_test.go) qua HTTP loopback với DB mô phỏng, cả khi dùng overlay cho handler gốc trước tách hàm. Qua 20 lượt với -race -shuffle=on. sqlc generate, build root, vet ./... và go test -race -count=1 ./... với -mod=readonly qua. Node 24.24.0, Zod 4.1.12, [6 test frontend](app/tests/contract/workspace-contract.test.js) qua. Phát lại 12 kết quả qua workspaceService.settings thành công. Chưa chạy PostgreSQL, migration, session thật, trình duyệt, toàn bộ frontend, CI hay production. [Bước kế](TODO.md#current).
+
+### Trước khi triển khai handler settings
+
 **APIErrorNotFound · Nền dev `4512f83e97e16e22d11a0acdea6966bd71a2085d`** · [T01-D06/D12–14](DECISIONS.md#t01-current), ENG-04/06/08/09/14. [APIContext](services/context/api.go) chọn thông báo mặc định ngay trong APIErrorNotFound. [T01](docs/engineering/t01-parallel-router-development.md#api-not-found) phân biệt hai lý do trả 404 và trường hợp 403. Chưa gắn helper vào router chính.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1. [Bốn ca workspace](workspace_visibility_test.go) dùng kết quả SQL mô phỏng và recorder. [Bốn ca helper mới](services/context/api_test.go) dùng HTTP loopback. Các test APIError và workspace này qua 30 lượt đảo thứ tự với -race. sqlc v1.30.0 generate, build root, vet ./..., go test -race -count=1 ./... với -mod=readonly và biên dịch test services/context Windows amd64 qua. Chưa chạy PostgreSQL, migration, phiên thật, đo timing, Windows runtime, CI hay production. [Bước kế](TODO.md#current).

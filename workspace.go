@@ -359,31 +359,39 @@ func (a *authService) getWorkspaceSettings(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	a.workspaceRequest(w, r, "workspace_settings_read", func(ctx context.Context, q *db.Queries, s db.UserSession) (any, error) {
-		role, err := workspaceMembership(ctx, q, id, s.UserID)
-		if err != nil {
-			return nil, err
-		}
-		kind, err := q.GetWorkspaceKind(ctx, id)
-		if err != nil {
-			return nil, err
-		}
-		view, err := q.GetWorkspaceView(ctx, id)
-		if err != nil {
-			return nil, err
-		}
-		result := struct {
-			Workspace           json.RawMessage `json:"workspace"`
-			Role                string          `json:"role"`
-			TeamAccessExpiresAt *time.Time      `json:"teamAccessExpiresAt,omitempty"`
-		}{Workspace: json.RawMessage(view), Role: role}
-		if kind == "team" {
-			deadline, err := q.GetActiveWorkspaceGrantDeadline(ctx, db.GetActiveWorkspaceGrantDeadlineParams{WorkspaceID: id, SessionID: s.ID})
-			if err == nil {
-				result.TeamAccessExpiresAt = &deadline.Time
-			} else if !errors.Is(err, pgx.ErrNoRows) {
-				return nil, err
-			}
-		}
-		return result, nil
+		return readWorkspaceSettings(ctx, q, s, id)
 	})
+}
+
+type workspaceSettings struct {
+	Workspace           json.RawMessage `json:"workspace"`
+	Role                string          `json:"role"`
+	TeamAccessExpiresAt *time.Time      `json:"teamAccessExpiresAt,omitempty"`
+}
+
+// Both handlers call this operation inside sessionTx. Keep membership, view
+// and optional working grant on the same transaction and session.
+func readWorkspaceSettings(ctx context.Context, q *db.Queries, s db.UserSession, id int64) (*workspaceSettings, error) {
+	role, err := workspaceMembership(ctx, q, id, s.UserID)
+	if err != nil {
+		return nil, err
+	}
+	kind, err := q.GetWorkspaceKind(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	view, err := q.GetWorkspaceView(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	result := &workspaceSettings{Workspace: json.RawMessage(view), Role: role}
+	if kind == "team" {
+		deadline, err := q.GetActiveWorkspaceGrantDeadline(ctx, db.GetActiveWorkspaceGrantDeadlineParams{WorkspaceID: id, SessionID: s.ID})
+		if err == nil {
+			result.TeamAccessExpiresAt = &deadline.Time
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+	}
+	return result, nil
 }

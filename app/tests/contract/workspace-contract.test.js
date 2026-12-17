@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ApiError, isSessionInvalid, requestErrorCode } from '../../src/core/http/error.ts';
 import { decodeWorkspace, decodeWorkspaceList, decodeWorkspaceSettings } from '../../src/schemas/workspace.schema.ts';
 import { teamMembersSchema } from '../../src/schemas/team.schema.ts';
 
@@ -37,4 +38,18 @@ test('settings metadata may be read without a working grant; working detail stil
   assert.deepEqual(decodeWorkspaceSettings(settings,'8'),settings);
   assert.throws(()=>decodeWorkspaceSettings(settings,'7'),/unexpected_response/);
   assert.throws(()=>decodeWorkspace(settings,'8'),/unexpected_response/);
+});
+
+test('workspace settings errors require a machine-readable status for session and feedback', () => {
+  for (const [httpStatus, code] of [
+    [400, 'invalid_workspace'], [401, 'invalid_session'], [403, 'invalid_request_origin'],
+    [404, 'workspace_not_found'], [500, 'internal_error'],
+  ]) {
+    const error = new ApiError(httpStatus, { status: code });
+    assert.equal(requestErrorCode(error), code);
+    assert.equal(isSessionInvalid(error), httpStatus === 401);
+  }
+  const messageOnly = new ApiError(401, { message: 'invalid_session', url: '' });
+  assert.equal(requestErrorCode(messageOnly), 'unexpected_response');
+  assert.equal(isSessionInvalid(messageOnly), false);
 });
