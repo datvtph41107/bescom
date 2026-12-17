@@ -139,9 +139,19 @@ if !ok {
 | Có workspace, không có role hợp lệ | [GetWorkspaceRole](../../db/query/workspace/workspaces.sql#L49) trả chuỗi rỗng. [workspaceMembership](../../workspace.go#L56) trả requestProblem | 404 workspace_not_found |
 | Thành viên Team, thiếu grant | [Settings](../../workspace.go#L379) bỏ qua deadline vắng mặt. [workspaceAccess](../../workspace.go#L79) yêu cầu grant khi đọc nội dung | Có thể đọc settings nếu các bước khác thành công. Đọc nội dung trả 403 team_access_required |
 
-**Luồng song song** · [APIErrorNotFound](../../services/context/api.go#L28) chọn thông báo trực tiếp theo độ dài msg vì chỉ có một nơi cần giá trị mặc định, rồi gọi Base.JSON một lần. Không truyền msg thì nhận `{"message":"not found","url":""}`. Truyền chuỗi rỗng giữ message rỗng. Chỉ dùng thông báo công khai. URL để rỗng như D12. Handler phải return sau khi phản hồi. Với GET settings, [D15](#workspace-settings) giữ cùng body.status sau transaction để tương thích client. Với API dùng message/url, dùng cùng helper không đối số cho hai nhánh. APIErrorInternal(util.ErrNotExist) trả message khác, nên trộn hai cách sẽ tiết lộ sự khác biệt. Không quy mọi pgx.ErrNoRows thành 404 hay đổi lỗi hệ thống thành lỗi quyền.
+**Luồng song song** · [APIErrorNotFound](../../services/context/api.go#L28) dùng [util.OptionalArg](../../modules/util/optional_arg.go) rồi gọi Base.JSON một lần. Không truyền msg thì nhận `{"message":"not found","url":""}`. Truyền chuỗi rỗng giữ message rỗng. Chỉ dùng thông báo công khai. URL để rỗng như D12. Handler phải return sau khi phản hồi. Với GET settings, [D15](#workspace-settings) giữ cùng body.status sau transaction để tương thích client. Với API dùng message/url, dùng cùng helper không đối số cho hai nhánh. APIErrorInternal(util.ErrNotExist) trả message khác, nên trộn hai cách sẽ tiết lộ sự khác biệt. Không quy mọi pgx.ErrNoRows thành 404 hay đổi lỗi hệ thống thành lỗi quyền.
 
 **Tái hiện** · `go test -mod=readonly -race -count=1 -v -run '^(TestAPIErrorNotFound|TestWorkspaceSettingsVisibility|TestWorkspaceContentWithoutGrant)$' . ./services/context`. [Test root](../../workspace_visibility_test.go) mô phỏng Scan, chạy kiểm tra membership, grant và ánh xạ lỗi thật. [Test helper](../../services/context/api_test.go) chạy HTTP loopback kiểm tra status, JSON, no-store, log và trường hợp đã trả 200. Hai nhóm kiểm tra độc lập, chưa xác nhận endpoint tích hợp, thời gian phản hồi hay quyền trên dữ liệu thật.
+
+<a id="optional-arg"></a>
+### T01 · util.OptionalArg
+
+[Helper](../../modules/util/optional_arg.go) giữ cách gọi của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/util/util.go#L285-L302). Ưu tiên đối số đầu, đến giá trị mặc định, cuối cùng là zero value của T. Chỉ kiểm tra độ dài slice. Khi caller truyền rõ `""`, false, 0 hoặc nil, giữ nguyên giá trị đó. Nên truyền tối đa một giá trị mỗi nhóm. Không dùng cho danh sách như nhiều writer.
+
+- [APIErrorNotFound](../../services/context/api.go#L28) truyền mặc định "not found". Giữ nguyên D14, D15 và URL rỗng.
+- [writeLoginSession](../../session_transport.go#L151) không truyền mặc định. [Đăng nhập mật khẩu](../../user.go#L250) bỏ qua sự kiện, [Google](../../google.go#L334) truyền chuỗi sự kiện. [notifyLogin](../../auth_notifications.go#L74) vẫn quyết định việc thông báo.
+
+[Kiểm thử](../../modules/util/optional_arg_test.go) bằng `go test -race -run 'TestOptionalArg|TestAPIErrorNotFound' ./modules/util ./services/context`. Go 1.27.1 Linux amd64 với `-gcflags='github.com/datvtph41107/bescom...=-m'` xác nhận inline tại hai caller. Thử riêng bằng testing.AllocsPerRun(10000, ...) cho slice nil, một chuỗi rỗng và một chuỗi có chữ, cả cách cũ lẫn helper đều 0 allocs/run khi chọn chuỗi. Chưa đo latency hay cấp phát của cả request.
 
 ### Cách review một hàm
 

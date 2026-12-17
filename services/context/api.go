@@ -26,11 +26,9 @@ type APIError struct {
 // APIErrorNotFound sends a 404. Omit msg when absence and lack of access
 // must look alike. An explicit message must be safe for public display.
 func (ctx *APIContext) APIErrorNotFound(msg ...string) {
-	message := "not found"
-	if len(msg) > 0 {
-		message = msg[0]
-	}
-	ctx.JSON(http.StatusNotFound, APIError{Message: message})
+	ctx.JSON(http.StatusNotFound, APIError{
+		Message: util.OptionalArg(msg, "not found"),
+	})
 }
 
 // APIError sends one error response. For 4xx, msg must be safe for the

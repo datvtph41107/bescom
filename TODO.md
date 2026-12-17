@@ -5,7 +5,7 @@
 
 **NEXT — T01 · Kiểm tra tích hợp settings.** [Handler song song](docs/engineering/t01-parallel-router-development.md#workspace-settings) mới được thử với SQL mô phỏng. Xác định điều kiện chạy thử riêng với PostgreSQL và session thật, ưu tiên thu hồi membership giữa hai lần đọc và hai tab khác workspace. Chưa chạy migration hoặc đổi router chính.
 
-**Phạm vi** · Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
+**Phạm vi** · [OptionalArg](docs/engineering/t01-parallel-router-development.md#optional-arg) đã dùng tại hai caller. Chỉ mở lại File Writer nếu môi trường đích có nhu cầu lưu trữ chưa được đáp ứng. [Giới hạn hiện tại](docs/engineering/t01-parallel-router-development.md#log-delivery).
 
 **Đánh giá riêng:** [ENG-15](docs/engineering/agent-evaluation.md#context-integrity-gate--t01-profile-2026-12-14) cần người đánh giá ở phiên trống; chưa có kết quả độc lập cho bản này. [DEV](development/README.md) chỉ mở lại khi được yêu cầu.
 

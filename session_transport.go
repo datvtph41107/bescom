@@ -11,6 +11,7 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -148,8 +149,7 @@ func (a *authService) sessionTransport(next http.Handler) http.Handler {
 }
 
 func (a *authService) writeLoginSession(w http.ResponseWriter,r *http.Request,user userResponse,issued db.UserSession,token string,accountEvents ...string) {
-	accountEvent:=""
-	if len(accountEvents)>0 { accountEvent=accountEvents[0] }
+	accountEvent := util.OptionalArg(accountEvents)
 	a.notifyLogin(w,r,user,issued,accountEvent)
 	result:=map[string]any{"user":user,"expiresAt":issued.ExpiresAt.Time,"session":sessionView(issued,true)}
 	if browser:=cookieSession(r);browser.issue {
