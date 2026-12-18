@@ -11,6 +11,10 @@
 - **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
 
+### Đối chiếu corebase theo requirement
+
+[Master Plan 03](gitea/master-plan-03.md) định vị luồng Gitea theo câu hỏi BESCOM. [K05.02.01](gitea/k05.md#handler-contract) so hai handler Settings và ListBranches. [Kiểm chứng](gitea/evidence.md) phân biệt dữ liệu người dùng thấy, số lần gọi operation và thời điểm hoàn tất transaction. Trạng thái đề xuất nằm trong [DECISIONS](../../DECISIONS.md#t01-handler-review). Các mục AC bên dưới là bản đồ đọc source. [TODO](../../TODO.md#current) giữ thứ tự thực hiện.
+
 <a id="review-map"></a>
 ### Review từ APIContext · T01-D17
 

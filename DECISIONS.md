@@ -20,6 +20,16 @@
 - **T01-D16 / IMPLEMENTED · T01.01.** [web.NewRouter](docs/engineering/t01-parallel-router-development.md#chi-router) tạo một Chi v5.5.0 riêng mỗi lần gọi theo HTTP-D01 và Gitea fab4e500. Giữ mux private. Hoãn state của group và middleware tới khi triển khai nơi sử dụng. Giữ nguyên ServeMux đang phục vụ ứng dụng, chưa quyết định chuyển route.
 - T01-D01–03 vẫn áp dụng. Giữ prototype và quyền truy cập hiện hữu, so sánh trước khi chuyển. Không tự cấp mã lỗi. Không đổi UC/BR/DR/TW/ENG hay phê duyệt DDL. Các mục dưới ghi lại quyết định tại thời điểm của chúng.
 
+<a id="t01-handler-review"></a>
+### T01 · K05.02.01 · 2026-12-18 · PROPOSED / OPEN
+
+Bản ghi nghiên cứu theo D06, D15 và D17. Việc lưu checkpoint không phê duyệt API, thay đổi quyền hay triển khai refactor. [So sánh ba handler](docs/engineering/gitea/k05.md#handler-contract) · [Bằng chứng](docs/engineering/gitea/evidence.md).
+
+- **CB-04 · PROPOSED** · Dùng `func(*context.APIContext)` làm chữ ký để đối chiếu REST. Handler nhận input, gọi operation và trả một kết quả cuối. Middleware có `next` quyết định gọi tiếp tường minh. So với cách nhận `w, r`, chữ ký mới gom dữ liệu HTTP nhưng thêm phụ thuộc vào nơi tạo context. Giữ nguyên đường hiện hành để đối chứng.
+- **CB-05 · PROPOSED** · [Base tối thiểu và APIContext](docs/engineering/gitea/k04-base.md) vẫn cần so với chỉ dùng APIContext. Không đưa Tx, Queries hoặc quyền dùng lại giữa các thao tác vào Base. Kiểm tra lại nếu không tìm thấy consumer HTTP chung độc lập sau K05–07.
+- **CB-06 · PROPOSED** · Theo dõi status cuối và số byte. Giữ hợp đồng Settings có `body.status`. Ghi thành công sau khi transaction kết thúc thành công. Kiểm tra 1xx, Flush, lỗi encode, ghi dở và recovery trên tổ hợp writer thực tế trước khi chọn implementation.
+- **OPEN** · Package function hay method, adapter có kiểu hay registry/reflect, xử lý chữ ký sai và quy tắc dừng chuỗi. Xem lại khi có consumer khác chữ ký, lỗi cấp sai context, sai quyền hoặc thay đổi contract frontend. Cần quyết định riêng để đổi D12–16 hoặc chuyển route.
+
 ## DEV-D01 — Development Engineering scope (USER_DIRECTION, 2026-12-14)
 
 User directs a separate working directory for network/tunnel/MCP and authorizes implementation of ChatGPT-to-local development observation. Scoped exception to T01-D04: new optional read-only BESCOM Dev MCP, not legacy WSL MCP; GitHub canonical and Master Plan schedule only. Initial implementation choices (agent-selected): isolated Go module, official MCP SDK v1.9.1, stdio to official Secure MCP Tunnel, startup exact-file allowlist and three read-only tools. No public listener or product dependency. Connection requires explicit operator setup and workspace permissions; implementation and tests scoped in [DEV track](development/README.md). No unrestricted terminal, mutation, live deployment, schema or task/date change.

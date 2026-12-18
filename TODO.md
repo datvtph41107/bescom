@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-18
 
-**NEXT · AC-01.01 · S01 — HTTP handler với Go chuẩn.** Dùng GET settings làm tình huống. Từ `http.ResponseWriter` và `*http.Request`, xác định dữ liệu đầu vào, ai ghi kết quả và vấn đề nào còn thiếu trước khi giới thiệu APIContext. Để người học dự đoán một ca thành công và một ca lỗi. Dừng để review trước khi đi sâu vào struct. Chỉ phân tích, không tạo handler, lab hay sửa code.
+**NEXT · K05.02.02 — Cấp tham số cho REST handler.** Từ GET Workspace Settings, truy ai tạo, lưu và lấy đúng `*APIContext` của request. Đặt [caller song song](workspace_settings_parallel.go#L16-L20) cạnh [Gitea handler.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/handler.go#L81-L112). So lời gọi trực tiếp, adapter có kiểu và registry dùng reflection trên cùng một ca.
+
+**Đầu ra để review** · Ghi chữ ký, nơi cấp dependency, thời điểm phát hiện sai kiểu và thiếu middleware, số lần gọi endpoint khi cho phép hoặc từ chối. Giữ session, membership và transaction đúng phạm vi, giữ `body.status`. Dừng ở đề xuất có căn cứ. Chưa triển khai hoặc chuyển route. [Checkpoint K05.02.01](docs/engineering/gitea/k05.md#handler-contract) · [Master Plan 03](docs/engineering/gitea/master-plan-03.md).
 
 [Quy tắc tiếp tục và quyền Git](docs/engineering/agent-workflow.md#backend-review) · [Bản đồ review APIContext và Base](docs/engineering/t01-parallel-router-development.md#review-map) · [Bằng chứng](HANDOFF.md#current).
 

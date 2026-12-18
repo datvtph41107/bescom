@@ -4,6 +4,8 @@
 
 **T01 — phát triển song song.** [Hợp đồng kỹ thuật và đối chiếu Gitea](docs/engineering/t01-parallel-router-development.md#contract) nối middleware, recovery, APIContext, logging và Workspace settings. Các mốc dưới đây thuộc phạm vi riêng, không chỉ định bước tiếp theo. [DEV](development/README.md) là công cụ tùy chọn, không cần để khôi phục.
 
+**Nghiên cứu corebase BESCOM và Gitea.** [Điểm vào và phạm vi](docs/engineering/gitea/README.md) · [Master Plan 03](docs/engineering/gitea/master-plan-03.md) · [Sổ kiểm chứng](docs/engineering/gitea/evidence.md). Dùng [TODO](TODO.md#current) để tiếp tục.
+
 **Danh mục requirement hiện hành.** Tra UC, BR, DR, TW và ENG, quyết định đang mở và bằng chứng nghiệm thu tại [Danh mục và truy vết yêu cầu](docs/research/business-specification/requirement-traceability.md).
 
 **DB-01 Runtime Foundation (2026-12-14).** The existing frontend and 70 routes define current scope. Use the single v23 migration history and SQLC generated from `db/query`. User closure passed the documented disposable PostgreSQL cases. Use a fresh development database for this history. [Implementation](docs/engineering/database/foundation/implementation.md) · [Runtime verification](HANDOFF.md#s08-user-deletion-runtime-verification)

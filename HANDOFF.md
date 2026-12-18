@@ -3,12 +3,21 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-18
 
-**T01-D17 · Review backend · Nền dev [111f7620](https://github.com/datvtph41107/bescom/commit/111f7620d1cfb9ea4469069ad8296fb01011c9e1).** Chỉ cập nhật tài liệu. [Quy trình](docs/engineering/agent-workflow.md#backend-review) và [bản đồ review](docs/engineering/t01-parallel-router-development.md#review-map) áp dụng cho code đã tích lũy. [TODO](TODO.md#current) bắt đầu AC-01.01/S01. Chưa ghi nhận người học hoàn tất bước này.
+**T01 · K05.02.01 · Phân tích hợp đồng REST handler.** Nền [BESCOM 12400418](https://github.com/datvtph41107/bescom/commit/12400418e183cf7e9106b97b2b606f97f2ead676) và [Gitea fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11). Đọc lại HEAD của dev khi tiếp quản. [TODO](TODO.md#current) giữ một bước kế duy nhất. Mốc AC-01.01/S01 cũ đã được tiếp nối bằng nghiên cứu, chưa chứng nhận người học hoàn tất toàn bộ AC.
+
+- **Phạm vi** · [Master Plan 03](docs/engineering/gitea/master-plan-03.md) nối K00–K30, G01–G35, BR-01–23 và 15 hồ sơ CB. [K00–K04](docs/engineering/gitea/README.md) ghi các ca còn mở, [K04.06](docs/engineering/gitea/k04-base.md) ghi đề xuất về Base. Số luồng đã lập bản đồ không đo mức độ hiểu hay nghiệm thu.
+- **SOURCE_VERIFIED** · [K05.01 → K05.02.01](docs/engineering/gitea/k05.md) phân biệt ghi HTTP, gọi tiếp và kiểm tra quyền. Với một thành viên Team còn phiên nhưng thiếu grant, Settings cho xem metadata, đọc nội dung bị chặn. Không ghi thành công từ callback trước kết quả transaction.
+- **RUNTIME_VERIFIED trong phạm vi thử** · [Sổ kiểm chứng](docs/engineering/gitea/evidence.md) có 12 ca Settings × 2 handler trên HTTP loopback, kiểm tra visibility và quyền đọc, 6 ca frontend, cùng thử nghiệm writer và chuỗi handler cô lập. DB giả lập. Chưa kiểm tra thu hồi đồng thời, toàn tuyến Gitea hay production.
+- **PROPOSED** · [CB-04/05/06](DECISIONS.md#t01-handler-review). REST ưu tiên thử `func(*context.APIContext)`. Chưa chọn receiver, cách cấp tham số hoặc điều kiện tự động đi tiếp. Đồng bộ tài liệu duy nhất, không đổi backend, frontend, schema, router chính hay trạng thái nghiệm thu.
+
+### Nền kỹ thuật trước checkpoint · T01-D17
+
+[Quy trình](docs/engineering/agent-workflow.md#backend-review) và [bản đồ review](docs/engineering/t01-parallel-router-development.md#review-map) tiếp tục áp dụng.
 
 - **SOURCE_VERIFIED** · main.run sở hữu default logger, config đọc LOG_LEVEL. Ingress và [rollback](db/sqlc/exec_tx.go) vẫn dùng log chuẩn. [Luồng settings song song](workspace_settings_parallel.go) dùng RequestContextHandler → APIContexter → GetAPIContext, cùng readWorkspaceSettings với prototype. [Router chính](router.go) vẫn dùng ServeMux. Chi mới có constructor.
 - **HISTORY_VERIFIED** · Đã đọc mô tả ba commit Gitea tại [LOG-00.05](docs/engineering/t01-parallel-router-development.md#logging-review). Chưa đánh giá hết diff hoặc kiểm chứng vận hành. SQLC dùng pgx/v5. Chưa gắn tracer vào pool.
 - **OPEN** · [Kiểm kê ban đầu](docs/engineering/t01-parallel-router-development.md#source-origin) tìm thấy sáu file dẫn đến LICENSE.gitea. Chưa kết luận đầy đủ về nguồn gốc hoặc nghĩa vụ từng file. Giữ nguyên code và thông báo giấy phép.
-- **NOT_RUN** · Không chạy lại build, test, PostgreSQL, benchmark hoặc đánh giá độc lập trong lần cập nhật tài liệu. Kết quả cũ bên dưới giữ nguyên phạm vi và môi trường đã ghi.
+- **NOT_RUN** · Không chạy lại build, test, PostgreSQL, benchmark hoặc đánh giá độc lập trong lần cập nhật T01-D17 trước checkpoint. Kết quả cũ bên dưới giữ nguyên phạm vi và môi trường đã ghi.
 
 ### Bằng chứng trước khi chuyển sang review · 17/12/2026
 
