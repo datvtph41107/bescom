@@ -1,15 +1,54 @@
 # T01 — Parallel Router Development / HTTP architecture checkpoint
 
 <a id="contract"></a>
-## Hợp đồng T01 — 2026-12-17
+## Hợp đồng T01 — 2026-12-18
 
-[Quyết định T01-D05–16](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
+[Quyết định T01-D05–17](../../DECISIONS.md#t01-current) · [Trạng thái quan sát](../../HANDOFF.md#current) · [Bước kế](../../TODO.md#current) · [Catalog](../research/business-specification/requirement-traceability.md). Áp dụng ENG-04/06/08/09/13/14/15 theo phạm vi. Trạng thái bên dưới mô tả **đích thiết kế**, không khẳng định file đã tồn tại.
 
 **Vì sao đến logging?** Đường so sánh là GET /api/v1/me/workspaces/{id}/settings. Người học cần mở đúng cấu hình của mình; quyền đọc settings không tự cấp quyền làm việc trên nội dung Team. Giữ kiểm tra phiên, membership, transaction và ranh giới dữ liệu. Dữ liệu sai, thiếu quyền, lỗi DB, JSON encode lỗi và panic đòi hỏi cách phản hồi khác nhau. Người vận hành phải phân biệt “chưa gửi gì” với “đã bắt đầu response”, truy tới nơi xử lý mà không đưa thông tin nội bộ vào API. Không biến luồng học logging thành mục tiêu thay thế sản phẩm.
 
 - **Đường hiện hữu:** [router.go](../../router.go#L81) → [getWorkspaceSettings](../../workspace.go#L355) → workspaceRequest / session / membership → view, role, teamAccessExpiresAt nếu có. So sánh cả ca từ chối và thất bại, không mặc nhiên coi prototype là quyết định sản phẩm.
 - **Phần song song có source:** [RequestContextHandler](../../routers/common/middleware.go#L16) → reqctx, ResponseWriter và next → recover gọi [handlePanic](../../routers/common/recovery.go#L11). Giữ luồng đặc biệt ErrAbortHandler, không cố ghi lại HTTP 500 nếu đã bắt đầu trả dữ liệu. Phải xác minh chỗ gắn middleware trước khi kết luận endpoint được bảo vệ.
 - **Đích mở rộng:** reqctx/httplib quản lý request và cleanup → services/context.Base nắm request/response, Written/Status/Write/RespHeader/JSON → APIContext xử lý APIError, APIErrorInternal, APIErrorNotFound. Lỗi nghiệp vụ cùng HTTP status vẫn có thể khác nhau; mã số, contract public, quyền xem thông tin và ánh xạ còn mở. Theo consumer mới mở modules/json, util, translation/locale, setting (kể cả SwaggerURL), routers/api/v1/swagger. URL tài liệu không thay mã nghiệp vụ. Trace nhánh lỗi thường và panic riêng. Không log bí mật, token, raw query, đối số SQL, nội dung học riêng tư hoặc lỗi thô chưa rà soát.
+
+<a id="review-map"></a>
+### Review từ APIContext · T01-D17
+
+Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dưới đây định vị nội dung nghiên cứu. [TODO](../../TODO.md#current) chỉ định đúng một bước đang chờ. [HANDOFF](../../HANDOFF.md#current) giữ bằng chứng từng mốc. Đọc code cũ để hiểu và xác minh trước khi đề xuất thay đổi.
+
+| Phạm vi | Đối tượng và câu hỏi | Source BESCOM |
+|---|---|---|
+| AC-01 | APIContext. AC-01.01 xem đầu vào và đầu ra của một handler Go chuẩn. AC-01.02 thử gom Req và Resp. AC-01.03 xét Base có tên. AC-01.04 xét embedding, method set và nil. AC-01.05 đối chiếu hai source | [api.go](../../services/context/api.go), [caller song song](../../workspace_settings_parallel.go) |
+| AC-02–05 | Con trỏ `*Base` → APIContexter → apiContextKeyType và key → GetAPIContext. Ai tạo, lưu, truy xuất và kết thúc vòng đời? | [api.go](../../services/context/api.go), [middleware](../../routers/common/middleware.go) |
+| BA-01–07 | Base → RequestContext → Resp → Req → Data → BaseContextKey → NewBaseContext. Kiểm tra chia sẻ store, deadline con, thiếu middleware và tạo trùng | [base.go](../../services/context/base.go) |
+| RC, HR, RW | context.Context, datastore và cleanup. Request.WithContext và multipart. Writer chuẩn, status ngầm định, 1xx, Before và flush | [reqctx](../../modules/reqctx/), [httplib](../../modules/httplib/server_request.go), [response.go](../../services/context/response.go) |
+| MW, UT, LG | Thứ tự defer, panic trước/sau khi ghi, phân loại lỗi và log an toàn | [recovery](../../routers/common/recovery.go), [util](../../modules/util/), [log](../../modules/log/) |
+| Hành vi | Written, WrittenStatus, Status, Write, RespHeader, JSON và các APIError. Theo dõi riêng output client và chẩn đoán nội bộ | [HTTP recovery](#http-recovery), [APIError](#api-error), [settings](#workspace-settings) |
+
+Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
+
+<a id="logging-review"></a>
+### LOG-00 · Điều kiện áp dụng logging trước LOG-01
+
+Đối chiếu [Gitea fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11). Phân loại từng cơ chế theo yêu cầu tương ứng, cần thích nghi, chờ nhu cầu hoặc ngoài phạm vi. Đây là câu hỏi review, không phải danh sách package phải tạo.
+
+| Bước | Căn cứ và kết quả cần xác định |
+|---|---|
+| LOG-00.01 · Caller | Lần từ [main](../../main.go), [config](../../config.go), recovery, Base và APIError tới level, caller, thông báo, đích ghi. Tách [ingress](../../ingress.go) và rollback dùng log chuẩn. So sánh default, router, access, database với [bản đồ source](#logging-sources) |
+| LOG-00.02 · Môi trường | So sánh server, CLI, worker, terminal và redirect. Xác định ai đọc stdout/stderr, có cần lưu hoặc xoay file theo [D11](#log-delivery) không. Giữ giới hạn production của main |
+| LOG-00.03 · Vòng đời | Đối chiếu setting, [process và TraceCallback](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/init.go), [graceful trên Unix](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/graceful/manager_unix.go) với signal.NotifyContext, HTTP shutdown và drain của BESCOM. Kiểm tra vòng gọi ngược và log bị mất khi dừng |
+| LOG-00.04 · Database | [XORM Logger và slow query hook](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/engine_init.go#L58-L74) đối chiếu [SQLC](../../sqlc.yaml) sinh code và [pgxpool](../../database.go) thực thi. [QueryTracer](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/tracer.go) và AcquireTracer là ứng viên. Tách chờ connection, thực thi và đọc đến Rows.Close. Không ghi raw SQL args |
+| LOG-00.05 · Lịch sử | Kiểm tra nguyên nhân viết lại logger [#24726](https://github.com/go-gitea/gitea/commit/4647660776436f0a83129b4ceb8426b1fb0599bb), thay đổi context [#24924](https://github.com/go-gitea/gitea/commit/18f26cfbf7f9b36b838c0e8762bfba98c89b9797) và trace khởi động [#24952](https://github.com/go-gitea/gitea/commit/7314726babecb04da7f5e38db79c2115f8eedafe). Đối chiếu diff trước khi kết luận về hành vi |
+| LOG-00.06 · Chốt phạm vi | Chốt API gọi trực tiếp, logger theo tên, interface, chuyển log chuẩn và writer nào có consumer. Kiểm tra caller, lọc level, dữ liệu nhạy cảm và shutdown. Khi so hiệu năng, đo cùng workload, latency, throughput, allocation, số event mất và thời gian drain |
+
+Sau LOG-00 mới xét LOG-01 BaseLogger → LevelLogger → Logger, đối chiếu [contract Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger.go) với [LoggerImpl](../../modules/log/logger_impl.go) hiện có. D07 là đích vận hành. D08–11 ghi nhận những phần đã triển khai và giới hạn.
+
+<a id="source-origin"></a>
+### Review nguồn gốc và giấy phép
+
+Tại nền 111f7620, sáu file dẫn tới [LICENSE.gitea](../../modules/log/LICENSE.gitea). Trong modules/log có event_writer.go, event_writer_base.go, event_writer_console.go, event_format.go, logger_impl.go. File thứ sáu là [modules/util/io.go](../../modules/util/io.go). Kiểm tra thêm flags.go, color.go, modules/reqctx/datastore.go và services/context/response.go. Tương đồng về tên hoặc cấu trúc chỉ là dấu hiệu cần kiểm tra.
+
+Với từng file, truy lịch sử và nguồn upstream → mô tả contract cùng ca lỗi → đánh giá giữ, thích nghi hoặc tự viết bằng Go chuẩn → so output, test và ghi nguồn phần còn dùng. Kiểm tra cả bản phân phối. Giữ thông báo bản quyền và cấp phép nếu còn áp dụng. Đổi tên hay di chuyển file không tự giải quyết nghĩa vụ. Chưa phê duyệt xóa, di chuyển hoặc thay thế giấy phép.
 
 <a id="chi-router"></a>
 ### T01.01 · Chi, web.Router và NewRouter
@@ -185,6 +224,7 @@ if !ok {
 3. Giữ cách tổ chức và API tương ứng. So sánh cách cũ với phương án Go hiện có trên cùng dữ liệu. Ví dụ AppendFormat thay itoa cho giờ phải bảo toàn padding, flags, UTC và microseconds. Không suy ra ít allocation hay nhanh hơn từ số dòng. Nếu đổi contract, ghi lý do, caller bị tác động, tương thích, cách kiểm tra và trạng thái quyết định trước khi đổi.
 4. Đóng phạm vi khi đã trả lời vấn đề, nêu phần chưa kiểm chứng và cách quay lại caller gốc. Không thay cả framework từ một ví dụ.
 
+<a id="logging-sources"></a>
 ### Bản đồ source đối chiếu và đầu ra
 
 Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11). Phần router cũ dùng v1.24.7, không trộn hai revision.

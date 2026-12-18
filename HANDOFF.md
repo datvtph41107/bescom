@@ -1,7 +1,16 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-17
+## Hiện hành · T01 · 2026-12-18
+
+**T01-D17 · Review backend · Nền dev [111f7620](https://github.com/datvtph41107/bescom/commit/111f7620d1cfb9ea4469069ad8296fb01011c9e1).** Chỉ cập nhật tài liệu. [Quy trình](docs/engineering/agent-workflow.md#backend-review) và [bản đồ review](docs/engineering/t01-parallel-router-development.md#review-map) áp dụng cho code đã tích lũy. [TODO](TODO.md#current) bắt đầu AC-01.01/S01. Chưa ghi nhận người học hoàn tất bước này.
+
+- **SOURCE_VERIFIED** · main.run sở hữu default logger, config đọc LOG_LEVEL. Ingress và [rollback](db/sqlc/exec_tx.go) vẫn dùng log chuẩn. [Luồng settings song song](workspace_settings_parallel.go) dùng RequestContextHandler → APIContexter → GetAPIContext, cùng readWorkspaceSettings với prototype. [Router chính](router.go) vẫn dùng ServeMux. Chi mới có constructor.
+- **HISTORY_VERIFIED** · Đã đọc mô tả ba commit Gitea tại [LOG-00.05](docs/engineering/t01-parallel-router-development.md#logging-review). Chưa đánh giá hết diff hoặc kiểm chứng vận hành. SQLC dùng pgx/v5. Chưa gắn tracer vào pool.
+- **OPEN** · [Kiểm kê ban đầu](docs/engineering/t01-parallel-router-development.md#source-origin) tìm thấy sáu file dẫn đến LICENSE.gitea. Chưa kết luận đầy đủ về nguồn gốc hoặc nghĩa vụ từng file. Giữ nguyên code và thông báo giấy phép.
+- **NOT_RUN** · Không chạy lại build, test, PostgreSQL, benchmark hoặc đánh giá độc lập trong lần cập nhật tài liệu. Kết quả cũ bên dưới giữ nguyên phạm vi và môi trường đã ghi.
+
+### Bằng chứng trước khi chuyển sang review · 17/12/2026
 
 **T01.01 · Router và NewRouter · Nền dev `5ecc33614a2ad80084bedec8b6875e39cadd02e9`** · T01-D06/D15/D16, HTTP-D01, ENG-03/04/08/14. [modules/web/router.go](modules/web/router.go) khởi tạo Chi v5.5.0, pin trong go.mod và go.sum. Chưa có ServeHTTP trên wrapper, chưa gắn vào router chính. [Đối chiếu field, lifecycle và khác biệt runtime](docs/engineering/t01-parallel-router-development.md#chi-router).
 

@@ -1,7 +1,10 @@
 # Bescom decision register
 
 <a id="t01-current"></a>
-## T01 — quyết định hiện hành, 2026-12-17
+## T01 — quyết định hiện hành, 2026-12-18
+
+- **T01-D17 / USER_DIRECTION · Phát triển và review backend.** Làm rõ D02/D06. Bắt đầu từ vấn đề của BESCOM và Go chuẩn. Giữ cách tổ chức, tên, chữ ký, ownership, cách gọi và output tương ứng Gitea khi cùng yêu cầu. Phân biệt contract với cách viết cụ thể. Thiết kế độc lập, kiểm tra nguồn gốc, chứng minh tác động khi cải tiến. Đổi contract cần quyết định riêng. Người học trực tiếp viết và debug theo [quy trình](docs/engineering/agent-workflow.md#backend-review).
+- **Phạm vi D17.** [Review phần đã triển khai](docs/engineering/t01-parallel-router-development.md#review-map) giữ nguyên bằng chứng và giới hạn D07–16. Tạm dừng phát triển Router và Handler. LOG-00 là kế hoạch nghiên cứu trước LOG-01. Việc thêm package, đổi logger, viết lại code hoặc bỏ thông báo giấy phép vẫn OPEN. Không cấp quyền thay đổi runtime, route, schema hay dữ liệu.
 
 - **T01-D05 / ACCEPTED — nguồn và kế thừa.** Chỉ dùng tài liệu và mã nguồn trong GitHub BESCOM dev, kể cả TODO cho công việc/lịch. Thay T01-D04 và mọi chỉ dẫn cũ về nguồn ngoài, sao chép hoặc đồng bộ. Không yêu cầu tài khoản cũ. DEV-D01 chỉ cho phép quan sát cục bộ khi có ủy quyền riêng; không dùng trong khôi phục, không là nguồn chuẩn. Giữ nguyên hồ sơ lịch sử, không xóa hoặc ngắt dịch vụ. Nguồn kỹ thuật bên ngoài chỉ dùng làm bằng chứng.
 - **T01-D06 / ACCEPTED — kiến trúc và contract.** Làm rõ T01-D02. Với yêu cầu tương ứng, bám Gitea từ vai trò package, file, import, tên hàm, chữ ký tới caller và hành vi. Giữ nghiệp vụ và quyền của BESCOM. Cải tiến thuật toán/thư viện phía trong khi giải thích và kiểm chứng được tác động. Thay đổi contract phải chỉ rõ khác biệt và được quyết định riêng. Không ép caller chuyển API theo stack. Chi tiết ở [T01](docs/engineering/t01-parallel-router-development.md#contract).

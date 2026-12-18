@@ -1,9 +1,15 @@
 # Bescom — canonical work queue (dev)
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-17
+## Hiện hành · T01 · 2026-12-18
 
-**NEXT — T01.01 · Router.ServeHTTP.** Đối chiếu normalizeRequestPath của Gitea, thử đường dẫn có slash cuối và ID được encode trên GET settings. Giữ router chính. [Hai khác biệt cần giữ khi tích hợp](docs/engineering/t01-parallel-router-development.md#chi-router) gồm HEAD và vị trí captureMatchedRoute.
+**NEXT · AC-01.01 · S01 — HTTP handler với Go chuẩn.** Dùng GET settings làm tình huống. Từ `http.ResponseWriter` và `*http.Request`, xác định dữ liệu đầu vào, ai ghi kết quả và vấn đề nào còn thiếu trước khi giới thiệu APIContext. Để người học dự đoán một ca thành công và một ca lỗi. Dừng để review trước khi đi sâu vào struct. Chỉ phân tích, không tạo handler, lab hay sửa code.
+
+[Quy tắc tiếp tục và quyền Git](docs/engineering/agent-workflow.md#backend-review) · [Bản đồ review APIContext và Base](docs/engineering/t01-parallel-router-development.md#review-map) · [Bằng chứng](HANDOFF.md#current).
+
+**Đang chờ** · [LOG-00.01–06](docs/engineering/t01-parallel-router-development.md#logging-review) trước LOG-01 BaseLogger. [Review nguồn gốc](docs/engineering/t01-parallel-router-development.md#source-origin) theo từng file. Giữ LICENSE.gitea.
+
+**Tạm dừng phát triển Router và Handler.** Khi có chỉ đạo mở lại, T01.01 còn Router.ServeHTTP. Đối chiếu normalizeRequestPath của Gitea, thử đường dẫn có slash cuối và ID được encode trên GET settings. Giữ router chính. [Hai khác biệt cần giữ khi tích hợp](docs/engineering/t01-parallel-router-development.md#chi-router) gồm HEAD và vị trí captureMatchedRoute.
 
 **Tạm hoãn** · Kiểm tra settings với PostgreSQL thật, thu hồi membership và hai tab khác workspace. Chưa chạy migration.
 

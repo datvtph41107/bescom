@@ -9,6 +9,10 @@
 
 ## Cách làm việc
 
+**Backend · [T01-D17](DECISIONS.md#t01-current).** Mỗi lượt học một đối tượng. Bắt đầu bằng tình huống BESCOM và Go chuẩn, để người học dự đoán kết quả, rồi đối chiếu source, lịch sử liên quan và hành vi Gitea. Tự thiết kế phần triển khai, kiểm tra nguồn gốc và giữ thông báo giấy phép cần thiết. [Quy trình và quyền ghi](docs/engineering/agent-workflow.md#backend-review) · [Phạm vi review](docs/engineering/t01-parallel-router-development.md#review-map).
+
+“Tiếp tục” hoặc “tiếp tục làm việc” chỉ đi thêm một bước phân tích trong phạm vi hiện tại. Khi tới điểm cần người học thử, review hoặc quyết định, dừng và nêu rõ điều còn thiếu. Không tự chuyển đối tượng, viết bản triển khai, sửa repo, commit hay push. Giữ nguyên phạm vi đã được người dùng giao rõ ràng cho công việc đang thực hiện.
+
 1. Nêu vấn đề nếu thiếu cơ chế, ai chịu ảnh hưởng, kết quả quan sát được, giới hạn. Chọn bước cần thiết từ yêu cầu → cơ chế → triển khai → kiểm chứng → quyết định. Dùng tiếng Việt dễ hiểu, ngắn nếu đủ; đào sâu đến từng dòng khi học. Để người học dự đoán, viết và debug; giải thích mục đích lệnh trước khi đề nghị chạy.
 2. Với backend BESCOM, giữ kiến trúc, cách tổ chức package/file, ownership, import, tên, chữ ký và cách gọi tương ứng Gitea khi cùng yêu cầu. Đọc cả caller và callee tại revision cụ thể. Không sao chép nghiệp vụ, không thay contract chỉ để theo thư viện. Đi từ giá trị đầu vào qua cơ chế tới kết quả client, terminal hoặc file. Chỉ mở rộng dependency khi có nơi sử dụng thật hoặc mục tiêu đã xác định; nói rõ đâu là caller dự kiến. Quay lại đối tượng gốc sau khi giải quyết dependency.
 3. So sánh giữ nguyên với cách đơn giản đủ đáp ứng. Mọi khác biệt cần lý do, hành vi giữ/mất, chi phí vận hành và bảo trì, cách kiểm chứng. Phân biệt đúng nghiệp vụ, chất lượng mã và runtime. Không khẳng định tối ưu, bảo mật hoặc khả năng mở rộng khi chưa đo/kiểm chứng. Nếu lập luận lặp, chỉ ra quan sát có thể thay đổi quyết định.

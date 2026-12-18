@@ -30,6 +30,41 @@ IMPLEMENT (only when authorized): inspect caller/callee; change smallest coheren
 CLOSE: for authorized edits only, update substantive docs and TODO/HANDOFF in same change, record base/evidence SHA (not self-referential commit hash), actual checks, limits and next action. Verify remote branch after update; no destructive Git operations or main promotion by default.
 RESUME: repeat START. Do not treat a model's self-report as proof. If repo unavailable, use supplied snapshots marked stale/unverified, no fabricated actions.
 
+<a id="backend-review"></a>
+## Phát triển và review backend · 18/12/2026
+
+Áp dụng [T01-D17](../../DECISIONS.md#t01-current) cho cả code mới và code đã chạy. Sáu nguyên tắc dưới đây hướng dẫn cách làm việc. Các mã DEV-R không thay thế ENG hay tiêu chí nghiệm thu nghiệp vụ.
+
+| Mã | Nguyên tắc | Bằng chứng cần có |
+|---|---|---|
+| DEV-R01 | Bắt đầu từ Go chuẩn | Một input thật hoặc giả lập, API chuẩn đáp ứng được gì, phần còn thiếu |
+| DEV-R02 | Tích lũy vấn đề từng bước | Nêu hành vi khi thiếu cơ chế, ai bị ảnh hưởng và kết quả quan sát được trước khi thêm abstraction |
+| DEV-R03 | Truy vết Gitea | Ghim SHA, file, caller, callee, quyền sở hữu và vòng đời. Tra commit, PR hoặc issue khi giải thích động cơ. Đánh dấu suy luận nếu thiếu bằng chứng lịch sử |
+| DEV-R04 | Thiết kế độc lập | Chốt hành vi, trường hợp lỗi và giới hạn. So sánh giữ nguyên, dùng Go chuẩn và phương án khác trên cùng dữ liệu. Ghi nguồn phần tái sử dụng |
+| DEV-R05 | Kiểm chứng | Tách đúng nghiệp vụ, chất lượng mã và runtime. Chỉ kết luận tối ưu khi có phép đo phù hợp với workload |
+| DEV-R06 | Người học làm chủ | Người học dự đoán, viết, chạy, debug và quyết định. Agent hướng dẫn, phản biện và review. Không suy ra mức hiểu từ lời giải hoặc test đạt |
+
+### Tiến trình cho một đối tượng
+
+- **S01–S03** · Xác định vấn đề → cơ chế Go chuẩn → thực nghiệm nhỏ. Giải thích mục đích lệnh và điều cần quan sát. Để người học dự đoán trước khi đưa đáp án. Không tự tạo lab trong repo.
+- **S04–S06** · Nghiên cứu Gitea → review BESCOM → trình phương án. Theo giá trị qua từng dòng có tác dụng đến client, terminal hoặc file. Nếu mở dependency, ghi lý do và điểm quay lại. Nêu chi phí, hành vi giữ/mất và cách kiểm tra trước khi đổi.
+- **S07–S08** · Khi được yêu cầu triển khai, đưa code theo từng file để người học tự viết hoặc copy. Kiểm tra diff và các ca thành công, từ chối, thất bại phù hợp. Với thay đổi concurrency, xét race, hủy và shutdown. Phân biệt kết quả người dùng cung cấp với kết quả agent chạy.
+- **S09–S10** · Chỉ ghi Git trong phạm vi được giao. Tổng kết kết quả, giới hạn và một bước kế. Review chỉ đọc bỏ qua bước ghi. Không coi việc giải thích xong là đã chốt.
+
+### Chỉ đạo và quyền
+
+“Tiếp tục” theo [AGENTS](../../AGENTS.md). “Đi sâu” và “tại sao” mở rộng lập luận trong cùng đối tượng. “Ví dụ” cho phép minh họa nhỏ. “Review” chỉ đọc. “Triển khai” mặc định trả code trong hội thoại. “Chốt” tổng kết quyết định. Các chỉ đạo này tự chúng không cấp quyền ghi repo.
+
+“Cập nhật tài liệu” trên repo chỉ cho phép ghi các tài liệu liên quan. “Cập nhật repo” hoặc “commit và push” cho phép đưa thay đổi được chỉ định lên dev. Tôn trọng giới hạn riêng như chỉ commit local. Không kế thừa quyền từ phiên trước. Không yêu cầu xác nhận lại cho phạm vi đã được giao rõ.
+
+Mỗi commit có một mục đích review độc lập. Trước ghi, xác minh HEAD, phạm vi, diff, nguồn gốc, giấy phép và kiểm tra phù hợp. Tách thay đổi không liên quan. Ghi requirement, quyết định, kết quả và giới hạn đúng nơi. Cập nhật dev với expected HEAD, không force. Nếu nhánh đổi, đọc lại và xử lý chênh lệch trước khi ghi. Sau push, đọc lại SHA, danh sách file và nội dung đã ghi.
+
+### Điểm dừng
+
+Cuối lượt học ghi ngắn trong hội thoại **đối tượng · bước · bằng chứng · điều chưa rõ · trạng thái runtime/Git · một bước kế**. Ghi nhận phần người học xác nhận riêng. Chỉ lưu tiến trình vào TODO và HANDOFF khi có quyền cập nhật tài liệu, không lưu transcript.
+
+Dùng SOURCE_VERIFIED cho source đã đọc, HISTORY_VERIFIED cho lịch sử đã đối chiếu, EXPECTED cho dự đoán, SIMULATED cho output minh họa, RUNTIME_VERIFIED cho kết quả có revision, môi trường, lệnh và quan sát. NOT_RUN là chưa chạy, OPEN là chưa quyết định. Các nhãn mô tả bằng chứng từng phần, không nâng trạng thái nghiệm thu chung.
+
 ## Kiểm tra trước bàn giao
 
 Một thay đổi về tư duy thuộc AGENTS và quyết định đúng phạm vi; một thay đổi bước kế thuộc TODO; một quan sát về source/local/đã chạy thuộc HANDOFF. Liên kết thay vì chép lại. Đối chiếu entry, skill và bài đánh giá khi có thay đổi quy ước. Không biến bước kỹ thuật nhất thời thành luật tài khoản. Nếu ứng dụng chưa chạy, ghi rõ dữ liệu nào là ví dụ. Xem [T01](t01-parallel-router-development.md#contract) để giữ contract khi thay implementation.
