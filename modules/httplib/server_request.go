@@ -20,7 +20,7 @@ func RequestWithContext(
 ) *http.Request {
 	bound := req.WithContext(ctx)
 
-	ctx.AddCleanUp(func() {
+	ctx.AddCleanUp(func() { // chưa gọi -> lưu vào slice
 		if form := bound.MultipartForm; form != nil {
 			_ = form.RemoveAll()
 		}
