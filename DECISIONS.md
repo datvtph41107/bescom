@@ -1,7 +1,10 @@
 # Bescom decision register
 
 <a id="t01-current"></a>
-## T01 — quyết định hiện hành, 2026-12-18
+## T01 — quyết định hiện hành, 2026-12-19
+
+- **T01-D18 / USER_DIRECTION · Ba tầng và một bước 1%.** Dùng [bản đồ năng lực backend](docs/engineering/backend-capabilities.md) để đặt ranh giới cho mọi lập luận BESCOM. Tầng 1 sở hữu cơ chế phần mềm. Tầng 2 sở hữu nghiệp vụ, nguồn dữ liệu và quyền hành động. Tầng 3 sở hữu ngữ nghĩa ngôn ngữ và học tập. Data và Security đi xuyên các tầng. Mỗi bước bám một hành vi, consumer, đối tượng và phép kiểm. D06/D17 áp dụng khi đã chứng minh nhu cầu tương ứng. Giữ nguyên bốn góc nhìn sản phẩm, yêu cầu gốc và quyền triển khai.
+- **Phạm vi chốt.** Bắt đầu từ [APIContext của Settings](docs/engineering/gitea/k05.md#api-context-scope) trên luồng song song, có kiểm thử vòng đời. Chưa phê duyệt thay router, adapter dùng chung, registry, package mới, DDL hay đổi quyền. Các khoảng trống trong bản đồ cần xét theo consumer, không mặc định trở thành việc tiếp theo.
 
 - **T01-D17 / USER_DIRECTION · Phát triển và review backend.** Làm rõ D02/D06. Bắt đầu từ vấn đề của BESCOM và Go chuẩn. Giữ cách tổ chức, tên, chữ ký, ownership, cách gọi và output tương ứng Gitea khi cùng yêu cầu. Phân biệt contract với cách viết cụ thể. Thiết kế độc lập, kiểm tra nguồn gốc, chứng minh tác động khi cải tiến. Đổi contract cần quyết định riêng. Người học trực tiếp viết và debug theo [quy trình](docs/engineering/agent-workflow.md#backend-review).
 - **Phạm vi D17.** [Review phần đã triển khai](docs/engineering/t01-parallel-router-development.md#review-map) giữ nguyên bằng chứng và giới hạn D07–16. Tạm dừng phát triển Router và Handler. LOG-00 là kế hoạch nghiên cứu trước LOG-01. Việc thêm package, đổi logger, viết lại code hoặc bỏ thông báo giấy phép vẫn OPEN. Không cấp quyền thay đổi runtime, route, schema hay dữ liệu.

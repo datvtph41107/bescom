@@ -2,6 +2,8 @@
 
 **Bắt đầu từ [AGENTS.md](AGENTS.md) trên dev.** Toàn bộ hồ sơ dự án và code nằm trong repo. [Dùng với ChatGPT, tài khoản mới hoặc IDE agent](docs/engineering/agent-bootstrap.md) · [Việc tiếp theo](TODO.md#current) · [Bằng chứng gần nhất](HANDOFF.md#current) · [Quyết định](DECISIONS.md#t01-current).
 
+**[Bản đồ năng lực backend](docs/engineering/backend-capabilities.md)** · Từ yêu cầu tới source và phép thử theo ba tầng. Xem [APIContext trong Workspace Settings](docs/engineering/gitea/k05.md#api-context-scope) cho một ví dụ đã có test.
+
 **T01 — phát triển song song.** [Hợp đồng kỹ thuật và đối chiếu Gitea](docs/engineering/t01-parallel-router-development.md#contract) nối middleware, recovery, APIContext, logging và Workspace settings. Các mốc dưới đây thuộc phạm vi riêng, không chỉ định bước tiếp theo. [DEV](development/README.md) là công cụ tùy chọn, không cần để khôi phục.
 
 **Nghiên cứu corebase BESCOM và Gitea.** [Điểm vào và phạm vi](docs/engineering/gitea/README.md) · [Master Plan 03](docs/engineering/gitea/master-plan-03.md) · [Sổ kiểm chứng](docs/engineering/gitea/evidence.md). Dùng [TODO](TODO.md#current) để tiếp tục.

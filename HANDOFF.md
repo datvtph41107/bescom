@@ -1,7 +1,15 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-18
+## Hiện hành · T01 · 2026-12-19
+
+**T01-D18 · [Ba tầng và sáu nhóm năng lực](docs/engineering/backend-capabilities.md) · [Một bước APIContext](docs/engineering/gitea/k05.md#api-context-scope).** [TODO](TODO.md#current) giữ bước duy nhất. Cơ chế HTTP ở tầng 1 phục vụ người xem Settings tầng 2. Ghi nhận mức bao phủ ngôn ngữ và học tập riêng, chưa mở thêm chức năng.
+
+- **SOURCE_VERIFIED** · [Nền 325a9966](https://github.com/datvtph41107/bescom/commit/325a99664ff6379b983dce746f7ea0db0db7baf7) cộng [test mới](services/context/api_scope_test.go). Đã đối chiếu 172 blob gồm Go, SQL, cấu hình build và tài liệu liên quan trước sửa. [Gitea fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11) chỉ dùng đối chiếu source. Giữ ServeMux, chữ ký, quyền và đường chạy hiện có. CB-04/05/06 vẫn là đề xuất.
+- **RUNTIME_VERIFIED trong phạm vi test** · Linux amd64, Go 1.27.1, SQLC 1.31.1, snapshot tạm. Makefile yêu cầu .env nên chạy trực tiếp `sqlc generate` theo sqlc.yaml. `go vet -mod=readonly ./...`, `go test -mod=readonly -race -count=1 ./...` và `go build -mod=readonly ./...` đạt. [Test vòng đời](services/context/api_scope_test.go) kiểm tra ID 42 rồi 73 tuần tự qua middleware, con trỏ, writer, dữ liệu, số lần gọi và cleanup, no-store và panic khi getter thiếu middleware. [Settings](workspace_settings_parallel_test.go#L113-L184) đạt 12 ca × 2 handler qua HTTP loopback với store giả. Hai [test quyền](workspace_visibility_test.go) đạt, gồm thiếu grant khi đọc nội dung. Không commit bindings sinh tự động.
+- **NOT_RUN / OPEN** · Chưa chạy PostgreSQL thật, migration, hai tab đồng thời và thu hồi quyền đang diễn ra, đo hiệu năng, Gitea runtime hay ENG-15 độc lập. Chưa quan sát người học debug local. Không tính test đạt là nghiệm thu sản phẩm.
+
+### Mốc trước · 18/12/2026
 
 **T01 · K05.02.01 · Phân tích hợp đồng REST handler.** Nền [BESCOM 12400418](https://github.com/datvtph41107/bescom/commit/12400418e183cf7e9106b97b2b606f97f2ead676) và [Gitea fab4e500](https://github.com/go-gitea/gitea/tree/fab4e500b9f56b928569a22847f72e62b1bd2c11). Đọc lại HEAD của dev khi tiếp quản. [TODO](TODO.md#current) giữ một bước kế duy nhất. Mốc AC-01.01/S01 cũ đã được tiếp nối bằng nghiên cứu, chưa chứng nhận người học hoàn tất toàn bộ AC.
 

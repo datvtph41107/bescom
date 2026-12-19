@@ -44,6 +44,17 @@ RESUME: repeat START. Do not treat a model's self-report as proof. If repo unava
 | DEV-R05 | Kiểm chứng | Tách đúng nghiệp vụ, chất lượng mã và runtime. Chỉ kết luận tối ưu khi có phép đo phù hợp với workload |
 | DEV-R06 | Người học làm chủ | Người học dự đoán, viết, chạy, debug và quyết định. Agent hướng dẫn, phản biện và review. Không suy ra mức hiểu từ lời giải hoặc test đạt |
 
+### Cách áp dụng ba tầng cho một bước 1%
+
+Theo [T01-D18](../../DECISIONS.md#t01-current), chọn đúng hàng trong [bản đồ](backend-capabilities.md). Với công việc kỹ thuật, dùng các câu hỏi sau ở mức cần thiết.
+
+1. Ai thực hiện tác vụ nào, dữ liệu và quyền nào phải giữ? Nối tới BR/TW/ENG có thật hoặc ghi rõ giả định. Với lỗi hạ tầng, chỉ ra đường vận hành và tác động quan sát được.
+2. Tầng nào chịu trách nhiệm, caller nào tiêu thụ, giá trị đầu vào và kết quả là gì? Đi qua tầng khác chỉ để giải quyết phụ thuộc cụ thể rồi quay về đối tượng ban đầu.
+3. Nếu giữ source hoặc chỉ dùng Go chuẩn thì điều gì còn thiếu? Đối chiếu Gitea tại cùng trách nhiệm. Chỉ giữ cơ chế có giá trị cho BESCOM. Nếu đề xuất tối ưu, xác định workload, cách đo, đối chứng và điều kiện bác bỏ.
+4. Chọn thay đổi nhỏ nhất hoặc giữ nguyên. Thử ca đúng, từ chối và lỗi có liên quan. Tách dự đoán, quan sát, điều còn mở và một việc kế. Khi đạt điều kiện dừng, không tự mở tầng, package hoặc lộ trình khác.
+
+Ví dụ đạt phạm vi là chứng minh Settings lấy đúng request trước khi đọc quyền. Ví dụ vượt phạm vi là thêm registry chỉ vì Gitea có nhiều context. Thay đổi năng lực đã kiểm chứng mới cần cập nhật hàng tương ứng khi được phép ghi.
+
 ### Tiến trình cho một đối tượng
 
 - **S01–S03** · Xác định vấn đề → cơ chế Go chuẩn → thực nghiệm nhỏ. Giải thích mục đích lệnh và điều cần quan sát. Để người học dự đoán trước khi đưa đáp án. Không tự tạo lab trong repo.

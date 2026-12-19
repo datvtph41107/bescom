@@ -1,11 +1,11 @@
 # Bescom — canonical work queue (dev)
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-18
+## Hiện hành · T01 · 2026-12-19
 
-**NEXT · K05.02.02 — Cấp tham số cho REST handler.** Từ GET Workspace Settings, truy ai tạo, lưu và lấy đúng `*APIContext` của request. Đặt [caller song song](workspace_settings_parallel.go#L16-L20) cạnh [Gitea handler.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/handler.go#L81-L112). So lời gọi trực tiếp, adapter có kiểu và registry dùng reflection trên cùng một ca.
+**NEXT · K05.02.02 · AC-02–05 · Người học tự viết và debug duy nhất APIContext.** [Bản đồ ba tầng](docs/engineering/backend-capabilities.md) · [Bài thực hành BESCOM và Gitea](docs/engineering/gitea/k05.md#api-context-scope) · [Test đã có](services/context/api_scope_test.go). Tầng 1 giữ đúng request cho consumer Settings tầng 2. Không mở tầng 3.
 
-**Đầu ra để review** · Ghi chữ ký, nơi cấp dependency, thời điểm phát hiện sai kiểu và thiếu middleware, số lần gọi endpoint khi cho phép hoặc từ chối. Giữ session, membership và transaction đúng phạm vi, giữ `body.status`. Dừng ở đề xuất có căn cứ. Chưa triển khai hoặc chuyển route. [Checkpoint K05.02.01](docs/engineering/gitea/k05.md#handler-contract) · [Master Plan 03](docs/engineering/gitea/master-plan-03.md).
+Trên bản local, dự đoán rồi tự tách `ctx := &APIContext{Base: NewBaseContext(w, r)}` thành hai dòng trong [APIContexter](services/context/api.go#L101-L111). Theo con trỏ qua SetContextValue, [GetAPIContext](services/context/api.go#L90-L98) tới [handler Settings](workspace_settings_parallel.go#L16-L26). So với [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L183-L199). Dừng khi giải thích được ai tạo, lưu, đọc và cleanup, cùng điều xảy ra nếu thiếu middleware. Test tự động đã chạy không thay quan sát của người học. Giữ session, membership, transaction và `body.status`. Chưa tách adapter hoặc chuyển route.
 
 [Quy tắc tiếp tục và quyền Git](docs/engineering/agent-workflow.md#backend-review) · [Bản đồ review APIContext và Base](docs/engineering/t01-parallel-router-development.md#review-map) · [Bằng chứng](HANDOFF.md#current).
 
