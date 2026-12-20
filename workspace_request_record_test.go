@@ -31,9 +31,21 @@ func (s recordProbeStore) GetSessionUser(ctx context.Context, hash []byte) (db.U
 }
 
 func TestWorkspaceRequestRecord(t *testing.T) {
+	t.Run("live", func(t *testing.T) { testWorkspaceRequestRecord(t, false) })
+	t.Run("parallel", func(t *testing.T) { testWorkspaceRequestRecord(t, true) })
+}
+
+func testWorkspaceRequestRecord(t *testing.T, parallel bool) {
 	store := recordProbeStore{settingsStore: settingsStore{scenario: "no grant"}, entered: make(chan routing.RequestRecordInfo, 1), release: make(chan struct{})}
 	a := &authService{store: store, timeout: 5 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
-	live := newRouter(a, http.NotFound)
+	next := newRouter(a, http.NotFound)
+	want := routing.GetFuncInfo((*authService).getWorkspaceSettings)
+	if parallel {
+		mux := http.NewServeMux()
+		mux.Handle("GET /api/v1/me/workspaces/{id}/settings", a.parallelWorkspaceSettings())
+		next = captureMatchedRoute(mux)
+		want = routing.GetFuncInfo((*authService).getWorkspaceSettingsAPI)
+	}
 	boundary := make(chan context.Context, 1)
 	handler := ingress(config{Environment: "local"}, httpLoggers{}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
@@ -41,7 +53,7 @@ func TestWorkspaceRequestRecord(t *testing.T) {
 			t.Errorf("before dispatch: %+v", info)
 		}
 		boundary <- ctx
-		live.ServeHTTP(w, r)
+		next.ServeHTTP(w, r)
 	}))
 	req := httptest.NewRequest("GET", "/api/v1/me/workspaces/42/settings?token=PRIVATE", nil)
 	req.Header.Set(sessionSelectorHeader, "5")
@@ -61,7 +73,6 @@ func TestWorkspaceRequestRecord(t *testing.T) {
 	close(store.release)
 	<-done
 	after := routing.GetRequestRecordInfo(ctx)
-	want := routing.GetFuncInfo((*authService).getWorkspaceSettings)
 	if w.Code != 200 || !active.HasRecord || active.StartTime.IsZero() || active.Pattern != "GET /api/v1/me/workspaces/{id}/settings" || active.FuncInfo != want || active != inside || active != after {
 		t.Fatalf("status=%d inside=%+v active=%+v after=%+v", w.Code, inside, active, after)
 	}

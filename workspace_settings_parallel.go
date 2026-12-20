@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	"github.com/datvtph41107/bescom/routers/common"
 	web "github.com/datvtph41107/bescom/services/context"
 	"github.com/jackc/pgx/v5"
@@ -14,8 +15,14 @@ import (
 // parallelWorkspaceSettings is for an isolated GET route with an {id} path
 // value. The live router still uses getWorkspaceSettings.
 func (a *authService) parallelWorkspaceSettings() http.Handler {
+	// Resolve the declaration once. A session rejection must not name this endpoint.
+	method := (*authService).getWorkspaceSettingsAPI
+	info := routing.GetFuncInfo(method)
 	endpoint := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		a.getWorkspaceSettingsAPI(web.GetAPIContext(r))
+		ctx := web.GetAPIContext(r)
+		routing.RecordRoutePattern(r.Context(), r.Pattern)
+		defer routing.RecordFuncInfo(r.Context(), info)()
+		method(a, ctx)
 	})
 	return a.sessionTransport(common.RequestContextHandler()(web.APIContexter()(endpoint)))
 }

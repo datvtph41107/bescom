@@ -41,15 +41,15 @@ func TestWorkspaceUnknownHandler500(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var app, router bytes.Buffer
-			capture := func(name string, buf *bytes.Buffer) log.EventWriter {
-				w := log.NewEventWriterBase(name, "memory", log.WriterMode{Level: log.ERROR})
+			capture := func(name string, level log.Level, buf *bytes.Buffer) log.EventWriter {
+				w := log.NewEventWriterBase(name, "memory", log.WriterMode{Level: level})
 				w.OutputWriteCloser = util.NopCloser{Writer: buf}
 				return w
 			}
-			stop := log.StartDefault(capture("default", &app))
+			stop := log.StartDefault(capture("default", log.ERROR, &app))
 			defer stop()
 			logger := log.GetLogger("router")
-			logger.ReplaceAllWriters(capture("router", &router))
+			logger.ReplaceAllWriters(capture("router", log.INFO, &router))
 			logs := httpLoggers{router: routing.LogPrinter(logger, 0)}
 			store := &settingsEntryProbe{failedSettingsStore: failedSettingsStore{settingsStore{scenario: tc.scenario}}}
 			a := &authService{store: store, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
@@ -76,10 +76,14 @@ func TestWorkspaceUnknownHandler500(t *testing.T) {
 				t.Fatal("missing application operation")
 			}
 			line := router.String()
-			if strings.Count(line, "\n") != 1 || !strings.Contains(line, "[E] router: completed GET "+tc.route+", 500 Internal Server Error in ") || !strings.HasSuffix(line, "ms @ unknown-handler request_id="+id+"\n") {
+			level, handler := "[E]", "unknown-handler"
+			if tc.parallel && tc.reads == 1 {
+				level, handler = "[I]", routing.GetFuncInfo((*authService).getWorkspaceSettingsAPI).String()
+			}
+			if strings.Count(line, "\n") != 1 || !strings.Contains(line, level+" router: completed GET "+tc.route+", 500 Internal Server Error in ") || !strings.HasSuffix(line, "ms @ "+handler+" request_id="+id+"\n") {
 				t.Fatal("unexpected router completion", line)
 			}
-			for _, s := range []string{"private", "/42/", "getWorkspaceSettings", "127.0.0.1", "bescom-local-session"} {
+			for _, s := range []string{"private", "/42/", "getWorkspaceSettings-fm", "127.0.0.1", "bescom-local-session"} {
 				if strings.Contains(line, s) {
 					t.Fatal("unexpected request or handler data")
 				}

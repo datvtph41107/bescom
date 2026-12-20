@@ -119,8 +119,20 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 				access.Close()
 				id := resp.Header.Get("X-Request-ID")
 				for channel, record := range map[string]string{"router": out.String(), "access": accesses.String()} {
-					if len(id) != 32 || strings.Count(record, "request_id="+id) != 1 || !strings.Contains(record, fmt.Sprintf("route=%q status=%d ", pattern, tc.code)) || !strings.Contains(record, fmt.Sprintf("written_bytes=%d ", len(body))) || strings.Contains(record, "/42/") || strings.Contains(record, strings.Repeat("A", 43)) || strings.Contains(record, strings.Repeat("B", 42)) {
+					if len(id) != 32 || strings.Count(record, "request_id="+id) != 1 || strings.Contains(record, "/42/") || strings.Contains(record, strings.Repeat("A", 43)) || strings.Contains(record, strings.Repeat("B", 42)) {
 						t.Fatal("unexpected workspace record", channel, record)
+					}
+					// The diagnostic probe calls the method directly, bypassing the registered endpoint.
+					named := channel == "router" && !probe && tc.entersAPI
+					if strings.Contains(record, "getWorkspaceSettingsAPI)") != named {
+						t.Fatal("unexpected handler label", channel, record)
+					}
+					if named && tc.code == http.StatusOK {
+						if !strings.Contains(record, "[I] router: completed "+pattern+", 200 OK in ") {
+							t.Fatal(record)
+						}
+					} else if !strings.Contains(record, fmt.Sprintf("route=%q status=%d ", pattern, tc.code)) || !strings.Contains(record, fmt.Sprintf("written_bytes=%d ", len(body))) {
+						t.Fatal("unexpected response fields", channel, record)
 					}
 				}
 				select {

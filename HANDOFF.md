@@ -1,7 +1,9 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-20
+## Hiện hành · T01 · 2026-12-21
+
+**LOG-06.04 · Workspace Settings** · Nền dev 0f99f08a8cde03d7a44e2c78b56f4da99b9f66f3. [Adapter song song](workspace_settings_parallel.go) lấy FuncInfo lúc đăng ký, ghi ngay trước khi gọi getWorkspaceSettingsAPI như [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/handler.go#L139-L185). Sau [LOG-06.03](docs/engineering/log-06-03.md), ca lỗi view trên đường song song chuyển từ ERROR unknown-handler sang INFO có tên hàm. Lỗi session trước endpoint vẫn ERROR unknown-handler. Không thay router chính. Lab HTTP với PostgreSQL tạm, hai lượt 100 request đồng thời, go test và go test -race toàn bộ, go vet đều đạt. Chưa chạy production.
 
 **LOG-05.05 · Security Logging Ownership** · Nền dev 570683cf54dfdccbbd93211e1ccf88c2844a03d0. [Đối chiếu và runtime](docs/engineering/t01-parallel-router-development.md#log-05-05). [Khởi tạo](main.go) gắn logger security riêng. [Ingress](ingress.go) ghi 401/403/429 ở WARN, panic ở Application ERROR, giữ ErrAbortHandler. Khi stderr đầy, 24/24 ca chính hoàn tất trước khi mở pipe sau sửa, so với 0/24 trước sửa. 429 kiểm chứng trên reauth. Khi gửi 1.101 lần từ chối vào đầu ra bị chặn có 100 cảnh báo bị loại. [Test hồi quy](ingress_security_test.go) và kiểm chứng ngoài repo với PostgreSQL tạm đều đạt. Đã chạy sqlc generate, go build ./..., go vet ./..., go test -count=1 ./..., go test -race -count=1 ./..., 20 lượt race tập trung, thêm race cho pipe và queue đầy. Chưa kiểm chứng trên production.
 

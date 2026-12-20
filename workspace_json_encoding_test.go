@@ -71,14 +71,12 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 				if rec.Body.String() != fallback || strings.Contains(got, "write_failed") || strings.Contains(got, "JSON response write failed") {
 					t.Fatal(got)
 				}
+				method := "getWorkspaceSettings"
 				if tc.parallel {
-					// The parallel handler has no FuncInfo.
-					if !strings.Contains(got, "[E] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
-						!strings.Contains(got, " @ unknown-handler request_id="+id) {
-						t.Fatal(got)
-					}
-				} else if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
-					!strings.Contains(got, "getWorkspaceSettings) request_id="+id) || strings.Count(got, "[E]") != 1 {
+					method = "getWorkspaceSettingsAPI"
+				}
+				if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
+					!strings.Contains(got, "."+method+") request_id="+id) || strings.Count(got, "[E]") != 1 {
 					t.Fatal(got)
 				}
 			}
