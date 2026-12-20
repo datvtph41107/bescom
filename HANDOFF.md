@@ -1,7 +1,15 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
-## Hiện hành · T01 · 2026-12-19
+## Hiện hành · T01 · 2026-12-20
+
+**Router log · ENG-09, ENG-13** · Nền dev `78afb03968a533e68d20d3457bc01cc9501397e5`. [main.go](main.go) khởi tạo [manager](modules/log/manager.go) cho default và router, đợi các logger xả hàng đợi khi dừng. Mỗi logger sở hữu writer riêng. Default vẫn dùng LOG_LEVEL. [Cấu hình](modules/setting/log.go) đọc [conf/app.ini](conf/app.ini) từ thư mục chạy khi khởi động. Thiếu file hoặc để trống logger.router.MODE sẽ tắt router log. Mẫu ghi stderr, ngưỡng chậm 3s, đặt 0 để tắt cảnh báo chậm.
+
+[Ingress](ingress.go) dùng chung [Response](services/context/response.go) với APIContext. Log ghi mẫu route, trạng thái, thời lượng, request ID và số byte Write nhận, kể cả khi HEAD không gửi body. Panic trước khi ghi có status=0 và aborted=true. Log bảo mật vẫn độc lập.
+
+**Đã chạy** · Linux amd64, Go 1.27.1, SQLC 1.31.1. Đạt `sqlc generate`, `go mod verify`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...`. [Workspace Settings](workspace_response_trace_test.go) qua HTTP với store giả lập cho 200, 401, 403, 404. Chưa chạy PostgreSQL thật, triển khai hay đo tải. Xem [TODO](TODO.md#current) cho bước kế.
+
+### Mốc trước · 19/12/2026
 
 **T01-D18 · [Ba tầng và sáu nhóm năng lực](docs/engineering/backend-capabilities.md) · [Một bước APIContext](docs/engineering/gitea/k05.md#api-context-scope).** [TODO](TODO.md#current) giữ bước duy nhất. Cơ chế HTTP ở tầng 1 phục vụ người xem Settings tầng 2. Ghi nhận mức bao phủ ngôn ngữ và học tập riêng, chưa mở thêm chức năng.
 

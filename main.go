@@ -13,6 +13,7 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/setting"
 )
 
 var errLogDrainTimeout = errors.New("default logger drain timed out")
@@ -43,6 +44,11 @@ func run() (runErr error) {
 		return errors.New("canonical development schema is not approved for production; restore production integrity requirements first")
 	}
 
+	routerCfg, err := setting.LoadRouterConfig("conf/app.ini", cfg.LogLevel)
+	if err != nil {
+		return fmt.Errorf("load router logging: %w", err)
+	}
+
 	// Register first so deferred HTTP, retention and database cleanup can still log.
 	stopLogging := log.StartDefault(log.NewEventWriterConsole("console-stderr", log.WriterMode{
 		Level:        cfg.LogLevel,
@@ -55,6 +61,13 @@ func run() (runErr error) {
 			runErr = errors.Join(runErr, errLogDrainTimeout)
 		}
 	}()
+
+	cfg.RouterSlowThreshold = routerCfg.SlowThreshold
+	var routerLog *log.LoggerImpl
+	if routerCfg.Writer != nil {
+		routerLog = log.GetLogger("router")
+		routerLog.ReplaceAllWriters(routerCfg.Writer)
+	}
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -97,7 +110,7 @@ func run() (runErr error) {
 
 	server := &http.Server{
 		Addr: cfg.Addr,
-		Handler: ingress(cfg, newRouter(
+		Handler: ingress(cfg, routerLog, newRouter(
 			auth,
 			readyHandler(pool, cfg.DBQueryTimeout),
 		)),

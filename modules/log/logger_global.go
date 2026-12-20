@@ -2,7 +2,6 @@
 package log
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"sync"
@@ -27,35 +26,46 @@ var bootstrapLogger = LoggerImpl{
 }
 
 // A nil pointer selects synchronous stderr, including before main and after shutdown.
-var operational atomic.Pointer[LoggerImpl]
+var operational atomic.Pointer[LoggerManager]
 
-// StartDefault installs a single application-owned logger with fresh private writers.
+// StartDefault publishes an application manager with fresh private writers.
 // Stop producers before invoking the returned function. Stop restores synchronous
 // stderr before draining the old queues. Never bind this worker to a request or
 // signal context: cancellation would interrupt the drain. Stop returns false
-// on a drain timeout. Avoid reporting a blocked stream back to that stream.
+// if any logger recorded a drain timeout. Avoid reporting a blocked stream back to that stream.
 func StartDefault(writers ...EventWriter) func() bool {
 	if len(writers) == 0 {
 		panic("log: default logger requires a writer")
 	}
-	live := NewLoggerWithWriters(context.Background(), "default", writers...)
-	if !operational.CompareAndSwap(nil, live) {
-		live.Close()
+	m := NewManager()
+	live := m.GetLogger(DEFAULT)
+	if !live.updateWriters(true, writers) {
+		m.Close()
+		panic("log: writer already owned")
+	}
+	if !operational.CompareAndSwap(nil, m) {
+		m.Close()
 		panic("log: default logger already running")
 	}
 	return sync.OnceValue(func() bool {
-		operational.Store(nil)
-		live.Close()
-		return live.DrainTimeouts() == 0
+		operational.CompareAndSwap(m, nil)
+		return m.Close()
 	})
 }
 
-func Log(skip int, level Level, format string, v ...any) {
-	logger := operational.Load()
-	if logger == nil {
-		logger = &bootstrapLogger
+// GetLogger resolves a stable name for the current run. Outside a run all
+// names share bootstrap. Never configure bootstrap or cache it across startup.
+func GetLogger(name string) *LoggerImpl {
+	if m := operational.Load(); m != nil {
+		if logger := m.GetLogger(name); logger != nil {
+			return logger
+		}
 	}
-	logger.Log(skip+1, &Event{Level: level}, format, v...)
+	return &bootstrapLogger
+}
+
+func Log(skip int, level Level, format string, v ...any) {
+	GetLogger(DEFAULT).Log(skip+1, &Event{Level: level}, format, v...)
 }
 
 func Trace(format string, v ...any) {

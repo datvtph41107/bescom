@@ -22,6 +22,7 @@ const httpWriteAllowance = 15 * time.Second
 type config struct {
 	Environment string
 	LogLevel log.Level
+	RouterSlowThreshold time.Duration
 	TrustedProxyIP net.IP
 	Addr              string
 	ReadHeaderTimeout time.Duration

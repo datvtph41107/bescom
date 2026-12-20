@@ -8,6 +8,7 @@ require (
 	github.com/mattn/go-isatty v0.0.24
 	golang.org/x/crypto v0.59.0
 	golang.org/x/sys v0.50.0
+	gopkg.in/ini.v1 v1.67.0
 )
 
 require (
