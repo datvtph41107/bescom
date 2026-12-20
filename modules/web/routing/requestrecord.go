@@ -17,13 +17,15 @@ type requestRecord struct {
 
 	lock     sync.RWMutex
 	pattern  string
-	funcInfo *FuncInfo // shared immutable registration metadata
+	funcInfo *FuncInfo     // shared immutable registration metadata
+	slowDone chan struct{} // set only when a detector claims this record
 }
 
 // RequestRecordInfo is a snapshot. Its zero value means there is no record.
 type RequestRecordInfo struct {
-	HasRecord bool
-	StartTime time.Time
-	Pattern   string
-	FuncInfo  *FuncInfo
+	HasRecord    bool
+	StartTime    time.Time
+	Pattern      string
+	FuncInfo     *FuncInfo
+	SlowReported bool // a slow notification was claimed, not a delivery receipt
 }

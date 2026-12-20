@@ -8,6 +8,7 @@ package routing
 import (
 	"context"
 	"sync"
+	"time"
 )
 
 // LoggerRequestManager belongs to one router logger. Its zero value is ready
@@ -30,7 +31,17 @@ func (m *LoggerRequestManager) handleRequestRecord(id string, record *requestRec
 	m.reqRecords.Store(id, record)
 	return func() {
 		// A late cleanup must not remove a newer record under the same ID.
-		m.reqRecords.CompareAndDelete(id, record)
+		if m.reqRecords.CompareAndDelete(id, record) {
+			return
+		}
+		// If the detector won, let it submit the warning before ingress logs
+		// completion. Neither formatting nor waiting holds the metadata lock.
+		record.lock.RLock()
+		done := record.slowDone
+		record.lock.RUnlock()
+		if done != nil {
+			<-done
+		}
 	}
 }
 
@@ -40,4 +51,66 @@ func (m *LoggerRequestManager) Range(visit func(string, RequestRecordInfo) bool)
 	m.reqRecords.Range(func(key, value any) bool {
 		return visit(key.(string), value.(*requestRecord).snapshot())
 	})
+}
+
+// StartSlowQueryDetector runs one scan per second until the server context
+// ends. The owner calls the returned stop function to cancel and join it.
+// report must submit the warning synchronously and must not wait for the handler.
+func (m *LoggerRequestManager) StartSlowQueryDetector(
+	parent context.Context,
+	threshold time.Duration,
+	report func(string, RequestRecordInfo, time.Duration),
+) func() {
+	if threshold <= 0 || parent.Err() != nil {
+		return func() {}
+	}
+	ctx, cancel := context.WithCancel(parent)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				now := time.Now()
+				m.reqRecords.Range(func(key, value any) bool {
+					if ctx.Err() != nil {
+						return false
+					}
+					record := value.(*requestRecord)
+					elapsed := now.Sub(record.startTime)
+					if elapsed >= threshold {
+						m.reportSlow(key.(string), record, elapsed, report)
+					}
+					return true
+				})
+			}
+		}
+	}()
+	return func() {
+		cancel()
+		<-done
+	}
+}
+
+func (m *LoggerRequestManager) reportSlow(
+	id string, record *requestRecord, elapsed time.Duration,
+	report func(string, RequestRecordInfo, time.Duration),
+) {
+	// Range can still yield a request that finished or was replaced. Claim
+	// the exact entry and publish the completion channel under the same lock.
+	record.lock.Lock()
+	if !m.reqRecords.CompareAndDelete(id, record) {
+		record.lock.Unlock()
+		return
+	}
+	done := make(chan struct{})
+	record.slowDone = done
+	record.lock.Unlock()
+
+	defer close(done)
+	report(id, record.snapshot(), elapsed)
 }

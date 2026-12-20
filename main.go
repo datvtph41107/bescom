@@ -138,6 +138,12 @@ func run() (runErr error) {
 	}
 	defer listener.Close()
 
+	// One detector per HTTP server. Join it on every exit before draining writers.
+	if logs.requests != nil {
+		stopDetector := logs.requests.StartSlowQueryDetector(ctx, cfg.RouterSlowThreshold, logs.logSlowRequest)
+		defer stopDetector()
+	}
+
 	retentionCtx, stopRetention := context.WithCancel(ctx)
 	retentionDone := make(chan struct{})
 	go func() {

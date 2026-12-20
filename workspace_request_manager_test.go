@@ -60,6 +60,15 @@ func (s concurrentSettingsStore) GetSessionUser(ctx context.Context, hash []byte
 }
 
 func TestWorkspaceRequestManager100(t *testing.T) {
+	testWorkspaceRequests(t, 0)
+}
+
+func TestWorkspaceSlowDetector100(t *testing.T) {
+	testWorkspaceRequests(t, time.Second)
+}
+
+func testWorkspaceRequests(t *testing.T, threshold time.Duration) {
+	t.Helper()
 	const n = 100
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
@@ -81,7 +90,7 @@ func TestWorkspaceRequestManager100(t *testing.T) {
 	if logs.requests == nil {
 		t.Fatal("missing manager")
 	}
-	handler := ingress(config{Environment: "local"}, logs, newRouter(a, http.NotFound))
+	handler := ingress(config{Environment: "local", RouterSlowThreshold: threshold}, logs, newRouter(a, http.NotFound))
 	srv := httptest.NewServer(handler)
 	defer srv.Close()
 	defer release()
@@ -154,6 +163,50 @@ func TestWorkspaceRequestManager100(t *testing.T) {
 			t.Fatal("request identity changed during dispatch")
 		}
 	}
+	var drained chan error
+	if threshold > 0 {
+		// Start only once every request is inside Settings. The real ticker
+		// can now run without racing the pre-dispatch assertions above.
+		warnings := make(chan string, n)
+		service, shutdown := context.WithCancel(ctx)
+		defer shutdown()
+		stopDetector := logs.requests.StartSlowQueryDetector(service, threshold, func(id string, info routing.RequestRecordInfo, elapsed time.Duration) {
+			logs.logSlowRequest(id, info, elapsed)
+			select {
+			case warnings <- id:
+			case <-service.Done():
+			}
+		})
+		defer stopDetector()
+		seen := make(map[string]bool, n)
+		for range n {
+			select {
+			case id := <-warnings:
+				if seen[id] || !inside[id].HasRecord {
+					t.Fatalf("unexpected warning %s", id)
+				}
+				seen[id] = true
+			case r := <-done:
+				t.Fatalf("premature response %+v", r)
+			case <-ctx.Done():
+				t.Fatalf("got %d slow warnings", len(seen))
+			}
+		}
+		assertNoTrackedRequests(t, logs.requests)
+		shuttingDown := make(chan struct{})
+		srv.Config.RegisterOnShutdown(func() { close(shuttingDown) })
+		drained = make(chan error, 1)
+		shutdown()
+		go func() { drained <- srv.Config.Shutdown(ctx) }()
+		<-shuttingDown
+		stopDetector()
+		select {
+		case err := <-drained:
+			t.Fatalf("server stopped with active handlers: %v", err)
+		default:
+		}
+		t.Logf("warnings=%d detector stopped before releasing handlers", len(seen))
+	}
 	release()
 	for range n {
 		r := <-done
@@ -162,22 +215,55 @@ func TestWorkspaceRequestManager100(t *testing.T) {
 		}
 		delete(inside, r.id)
 	}
+	if drained != nil {
+		if err := <-drained; err != nil {
+			t.Fatal(err)
+		}
+	}
 	srv.Close()
 	assertNoTrackedRequests(t, logs.requests)
 	if !stop() {
 		t.Fatal("drain timeout")
 	}
-	got := out.String()
+	checkWorkspaceLogs(t, out.String(), before, threshold > 0)
+	t.Logf("HTTP 200=%d unmatched IDs=%d tracked=0", n, len(inside))
+}
+
+func checkWorkspaceLogs(t *testing.T, got string, before map[string]routing.RequestRecordInfo, slow bool) {
+	t.Helper()
+	n := len(before)
+	label := " @ " + routing.GetFuncInfo((*authService).getWorkspaceSettings).String()
+	byID := make(map[string][]string, n)
+	for line := range strings.Lines(got) {
+		_, rest, ok := strings.Cut(line, "request_id=")
+		if !ok || len(rest) < 32 {
+			t.Fatalf("invalid log line %q", line)
+		}
+		id := rest[:32]
+		byID[id] = append(byID[id], line)
+	}
 	for id := range before {
-		if strings.Count(got, "request_id="+id) != 2 {
-			t.Fatalf("missing or duplicate log for %s", id)
+		lines := byID[id]
+		if len(lines) < 2 || !strings.Contains(lines[0], "started method=") || !strings.Contains(lines[len(lines)-1], "[I] completed method=") {
+			t.Fatalf("wrong log order %s", id)
+		}
+		if !slow {
+			if len(lines) != 2 {
+				t.Fatal("unexpected warning with detector disabled")
+			}
+			continue
+		}
+		if len(lines) != 3 || !strings.Contains(lines[1], `[W] slow route="GET /api/v1/me/workspaces/{id}/settings" elapsed=`) ||
+			!strings.Contains(lines[1], label) ||
+			strings.Contains(lines[1], "status=") || strings.Contains(lines[1], "/42/") {
+			t.Fatalf("invalid slow notification %s", id)
 		}
 	}
 	starts, ends := strings.Count(got, "started method="), strings.Count(got, "completed method=")
 	if starts != n || ends != n || strings.Contains(got, "client-supplied") {
 		t.Fatalf("started=%d completed=%d", starts, ends)
 	}
-	t.Logf("HTTP 200=%d unmatched IDs=%d tracked=0 started=%d completed=%d", n, len(inside), starts, ends)
+	t.Logf("started=%d completed=%d", starts, ends)
 }
 
 func assertNoTrackedRequests(t *testing.T, m *routing.LoggerRequestManager) {

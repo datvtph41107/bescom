@@ -28,11 +28,11 @@ func captureMatchedRoute(next http.Handler) http.Handler {
 	})
 }
 
-func routerOutcome(aborted bool, elapsed, threshold time.Duration) (applog.Level, string) {
+func routerOutcome(aborted, slowReported bool, elapsed, threshold time.Duration) (applog.Level, string) {
 	if aborted {
 		return applog.WARN, "failed"
 	}
-	if threshold > 0 && elapsed >= threshold {
+	if !slowReported && threshold > 0 && elapsed >= threshold {
 		return applog.WARN, "slow_completed"
 	}
 	return applog.INFO, "completed"
@@ -81,14 +81,10 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 					r.Method, route, status, failure != nil, sw.WrittenSize(), elapsed.Microseconds(), requestID)
 			}
 			if logs.router != nil {
-				level, action := routerOutcome(failure != nil, elapsed, cfg.RouterSlowThreshold)
-				var handlerSuffix string
-				if info.FuncInfo != nil {
-					handlerSuffix = " @ " + info.FuncInfo.String()
-				}
+				level, action := routerOutcome(failure != nil, info.SlowReported, elapsed, cfg.RouterSlowThreshold)
 				logs.router.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
 					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
-					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, handlerSuffix)
+					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, handlerSuffix(info))
 			}
 			if failure != nil {
 				if failure != http.ErrAbortHandler {
@@ -129,4 +125,22 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(sw, r)
 	})
+}
+
+func handlerSuffix(info routing.RequestRecordInfo) string {
+	if info.FuncInfo == nil {
+		return ""
+	}
+	return " @ " + info.FuncInfo.String()
+}
+
+// The detector can run before dispatch. Only use the captured route template,
+// never the HTTP request, response writer or session data.
+func (logs httpLoggers) logSlowRequest(id string, info routing.RequestRecordInfo, elapsed time.Duration) {
+	route := info.Pattern
+	if route == "" {
+		route = "unknown"
+	}
+	logs.router.Log(0, &applog.Event{Level: applog.WARN, Caller: "HTTPRequest"},
+		"slow route=%q elapsed=%s request_id=%s%s", route, elapsed, id, handlerSuffix(info))
 }

@@ -3,9 +3,11 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.03](docs/engineering/t01-parallel-router-development.md#log-04-03) theo dõi các request khi bật router log. Đã kiểm tra 100 GET Workspace Settings đồng thời trước và sau dispatch. Phần logging kế tiếp cần kiểm chứng việc báo chậm một lần khi handler còn chạy và vòng đời dừng detector.
+**Đã tích hợp** · [LOG-04.04.01](docs/engineering/t01-parallel-router-development.md#log-04-04-01) báo chậm một lần khi request còn chạy. Đã kiểm tra 100 GET Workspace Settings đồng thời và shutdown. Khi review logging tiếp, kiểm tra trường hợp chờ session trước dispatch, chưa có tên handler.
 
-**Đã tích hợp** · [LOG-04.02](docs/engineering/t01-parallel-router-development.md#log-04-02) cho phép quan sát handler khi đang xử lý Workspace Settings. Detector báo chậm trong lúc chạy vẫn chưa triển khai. Cảnh báo slow_completed hiện ghi khi request kết thúc.
+**Đã tích hợp** · [LOG-04.03](docs/engineering/t01-parallel-router-development.md#log-04-03) theo dõi các request khi bật router log. Đã kiểm tra 100 GET Workspace Settings đồng thời trước và sau dispatch.
+
+**Đã tích hợp** · [LOG-04.02](docs/engineering/t01-parallel-router-development.md#log-04-02) cho phép quan sát handler khi đang xử lý Workspace Settings.
 
 **Đã tích hợp** · [LOG-04.01](docs/engineering/t01-parallel-router-development.md#log-04-01) chỉ gắn vị trí khai báo getWorkspaceSettings vào router log trên đường chính. Không chuyển sang Chi hay mở rộng sang các handler khác.
 

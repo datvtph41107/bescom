@@ -57,9 +57,10 @@ func (record *requestRecord) snapshot() RequestRecordInfo {
 	record.lock.RLock()
 	defer record.lock.RUnlock()
 	return RequestRecordInfo{
-		HasRecord: true,
-		StartTime: record.startTime,
-		Pattern:   record.pattern,
-		FuncInfo:  record.funcInfo,
+		HasRecord:    true,
+		StartTime:    record.startTime,
+		Pattern:      record.pattern,
+		FuncInfo:     record.funcInfo,
+		SlowReported: record.slowDone != nil,
 	}
 }
