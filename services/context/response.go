@@ -2,6 +2,7 @@ package context
 
 import (
 	"errors"
+	"io"
 	"net/http"
 )
 
@@ -15,8 +16,9 @@ type ResponseWriter interface {
 type Response struct {
 	http.ResponseWriter
 
-	status  int
-	written int
+	status      int
+	written     int
+	writeFailed bool
 }
 
 var _ ResponseWriter = (*Response)(nil)
@@ -50,6 +52,12 @@ func (r *Response) Write(p []byte) (int, error) {
 	}
 	n, err := r.ResponseWriter.Write(p)
 	r.written += n
+	if n < len(p) && err == nil {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
+		r.writeFailed = true
+	}
 	return n, err
 }
 
@@ -57,10 +65,22 @@ func (r *Response) Write(p []byte) (int, error) {
 // past us. A native HTTP flush commits headers before flushing the buffer.
 func (r *Response) FlushError() error {
 	err := http.NewResponseController(r.ResponseWriter).Flush()
-	if r.status == 0 && !errors.Is(err, http.ErrNotSupported) {
+	if errors.Is(err, http.ErrNotSupported) {
+		return err
+	}
+	if r.status == 0 {
 		r.status = http.StatusOK
 	}
+	if err != nil {
+		r.writeFailed = true
+	}
 	return err
+}
+
+// WriteFailed reports any observed Write or supported Flush error.
+// A false result cannot confirm delivery of buffered data to the client.
+func (r *Response) WriteFailed() bool {
+	return r.writeFailed
 }
 
 // WrittenStatus is zero until a final status is committed through this wrapper.

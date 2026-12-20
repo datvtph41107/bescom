@@ -75,7 +75,8 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 				info.Pattern = route
 				logs.router(routing.EndEvent, routing.RequestLog{
 					RequestRecordInfo: info, ID: requestID, Elapsed: elapsed,
-					Status: status, Aborted: failure != nil, WrittenBytes: sw.WrittenSize(),
+					Status: status, Aborted: failure != nil,
+					WrittenBytes: sw.WrittenSize(), WriteFailed: sw.WriteFailed(),
 				})
 			}
 			if failure != nil {

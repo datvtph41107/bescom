@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.03](docs/engineering/t01-parallel-router-development.md#log-04-04-03) ghi ERROR cho 5xx, phân biệt handler trả lỗi với panic được phục hồi và kết nối bị ngắt. Đã kiểm tra Workspace Settings qua HTTP/1.1 và PostgreSQL tạm. Khi review log tiếp, xem lỗi Write trả về không kèm panic.
+**Đã tích hợp** · [LOG-04.04.04](docs/engineering/t01-parallel-router-development.md#log-04-04-04) ghi failed khi Write hoặc Flush báo lỗi dù handler trả về bình thường. Đã thử ghi một phần và ngắt TCP thật. Nếu tiếp tục review, kiểm tra lỗi encode trước Write trên cùng Workspace Settings và phân biệt với lỗi ghi.
+
+**Đã tích hợp** · [LOG-04.04.03](docs/engineering/t01-parallel-router-development.md#log-04-04-03) ghi ERROR cho 5xx, phân biệt handler trả lỗi với panic được phục hồi và kết nối bị ngắt. Đã kiểm tra Workspace Settings qua HTTP/1.1 và PostgreSQL tạm.
 
 **Đã tích hợp** · [LOG-04.04.02](docs/engineering/t01-parallel-router-development.md#log-04-04-02) ghi operation=GetBoundBrowserSession và unknown-handler khi request còn chờ session. Đã thử 200, 401, timeout và 100 request chờ kết nối.
 

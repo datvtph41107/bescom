@@ -3,6 +3,10 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**LOG-04.04.04 · Response Write Error** · Nền dev 1205d785b5eebc0cc2eca72237a053a1cdcd33fc. [Source và kết quả](docs/engineering/t01-parallel-router-development.md#log-04-04-04). [Response](services/context/response.go) giữ cờ lỗi ghi. [Ingress](ingress.go) chuyển cờ cho [EndEvent](modules/web/routing/logger.go). Giữ status, số byte, log access và transaction. Không ép flush. Đã cập nhật [bản đồ năng lực](docs/engineering/backend-capabilities.md) và [bước kế](TODO.md#current).
+
+**Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` và 20 lượt race tập trung vào [Settings](workspace_write_error_test.go), [wrapper](services/context/response_contract_test.go), [router](modules/web/routing/logger_test.go) và EndEvent. Overlay tạm đối chiếu Gitea trước và sau. Với PostgreSQL tạm, commit thành công trước khi Write lỗi. TCP reset khi JSON còn trong bộ đệm có thể không trả lỗi trước EndEvent. Chưa kiểm tra HTTP/2 hay proxy, không chạy migration hoặc triển khai production.
+
 **LOG-04.04.03 · EndEvent** · Nền dev a29859a8f7632bc089a5465c331ca78874bc1e2c. [Đối chiếu Gitea và runtime](docs/engineering/t01-parallel-router-development.md#log-04-04-03). [Router](modules/web/routing/logger.go) nâng 5xx lên ERROR. [Recovery song song](routers/common/recovery.go) ghi [cờ panic](modules/web/routing/context.go) vào [record](modules/web/routing/requestrecord.go). Không đổi handler chính, HTTP response, access hoặc cấu hình. Cập nhật bản đồ năng lực, liên kết K05 và [TODO](TODO.md#current).
 
 **Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...` và `go test -race -count=1 ./...` với PostgreSQL. [Test phân loại](modules/web/routing/logger_test.go), [HTTP Settings](workspace_end_event_test.go) và [timeout](workspace_session_slow_test.go) kiểm tra cả 500 trả về và panic. Overlay tạm trước và sau tái hiện timeout, lỗi truy vấn và rollback. Lỗi commit được giả lập. Chưa đo tải, chạy migration hoặc triển khai production.
@@ -25,7 +29,7 @@
 
 **Kiểm tra hồi quy** · Lượt race đầu có TestAccessHTTP thất bại. httptrace xác nhận GET /panic được gửi lại trên kết nối mới sau lần dùng kết nối cũ. Chỉ tắt keep-alive trong ba test HTTP có panic. Đạt `go test -race -count=100 -run '^TestAccessHTTP$|^TestRouterEndStates$' .`. Không đổi cấu hình kết nối ứng dụng.
 
-**LOG-04.01 · FuncInfo** · Nền dev `c4412c02ba169e4f1eab9c94a636f10e2d833405`. [Nguồn Gitea, quyết định, cách debug](docs/engineering/t01-parallel-router-development.md#log-04-01). [Router](router.go#L93) dùng method expression để [GetFuncInfo](modules/web/routing/funcinfo.go) tìm đúng vị trí. [Ingress](ingress.go#L74-L80) chỉ in hậu tố khi wrapper đã chạy. Không thay cách xác thực hay dữ liệu trả về.
+**LOG-04.01 · FuncInfo** · Nền dev `c4412c02ba169e4f1eab9c94a636f10e2d833405`. [Nguồn Gitea, quyết định, cách debug](docs/engineering/t01-parallel-router-development.md#log-04-01). [Router](router.go#L93) dùng method expression để [GetFuncInfo](modules/web/routing/funcinfo.go) tìm đúng vị trí. [Ingress](ingress.go#L74-L81) chỉ in hậu tố khi wrapper đã chạy. Không thay cách xác thực hay dữ liệu trả về.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc 1.31.1. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` với test PostgreSQL bật và `go test -trimpath -count=1 -run FuncInfo . ./modules/web/routing`. Test bổ sung qua Go overlay tạm dùng HTTP và PostgreSQL 17.12 với dữ liệu tạm. Router có workspace.go:355, Access không có tên hàm. HTTP 200, 141 byte, 14 thao tác pgx cùng ID. Chưa đo tải, chạy migration hay kiểm chứng production. [TODO](TODO.md#current) giữ phạm vi học hiện hành.
 

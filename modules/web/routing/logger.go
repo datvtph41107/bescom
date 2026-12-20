@@ -28,6 +28,7 @@ type RequestLog struct {
 	Elapsed              time.Duration
 	Status, WrittenBytes int
 	Aborted              bool
+	WriteFailed          bool
 }
 
 type Printer func(Event, RequestLog)
@@ -61,23 +62,27 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
+			var writeFailure string
+			if r.WriteFailed {
+				writeFailure = " write_failed=true"
+			}
 			var suffix string
 			if r.FuncInfo != nil {
 				suffix = " @ " + r.FuncInfo.String()
 			}
 			logger.Log(0, &log.Event{Level: level, Caller: caller},
-				"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
-				action, r.Method, r.Pattern, r.Status, r.Aborted, r.Elapsed, r.WrittenBytes, r.ID, suffix)
+				"%s method=%s route=%q status=%d aborted=%t%s duration=%s written_bytes=%d request_id=%s%s",
+				action, r.Method, r.Pattern, r.Status, r.Aborted, writeFailure, r.Elapsed, r.WrittenBytes, r.ID, suffix)
 		}
 	}
 }
 
-// Action describes control flow. A handler can return a complete error
-// response, and recovery can write a 500 without aborting the connection.
+// A write can fail after status was committed, without any panic.
+// A complete 5xx response still counts as completed.
 func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
 	level, action := log.INFO, "completed"
 	switch {
-	case r.Aborted || r.RecoveredPanic:
+	case r.Aborted || r.RecoveredPanic || r.WriteFailed:
 		level, action = log.WARN, "failed"
 	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
 		level, action = log.WARN, "slow_completed"
