@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.08 · Router completed 503** · Nền dev d3dc7653cc58a60317f2dcbf5fab9d5499d962fc. [routerOutcome](modules/web/routing/logger.go) trả INFO cho completed có FuncInfo trên mọi status và ERROR khi thiếu metadata. [Đối chiếu /ready](docs/engineering/log-06-08.md) với Gitea, PostgreSQL tạm và lọc DEBUG/WARN/ERROR. Build, vet, test và race toàn bộ đạt. Không đổi logic readiness, failed hoặc slow_completed. Chưa chạy production.
+
 **LOG-06.07 · Unknown Handler** · Nền dev be14489335bbb3d0f882f504d41f9b7167059066. [routerOutcome](modules/web/routing/logger.go) ghi ERROR cho mọi completed thiếu FuncInfo. [Router chính](router.go) gắn tên hàm lúc dispatch cho 70 route. [Kiểm chứng](docs/engineering/log-06-07.md) gồm 10 ca 200/429, 12 ca hồi quy, 70 route kiểm tra đến adapter và hai lượt 100 request. Build, vet, test và race đạt với PostgreSQL tạm. Chưa chạy production.
 
 **LOG-06.06 · Router completed 401/403/404** · Nền dev 37aa45ad1989fb5e0126b54d83f4ca811e2bbc82. [routerOutcome](modules/web/routing/logger.go) chọn ERROR khi thiếu FuncInfo và INFO khi có. [Đối chiếu 12 ca](docs/engineering/log-06-06.md) trên PostgreSQL tạm, handler chính và APIContext song song. Cả 12 khớp Gitea về level, mã HTTP và handler sau sửa. Build, test, race và vet toàn bộ đạt. Chưa chạy production.

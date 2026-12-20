@@ -90,26 +90,23 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 	}
 }
 
-// A write can fail after status was committed, without any panic.
-// A complete 5xx response still counts as completed.
+// As in Gitea, a completed response is classified by handler metadata,
+// independent of HTTP status. A committed status alone cannot prove completion.
 func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
-	level, action := log.INFO, "completed"
+	var action string
 	switch {
 	case r.Aborted || r.RecoveredPanic || r.WriteFailed:
-		level, action = log.WARN, "failed"
+		action = "failed"
 	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
-		level, action = log.WARN, "slow_completed"
+		action = "slow_completed"
 	case r.FuncInfo == nil:
-		// As in Gitea, every completed request without handler metadata
-		// is an error in routing diagnostics, independent of HTTP status.
 		return log.ERROR, "completed"
-	case r.Status == http.StatusInternalServerError:
-		// The application owns the cause of a known handler's completed 500.
+	default:
 		return log.INFO, "completed"
 	}
-	// Preserve the existing severity of failed, slow and other 5xx responses.
+	// BESCOM keeps 5xx failures and missed slow warnings visible at ERROR.
 	if r.Status >= 500 && r.Status < 600 {
-		level = log.ERROR
+		return log.ERROR, action
 	}
-	return level, action
+	return log.WARN, action
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/datvtph41107/bescom/modules/web/routing"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestRouterHTTP(t *testing.T) {
@@ -215,5 +216,56 @@ func TestRouterPathAllowlist(t *testing.T) {
 		if got := routerPath(req); got != "" {
 			t.Fatalf("unsafe display path %q", got)
 		}
+	}
+}
+
+// A closed pool makes verifySchema fail deterministically without a database.
+// The readiness response is complete even though the service is unavailable.
+func TestReadyCompleted503(t *testing.T) {
+	pool, err := pgxpool.New(t.Context(), "postgres://localhost/unused?pool_min_conns=0&pool_min_idle_conns=0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool.Close()
+	ready := readyHandler(pool, time.Second)
+	registered := newRouter(&authService{}, ready)
+	direct := http.NewServeMux()
+	direct.HandleFunc("GET /ready", ready)
+	for _, tc := range []struct {
+		name                   string
+		handler                http.Handler
+		level                  log.Level
+		wantLevel, wantHandler string
+	}{
+		{"registered", registered, log.INFO, "[I]", routing.GetFuncInfo(ready).String()},
+		{"filtered at warn", registered, log.WARN, "", ""},
+		{"filtered at error", registered, log.ERROR, "", ""},
+		{"no metadata", captureMatchedRoute(direct), log.ERROR, "[E]", "unknown-handler"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			writer := log.NewEventWriterConsole("router", log.WriterMode{Level: tc.level, WriterOption: log.WriterConsoleOption{Stderr: true}})
+			writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
+			logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
+			logs := httpLoggers{router: routing.LogPrinter(logger, 0)}
+			w := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodGet, "/ready", nil)
+			ingress(config{Environment: "local"}, logs, tc.handler).ServeHTTP(w, req)
+			logger.Close()
+			if w.Code != http.StatusServiceUnavailable || w.Body.String() != "{\"status\":\"not ready\"}\n" || w.Header().Get("Cache-Control") != "no-store" || len(w.Header().Get("X-Request-ID")) != 32 {
+				t.Fatal(w.Code, w.Body.String(), w.Header())
+			}
+			got := out.String()
+			if tc.wantLevel == "" {
+				if got != "" {
+					t.Fatal("filtered completion reached output", got)
+				}
+				return
+			}
+			if strings.Count(got, "\n") != 1 || !strings.Contains(got, tc.wantLevel+" router: completed GET /ready for "+req.RemoteAddr+", 503 Service Unavailable in ") ||
+				!strings.HasSuffix(got, "ms @ "+tc.wantHandler+"\n") {
+				t.Fatal(got)
+			}
+		})
 	}
 }

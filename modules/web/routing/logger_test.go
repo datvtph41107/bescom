@@ -39,7 +39,10 @@ func TestRouterOutcome(t *testing.T) {
 		{"500 with handler", RequestLog{RequestRecordInfo: known, Status: 500}, log.INFO, "completed"},
 		{"500 after warning", RequestLog{RequestRecordInfo: RequestRecordInfo{FuncInfo: known.FuncInfo, SlowReported: true}, Status: 500, Elapsed: limit}, log.INFO, "completed"},
 		{"500 missed slow warning", RequestLog{RequestRecordInfo: known, Status: 500, Elapsed: limit}, log.ERROR, "slow_completed"},
-		{"503 with handler", RequestLog{RequestRecordInfo: known, Status: 503}, log.ERROR, "completed"},
+		{"503 with handler", RequestLog{RequestRecordInfo: known, Status: 503}, log.INFO, "completed"},
+		{"503 after warning", RequestLog{RequestRecordInfo: RequestRecordInfo{FuncInfo: known.FuncInfo, SlowReported: true}, Status: 503, Elapsed: limit}, log.INFO, "completed"},
+		{"503 missed slow warning", RequestLog{RequestRecordInfo: known, Status: 503, Elapsed: limit}, log.ERROR, "slow_completed"},
+		{"503 failed write", RequestLog{RequestRecordInfo: known, Status: 503, WriteFailed: true}, log.ERROR, "failed"},
 		{"failed 500 with handler", RequestLog{RequestRecordInfo: known, Status: 500, WriteFailed: true}, log.ERROR, "failed"},
 		{"panic after 500 with handler", RequestLog{RequestRecordInfo: known, Status: 500, Aborted: true}, log.ERROR, "failed"},
 		{"write error", RequestLog{Status: 200, WriteFailed: true}, log.WARN, "failed"},
@@ -63,13 +66,19 @@ func TestRouterOutcome(t *testing.T) {
 	}
 }
 
-func TestUnknownHandlerCompleted(t *testing.T) {
+func TestCompletedLevelByHandler(t *testing.T) {
+	known := GetFuncInfo(TestCompletedLevelByHandler)
 	// A route match is not evidence that the adapter ran.
 	for status := 100; status < 600; status++ {
 		event := RequestLog{Status: status, RequestRecordInfo: RequestRecordInfo{Pattern: "GET /settings"}}
 		level, action := routerOutcome(event, 0)
 		if level != log.ERROR || action != "completed" {
 			t.Fatalf("missing FuncInfo, HTTP %d: got %v %s", status, level, action)
+		}
+		event.FuncInfo = known
+		level, action = routerOutcome(event, 0)
+		if level != log.INFO || action != "completed" {
+			t.Fatalf("known handler, HTTP %d: got %v %s", status, level, action)
 		}
 	}
 }
