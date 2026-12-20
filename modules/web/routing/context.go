@@ -64,13 +64,14 @@ func (record *requestRecord) snapshot() RequestRecordInfo {
 // Caller holds at least a read lock.
 func (record *requestRecord) snapshotLocked() RequestRecordInfo {
 	return RequestRecordInfo{
-		Method:       record.method,
-		Operation:    record.operation,
-		HasRecord:    true,
-		StartTime:    record.startTime,
-		Pattern:      record.pattern,
-		FuncInfo:     record.funcInfo,
-		SlowReported: record.slowDone != nil,
+		RecoveredPanic: record.recoveredPanic,
+		Method:         record.method,
+		Operation:      record.operation,
+		HasRecord:      true,
+		StartTime:      record.startTime,
+		Pattern:        record.pattern,
+		FuncInfo:       record.funcInfo,
+		SlowReported:   record.slowDone != nil,
 	}
 }
 
@@ -88,6 +89,16 @@ func RecordOperation(ctx context.Context, name string) func() {
 	return func() {
 		record.lock.Lock()
 		record.operation = previous
+		record.lock.Unlock()
+	}
+}
+
+// RecordRecoveredPanic lets EndEvent distinguish an inner recovery from
+// a normal handler return. The recovery boundary still owns the response.
+func RecordRecoveredPanic(ctx context.Context) {
+	if record := getRequestRecord(ctx); record != nil {
+		record.lock.Lock()
+		record.recoveredPanic = true
 		record.lock.Unlock()
 	}
 }

@@ -69,9 +69,13 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				if !ok || !strings.HasSuffix(warning, want) || strings.Contains(warning, "status=") || strings.Contains(warning, "written_bytes=") || strings.Contains(warning, "getWorkspaceSettings") {
 					t.Fatal("invalid warning before dispatch", warning)
 				}
+				wantCompletion := "[I] completed method="
+				if tc.status == 500 {
+					wantCompletion = "[E] completed method="
+				}
 				if w.Code != tc.status || w.Header().Get("X-Request-ID") != before.id ||
 					strings.Count(got, "request_id="+before.id) != 2 || strings.Contains(completion, "operation=") ||
-					!strings.Contains(completion, "[I] completed method=") || strings.Contains(completion, "getWorkspaceSettings") != (tc.status == 200) {
+					!strings.Contains(completion, wantCompletion) || strings.Contains(completion, "getWorkspaceSettings") != (tc.status == 200) {
 					t.Fatalf("status=%d logs=%s", w.Code, got)
 				}
 				for _, s := range []string{"PRIVATE", session, browser, "/42/", "127.0.0.1", "192.0.2.1", "slow_completed"} {

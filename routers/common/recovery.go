@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	"github.com/datvtph41107/bescom/services/context"
 )
 
@@ -16,6 +17,8 @@ func handlePanic(
 	if err == http.ErrAbortHandler {
 		panic(err)
 	}
+
+	routing.RecordRecoveredPanic(r.Context())
 
 	// Never format the panic value or raw request path. The source prefix
 	// identifies this recovery boundary. The stack identifies the failing call.

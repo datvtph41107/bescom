@@ -60,7 +60,7 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 				"slow route=%q elapsed=%s method=%s%s request_id=%s @ %s",
 				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
 		case EndEvent:
-			level, action := routerOutcome(r.Aborted, r.SlowReported, r.Elapsed, threshold)
+			level, action := routerOutcome(r, threshold)
 			var suffix string
 			if r.FuncInfo != nil {
 				suffix = " @ " + r.FuncInfo.String()
@@ -72,12 +72,19 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 	}
 }
 
-func routerOutcome(aborted, slowReported bool, elapsed, threshold time.Duration) (log.Level, string) {
-	if aborted {
-		return log.WARN, "failed"
+// Action describes control flow. A handler can return a complete error
+// response, and recovery can write a 500 without aborting the connection.
+func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
+	level, action := log.INFO, "completed"
+	switch {
+	case r.Aborted || r.RecoveredPanic:
+		level, action = log.WARN, "failed"
+	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
+		level, action = log.WARN, "slow_completed"
 	}
-	if !slowReported && threshold > 0 && elapsed >= threshold {
-		return log.WARN, "slow_completed"
+	// Keep the server error visible even when the router filters INFO and WARN.
+	if r.Status >= 500 && r.Status < 600 {
+		level = log.ERROR
 	}
-	return log.INFO, "completed"
+	return level, action
 }

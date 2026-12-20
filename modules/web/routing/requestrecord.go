@@ -17,20 +17,22 @@ type requestRecord struct {
 
 	method string // immutable, copied at ingress
 
-	lock      sync.RWMutex
-	operation string // fixed diagnostic label during a blocking call
-	pattern   string
-	funcInfo  *FuncInfo     // shared immutable registration metadata
-	slowDone  chan struct{} // set only when a detector claims this record
+	lock           sync.RWMutex
+	recoveredPanic bool   // inner recovery boundary, never the panic payload
+	operation      string // fixed diagnostic label during a blocking call
+	pattern        string
+	funcInfo       *FuncInfo     // shared immutable registration metadata
+	slowDone       chan struct{} // set only when a detector claims this record
 }
 
 // RequestRecordInfo is a snapshot. Its zero value means there is no record.
 type RequestRecordInfo struct {
-	HasRecord    bool
-	Method       string
-	Operation    string
-	StartTime    time.Time
-	Pattern      string
-	FuncInfo     *FuncInfo
-	SlowReported bool // a slow notification was claimed, not a delivery receipt
+	HasRecord      bool
+	RecoveredPanic bool
+	Method         string
+	Operation      string
+	StartTime      time.Time
+	Pattern        string
+	FuncInfo       *FuncInfo
+	SlowReported   bool // a slow notification was claimed, not a delivery receipt
 }

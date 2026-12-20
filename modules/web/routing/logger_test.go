@@ -10,22 +10,31 @@ import (
 func TestRouterOutcome(t *testing.T) {
 	const limit = 3 * time.Second
 	for _, tc := range []struct {
-		elapsed, threshold time.Duration
-		aborted, reported  bool
-		level              log.Level
-		action             string
+		name   string
+		event  RequestLog
+		level  log.Level
+		action string
 	}{
-		{limit - time.Nanosecond, limit, false, false, log.INFO, "completed"},
-		{limit, limit, false, false, log.WARN, "slow_completed"},
-		{limit + time.Nanosecond, limit, false, false, log.WARN, "slow_completed"},
-		{limit, 0, false, false, log.INFO, "completed"},
-		{limit, limit, true, false, log.WARN, "failed"},
-		{limit, limit, false, true, log.INFO, "completed"},
-		{limit, limit, true, true, log.WARN, "failed"},
+		{"fast", RequestLog{Status: 200, Elapsed: limit - time.Nanosecond}, log.INFO, "completed"},
+		{"threshold", RequestLog{Status: 200, Elapsed: limit}, log.WARN, "slow_completed"},
+		{"above", RequestLog{Status: 200, Elapsed: limit + time.Nanosecond}, log.WARN, "slow_completed"},
+		{"already slow", RequestLog{Status: 200, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.INFO, "completed"},
+		{"client error without handler", RequestLog{Status: 499}, log.INFO, "completed"},
+		{"server error", RequestLog{Status: 500}, log.ERROR, "completed"},
+		{"slow server error", RequestLog{Status: 503, Elapsed: limit}, log.ERROR, "slow_completed"},
+		{"server error after warning", RequestLog{Status: 599, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.ERROR, "completed"},
+		{"aborted before write", RequestLog{Aborted: true}, log.WARN, "failed"},
+		{"aborted after write", RequestLog{Status: 200, Aborted: true, Elapsed: limit}, log.WARN, "failed"},
+		{"aborted after warning", RequestLog{Status: 200, Aborted: true, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.WARN, "failed"},
+		{"aborted server error", RequestLog{Status: 500, Aborted: true}, log.ERROR, "failed"},
+		{"inner recovery", RequestLog{Status: 500, RequestRecordInfo: RequestRecordInfo{RecoveredPanic: true}}, log.ERROR, "failed"},
 	} {
-		level, action := routerOutcome(tc.aborted, tc.reported, tc.elapsed, tc.threshold)
+		level, action := routerOutcome(tc.event, limit)
 		if level != tc.level || action != tc.action {
-			t.Errorf("%+v: %v %s", tc, level, action)
+			t.Errorf("%s: got %v %s, want %v %s", tc.name, level, action, tc.level, tc.action)
 		}
+	}
+	if level, action := routerOutcome(RequestLog{Status: 200, Elapsed: limit}, 0); level != log.INFO || action != "completed" {
+		t.Errorf("disabled threshold: %v %s", level, action)
 	}
 }
