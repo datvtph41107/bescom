@@ -1,10 +1,13 @@
 package routing
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/util"
 )
 
 func TestRouterOutcome(t *testing.T) {
@@ -39,5 +42,19 @@ func TestRouterOutcome(t *testing.T) {
 	}
 	if level, action := routerOutcome(RequestLog{Status: 200, Elapsed: limit}, 0); level != log.INFO || action != "completed" {
 		t.Errorf("disabled threshold: %v %s", level, action)
+	}
+}
+
+func TestCompletedHeadUsesRequestMethod(t *testing.T) {
+	var out bytes.Buffer
+	w := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, Flags: log.FlagsFromBits(log.Llevelinitial), WriterOption: log.WriterConsoleOption{}})
+	w.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
+	l := log.NewLoggerWithWriters(t.Context(), "router", w)
+	printEvent := LogPrinter(l, 0)
+	r := RequestLog{RequestRecordInfo: RequestRecordInfo{Method: "HEAD", Pattern: "GET /settings", FuncInfo: GetFuncInfo(TestCompletedHeadUsesRequestMethod)}, ID: "abc", Status: 200, Elapsed: 140411 * time.Nanosecond}
+	printEvent(EndEvent, r)
+	l.Close()
+	if got := strings.TrimSpace(out.String()); got != "[I] router: completed HEAD /settings, 200 OK in 0.1ms @ "+r.FuncInfo.String()+" request_id=abc" {
+		t.Fatal(got)
 	}
 }

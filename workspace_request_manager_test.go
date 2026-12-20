@@ -245,7 +245,7 @@ func checkWorkspaceLogs(t *testing.T, got string, before map[string]routing.Requ
 	}
 	for id := range before {
 		lines := byID[id]
-		if len(lines) < 2 || !strings.Contains(lines[0], "started method=") || !strings.Contains(lines[len(lines)-1], "[I] completed method=") {
+		if len(lines) < 2 || !strings.Contains(lines[0], "started method=") || !strings.Contains(lines[len(lines)-1], "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in ") {
 			t.Fatalf("wrong log order %s", id)
 		}
 		if !slow {
@@ -260,7 +260,7 @@ func checkWorkspaceLogs(t *testing.T, got string, before map[string]routing.Requ
 			t.Fatalf("invalid slow notification %s", id)
 		}
 	}
-	starts, ends := strings.Count(got, "started method="), strings.Count(got, "completed method=")
+	starts, ends := strings.Count(got, "started method="), strings.Count(got, "router: completed ")
 	if starts != n || ends != n || strings.Contains(got, "client-supplied") {
 		t.Fatalf("started=%d completed=%d", starts, ends)
 	}

@@ -37,7 +37,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 		aborted  bool
 		outcome  string
 	}{
-		{"no grant", 200, false, "[I] completed"},
+		{"no grant", 200, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in "},
 		{"revoked", 401, false, "[I] completed"},
 		{"missing", 404, false, "[I] completed"},
 		{"database failure", 500, false, "[E] completed"},
@@ -134,12 +134,16 @@ func TestWorkspaceEndEvent(t *testing.T) {
 					t.Fatal("aborted request missing server ID")
 				}
 			}
-			if !strings.Contains(router.String(), tc.outcome+" method=GET ") {
-				t.Fatal(router.String())
-			}
 			want := fmt.Sprintf("status=%d aborted=%t ", tc.status, tc.aborted)
+			wantRouter := tc.outcome
+			if tc.status != 200 || tc.aborted {
+				wantRouter += ` method=GET route="GET /api/v1/me/workspaces/{id}/settings" ` + want
+			}
+			if !strings.Contains(router.String(), wantRouter) || !strings.Contains(access.String(), want) {
+				t.Fatal(router.String(), access.String())
+			}
 			for _, line := range []string{router.String(), access.String()} {
-				if strings.Count(line, "request_id=") != 1 || !strings.Contains(line, "request_id="+id) || !strings.Contains(line, want) || strings.Contains(line, "private") || strings.Contains(line, "/42/") {
+				if strings.Count(line, "request_id=") != 1 || !strings.Contains(line, "request_id="+id) || strings.Contains(line, "private") || strings.Contains(line, "/42/") {
 					t.Fatal("incorrect or unsafe end log", line)
 				}
 			}

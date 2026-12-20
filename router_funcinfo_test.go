@@ -3,10 +3,12 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -55,6 +57,7 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 	a := &authService{store: settingsStore{scenario: "no grant"}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	handler := ingress(config{Environment: "local"}, logs, newRouter(a, http.NotFound))
 	const path = "/api/v1/me/workspaces/42/settings"
+	var id string
 	for _, tc := range []struct {
 		path   string
 		status int
@@ -73,6 +76,9 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 		}
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
+		if tc.status == 200 && tc.path == path {
+			id = w.Header().Get("X-Request-ID")
+		}
 		if w.Code != tc.status {
 			t.Fatalf("%s: %d", tc.path, w.Code)
 		}
@@ -82,10 +88,40 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 	got := router.String()
 	t.Log(got)
 	label := " @ " + routing.GetFuncInfo((*authService).getWorkspaceSettings).String()
-	if strings.Count(got, " @ ") != 1 || !strings.Contains(got, `route="GET /api/v1/me/workspaces/{id}/settings" status=200`) || !strings.HasSuffix(strings.SplitN(got, "\n", 2)[0], label) {
-		t.Fatal("handler must appear only on the request reaching Workspace Settings", got)
+	first, _, _ := strings.Cut(got, "\n")
+	want := regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} HTTPRequest \[I\] router: completed GET /api/v1/me/workspaces/\{id\}/settings, 200 OK in [0-9]+\.[0-9]ms` + regexp.QuoteMeta(label+" request_id="+id) + "$")
+	if len(id) != 32 || !want.MatchString(first) || strings.Count(got, " @ ") != 1 || strings.Count(got, "router: completed") != 1 {
+		t.Fatal("unexpected Workspace Settings completion", got)
+	}
+	if !strings.Contains(access.String(), `route="GET /api/v1/me/workspaces/{id}/settings" status=200 aborted=false written_bytes=`) || !strings.Contains(access.String(), "request_id="+id) {
+		t.Fatal("missing access record", access.String())
 	}
 	if strings.Contains(access.String(), " @ ") || strings.Contains(access.String(), "getWorkspaceSettings") || strings.Contains(got+access.String(), "PRIVATE") || strings.Contains(got+access.String(), "/42/") {
 		t.Fatal("unexpected handler or raw request data")
 	}
+}
+
+// Measure EndEvent production with a live worker, excluding terminal I/O.
+// Use -benchtime=800x to stay below the default queue capacity even if the
+// scheduler does not run the worker until the loop finishes.
+func BenchmarkWorkspaceCompleted(b *testing.B) {
+	w := log.NewEventWriterConsole("console", log.WriterMode{
+		Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true},
+	})
+	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
+	logger := log.NewLoggerWithWriters(b.Context(), "router", w)
+	printEvent := routing.LogPrinter(logger, 3*time.Second)
+	r := routing.RequestLog{
+		RequestRecordInfo: routing.RequestRecordInfo{
+			Method: "GET", Pattern: "GET /api/v1/me/workspaces/{id}/settings",
+			FuncInfo: routing.GetFuncInfo((*authService).getWorkspaceSettings),
+		},
+		ID: "0123456789abcdef0123456789abcdef", Status: 200, WrittenBytes: 141,
+		Elapsed: 10499620 * time.Nanosecond,
+	}
+	for b.Loop() {
+		printEvent(routing.EndEvent, r)
+	}
+	logger.Close()
+	b.ReportMetric(float64(w.Base().Dropped()), "dropped")
 }

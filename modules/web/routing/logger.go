@@ -6,6 +6,8 @@
 package routing
 
 import (
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/datvtph41107/bescom/modules/log"
@@ -62,6 +64,18 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
+			if action == "completed" && r.Status == http.StatusOK && r.FuncInfo != nil {
+				// Use the registered path, never RequestURI. HEAD can match a GET pattern.
+				path := r.Pattern
+				if _, rest, ok := strings.Cut(path, " "); ok {
+					path = rest
+				}
+				logger.Log(0, &log.Event{Level: level, Caller: caller},
+					"router: completed %s %s, %d %s in %.1fms @ %s request_id=%s",
+					r.Method, path, r.Status, http.StatusText(r.Status),
+					float64(r.Elapsed.Microseconds())/1000, r.FuncInfo.String(), r.ID)
+				return
+			}
 			var writeFailure string
 			if r.WriteFailed {
 				writeFailure = " write_failed=true"

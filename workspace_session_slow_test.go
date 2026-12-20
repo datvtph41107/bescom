@@ -70,7 +70,9 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 					t.Fatal("invalid warning before dispatch", warning)
 				}
 				wantCompletion := "[I] completed method="
-				if tc.status == 500 {
+				if tc.status == 200 {
+					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in 1000.0ms"
+				} else if tc.status == 500 {
 					wantCompletion = "[E] completed method="
 				}
 				if w.Code != tc.status || w.Header().Get("X-Request-ID") != before.id ||
