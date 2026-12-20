@@ -57,7 +57,12 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 			level, outcome = log.ERROR, "unknown"
 		}
 	}
-	t.logOperation(ctx, trace.operation, elapsed, slow, level, outcome)
+	if level < t.logger.GetLevel() {
+		return
+	}
+	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
+		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
+		trace.operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
 }
 
 // pgxpool discovers this optional interface on the configured query tracer.
@@ -84,16 +89,12 @@ func (t *queryTracer) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data
 		return
 	}
 	level, outcome := operationOutcome(poolAcquireOperation, data.Err, slow)
-	t.logOperation(ctx, poolAcquireOperation, elapsed, slow, level, outcome)
-}
-
-func (t *queryTracer) logOperation(ctx context.Context, operation string, elapsed time.Duration, slow bool, level log.Level, outcome string) {
 	if level < t.logger.GetLevel() {
 		return
 	}
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
-		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
-		operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
+		"operation=%s outcome=%s slow=%t duration_us=%d caller=%s request_id=%s",
+		poolAcquireOperation, outcome, slow, elapsed.Microseconds(), db.AcquireCaller(ctx), reqctx.RequestID(ctx))
 }
 
 func operationOutcome(operation string, err error, slow bool) (log.Level, string) {

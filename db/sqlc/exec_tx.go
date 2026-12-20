@@ -14,7 +14,7 @@ import (
 // The caller supplies the operation's deadline and owns business decisions.
 func (store *SQLStore) ExecTx(ctx context.Context, fn func(*Queries) error) error {
 	// Pool.Begin combines two operations that can both hit the same deadline.
-	conn, err := store.connPool.Acquire(ctx)
+	conn, err := store.connPool.Acquire(store.acquireContext(ctx, "ExecTx"))
 	if err != nil {
 		return &BeginError{acquire: true, cause: err}
 	}

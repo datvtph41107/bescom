@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.11](docs/engineering/t01-parallel-router-development.md#log-04-04-11) đo riêng thời gian lấy connection khi chậm hoặc lỗi. Nếu tiếp tục review Settings, dùng cùng Request ID để kiểm tra khi nào cần phân biệt ba vị trí gọi Acquire ở mức WARN. Chưa thêm nhãn caller.
+**Đã tích hợp** · [LOG-04.04.12](docs/engineering/t01-parallel-router-development.md#log-04-04-12) phân biệt GetBoundBrowserSession, GetSessionUser và ExecTx ngay trên dòng pool_acquire. Caller cho biết nơi yêu cầu connection. Chưa có kết luận về nguyên nhân chậm từ riêng dòng này.
+
+**Đã tích hợp** · [LOG-04.04.11](docs/engineering/t01-parallel-router-development.md#log-04-04-11) đo riêng thời gian lấy connection khi chậm hoặc lỗi.
 
 **Đã tích hợp** · [LOG-04.04.10](docs/engineering/t01-parallel-router-development.md#log-04-04-10) phân biệt timeout khi lấy connection với lỗi ở Conn.Begin. ExecTx trả connection sau cleanup.
 

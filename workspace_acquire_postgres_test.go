@@ -85,7 +85,8 @@ func TestWorkspacePoolAcquire100Postgres(t *testing.T) {
 	// Later checkouts may also cross the threshold on a busy machine.
 	warned := make(map[string]bool, n)
 	for line := range strings.Lines(out.String()) {
-		if strings.Contains(line, "[W] operation=pool_acquire outcome=completed slow=true duration_us=") {
+		if strings.Contains(line, "[W] operation=pool_acquire outcome=completed slow=true duration_us=") &&
+			strings.Contains(line, " caller=GetBoundBrowserSession ") {
 			_, id, _ := strings.Cut(line, "request_id=")
 			warned[strings.TrimSpace(id)] = true
 		}
@@ -98,5 +99,41 @@ func TestWorkspacePoolAcquire100Postgres(t *testing.T) {
 	}
 	if len(waiting) != 0 {
 		t.Fatal("missing responses")
+	}
+}
+
+// Force every checkout over the threshold so the test also covers the two
+// later callers without depending on scheduling or a slow PostgreSQL server.
+func TestWorkspaceAcquireCallersPostgres(t *testing.T) {
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "warn", time.Nanosecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	cfg, pool := settingsTestPool(t, ctx, tracer)
+	a := &authService{store: db.NewStore(pool), timeout: 5 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	w := httptest.NewRecorder()
+	ingress(cfg, httpLoggers{}, newRouter(a, http.NotFound)).ServeHTTP(w, settingsWriteRequest(t, "http://localhost").WithContext(ctx))
+	id := w.Header().Get("X-Request-ID")
+	if !stop() || w.Code != http.StatusOK || len(id) != 32 {
+		t.Fatal("incomplete Settings request or log drain")
+	}
+	want := []string{"GetBoundBrowserSession", "GetSessionUser", "ExecTx"}
+	for line := range strings.Lines(out.String()) {
+		if !strings.Contains(line, " request_id="+id) {
+			continue
+		}
+		if !strings.Contains(line, " operation=pool_acquire ") {
+			if strings.Contains(line, " caller=") {
+				t.Fatal("pool caller leaked into SQL event")
+			}
+			continue
+		}
+		if len(want) == 0 || !strings.Contains(line, " caller="+want[0]+" ") {
+			t.Fatal("unexpected pool caller", line)
+		}
+		want = want[1:]
+	}
+	if len(want) != 0 {
+		t.Fatal("missing pool callers", want)
 	}
 }

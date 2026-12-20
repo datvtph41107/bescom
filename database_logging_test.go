@@ -190,7 +190,7 @@ func TestDatabaseLoggerAcquire(t *testing.T) {
 			for line := range strings.Lines(got) {
 				fields := strings.Fields(line)
 				id := fields[len(fields)-1]
-				if expected[id] == "" || !strings.Contains(line, expected[id]+" duration_us=") {
+				if expected[id] == "" || !strings.Contains(line, expected[id]+" duration_us=") || !strings.Contains(line, " caller=- "+id) {
 					t.Fatal(line)
 				}
 				delete(expected, id)
