@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**Đã tích hợp** · [LOG-04.04.13](docs/engineering/t01-parallel-router-development.md#log-04-04-13) ghi trạng thái pool trước Acquire trên dòng chậm hoặc lỗi. Đã tách ca chờ trả connection, mở mới và PrepareConn thông qua thử nghiệm có kiểm soát. Chưa xác định được ai giữ connection từ một dòng log.
+
 **Đã tích hợp** · [LOG-04.04.12](docs/engineering/t01-parallel-router-development.md#log-04-04-12) phân biệt GetBoundBrowserSession, GetSessionUser và ExecTx ngay trên dòng pool_acquire. Caller cho biết nơi yêu cầu connection. Chưa có kết luận về nguyên nhân chậm từ riêng dòng này.
 
 **Đã tích hợp** · [LOG-04.04.11](docs/engineering/t01-parallel-router-development.md#log-04-04-11) đo riêng thời gian lấy connection khi chậm hoặc lỗi.

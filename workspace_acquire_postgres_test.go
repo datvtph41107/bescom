@@ -87,8 +87,15 @@ func TestWorkspacePoolAcquire100Postgres(t *testing.T) {
 	for line := range strings.Lines(out.String()) {
 		if strings.Contains(line, "[W] operation=pool_acquire outcome=completed slow=true duration_us=") &&
 			strings.Contains(line, " caller=GetBoundBrowserSession ") {
+			if !strings.Contains(line, " pool_acquired_start=1 pool_max=1 pool_idle_start=0 pool_constructing_start=0 ") {
+				t.Fatal("missing full pool at checkout start", line)
+			}
 			_, id, _ := strings.Cut(line, "request_id=")
-			warned[strings.TrimSpace(id)] = true
+			id = strings.TrimSpace(id)
+			if warned[id] {
+				t.Fatal("duplicate pool warning")
+			}
+			warned[id] = true
 		}
 	}
 	for id := range responses {
@@ -123,10 +130,14 @@ func TestWorkspaceAcquireCallersPostgres(t *testing.T) {
 			continue
 		}
 		if !strings.Contains(line, " operation=pool_acquire ") {
-			if strings.Contains(line, " caller=") {
-				t.Fatal("pool caller leaked into SQL event")
+			if strings.Contains(line, " caller=") || strings.Contains(line, " pool_") {
+				t.Fatal("pool fields leaked into SQL event")
 			}
 			continue
+		}
+		// The single warm connection is idle at Start and in use at End.
+		if !strings.Contains(line, " pool_acquired_start=0 pool_max=1 pool_idle_start=1 pool_constructing_start=0 ") {
+			t.Fatal("expected idle connection at checkout start", line)
 		}
 		if len(want) == 0 || !strings.Contains(line, " caller="+want[0]+" ") {
 			t.Fatal("unexpected pool caller", line)

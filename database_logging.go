@@ -71,19 +71,28 @@ var _ pgxpool.AcquireTracer = (*queryTracer)(nil)
 const poolAcquireOperation = "pool_acquire"
 
 type acquireTraceKey struct{}
+type acquireTrace struct {
+	poolAtStart *pgxpool.Stat
+	started     time.Time
+}
 
-func (*queryTracer) TraceAcquireStart(ctx context.Context, _ *pgxpool.Pool, _ pgxpool.TraceAcquireStartData) context.Context {
-	return context.WithValue(ctx, acquireTraceKey{}, time.Now())
+func (*queryTracer) TraceAcquireStart(ctx context.Context, pool *pgxpool.Pool, _ pgxpool.TraceAcquireStartData) context.Context {
+	// At End a successful checkout already counts its own connection.
+	// Sample before the timer. Pool-wide counters cannot measure this call's wait.
+	return context.WithValue(ctx, acquireTraceKey{}, acquireTrace{
+		poolAtStart: pool.Stat(),
+		started:     time.Now(),
+	})
 }
 
 // Acquire can include connecting, pinging or preparing a connection. Its
 // duration is independent of the statement that follows a successful checkout.
 func (t *queryTracer) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data pgxpool.TraceAcquireEndData) {
-	started, ok := ctx.Value(acquireTraceKey{}).(time.Time)
+	trace, ok := ctx.Value(acquireTraceKey{}).(acquireTrace)
 	if !ok {
 		return
 	}
-	elapsed := time.Since(started)
+	elapsed := time.Since(trace.started)
 	slow := t.slowThreshold > 0 && elapsed >= t.slowThreshold
 	if !slow && data.Err == nil {
 		return
@@ -92,9 +101,12 @@ func (t *queryTracer) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data
 	if level < t.logger.GetLevel() {
 		return
 	}
+	s := trace.poolAtStart
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
-		"operation=%s outcome=%s slow=%t duration_us=%d caller=%s request_id=%s",
-		poolAcquireOperation, outcome, slow, elapsed.Microseconds(), db.AcquireCaller(ctx), reqctx.RequestID(ctx))
+		"operation=%s outcome=%s slow=%t duration_us=%d pool_acquired_start=%d pool_max=%d pool_idle_start=%d pool_constructing_start=%d caller=%s request_id=%s",
+		poolAcquireOperation, outcome, slow, elapsed.Microseconds(),
+		s.AcquiredConns(), s.MaxConns(), s.IdleConns(), s.ConstructingConns(),
+		db.AcquireCaller(ctx), reqctx.RequestID(ctx))
 }
 
 func operationOutcome(operation string, err error, slow bool) (log.Level, string) {

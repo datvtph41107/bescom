@@ -144,6 +144,12 @@ func TestCommitUnknownSQLState(t *testing.T) {
 }
 
 func TestDatabaseLoggerAcquire(t *testing.T) {
+	// The pool is lazy. These synthetic callbacks need no PostgreSQL server.
+	pool, err := pgxpool.New(t.Context(), "pool_max_conns=4 pool_min_conns=0 pool_min_idle_conns=0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
 	for _, tc := range []struct {
 		name, level string
 		threshold   time.Duration
@@ -157,19 +163,22 @@ func TestDatabaseLoggerAcquire(t *testing.T) {
 			tracer, stop := testDBLogger(t, &out, tc.level, tc.threshold)
 			acquire := tracer.(pgxpool.AcquireTracer)
 			end := func(ctx context.Context, err error) {
-				acquire.TraceAcquireEnd(ctx, nil, pgxpool.TraceAcquireEndData{Err: err})
+				acquire.TraceAcquireEnd(ctx, pool, pgxpool.TraceAcquireEndData{Err: err})
 			}
 			// No start, no duration. Complete overlapping calls in reverse order.
 			end(t.Context(), fmt.Errorf("PRIVATE"))
 			start := func(id string) context.Context {
-				return acquire.TraceAcquireStart(reqctx.WithRequestID(t.Context(), id), nil, pgxpool.TraceAcquireStartData{})
+				return acquire.TraceAcquireStart(reqctx.WithRequestID(t.Context(), id), pool, pgxpool.TraceAcquireStartData{})
 			}
-			slow := context.WithValue(start("slow"), acquireTraceKey{}, time.Now().Add(-2*time.Hour))
+			slow := start("slow")
+			trace := slow.Value(acquireTraceKey{}).(acquireTrace)
+			trace.started = time.Now().Add(-2 * time.Hour)
+			slow = context.WithValue(slow, acquireTraceKey{}, trace)
 			end(start("fast"), nil)
 			end(slow, nil)
 			end(start("deadline"), fmt.Errorf("PRIVATE: %w", context.DeadlineExceeded))
 			end(start("cancel"), context.Canceled)
-			end(acquire.TraceAcquireStart(t.Context(), nil, pgxpool.TraceAcquireStartData{}), fmt.Errorf("PRIVATE"))
+			end(acquire.TraceAcquireStart(t.Context(), pool, pgxpool.TraceAcquireStartData{}), fmt.Errorf("PRIVATE"))
 			if !stop() {
 				t.Fatal("drain timeout")
 			}
@@ -190,7 +199,8 @@ func TestDatabaseLoggerAcquire(t *testing.T) {
 			for line := range strings.Lines(got) {
 				fields := strings.Fields(line)
 				id := fields[len(fields)-1]
-				if expected[id] == "" || !strings.Contains(line, expected[id]+" duration_us=") || !strings.Contains(line, " caller=- "+id) {
+				if expected[id] == "" || !strings.Contains(line, expected[id]+" duration_us=") ||
+					!strings.Contains(line, " pool_acquired_start=0 pool_max=4 pool_idle_start=0 pool_constructing_start=0 caller=- "+id) {
 					t.Fatal(line)
 				}
 				delete(expected, id)
