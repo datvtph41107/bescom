@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"sync"
 	"sync/atomic"
 )
 
@@ -23,6 +24,7 @@ type EventWriterBase interface {
 
 // EventWriterBaseImpl owns its output. Configure it before starting Run.
 // The dispatch owner must stop all senders before closing Queue.
+// Only LoggerImpl may enqueue events on a managed writer.
 type EventWriterBaseImpl struct {
 	writerType string
 
@@ -34,6 +36,10 @@ type EventWriterBaseImpl struct {
 
 	FormatMessage     EventFormatter
 	OutputWriteCloser io.WriteCloser
+
+	// Protect admission and handoff to Write, never the I/O itself.
+	drainMu sync.Mutex
+	drain   DrainStatus
 
 	claimed       atomic.Bool
 	stopped       chan struct{}
@@ -98,8 +104,17 @@ func (b *EventWriterBaseImpl) enqueue(event *EventFormatted) {
 		}
 	}
 	if len(b.Queue)+len(b.errorQueue) < limit {
+		b.drainMu.Lock()
+		defer b.drainMu.Unlock()
+		if b.drain.Stopped {
+			return // parent context was cancelled during dispatch
+		}
 		select {
 		case queue <- event:
+			b.drain.Pending++
+			if high {
+				b.drain.PendingErrors++
+			}
 			return
 		default:
 		}
@@ -109,6 +124,39 @@ func (b *EventWriterBaseImpl) enqueue(event *EventFormatted) {
 	} else {
 		b.droppedNormal.Add(1)
 	}
+}
+
+// DrainStatus describes events accepted by LoggerImpl for one writer.
+// Pending includes events awaiting filtering, but excludes InFlight. Once
+// Stopped, the remaining Pending events were never passed to the output.
+type DrainStatus struct {
+	Pending       int
+	PendingErrors int   // ERROR or higher, included in Pending
+	InFlight      Level // UNDEFINED when no output call is active
+	Stopped       bool
+}
+
+// DrainStatus returns a consistent snapshot, even if Write is blocked.
+// A timeout alone cannot establish the outcome of the in-flight event.
+func (b *EventWriterBaseImpl) DrainStatus() DrainStatus {
+	b.drainMu.Lock()
+	defer b.drainMu.Unlock()
+	return b.drain
+}
+
+// A filtered event leaves Pending without becoming an output attempt.
+func (b *EventWriterBaseImpl) finishPending(level Level, write bool) {
+	b.drainMu.Lock()
+	if b.claimed.Load() {
+		b.drain.Pending--
+		if level >= ERROR {
+			b.drain.PendingErrors--
+		}
+	}
+	if write {
+		b.drain.InFlight = level
+	}
+	b.drainMu.Unlock()
 }
 
 // Dropped counts queue overflows at all levels, excluding filtering and I/O failures.
@@ -168,6 +216,11 @@ func (b *EventWriterBaseImpl) next(ctx context.Context, afterError bool) (*Event
 // Closing Queue drains pending messages. Cancellation may discard them and
 // cannot interrupt a blocked Write. Wait for Run to return to observe completion.
 func (b *EventWriterBaseImpl) Run(ctx context.Context) {
+	defer func() {
+		b.drainMu.Lock()
+		b.drain.Stopped = true
+		b.drainMu.Unlock()
+	}()
 	if b.OutputWriteCloser == nil {
 		FallbackErrorf("log: writer has no output")
 		return
@@ -208,6 +261,11 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 			return
 		}
 		reportDrops()
+		// Cancellation may race a receive or occur during the fallback.
+		// Leave this event pending if it never reached the output.
+		if ctx.Err() != nil {
+			return
+		}
 		if event == nil || event.Origin == nil {
 			FallbackErrorf("log: missing event origin")
 			continue
@@ -217,11 +275,13 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 			origin := event.Origin
 			source := fmt.Sprintf("%s:%d:%s", origin.Filename, origin.Line, origin.Caller)
 			if !filter.MatchString(source) && !filter.MatchString(origin.MsgSimpleText) {
+				b.finishPending(origin.Level, false)
 				continue
 			}
 		}
 
 		// Never send output failures back through the logger or echo the payload.
+		b.finishPending(event.Origin.Level, true)
 		var err error
 		switch msg := event.Msg.(type) {
 		case []byte:
@@ -233,11 +293,14 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 		default:
 			_, err = fmt.Fprint(out, msg)
 		}
+		b.drainMu.Lock()
+		b.drain.InFlight = UNDEFINED
 		if err != nil {
 			b.writeFailures.Add(1)
-			if !b.usesStderr {
-				FallbackErrorf("log: write failed (%T)", err)
-			}
+		}
+		b.drainMu.Unlock()
+		if err != nil && !b.usesStderr {
+			FallbackErrorf("log: write failed (%T)", err)
 		}
 	}
 }

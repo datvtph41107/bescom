@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**Đã tích hợp** · [LOG-05.03](docs/engineering/t01-parallel-router-development.md#log-05-03) phân biệt event chờ và lần ghi chưa trả về khi hết hạn hai giây. Đã kiểm tra ERROR của Workspace Settings còn trong queue, đang ghi và ghi xong muộn. Thống kê trong tiến trình theo từng writer.
+
 **Đã tích hợp** · [LOG-05.02](docs/engineering/t01-parallel-router-development.md#log-05-02) cho phép ERROR đi trước DEBUG đang chờ của Database Logger ở DEBUG và TRACE. Kiểm chứng thứ tự theo Request ID trên Workspace Settings, khả năng xả và giới hạn khi đóng.
 
 **Đã tích hợp** · [LOG-05.01](docs/engineering/t01-parallel-router-development.md#log-05-01) dành chỗ cho ERROR trở lên trong FIFO của writer hỗn hợp, đếm riêng lỗi mất khi hết chỗ. Đã kiểm chứng với Workspace Settings và PostgreSQL. Vẫn có thể mất lỗi nếu đầu ghi kẹt kéo dài.

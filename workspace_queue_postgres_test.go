@@ -34,6 +34,15 @@ func (s *blockedDBOutput) Write(p []byte) (int, error) {
 
 // Keep the DB writer blocked until both healthy and failing requests finish.
 func TestWorkspaceQueueOverflowPostgres(t *testing.T) {
+	testWorkspaceQueue(t, false)
+}
+
+func TestWorkspaceDrainTimeoutPostgres(t *testing.T) {
+	testWorkspaceQueue(t, true)
+}
+
+func testWorkspaceQueue(t *testing.T, holdThroughShutdown bool) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	var app bytes.Buffer
@@ -84,9 +93,39 @@ func TestWorkspaceQueueOverflowPostgres(t *testing.T) {
 	if len(id) != 32 || resp.Code != 500 || resp.Body.String() != "{\"status\":\"internal_error\"}\n" {
 		t.Fatal("unexpected error response")
 	}
+	pool.Close()
+	if holdThroughShutdown {
+		logger := log.GetLogger("db")
+		if stop() || stop() || logger.DrainTimeouts() != 1 {
+			t.Fatal("expected one drain timeout")
+		}
+		want := log.DrainStatus{Pending: 1001, PendingErrors: 1, InFlight: log.DEBUG}
+		if got := w.DrainStatus(); got != want {
+			t.Fatalf("at timeout: %+v", got)
+		}
+		unblock()
+		for !w.DrainStatus().Stopped {
+			select {
+			case <-ctx.Done():
+				t.Fatal("writer did not stop after release")
+			case <-time.After(time.Millisecond):
+			}
+		}
+		want.InFlight, want.Stopped = log.UNDEFINED, true
+		if got := w.DrainStatus(); got != want || w.DroppedErrors() != 0 || w.WriteFailures() != 0 {
+			t.Fatalf("after shutdown: %+v", got)
+		}
+		if strings.Count(dst.buf.String(), "[D]") != 1 || strings.Contains(dst.buf.String(), id) || strings.Count(app.String(), id) != 1 {
+			t.Fatal("expected only the in-flight DEBUG and the separate application error")
+		}
+		return
+	}
 	unblock()
 	if !stop() || w.DroppedErrors() != 0 || w.WriteFailures() != 0 {
 		t.Fatal("failed to drain DB error")
+	}
+	if got := w.DrainStatus(); got != (log.DrainStatus{Stopped: true}) {
+		t.Fatalf("unexpected unfinished events: %+v", got)
 	}
 	got := dst.buf.String()
 	// Assert the order rather than a wall-clock deadline. The in-flight

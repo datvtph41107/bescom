@@ -33,6 +33,41 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-05-03"></a>
+### LOG-05.03 · Graceful Shutdown & Undelivered Events · 20/12/2026
+
+**Vấn đề.** Trên [dev c4706da0](https://github.com/datvtph41107/bescom/blob/c4706da043e8686334254eeea3ded13abce20be9/modules/log/logger_impl.go#L279-L323), cùng kết quả stop() trả false, DrainTimeouts() bằng 1, DroppedErrors() và WriteFailures() bằng 0 xuất hiện cả khi mất lỗi GetWorkspaceView lẫn khi lỗi ghi xong muộn. [LOG-05.02](#log-05-02) cho ERROR đi trước DEBUG đang chờ, nhưng worker vẫn phải chờ lần ghi hiện tại kết thúc. Người kiểm tra shutdown cần biết lỗi đang ở bước nào.
+
+**Ownership và vòng đời.**
+
+- Gitea fab4e500 [eventWriterStopWait](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L140-L169) đóng queue, chờ stopped tối đa hai giây cho từng writer rồi báo fallback nếu quá hạn. [LoggerImpl.Close](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L166-L170) tháo writer riêng rồi hủy context. [Manager.Close](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/manager.go#L75-L90) quản lý cả writer dùng chung. Cảnh báo timeout không cho biết số event còn chờ.
+- BESCOM [run](../../main.go) dừng producer và đóng pool trước khi dừng logger. [StartDefault](../../modules/log/logger_global.go) chuyển về bootstrap rồi [manager](../../modules/log/manager.go) đóng các logger song song. [LoggerImpl.Close](../../modules/log/logger_impl.go) chặn dispatch mới, đóng Queue, đợi các worker của cùng logger trong một hạn chung hai giây, kể cả worker đang bị tháo, rồi hủy context. RemoveWriter chỉ tháo writer và chờ, do đó sau timeout worker có thể tiếp tục xả. Hai giây là ngân sách chờ của một thao tác, không phải hạn cho toàn bộ tiến trình.
+- [Writer](../../modules/log/event_writer_base.go) sở hữu cả hai queue và lần ghi hiện tại. Khi context bị hủy, worker kiểm tra lại sau receive và báo tràn trước khi xử lý tiếp. Write đã bắt đầu có thể hoàn tất muộn, trả lỗi hoặc chặn vô hạn. Không retry, không ghi thêm cảnh báo đồng bộ vào stderr đang có thể bị kẹt. Giữ nguyên kết quả thoát của ứng dụng.
+
+**Đọc trạng thái.** Giữ tham chiếu writer trước khi gọi stop. Ví dụ với Database Logger đã bật, đọc `logCfg.Database.Writer.Base().DrainStatus()`. Đây là trạng thái tại lúc đọc trong tiến trình. Nếu tiến trình đã thoát thì không thể truy xuất lại qua API này.
+
+| Field | Ý nghĩa |
+|---|---|
+| Pending | Event đã nhận đang chờ xử lý hoặc chờ lọc, chưa chuyển sang ghi. Bao gồm cả hai queue và loại trừ InFlight. |
+| PendingErrors | Phần từ ERROR trở lên trong Pending. Không cộng thêm vào tổng. |
+| InFlight | Level của một event đang giao cho output. UNDEFINED khi không có lần ghi đang xử lý. |
+| Stopped | Worker đã hoàn tất phần dọn dẹp. Khi true, Pending còn lại là số event đã nhận nhưng chưa từng chuyển cho output. |
+
+Mutex riêng bảo vệ thời điểm nhận, loại qua bộ lọc, chuyển sang ghi và hoàn tất. Không giữ mutex khi format, lọc, Write, Close hoặc chờ timer. Sự kiện bị loại ngay khi queue đầy thuộc Dropped(). Event đã thử ghi và gặp lỗi thuộc WriteFailures(), kể cả partial write. Timeout trong Close của output có thể đi cùng Pending bằng 0 và InFlight bằng UNDEFINED. Không suy ra dữ liệu đã lưu bền vững từ kết quả Write.
+
+**Kiểm chứng trước và sau.** HTTP loopback qua ingress và router chính, Go 1.27.1 với race detector, PostgreSQL 17.12 tạm, pool một connection. DB DEBUG, ngưỡng chậm bằng 0, tách đầu ghi ứng dụng, bỏ qua log tạo fixture ở đầu ra. Chặn DEBUG đầu tiên, chạy 100 GET /api/v1/me/workspaces/42/settings đồng thời trả 200, đổi tên cột trên bảng tạm để GetWorkspaceView lỗi, nhận HTTP 500 internal_error và X-Request-ID, dừng HTTP và pool rồi gọi stop. Có 1.002 event của request được nhận gồm 1.001 DEBUG và 1 ERROR. 412 lần bị loại do đầy gồm cả DDL tạo lỗi, được tính riêng. Với hai ca chặn, chỉ mở lại đầu ghi sau khi stop trả về và giữ tiến trình test sống tới lúc worker dừng.
+
+| Đầu ra | Đã ghi trước sửa | Pending / PendingErrors khi stop trả về sau sửa | InFlight | Đã ghi sau sửa khi worker dừng | Chưa ghi khi dừng | ERROR DB khớp ID sau sửa |
+|---|---:|---:|---|---:|---:|---:|
+| Mở ngay | 1.002 | 0 / 0 | UNDEFINED | 1.002 | 0 | 1 |
+| Chặn lần ghi DEBUG đầu tiên | 1 | 1.001 / 1 | DEBUG | 1 | 1.001 | 0 |
+| Chặn ERROR ở lần ghi thứ hai | 2 | 1.000 / 0 | ERROR | 2 | 1.000 | 1 |
+| Mỗi Write trễ thêm 10 ms | 190 | 819 / 0 | DEBUG | 183 | 819 | 1 |
+
+Ba ca cuối đều hết hạn, từ 2,000 đến 2,025 giây ở lượt sau. Số dòng khi thêm sleep phụ thuộc lịch chạy. Mỗi lượt giữ một lỗi ứng dụng đúng ID. Đo riêng DEBUG qua RunParallel với đích io.Discard và đích bị chặn, CPU 1 và 8, ba lượt mỗi trường hợp cho 632 B và 13 lần cấp phát mỗi thao tác ở cả hai bản. Mutex bổ sung có thể gây tranh chấp, thời gian đo dao động nên chưa kết luận throughput.
+
+**Hồi quy.** [TestWorkspaceDrainTimeoutPostgres và đối chứng xả đủ](../../workspace_queue_postgres_test.go) dùng PostgreSQL thật qua handler, đầu ra có chặn điều khiển được. [TestDrainStatus](../../modules/log/drain_status_test.go) dùng testing/synctest để kiểm tra timeout, ERROR thành công muộn hoặc ghi một phần, lọc, tháo writer và kẹt tại Close. Sau `sqlc generate` và khi BESCOM_TEST_POSTGRES_URL trỏ đến PostgreSQL thử nghiệm, chạy `go test -race -count=1 -run 'TestDrainStatus|TestWorkspaceDrainTimeoutPostgres|TestWorkspaceQueueOverflowPostgres' ./modules/log .`. Ma trận HTTP, sleep và benchmark dùng Go overlay ngoài repo.
+
 <a id="log-05-02"></a>
 ### LOG-05.02 · Error Delivery Latency & FIFO Head-of-Line Blocking · 20/12/2026
 
@@ -837,6 +872,7 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 | DroppedErrors() | Phần ERROR trở lên trong Dropped() | Không cộng hai số |
 | WriteFailures() | Worker gặp lỗi khi ghi event | Write đang kẹt chưa trả lỗi. Không đếm lỗi Close |
 | DrainTimeouts() | Hết hạn chờ worker | Không thể ngắt một Write đang chặn |
+| [DrainStatus()](#log-05-03) | Số event chờ, phần ERROR, level đang ghi và trạng thái dừng của writer | Chỉ kết luận số chưa chuyển cho output khi Stopped |
 
 **Kết thúc.** [main.go](../../main.go) đăng ký dừng logger trước các cleanup khác. Nếu ứng dụng gặp lỗi và stopLogging trả false, không chờ thêm một lần ghi đồng bộ vào stderr. Nếu chưa timeout, một timer ở biên process giới hạn lần ghi lỗi cuối trong 2 giây sau cleanup. Không cam kết toàn bộ shutdown dưới 2 giây. Trạng thái trả về phụ thuộc kết quả ứng dụng. Một timeout khi dừng bình thường không tự gây lỗi cho [mẫu service](../../deploy/bescom.service) có Restart=on-failure. Không dùng làm kênh kiểm toán bảo đảm ghi đủ.
 
