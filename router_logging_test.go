@@ -13,6 +13,7 @@ import (
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/modules/util"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 )
 
 func TestRouterHTTP(t *testing.T) {
@@ -42,7 +43,7 @@ func TestRouterHTTP(t *testing.T) {
 				routerLog.ReplaceAllWriters(w)
 			}
 			handler := newRouter(&authService{}, http.NotFound)
-			server := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routerLog}, handler))
+			server := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(routerLog, routerCfg.Router.SlowThreshold)}, handler))
 			defer server.Close()
 			var ids []string
 			for _, tc := range []struct {
@@ -122,7 +123,7 @@ func TestRouterEndStates(t *testing.T) {
 			panic(http.ErrAbortHandler)
 		}
 	})
-	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: logger}, next))
+	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger, 0)}, next))
 	// One attempt per case: a reused connection may retry GET after a panic.
 	s.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer s.Close()

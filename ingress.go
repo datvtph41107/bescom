@@ -28,19 +28,10 @@ func captureMatchedRoute(next http.Handler) http.Handler {
 	})
 }
 
-func routerOutcome(aborted, slowReported bool, elapsed, threshold time.Duration) (applog.Level, string) {
-	if aborted {
-		return applog.WARN, "failed"
-	}
-	if !slowReported && threshold > 0 && elapsed >= threshold {
-		return applog.WARN, "slow_completed"
-	}
-	return applog.INFO, "completed"
-}
-
 type httpLoggers struct {
-	router, access *applog.LoggerImpl
-	requests       *routing.LoggerRequestManager
+	router   routing.Printer
+	access   *applog.LoggerImpl
+	requests *routing.LoggerRequestManager
 }
 
 // One explicitly trusted same-host proxy. It must overwrite, not append,
@@ -57,7 +48,7 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 		sw := appctx.WrapResponseWriter(w)
 		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
-		ctx = routing.WithRequestRecord(ctx)
+		ctx = routing.WithRequestRecord(ctx, r.Method)
 		r = r.WithContext(ctx)
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
@@ -81,10 +72,11 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 					r.Method, route, status, failure != nil, sw.WrittenSize(), elapsed.Microseconds(), requestID)
 			}
 			if logs.router != nil {
-				level, action := routerOutcome(failure != nil, info.SlowReported, elapsed, cfg.RouterSlowThreshold)
-				logs.router.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
-					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
-					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, handlerSuffix(info))
+				info.Pattern = route
+				logs.router(routing.EndEvent, routing.RequestLog{
+					RequestRecordInfo: info, ID: requestID, Elapsed: elapsed,
+					Status: status, Aborted: failure != nil, WrittenBytes: sw.WrittenSize(),
+				})
 			}
 			if failure != nil {
 				if failure != http.ErrAbortHandler {
@@ -101,9 +93,8 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			end := logs.requests.Track(ctx, requestID)
 			defer end()
 		}
-		if logs.router != nil && logs.router.GetLevel() == applog.TRACE {
-			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
-				"started method=%s request_id=%s", r.Method, requestID)
+		if logs.router != nil {
+			logs.router(routing.StartEvent, routing.RequestLog{ID: requestID, RequestRecordInfo: routing.RequestRecordInfo{Method: r.Method}})
 		}
 		if cfg.Environment != "local" {
 			host, _, err := net.SplitHostPort(r.RemoteAddr)
@@ -127,20 +118,6 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 	})
 }
 
-func handlerSuffix(info routing.RequestRecordInfo) string {
-	if info.FuncInfo == nil {
-		return ""
-	}
-	return " @ " + info.FuncInfo.String()
-}
-
-// The detector can run before dispatch. Only use the captured route template,
-// never the HTTP request, response writer or session data.
 func (logs httpLoggers) logSlowRequest(id string, info routing.RequestRecordInfo, elapsed time.Duration) {
-	route := info.Pattern
-	if route == "" {
-		route = "unknown"
-	}
-	logs.router.Log(0, &applog.Event{Level: applog.WARN, Caller: "HTTPRequest"},
-		"slow route=%q elapsed=%s request_id=%s%s", route, elapsed, id, handlerSuffix(info))
+	logs.router(routing.StillExecutingEvent, routing.RequestLog{RequestRecordInfo: info, ID: id, Elapsed: elapsed})
 }

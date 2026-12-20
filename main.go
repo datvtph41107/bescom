@@ -36,8 +36,9 @@ func startHTTPLoggers(cfg setting.LogConfig) httpLoggers {
 	var logs httpLoggers
 	if cfg.Router.Writer != nil {
 		logs.requests = &routing.LoggerRequestManager{}
-		logs.router = log.GetLogger("router")
-		logs.router.ReplaceAllWriters(cfg.Router.Writer)
+		router := log.GetLogger("router")
+		router.ReplaceAllWriters(cfg.Router.Writer)
+		logs.router = routing.LogPrinter(router, cfg.Router.SlowThreshold)
 	}
 	if cfg.Access != nil {
 		logs.access = log.GetLogger("access")

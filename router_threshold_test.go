@@ -13,30 +13,8 @@ import (
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/modules/util"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 )
-
-func TestRouterOutcome(t *testing.T) {
-	const limit = 3 * time.Second
-	for _, tc := range []struct {
-		elapsed, threshold time.Duration
-		aborted, reported  bool
-		level              log.Level
-		action             string
-	}{
-		{limit - time.Nanosecond, limit, false, false, log.INFO, "completed"},
-		{limit, limit, false, false, log.WARN, "slow_completed"},
-		{limit + time.Nanosecond, limit, false, false, log.WARN, "slow_completed"},
-		{limit, 0, false, false, log.INFO, "completed"},
-		{limit, limit, true, false, log.WARN, "failed"},
-		{limit, limit, false, true, log.INFO, "completed"},
-		{limit, limit, true, true, log.WARN, "failed"},
-	} {
-		level, action := routerOutcome(tc.aborted, tc.reported, tc.elapsed, tc.threshold)
-		if level != tc.level || action != tc.action {
-			t.Errorf("%+v: %v %s", tc, level, action)
-		}
-	}
-}
 
 func TestRouterThresholdHTTP(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "app.ini")
@@ -61,7 +39,7 @@ func TestRouterThresholdHTTP(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		panic("private-marker")
 	})
-	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.Router.SlowThreshold}, httpLoggers{router: logger}, captureMatchedRoute(mux)))
+	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.Router.SlowThreshold}, httpLoggers{router: routing.LogPrinter(logger, rc.Router.SlowThreshold)}, captureMatchedRoute(mux)))
 	// One attempt per case: a reused connection may retry GET after a panic.
 	srv.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer srv.Close()

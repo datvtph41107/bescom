@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.01](docs/engineering/t01-parallel-router-development.md#log-04-04-01) báo chậm một lần khi request còn chạy. Đã kiểm tra 100 GET Workspace Settings đồng thời và shutdown. Khi review logging tiếp, kiểm tra trường hợp chờ session trước dispatch, chưa có tên handler.
+**Đã tích hợp** · [LOG-04.04.02](docs/engineering/t01-parallel-router-development.md#log-04-04-02) ghi operation=GetBoundBrowserSession và unknown-handler khi request còn chờ session. Đã thử 200, 401, timeout và 100 request chờ kết nối. Khi rà soát EndEvent, phân biệt HTTP 500 đã ghi response với panic làm gián đoạn request.
+
+**Đã tích hợp** · [LOG-04.04.01](docs/engineering/t01-parallel-router-development.md#log-04-04-01) báo chậm một lần khi request còn chạy. Đã kiểm tra 100 GET Workspace Settings đồng thời và shutdown.
 
 **Đã tích hợp** · [LOG-04.03](docs/engineering/t01-parallel-router-development.md#log-04-03) theo dõi các request khi bật router log. Đã kiểm tra 100 GET Workspace Settings đồng thời trước và sau dispatch.
 

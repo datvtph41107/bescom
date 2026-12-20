@@ -86,7 +86,7 @@ func testWorkspaceRequests(t *testing.T, threshold time.Duration) {
 	writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 	stop := log.StartDefault(log.NewEventWriterConsole("default", log.WriterMode{Level: log.ERROR, WriterOption: log.WriterConsoleOption{Stderr: true}}))
 	defer stop()
-	logs := startHTTPLoggers(setting.LogConfig{Router: setting.RouterConfig{Writer: writer}})
+	logs := startHTTPLoggers(setting.LogConfig{Router: setting.RouterConfig{Writer: writer, SlowThreshold: threshold}})
 	if logs.requests == nil {
 		t.Fatal("missing manager")
 	}

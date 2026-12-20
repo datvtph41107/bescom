@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/util"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -90,7 +91,7 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 				aw.Base().OutputWriteCloser = util.NopCloser{Writer: &accesses}
 				access := log.NewLoggerWithWriters(t.Context(), "access", aw)
 				defer access.Close()
-				srv := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: logger, access: access}, captureMatchedRoute(mux)))
+				srv := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger, 0), access: access}, captureMatchedRoute(mux)))
 				req, err := http.NewRequest("GET", srv.URL+"/api/v1/me/workspaces/42/settings", nil)
 				if err != nil {
 					t.Fatal(err)

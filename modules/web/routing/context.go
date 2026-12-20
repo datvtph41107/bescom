@@ -8,13 +8,15 @@ package routing
 import (
 	"context"
 	"time"
+
+	"github.com/datvtph41107/bescom/modules/util"
 )
 
 type contextKeyType struct{}
 
 // WithRequestRecord starts a fresh record at the ingress boundary.
-func WithRequestRecord(ctx context.Context) context.Context {
-	return context.WithValue(ctx, contextKeyType{}, &requestRecord{startTime: time.Now()})
+func WithRequestRecord(ctx context.Context, method ...string) context.Context {
+	return context.WithValue(ctx, contextKeyType{}, &requestRecord{startTime: time.Now(), method: util.OptionalArg(method)})
 }
 
 func getRequestRecord(ctx context.Context) *requestRecord {
@@ -56,11 +58,36 @@ func GetRequestRecordInfo(ctx context.Context) RequestRecordInfo {
 func (record *requestRecord) snapshot() RequestRecordInfo {
 	record.lock.RLock()
 	defer record.lock.RUnlock()
+	return record.snapshotLocked()
+}
+
+// Caller holds at least a read lock.
+func (record *requestRecord) snapshotLocked() RequestRecordInfo {
 	return RequestRecordInfo{
+		Method:       record.method,
+		Operation:    record.operation,
 		HasRecord:    true,
 		StartTime:    record.startTime,
 		Pattern:      record.pattern,
 		FuncInfo:     record.funcInfo,
 		SlowReported: record.slowDone != nil,
+	}
+}
+
+// RecordOperation scopes a fixed code label to a synchronous call on the
+// request goroutine. Never pass a URL, SQL text or a request value here.
+func RecordOperation(ctx context.Context, name string) func() {
+	record := getRequestRecord(ctx)
+	if record == nil {
+		return func() {}
+	}
+	record.lock.Lock()
+	previous := record.operation
+	record.operation = name
+	record.lock.Unlock()
+	return func() {
+		record.lock.Lock()
+		record.operation = previous
+		record.lock.Unlock()
 	}
 }

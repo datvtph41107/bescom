@@ -109,8 +109,10 @@ func (m *LoggerRequestManager) reportSlow(
 	}
 	done := make(chan struct{})
 	record.slowDone = done
+	// Capture the operation at claim time, before the request can advance.
+	info := record.snapshotLocked()
 	record.lock.Unlock()
 
 	defer close(done)
-	report(id, record.snapshot(), elapsed)
+	report(id, info, elapsed)
 }

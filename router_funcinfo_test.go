@@ -50,7 +50,8 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 		t.Cleanup(l.Close)
 		return l
 	}
-	logs := httpLoggers{router: capture("router", &router), access: capture("access", &access)}
+	routerLog := capture("router", &router)
+	logs := httpLoggers{router: routing.LogPrinter(routerLog, 0), access: capture("access", &access)}
 	a := &authService{store: settingsStore{scenario: "no grant"}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	handler := ingress(config{Environment: "local"}, logs, newRouter(a, http.NotFound))
 	const path = "/api/v1/me/workspaces/42/settings"
@@ -76,7 +77,7 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 			t.Fatalf("%s: %d", tc.path, w.Code)
 		}
 	}
-	logs.router.Close()
+	routerLog.Close()
 	logs.access.Close()
 	got := router.String()
 	t.Log(got)

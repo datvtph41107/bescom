@@ -1,11 +1,14 @@
 package db
 
+// BoundBrowserSessionOperation is shared by session transport and the pgx tracer.
+const BoundBrowserSessionOperation = "GetBoundBrowserSession"
+
 // QueryName returns only fixed diagnostic labels. Match the generated statements
 // actually used by Workspace Settings, never arbitrary SQL or a caller's comment.
 func QueryName(sql string) string {
 	switch sql {
 	case getBoundBrowserSession:
-		return "GetBoundBrowserSession"
+		return BoundBrowserSessionOperation
 	case getSessionUser:
 		return "GetSessionUser"
 	case getActiveSession:

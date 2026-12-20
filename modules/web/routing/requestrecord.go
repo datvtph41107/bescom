@@ -15,15 +15,20 @@ import (
 type requestRecord struct {
 	startTime time.Time // immutable after publication
 
-	lock     sync.RWMutex
-	pattern  string
-	funcInfo *FuncInfo     // shared immutable registration metadata
-	slowDone chan struct{} // set only when a detector claims this record
+	method string // immutable, copied at ingress
+
+	lock      sync.RWMutex
+	operation string // fixed diagnostic label during a blocking call
+	pattern   string
+	funcInfo  *FuncInfo     // shared immutable registration metadata
+	slowDone  chan struct{} // set only when a detector claims this record
 }
 
 // RequestRecordInfo is a snapshot. Its zero value means there is no record.
 type RequestRecordInfo struct {
 	HasRecord    bool
+	Method       string
+	Operation    string
 	StartTime    time.Time
 	Pattern      string
 	FuncInfo     *FuncInfo

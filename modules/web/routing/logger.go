@@ -1,0 +1,83 @@
+// Copyright 2021 The Gitea Authors. All rights reserved.
+// SPDX-License-Identifier: MIT
+// Adapted from Gitea modules/web/routing/logger.go at fab4e500.
+// See ../../log/LICENSE.gitea.
+
+package routing
+
+import (
+	"time"
+
+	"github.com/datvtph41107/bescom/modules/log"
+)
+
+// Event selects the phase of the HTTP request, independently of log level.
+type Event uint8
+
+const (
+	StartEvent Event = iota
+	StillExecutingEvent
+	EndEvent
+)
+
+// RequestLog contains only values, never a request, writer or session.
+// Only ingress supplies the response fields, at EndEvent.
+type RequestLog struct {
+	RequestRecordInfo
+	ID                   string
+	Elapsed              time.Duration
+	Status, WrittenBytes int
+	Aborted              bool
+}
+
+type Printer func(Event, RequestLog)
+
+// LogPrinter binds a router logger once. The detector and ingress can call
+// the returned function concurrently with their own independent snapshots.
+func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
+	if logger == nil {
+		return nil
+	}
+	const caller = "HTTPRequest"
+	return func(trigger Event, r RequestLog) {
+		switch trigger {
+		case StartEvent:
+			if logger.GetLevel() == log.TRACE {
+				logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller}, "started method=%s request_id=%s", r.Method, r.ID)
+			}
+		case StillExecutingEvent:
+			route := r.Pattern
+			if route == "" {
+				route = "unknown"
+			}
+			var operation string
+			if r.Operation != "" {
+				operation = " operation=" + r.Operation
+			}
+			// A nil FuncInfo is expected during session lookup. Do not guess a
+			// handler from the URL or read status before the response is complete.
+			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
+				"slow route=%q elapsed=%s method=%s%s request_id=%s @ %s",
+				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
+		case EndEvent:
+			level, action := routerOutcome(r.Aborted, r.SlowReported, r.Elapsed, threshold)
+			var suffix string
+			if r.FuncInfo != nil {
+				suffix = " @ " + r.FuncInfo.String()
+			}
+			logger.Log(0, &log.Event{Level: level, Caller: caller},
+				"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
+				action, r.Method, r.Pattern, r.Status, r.Aborted, r.Elapsed, r.WrittenBytes, r.ID, suffix)
+		}
+	}
+}
+
+func routerOutcome(aborted, slowReported bool, elapsed, threshold time.Duration) (log.Level, string) {
+	if aborted {
+		return log.WARN, "failed"
+	}
+	if !slowReported && threshold > 0 && elapsed >= threshold {
+		return log.WARN, "slow_completed"
+	}
+	return log.INFO, "completed"
+}
