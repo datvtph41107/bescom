@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"syscall"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -16,6 +17,7 @@ import (
 func openDatabase(
 	ctx context.Context,
 	cfg config,
+	tracer pgx.QueryTracer,
 ) (*pgxpool.Pool, error) {
 	poolConfig, err := pgxpool.ParseConfig(cfg.DatabaseURL)
 	if err != nil {
@@ -42,6 +44,7 @@ func openDatabase(
 			}
 		}
 	}
+	poolConfig.ConnConfig.Tracer = tracer
 	poolConfig.ConnConfig.ConnectTimeout = cfg.DBConnectTimeout
 
 	ctx, cancel := context.WithTimeout(

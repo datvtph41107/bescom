@@ -1,0 +1,107 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/setting"
+	"github.com/datvtph41107/bescom/modules/util"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+)
+
+func testDBLogger(t *testing.T, out *bytes.Buffer, level string, threshold time.Duration) (pgx.QueryTracer, func() bool) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "app.ini")
+	if err := os.WriteFile(path, []byte("[log]\nlogger.router.MODE=\nlogger.db.MODE=console\n[log.db]\nLEVEL="+level+"\nSLOW_THRESHOLD="+threshold.String()+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := setting.LoadLogConfig(path, log.ERROR)
+	if err != nil || cfg.Database.Writer == nil || cfg.Database.SlowThreshold != threshold {
+		t.Fatal("missing db logging", err)
+	}
+	cfg.Database.Writer.Base().OutputWriteCloser = util.NopCloser{Writer: out}
+	stop := log.StartDefault(log.NewEventWriterConsole("default", log.WriterMode{Level: log.ERROR, WriterOption: log.WriterConsoleOption{Stderr: true}}))
+	t.Cleanup(func() { stop() })
+	return startDatabaseLogger(cfg.Database), stop
+}
+
+func TestDatabaseLoggingConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.ini")
+	for _, tc := range []struct {
+		ini     string
+		invalid bool
+	}{
+		{"", false}, {"logger.db.MODE=", false}, {"logger.db.MODE=file", true},
+		{"logger.db.MODE=console\n[log.db]\nLEVEL=private", true},
+		{"logger.db.MODE=console\n[log.db]\nSLOW_THRESHOLD=-1s", true},
+	} {
+		if err := os.WriteFile(path, []byte("[log]\n"+tc.ini), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := setting.LoadLogConfig(path, log.DEBUG)
+		if (err != nil) != tc.invalid || startDatabaseLogger(cfg.Database) != nil {
+			t.Fatal(tc.ini, err)
+		}
+	}
+}
+
+func TestDatabaseLogger(t *testing.T) {
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "warn", time.Hour)
+	var wg sync.WaitGroup
+	for i, tc := range []struct {
+		sql  string
+		err  error
+		slow bool
+	}{
+		{"begin", nil, false}, {"commit", nil, true}, {"rollback", context.Canceled, false},
+		{"-- name: GetWorkspaceView :one\nSELECT 'PRIVATE'", &pgconn.PgError{Message: "PRIVATE", Detail: "PRIVATE", Code: "PRIVATE"}, true},
+		{"other", fmt.Errorf("PRIVATE: %w", context.DeadlineExceeded), false},
+		{"other", pgx.ErrNoRows, false},
+	} {
+		wg.Go(func() {
+			ctx := context.WithValue(t.Context(), requestIDKey{}, fmt.Sprintf("req%d", i))
+			ctx = tracer.TraceQueryStart(ctx, nil, pgx.TraceQueryStartData{SQL: tc.sql, Args: []any{"PRIVATE"}})
+			// Set elapsed time without relying on scheduler timing.
+			span := ctx.Value(queryTraceKey{}).(queryTrace)
+			if tc.slow {
+				span.started = time.Now().Add(-time.Hour)
+			}
+			ctx = context.WithValue(ctx, queryTraceKey{}, span)
+			tracer.TraceQueryEnd(ctx, nil, pgx.TraceQueryEndData{Err: tc.err, CommandTag: pgconn.NewCommandTag("PRIVATE")})
+		})
+	}
+	wg.Wait()
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	got := out.String()
+	if strings.Contains(got, "PRIVATE") || strings.Count(got, "[db]") != 4 {
+		t.Fatal(got)
+	}
+	for _, pair := range [][2]string{
+		{"[W] operation=commit outcome=completed slow=true", "req1"},
+		{"[W] operation=rollback outcome=canceled", "req2"},
+		{"[E] operation=other outcome=failed slow=true", "req3"},
+		{"[W] operation=other outcome=deadline", "req4"},
+	} {
+		found := false
+		for line := range strings.Lines(got) {
+			if strings.Contains(line, pair[0]) && strings.Contains(line, "request_id="+pair[1]) {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal(pair, got)
+		}
+	}
+}

@@ -18,6 +18,9 @@ import (
 // Share the matched pattern across request copies created by middleware.
 type matchedRouteKey struct{}
 
+// Only the server-generated ID is propagated to pgx.
+type requestIDKey struct{}
+
 func captureMatchedRoute(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if route, ok := r.Context().Value(matchedRouteKey{}).(*string); ok {
@@ -60,7 +63,8 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 				"started method=%s request_id=%s", r.Method, requestID)
 		}
 		var matchedRoute string
-		r = r.WithContext(context.WithValue(r.Context(), matchedRouteKey{}, &matchedRoute))
+		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
+		r = r.WithContext(context.WithValue(ctx, matchedRouteKey{}, &matchedRoute))
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
 			// potentially sensitive panic value or reporting a false success.

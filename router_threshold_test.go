@@ -41,7 +41,7 @@ func TestRouterThresholdHTTP(t *testing.T) {
 	if err := os.WriteFile(path, []byte("[log]\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=info\nSLOW_THRESHOLD=250ms\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	rc, err := setting.LoadHTTPLogConfig(path, log.INFO)
+	rc, err := setting.LoadLogConfig(path, log.INFO)
 	if err != nil || rc.Router.Writer == nil || rc.Router.SlowThreshold != 250*time.Millisecond {
 		t.Fatal(rc, err)
 	}

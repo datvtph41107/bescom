@@ -1,0 +1,130 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	db "github.com/datvtph41107/bescom/db/sqlc"
+)
+
+// Opt in with a disposable PostgreSQL database. All fixtures are session-local.
+// A one-connection pool keeps the same temporary tables across transactions.
+func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
+	raw := os.Getenv("BESCOM_TEST_POSTGRES_URL")
+	if raw == "" {
+		t.Skip("set BESCOM_TEST_POSTGRES_URL for the PostgreSQL integration test")
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") {
+		t.Fatal("invalid test PostgreSQL URL")
+	}
+	params := u.Query()
+	params.Set("pool_max_conns", "1")
+	params.Set("search_path", "pg_temp,pg_catalog")
+	u.RawQuery = params.Encode()
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "debug", 20*time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	cfg := config{Environment: "local", DatabaseURL: u.String(), DBConnectTimeout: 3 * time.Second}
+	pool, err := openDatabase(ctx, cfg, tracer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	const fixtures = `
+ -- Inject a delay into the display_name field read by GetSessionUser.
+ CREATE TEMP VIEW users AS SELECT 9::bigint id,
+ (SELECT 'PRIVATE'::text FROM pg_sleep(0.04)) display_name, 'PRIVATE@example.invalid' email,
+ 'PRIVATE' username,NULL::text password_hash,false google_auto_link_allowed,now() email_verified_at,now() created_at,now() updated_at;
+ CREATE TEMP TABLE user_sessions AS SELECT 5::bigint id,9::bigint user_id,NULL::bytea token_hash,'password' auth_method,
+ 'PRIVATE' user_agent,'normal' session_mode,600 idle_timeout_seconds,now() authenticated_at,now() last_seen_at,
+ now()+interval '1 hour' idle_expires_at, now()+interval '1 hour' expires_at,NULL::timestamptz revoked_at,'' revoke_reason,now() created_at;
+ CREATE TEMP TABLE browser_contexts(context_hash bytea,session_id bigint);
+ CREATE TEMP TABLE workspaces AS SELECT 42::bigint id,'PRIVATE' name,'team' kind,'' tagline,'blue' logo_color,NULL::bigint owner_user_id,7::bigint owner_team_id;
+ CREATE TEMP TABLE teams AS SELECT 7::bigint id,9::bigint owner_user_id;
+ CREATE TEMP TABLE team_members(team_id bigint,user_id bigint,role text);
+ CREATE TEMP TABLE workspace_session_grants(workspace_id bigint,session_id bigint,revoked_at timestamptz,expires_at timestamptz);
+ `
+	if _, err := pool.Exec(ctx, fixtures); err != nil {
+		t.Fatal(err)
+	}
+	token, browser := strings.Repeat("A", 43), strings.Repeat("B", 42)+"A"
+	hash, _ := tokenHash(token)
+	browserHash, _ := tokenHash(browser)
+	if _, err := pool.Exec(ctx, "UPDATE pg_temp.user_sessions SET token_hash=$1", hash); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, "INSERT INTO pg_temp.browser_contexts VALUES ($1,5)", browserHash); err != nil {
+		t.Fatal(err)
+	}
+	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	live := newRouter(a, http.NotFound)
+	parallel := http.NewServeMux()
+	parallel.Handle("GET /api/v1/me/workspaces/{id}/settings", a.parallelWorkspaceSettings())
+	request := func(handler http.Handler, id string, want int) string {
+		t.Helper()
+		req := httptest.NewRequestWithContext(ctx, "GET", "/api/v1/me/workspaces/"+id+"/settings", nil)
+		req.Header.Set(sessionSelectorHeader, "5")
+		req.AddCookie(&http.Cookie{Name: "bescom-local-session", Value: token})
+		req.AddCookie(&http.Cookie{Name: "bescom-local-context", Value: browser})
+		w := httptest.NewRecorder()
+		ingress(cfg, httpLoggers{}, handler).ServeHTTP(w, req)
+		rid := w.Header().Get("X-Request-ID")
+		if w.Code != want || len(rid) != 32 {
+			t.Fatalf("status=%d, want %d", w.Code, want)
+		}
+		return rid
+	}
+	ok := request(live, "42", 200)
+	missing := request(live, "43", 404)
+	alt := request(parallel, "42", 200)
+	if _, err := pool.Exec(ctx, "SELECT 'PRIVATE'::integer"); err == nil {
+		t.Fatal("expected database failure")
+	}
+	pool.Close()
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	got := out.String()
+	if strings.Contains(got, "PRIVATE") || strings.Contains(got, token) || strings.Contains(got, "SELECT") {
+		t.Fatal("sensitive data in db log")
+	}
+	for _, rid := range []string{ok, missing, alt} {
+		var ops []string
+		for line := range strings.Lines(got) {
+			if !strings.Contains(line, "request_id="+rid) {
+				continue
+			}
+			if !strings.Contains(line, "outcome=completed") {
+				t.Fatal(line)
+			}
+			_, value, _ := strings.Cut(line, "operation=")
+			op, _, _ := strings.Cut(value, " ")
+			if op == "GetSessionUser" {
+				t.Log(strings.TrimSpace(line))
+			}
+			ops = append(ops, op)
+		}
+		want := "GetBoundBrowserSession GetSessionUser begin SerializeIdentityChange SerializeIdentityChange GetActiveSession GetWorkspaceTeamID "
+		if rid == missing {
+			want += "rollback"
+		} else {
+			want += "LockTeam LockWorkspace GetWorkspaceRole GetWorkspaceKind GetWorkspaceView GetActiveWorkspaceGrantDeadline commit"
+		}
+		t.Log(strings.Join(ops, " "))
+		if strings.Join(ops, " ") != want {
+			t.Fatalf("expected %s", want)
+		}
+	}
+	if strings.Count(got, "[W] operation=GetSessionUser outcome=completed slow=true") != 3 || !strings.Contains(got, "[E] operation=other outcome=failed") {
+		t.Fatal("missing slow or failed operation")
+	}
+}

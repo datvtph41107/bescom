@@ -31,7 +31,7 @@ func main() {
 }
 
 // StartDefault owns the manager and drains both channels at shutdown.
-func startHTTPLoggers(cfg setting.HTTPLogConfig) httpLoggers {
+func startHTTPLoggers(cfg setting.LogConfig) httpLoggers {
 	var logs httpLoggers
 	if cfg.Router.Writer != nil {
 		logs.router = log.GetLogger("router")
@@ -58,9 +58,9 @@ func run() (runErr error) {
 		return errors.New("canonical development schema is not approved for production; restore production integrity requirements first")
 	}
 
-	httpCfg, err := setting.LoadHTTPLogConfig("conf/app.ini", cfg.LogLevel)
+	logCfg, err := setting.LoadLogConfig("conf/app.ini", cfg.LogLevel)
 	if err != nil {
-		return fmt.Errorf("load HTTP logging: %w", err)
+		return fmt.Errorf("load logging: %w", err)
 	}
 
 	// Register first so deferred HTTP, retention and database cleanup can still log.
@@ -76,8 +76,8 @@ func run() (runErr error) {
 		}
 	}()
 
-	cfg.RouterSlowThreshold = httpCfg.Router.SlowThreshold
-	logs := startHTTPLoggers(httpCfg)
+	cfg.RouterSlowThreshold = logCfg.Router.SlowThreshold
+	logs := startHTTPLoggers(logCfg)
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -92,7 +92,7 @@ func run() (runErr error) {
 	}
 
 	log.Debug("Opening PostgreSQL connection pool")
-	pool, err := openDatabase(ctx, cfg)
+	pool, err := openDatabase(ctx, cfg, startDatabaseLogger(logCfg.Database))
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}

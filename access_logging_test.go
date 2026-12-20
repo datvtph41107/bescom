@@ -23,7 +23,7 @@ func TestAccessHTTP(t *testing.T) {
 			if err := os.WriteFile(path, []byte(ini), 0600); err != nil {
 				t.Fatal(err)
 			}
-			cfg, err := setting.LoadHTTPLogConfig(path, log.ERROR)
+			cfg, err := setting.LoadLogConfig(path, log.ERROR)
 			if err != nil || cfg.Access == nil {
 				t.Fatal("access unavailable", err)
 			}

@@ -26,7 +26,7 @@ func TestRouterHTTP(t *testing.T) {
 			if err := os.WriteFile(path, []byte(cfg), 0600); err != nil {
 				t.Fatal(err)
 			}
-			routerCfg, err := setting.LoadHTTPLogConfig(path, log.INFO)
+			routerCfg, err := setting.LoadLogConfig(path, log.INFO)
 			w := routerCfg.Router.Writer
 			if err != nil {
 				t.Fatal(err)

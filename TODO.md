@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**Đã tích hợp** · [Database Logger cho Workspace Settings](docs/engineering/t01-parallel-router-development.md#database-log). Đã thử với PostgreSQL 17.12 và dữ liệu tạm. Kiểm tra trên schema triển khai vẫn đang hoãn.
+
 **Đã tích hợp** · [Access Logger tùy chọn, Router Logger và Response dùng chung](HANDOFF.md#current). Có thể theo dõi cùng con trỏ từ ingress đến APIContext trong [test Workspace Settings](workspace_response_trace_test.go) khi thực hành bước dưới.
 
 **NEXT · K05.02.02 · AC-02–05 · Người học tự viết và debug duy nhất APIContext.** [Bản đồ ba tầng](docs/engineering/backend-capabilities.md) · [Bài thực hành BESCOM và Gitea](docs/engineering/gitea/k05.md#api-context-scope) · [Test đã có](services/context/api_scope_test.go). Tầng 1 giữ đúng request cho consumer Settings tầng 2. Không mở tầng 3.

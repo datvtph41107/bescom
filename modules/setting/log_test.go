@@ -14,7 +14,7 @@ import (
 
 func TestRouterWriter(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "app.ini")
-	routerCfg, err := LoadHTTPLogConfig(path, log.INFO)
+	routerCfg, err := LoadLogConfig(path, log.INFO)
 	w := routerCfg.Router.Writer
 	if w != nil || err != nil {
 		t.Fatal("missing file")
@@ -35,7 +35,7 @@ func TestRouterWriter(t *testing.T) {
 		if err := os.WriteFile(path, []byte("[log]\n"+tc.cfg+"\n"), 0600); err != nil {
 			t.Fatal(err)
 		}
-		routerCfg, err := LoadHTTPLogConfig(path, log.INFO)
+		routerCfg, err := LoadLogConfig(path, log.INFO)
 		w := routerCfg.Router.Writer
 		if (err != nil) != tc.fail {
 			t.Fatalf("%q: %v", tc.cfg, err)
@@ -70,7 +70,7 @@ PREFIX = "[router] "
 	if err := os.WriteFile(path, []byte(config), 0600); err != nil {
 		t.Fatal(err)
 	}
-	routerCfg, err := LoadHTTPLogConfig(path, log.INFO)
+	routerCfg, err := LoadLogConfig(path, log.INFO)
 	w := routerCfg.Router.Writer
 	if err != nil || w == nil {
 		t.Fatalf("load: %v", err)
@@ -110,7 +110,7 @@ func TestRouterThresholdConfig(t *testing.T) {
 		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 			t.Fatal(err)
 		}
-		cfg, err := LoadHTTPLogConfig(path, log.INFO)
+		cfg, err := LoadLogConfig(path, log.INFO)
 		if (err != nil) != tc.invalid || cfg.Router.SlowThreshold != tc.want {
 			t.Errorf("%s: %v %v", tc.line, cfg.Router.SlowThreshold, err)
 		}
@@ -123,7 +123,7 @@ func TestAccessMode(t *testing.T) {
 		if err := os.WriteFile(path, []byte("[log]\n"+mode+"\n"), 0600); err != nil {
 			t.Fatal(err)
 		}
-		cfg, err := LoadHTTPLogConfig(path, log.INFO)
+		cfg, err := LoadLogConfig(path, log.INFO)
 		if (err != nil) != strings.Contains(mode, "file") || cfg.Access != nil {
 			t.Errorf("%q: %v", mode, err)
 		}

@@ -10,9 +10,15 @@ import (
 	"gopkg.in/ini.v1"
 )
 
-type HTTPLogConfig struct {
-	Router RouterConfig
-	Access log.EventWriter
+type LogConfig struct {
+	Router   RouterConfig
+	Database DatabaseLogConfig
+	Access   log.EventWriter
+}
+
+type DatabaseLogConfig struct {
+	Writer        log.EventWriter
+	SlowThreshold time.Duration
 }
 
 type RouterConfig struct {
@@ -20,26 +26,25 @@ type RouterConfig struct {
 	SlowThreshold time.Duration
 }
 
-// LoadHTTPLogConfig reads both channels once. Access is opt-in and independent
-// of router mode, LOG_LEVEL and the slow request threshold.
-func LoadHTTPLogConfig(path string, fallback log.Level) (HTTPLogConfig, error) {
+// LoadLogConfig reads app.ini once. Access and database logging are opt-in.
+func LoadLogConfig(path string, fallback log.Level) (LogConfig, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return HTTPLogConfig{}, nil
+		return LogConfig{}, nil
 	}
 	if err != nil {
-		return HTTPLogConfig{}, err
+		return LogConfig{}, err
 	}
 	cfg, err := ini.Load(data)
 	if err != nil {
-		return HTTPLogConfig{}, errors.New("invalid logging INI")
+		return LogConfig{}, errors.New("invalid logging INI")
 	}
 	sec, err := cfg.GetSection("log")
 	if err != nil {
-		return HTTPLogConfig{}, errors.New("missing [log]")
+		return LogConfig{}, errors.New("missing [log]")
 	}
 
-	var result HTTPLogConfig
+	var result LogConfig
 	switch sec.Key("logger.access.MODE").String() {
 	case "":
 	case "console":
@@ -48,11 +53,15 @@ func LoadHTTPLogConfig(path string, fallback log.Level) (HTTPLogConfig, error) {
 			WriterOption: log.WriterConsoleOption{Stderr: true},
 		})
 	default:
-		return HTTPLogConfig{}, errors.New("logger.access.MODE must be empty or console")
+		return LogConfig{}, errors.New("logger.access.MODE must be empty or console")
 	}
 	result.Router, err = routerConfig(cfg, sec, fallback)
 	if err != nil {
-		return HTTPLogConfig{}, err
+		return LogConfig{}, err
+	}
+	result.Database, err = databaseLogConfig(cfg, sec)
+	if err != nil {
+		return LogConfig{}, err
 	}
 	return result, nil
 }
@@ -86,13 +95,9 @@ func routerConfig(cfg *ini.File, sec *ini.Section, fallback log.Level) (RouterCo
 		return RouterConfig{}, err
 	}
 	// The threshold belongs to the router even if its writer mode is an alias.
-	var threshold time.Duration
-	router := cfg.Section("log.router")
-	if router.HasKey("SLOW_THRESHOLD") {
-		threshold, err = time.ParseDuration(router.Key("SLOW_THRESHOLD").String())
-		if err != nil || threshold < 0 {
-			return RouterConfig{}, errors.New("invalid [log.router] SLOW_THRESHOLD: expected a non-negative duration such as 500ms or 3s")
-		}
+	threshold, err := slowThreshold(cfg.Section("log.router"))
+	if err != nil {
+		return RouterConfig{}, err
 	}
 	writer, err := log.NewEventWriter(name, kind, log.WriterMode{
 		Level:        level,
@@ -119,4 +124,39 @@ func readLevel(sec *ini.Section, fallback log.Level) (log.Level, error) {
 		}
 	}
 	return log.UNDEFINED, errors.New("invalid LEVEL in [" + sec.Name() + "]")
+}
+
+func slowThreshold(sec *ini.Section) (time.Duration, error) {
+	if !sec.HasKey("SLOW_THRESHOLD") {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(sec.Key("SLOW_THRESHOLD").String())
+	if err != nil || d < 0 {
+		return 0, errors.New("invalid [" + sec.Name() + "] SLOW_THRESHOLD: expected a non-negative duration such as 500ms or 3s")
+	}
+	return d, nil
+}
+
+func databaseLogConfig(cfg *ini.File, sec *ini.Section) (DatabaseLogConfig, error) {
+	switch sec.Key("logger.db.MODE").String() {
+	case "":
+		return DatabaseLogConfig{}, nil
+	case "console":
+	default:
+		return DatabaseLogConfig{}, errors.New("logger.db.MODE must be empty or console")
+	}
+	mode := cfg.Section("log.db")
+	level, err := readLevel(mode, log.WARN)
+	if err != nil {
+		return DatabaseLogConfig{}, err
+	}
+	threshold, err := slowThreshold(mode)
+	if err != nil {
+		return DatabaseLogConfig{}, err
+	}
+	writer := log.NewEventWriterConsole("db", log.WriterMode{
+		Level: level, Prefix: "[db] ", Flags: log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
+		WriterOption: log.WriterConsoleOption{Stderr: true},
+	})
+	return DatabaseLogConfig{Writer: writer, SlowThreshold: threshold}, nil
 }
