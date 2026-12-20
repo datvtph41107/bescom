@@ -54,9 +54,8 @@ func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer)
 func loadSettingsFixtures(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 	t.Helper()
 	const fixtures = `
- -- Inject a delay into the display_name field read by GetSessionUser.
  CREATE TEMP VIEW users AS SELECT 9::bigint id,
- (SELECT 'PRIVATE'::text FROM pg_sleep(0.04)) display_name, 'PRIVATE@example.invalid' email,
+ 'PRIVATE'::text display_name, 'PRIVATE@example.invalid' email,
  'PRIVATE' username,NULL::text password_hash,false google_auto_link_allowed,now() email_verified_at,now() created_at,now() updated_at;
  CREATE TEMP TABLE user_sessions AS SELECT 5::bigint id,9::bigint user_id,NULL::bytea token_hash,'password' auth_method,
  'PRIVATE' user_agent,'normal' session_mode,600 idle_timeout_seconds,now() authenticated_at,now() last_seen_at,
@@ -87,6 +86,12 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	cfg, pool := settingsTestPool(t, ctx, tracer)
+	// Only the slow-query test needs to delay GetSessionUser.
+	if _, err := pool.Exec(ctx, `
+		ALTER VIEW pg_temp.users RENAME TO fixture_users;
+		CREATE TEMP VIEW users AS SELECT u.* FROM pg_temp.fixture_users u CROSS JOIN pg_sleep(0.04)`); err != nil {
+		t.Fatal(err)
+	}
 	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	live := newRouter(a, http.NotFound)
 	parallel := http.NewServeMux()
@@ -128,6 +133,9 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 			}
 			_, value, _ := strings.Cut(line, "operation=")
 			op, _, _ := strings.Cut(value, " ")
+			if op == "pool_acquire" {
+				continue // The sequence below covers statements only.
+			}
 			if op == "GetSessionUser" {
 				t.Log(strings.TrimSpace(line))
 			}

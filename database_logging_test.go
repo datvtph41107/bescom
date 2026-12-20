@@ -17,6 +17,7 @@ import (
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func testDBLogger(t *testing.T, out *bytes.Buffer, level string, threshold time.Duration) (pgx.QueryTracer, func() bool) {
@@ -139,5 +140,64 @@ func TestCommitUnknownSQLState(t *testing.T) {
 		if !commitOutcomeUnknown(err) || knownOperationError(err).Error() != "SQLSTATE "+code {
 			t.Fatal("inconclusive SQLSTATE reported as a rejection")
 		}
+	}
+}
+
+func TestDatabaseLoggerAcquire(t *testing.T) {
+	for _, tc := range []struct {
+		name, level string
+		threshold   time.Duration
+	}{
+		{"debug skips fast checkout", "debug", time.Hour},
+		{"zero disables slow warnings", "warn", 0},
+		{"errors only", "error", time.Hour},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			tracer, stop := testDBLogger(t, &out, tc.level, tc.threshold)
+			acquire := tracer.(pgxpool.AcquireTracer)
+			end := func(ctx context.Context, err error) {
+				acquire.TraceAcquireEnd(ctx, nil, pgxpool.TraceAcquireEndData{Err: err})
+			}
+			// No start, no duration. Complete overlapping calls in reverse order.
+			end(t.Context(), fmt.Errorf("PRIVATE"))
+			start := func(id string) context.Context {
+				return acquire.TraceAcquireStart(reqctx.WithRequestID(t.Context(), id), nil, pgxpool.TraceAcquireStartData{})
+			}
+			slow := context.WithValue(start("slow"), acquireTraceKey{}, time.Now().Add(-2*time.Hour))
+			end(start("fast"), nil)
+			end(slow, nil)
+			end(start("deadline"), fmt.Errorf("PRIVATE: %w", context.DeadlineExceeded))
+			end(start("cancel"), context.Canceled)
+			end(acquire.TraceAcquireStart(t.Context(), nil, pgxpool.TraceAcquireStartData{}), fmt.Errorf("PRIVATE"))
+			if !stop() {
+				t.Fatal("drain timeout")
+			}
+			got := out.String()
+			if strings.Contains(got, "PRIVATE") {
+				t.Fatal(got)
+			}
+			expected := map[string]string{
+				"request_id=-": "[E] operation=pool_acquire outcome=failed slow=false",
+			}
+			if tc.level != "error" {
+				expected["request_id=deadline"] = "[W] operation=pool_acquire outcome=deadline slow=false"
+				expected["request_id=cancel"] = "[W] operation=pool_acquire outcome=canceled slow=false"
+			}
+			if tc.threshold > 0 && tc.level == "debug" {
+				expected["request_id=slow"] = "[W] operation=pool_acquire outcome=completed slow=true"
+			}
+			for line := range strings.Lines(got) {
+				fields := strings.Fields(line)
+				id := fields[len(fields)-1]
+				if expected[id] == "" || !strings.Contains(line, expected[id]+" duration_us=") {
+					t.Fatal(line)
+				}
+				delete(expected, id)
+			}
+			if len(expected) != 0 {
+				t.Fatal("missing acquire events", expected)
+			}
+		})
 	}
 }

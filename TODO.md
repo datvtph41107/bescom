@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.10](docs/engineering/t01-parallel-router-development.md#log-04-04-10) phân biệt timeout khi lấy connection với lỗi ở Conn.Begin. ExecTx trả connection sau cleanup. Nếu tiếp tục review Settings, đo một lần chờ lấy connection chậm nhưng vẫn thành công, đối chiếu phần thời gian chưa có trong log query trước khi quyết định có cần đo Acquire riêng.
+**Đã tích hợp** · [LOG-04.04.11](docs/engineering/t01-parallel-router-development.md#log-04-04-11) đo riêng thời gian lấy connection khi chậm hoặc lỗi. Nếu tiếp tục review Settings, dùng cùng Request ID để kiểm tra khi nào cần phân biệt ba vị trí gọi Acquire ở mức WARN. Chưa thêm nhãn caller.
+
+**Đã tích hợp** · [LOG-04.04.10](docs/engineering/t01-parallel-router-development.md#log-04-04-10) phân biệt timeout khi lấy connection với lỗi ở Conn.Begin. ExecTx trả connection sau cleanup.
 
 **Đã tích hợp** · [LOG-04.04.09](docs/engineering/t01-parallel-router-development.md#log-04-04-09) phân biệt Commit trả ROLLBACK với mất phản hồi. Đã kiểm tra cùng HTTP 500 khi PostgreSQL đã commit hoặc đã hủy.
 

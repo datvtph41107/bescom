@@ -10,6 +10,7 @@ import (
 	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type queryTracer struct {
@@ -46,7 +47,7 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 	}
 	elapsed := time.Since(trace.started)
 	slow := t.slowThreshold > 0 && elapsed >= t.slowThreshold
-	level, outcome := queryOutcome(data.Err, slow)
+	level, outcome := operationOutcome(trace.operation, data.Err, slow)
 	// pgx traces Exec before Tx.Commit interprets the command tag.
 	if trace.operation == "commit" {
 		switch {
@@ -56,21 +57,52 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 			level, outcome = log.ERROR, "unknown"
 		}
 	}
+	t.logOperation(ctx, trace.operation, elapsed, slow, level, outcome)
+}
+
+// pgxpool discovers this optional interface on the configured query tracer.
+var _ pgxpool.AcquireTracer = (*queryTracer)(nil)
+
+const poolAcquireOperation = "pool_acquire"
+
+type acquireTraceKey struct{}
+
+func (*queryTracer) TraceAcquireStart(ctx context.Context, _ *pgxpool.Pool, _ pgxpool.TraceAcquireStartData) context.Context {
+	return context.WithValue(ctx, acquireTraceKey{}, time.Now())
+}
+
+// Acquire can include connecting, pinging or preparing a connection. Its
+// duration is independent of the statement that follows a successful checkout.
+func (t *queryTracer) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data pgxpool.TraceAcquireEndData) {
+	started, ok := ctx.Value(acquireTraceKey{}).(time.Time)
+	if !ok {
+		return
+	}
+	elapsed := time.Since(started)
+	slow := t.slowThreshold > 0 && elapsed >= t.slowThreshold
+	if !slow && data.Err == nil {
+		return
+	}
+	level, outcome := operationOutcome(poolAcquireOperation, data.Err, slow)
+	t.logOperation(ctx, poolAcquireOperation, elapsed, slow, level, outcome)
+}
+
+func (t *queryTracer) logOperation(ctx context.Context, operation string, elapsed time.Duration, slow bool, level log.Level, outcome string) {
 	if level < t.logger.GetLevel() {
 		return
 	}
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
 		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
-		trace.operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
+		operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
 }
 
-func queryOutcome(err error, slow bool) (log.Level, string) {
+func operationOutcome(operation string, err error, slow bool) (log.Level, string) {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		return log.WARN, "deadline"
 	case errors.Is(err, context.Canceled):
 		return log.WARN, "canceled"
-	case err != nil && !errors.Is(err, pgx.ErrNoRows):
+	case err != nil && (operation == poolAcquireOperation || !errors.Is(err, pgx.ErrNoRows)):
 		return log.ERROR, "failed"
 	case slow:
 		return log.WARN, "completed"
