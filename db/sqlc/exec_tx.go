@@ -13,9 +13,17 @@ import (
 // ExecTx binds every callback query to the same PostgreSQL transaction.
 // The caller supplies the operation's deadline and owns business decisions.
 func (store *SQLStore) ExecTx(ctx context.Context, fn func(*Queries) error) error {
-	tx, err := store.connPool.Begin(ctx)
+	// Pool.Begin combines two operations that can both hit the same deadline.
+	conn, err := store.connPool.Acquire(ctx)
 	if err != nil {
-		return err
+		return &BeginError{acquire: true, cause: err}
+	}
+	// Conn.Begin returns a pgx.Tx. ExecTx owns the lease until cleanup finishes.
+	defer conn.Release()
+
+	tx, err := conn.Begin(ctx)
+	if err != nil {
+		return &BeginError{cause: err}
 	}
 	defer rollbackTx(ctx, tx)
 
@@ -37,6 +45,22 @@ func rollbackTx(ctx context.Context, tx pgx.Tx) {
 		log.Error("PostgreSQL transaction rollback failed type=%T request_id=%s", err, reqctx.RequestID(cleanupCtx))
 	}
 }
+
+// BeginError distinguishes pool checkout from starting a transaction on
+// a checked-out connection. Error returns only a fixed diagnostic.
+type BeginError struct {
+	acquire bool
+	cause   error
+}
+
+func (e *BeginError) Error() string {
+	if e.acquire {
+		return "PostgreSQL pool acquire failed"
+	}
+	return "PostgreSQL BEGIN failed"
+}
+
+func (e *BeginError) Unwrap() error { return e.cause }
 
 // CommitError identifies the phase without exposing driver diagnostics.
 // Callers can still inspect the original error with errors.Is and errors.As.

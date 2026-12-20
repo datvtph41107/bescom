@@ -91,6 +91,13 @@ func knownOperationError(err error) error {
 		return errors.New("PostgreSQL commit rolled back")
 	}
 	safe := knownDatabaseCause(err)
+	var begin *db.BeginError
+	if errors.As(err, &begin) && begin != nil {
+		if safe == nil {
+			return errors.New(begin.Error())
+		}
+		return fmt.Errorf("%s: %w", begin.Error(), safe)
+	}
 	var commit *db.CommitError
 	if !errors.As(err, &commit) {
 		return safe

@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.09](docs/engineering/t01-parallel-router-development.md#log-04-04-09) phân biệt Commit trả ROLLBACK với mất phản hồi. Đã kiểm tra cùng HTTP 500 khi PostgreSQL đã commit hoặc đã hủy. Nếu tiếp tục review Settings, xác định khi nào Begin lỗi trước khi pgx tracer thấy câu lệnh, gồm tình huống hết hạn chờ connection.
+**Đã tích hợp** · [LOG-04.04.10](docs/engineering/t01-parallel-router-development.md#log-04-04-10) phân biệt timeout khi lấy connection với lỗi ở Conn.Begin. ExecTx trả connection sau cleanup. Nếu tiếp tục review Settings, đo một lần chờ lấy connection chậm nhưng vẫn thành công, đối chiếu phần thời gian chưa có trong log query trước khi quyết định có cần đo Acquire riêng.
+
+**Đã tích hợp** · [LOG-04.04.09](docs/engineering/t01-parallel-router-development.md#log-04-04-09) phân biệt Commit trả ROLLBACK với mất phản hồi. Đã kiểm tra cùng HTTP 500 khi PostgreSQL đã commit hoặc đã hủy.
 
 **Đã tích hợp** · [LOG-04.04.08](docs/engineering/t01-parallel-router-development.md#log-04-04-08) ghi riêng lỗi rollback theo Request ID và giữ lỗi query ban đầu.
 

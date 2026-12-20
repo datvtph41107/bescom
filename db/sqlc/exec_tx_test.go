@@ -86,3 +86,20 @@ func TestCommitError(t *testing.T) {
 		}
 	}
 }
+
+func TestBeginError(t *testing.T) {
+	for _, tc := range []struct {
+		acquire bool
+		label   string
+	}{
+		{true, "PostgreSQL pool acquire failed"},
+		{false, "PostgreSQL BEGIN failed"},
+	} {
+		for _, cause := range []error{context.Canceled, context.DeadlineExceeded, errors.New("PRIVATE")} {
+			err := &BeginError{acquire: tc.acquire, cause: cause}
+			if err.Error() != tc.label || !errors.Is(err, cause) {
+				t.Fatal("incorrect phase or lost cause")
+			}
+		}
+	}
+}
