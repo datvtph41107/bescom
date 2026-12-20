@@ -60,9 +60,10 @@ func TestRouterThresholdHTTP(t *testing.T) {
 		panic("private-marker")
 	})
 	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.Router.SlowThreshold}, httpLoggers{router: logger}, captureMatchedRoute(mux)))
+	// One attempt per case: a reused connection may retry GET after a panic.
+	srv.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer srv.Close()
 	for _, path := range []string{"/health", "/slow", "/panic"} {
-		srv.CloseClientConnections()
 		resp, err := srv.Client().Get(srv.URL + path)
 		if err != nil {
 			if path != "/panic" {

@@ -12,11 +12,10 @@ import (
 // Bind the receiver only after resolving the declaration. The same method
 // supplies the log label and handles the request, with no reflective calls.
 func bindAuthHandler(auth *authService, method func(*authService, http.ResponseWriter, *http.Request)) http.HandlerFunc {
-	suffix := " @ " + routing.GetFuncInfo(method).String()
+	funcInfo := routing.GetFuncInfo(method)
 	return func(w http.ResponseWriter, r *http.Request) {
-		if match, ok := r.Context().Value(matchedRouteKey{}).(*matchedRoute); ok {
-			match.handlerSuffix = suffix
-		}
+		routing.RecordRoutePattern(r.Context(), r.Pattern)
+		defer routing.RecordFuncInfo(r.Context(), funcInfo)()
 		method(auth, w, r)
 	}
 }

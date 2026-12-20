@@ -3,7 +3,13 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**LOG-04.01 · FuncInfo** · Nền dev `c4412c02ba169e4f1eab9c94a636f10e2d833405`. [Nguồn Gitea, quyết định, cách debug](docs/engineering/t01-parallel-router-development.md#log-04-01). [Router](router.go#L94) dùng method expression để [GetFuncInfo](modules/web/routing/funcinfo.go) tìm đúng vị trí. [Ingress](ingress.go#L93-L98) chỉ in hậu tố khi wrapper đã chạy. Không thay cách xác thực hay dữ liệu trả về.
+**LOG-04.02 · requestRecord** · Nền dev `244019a7c58e41cd7200d4196b37bbba149af495`. [Đối chiếu Gitea, ownership, vòng đời và test](docs/engineering/t01-parallel-router-development.md#log-04-02). [Ingress](ingress.go#L57-L60) tạo record, [adapter](router.go#L14-L20) ghi pattern và handler. Snapshot đọc bằng RLock. Chỉ goroutine của request xử lý writer và panic. Chưa thêm detector.
+
+**Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Test bổ sung qua Go overlay với HTTP và PostgreSQL trả 200, 141 byte, 14 thao tác pgx cùng ID và router log có workspace.go:355. Thử nghiệm đọc đồng thời gây hai data race trên matchedRoute cũ. Đọc qua snapshot mới qua 10 lượt tương ứng. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...` và `go test -race -count=1 ./...` có PostgreSQL, cùng 20 lượt test RequestRecord có race detector. Chưa chạy migration hoặc đo tải.
+
+**Kiểm tra hồi quy** · Lượt race đầu có TestAccessHTTP thất bại. httptrace xác nhận GET /panic được gửi lại trên kết nối mới sau lần dùng kết nối cũ. Chỉ tắt keep-alive trong ba test HTTP có panic. Đạt `go test -race -count=100 -run '^TestAccessHTTP$|^TestRouterEndStates$' .`. Không đổi cấu hình kết nối ứng dụng.
+
+**LOG-04.01 · FuncInfo** · Nền dev `c4412c02ba169e4f1eab9c94a636f10e2d833405`. [Nguồn Gitea, quyết định, cách debug](docs/engineering/t01-parallel-router-development.md#log-04-01). [Router](router.go#L93) dùng method expression để [GetFuncInfo](modules/web/routing/funcinfo.go) tìm đúng vị trí. [Ingress](ingress.go#L86-L95) chỉ in hậu tố khi wrapper đã chạy. Không thay cách xác thực hay dữ liệu trả về.
 
 **Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc 1.31.1. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` với test PostgreSQL bật và `go test -trimpath -count=1 -run FuncInfo . ./modules/web/routing`. Test bổ sung qua Go overlay tạm dùng HTTP và PostgreSQL 17.12 với dữ liệu tạm. Router có workspace.go:355, Access không có tên hàm. HTTP 200, 141 byte, 14 thao tác pgx cùng ID. Chưa đo tải, chạy migration hay kiểm chứng production. [TODO](TODO.md#current) giữ phạm vi học hiện hành.
 

@@ -123,12 +123,13 @@ func TestRouterEndStates(t *testing.T) {
 		}
 	})
 	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: logger}, next))
+	// One attempt per case: a reused connection may retry GET after a panic.
+	s.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer s.Close()
 	for _, tc := range []struct {
 		path string
 		code int
 	}{{"/empty", 200}, {"/body", 200}, {"/early", 204}, {"/panic", 0}, {"/abort", 0}} {
-		s.CloseClientConnections()
 		resp, err := s.Client().Get(s.URL + tc.path)
 		if err != nil {
 			if tc.code != 0 {

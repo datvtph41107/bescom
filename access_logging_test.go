@@ -39,13 +39,14 @@ func TestAccessHTTP(t *testing.T) {
 			mux.HandleFunc("GET /workspaces/{id}", func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, "PRIVATE") })
 			mux.HandleFunc("GET /panic", func(w http.ResponseWriter, r *http.Request) { panic("PRIVATE") })
 			srv := httptest.NewServer(ingress(config{Environment: "local"}, logs, captureMatchedRoute(mux)))
+			// One attempt per case: a reused connection may retry GET after a panic.
+			srv.Client().Transport.(*http.Transport).DisableKeepAlives = true
 			defer srv.Close()
 			var ids []string
 			for _, tc := range []struct {
 				path   string
 				status int
 			}{{"/workspaces/PRIVATE?key=PRIVATE", 200}, {"/PRIVATE", 404}, {"/panic", 0}} {
-				srv.CloseClientConnections()
 				req, err := http.NewRequest("GET", srv.URL+tc.path, nil)
 				if err != nil {
 					t.Fatal(err)

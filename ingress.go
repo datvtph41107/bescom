@@ -12,25 +12,18 @@ import (
 	"time"
 
 	applog "github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	appctx "github.com/datvtph41107/bescom/services/context"
 )
-
-// Share the matched pattern across request copies created by middleware.
-type matchedRouteKey struct{}
-
-type matchedRoute struct {
-	pattern       string
-	handlerSuffix string
-}
 
 // Only the server-generated ID is propagated to pgx.
 type requestIDKey struct{}
 
 func captureMatchedRoute(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if match, ok := r.Context().Value(matchedRouteKey{}).(*matchedRoute); ok {
-			defer func() { match.pattern = r.Pattern }()
-		}
+		// ServeMux sets Pattern on this request copy, including for routes
+		// without a handler adapter. Read it only after dispatch.
+		defer func() { routing.RecordRoutePattern(r.Context(), r.Pattern) }()
 		next.ServeHTTP(w, r)
 	})
 }
@@ -62,14 +55,13 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Frame-Options", "DENY")
 		sw := appctx.WrapResponseWriter(w)
-		started := time.Now()
+		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
+		ctx = routing.WithRequestRecord(ctx)
+		r = r.WithContext(ctx)
 		if logs.router != nil && logs.router.GetLevel() == applog.TRACE {
 			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
 				"started method=%s request_id=%s", r.Method, requestID)
 		}
-		var match matchedRoute
-		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
-		r = r.WithContext(context.WithValue(ctx, matchedRouteKey{}, &match))
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
 			// potentially sensitive panic value or reporting a false success.
@@ -79,11 +71,12 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 				status = http.StatusOK
 			}
 			// Log matched route, not raw URL/query/body/headers or tokens.
-			route := match.pattern
+			info := routing.GetRequestRecordInfo(ctx)
+			route := info.Pattern
 			if route == "" {
 				route = "unmatched"
 			}
-			elapsed := time.Since(started)
+			elapsed := time.Since(info.StartTime)
 			if logs.access != nil {
 				// Keep this fixed allowlist independent of request headers and raw paths.
 				logs.access.Log(0, &applog.Event{Level: applog.INFO, Caller: "HTTPAccess"},
@@ -92,9 +85,13 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			}
 			if logs.router != nil {
 				level, action := routerOutcome(failure != nil, elapsed, cfg.RouterSlowThreshold)
+				var handlerSuffix string
+				if info.FuncInfo != nil {
+					handlerSuffix = " @ " + info.FuncInfo.String()
+				}
 				logs.router.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
 					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
-					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, match.handlerSuffix)
+					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, handlerSuffix)
 			}
 			if failure != nil {
 				if failure != http.ErrAbortHandler {
