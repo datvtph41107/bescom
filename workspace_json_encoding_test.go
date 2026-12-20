@@ -73,7 +73,8 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 				}
 				if tc.parallel {
 					// The parallel handler has no FuncInfo.
-					if !strings.Contains(got, "[E] completed method=GET") || !strings.Contains(got, "written_bytes=28 request_id="+id) {
+					if !strings.Contains(got, "[E] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
+						!strings.Contains(got, " @ unknown-handler request_id="+id) {
 						t.Fatal(got)
 					}
 				} else if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||

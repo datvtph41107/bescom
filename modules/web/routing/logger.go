@@ -64,7 +64,10 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
-			if action == "completed" && r.FuncInfo != nil && (r.Status == http.StatusOK || r.Status == http.StatusInternalServerError) {
+			// FuncInfo.String reports unknown-handler on nil. A matched route
+			// alone cannot tell us whether the endpoint ran.
+			if action == "completed" && (r.Status == http.StatusInternalServerError ||
+				(r.Status == http.StatusOK && r.FuncInfo != nil)) {
 				// Use the registered path, never RequestURI. HEAD can match a GET pattern.
 				path := r.Pattern
 				if _, rest, ok := strings.Cut(path, " "); ok {
@@ -105,7 +108,7 @@ func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
 		// owns the cause. Failed writes, panic and missed slow warnings take precedence.
 		return log.INFO, "completed"
 	}
-	// Keep pre-dispatch errors, failed responses and other 5xx visible.
+	// Keep 500s without handler metadata, failed responses and other 5xx visible.
 	if r.Status >= 500 && r.Status < 600 {
 		level = log.ERROR
 	}

@@ -73,7 +73,10 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				if tc.status == 200 {
 					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in 1000.0ms"
 				} else if tc.status == 500 {
-					wantCompletion = "[E] completed method="
+					wantCompletion = "[E] router: completed GET unmatched, 500 Internal Server Error in "
+					if !strings.Contains(completion, " @ unknown-handler request_id="+before.id) {
+						t.Fatal("missing handler fallback after session timeout", completion)
+					}
 				}
 				if w.Code != tc.status || w.Header().Get("X-Request-ID") != before.id ||
 					strings.Count(got, "request_id="+before.id) != 2 || strings.Contains(completion, "operation=") ||
