@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"regexp"
 	"syscall"
 
 	"github.com/jackc/pgx/v5"
@@ -74,6 +75,17 @@ func openDatabase(
 }
 
 func databaseError(err error) error {
+	if safe := knownOperationError(err); safe != nil {
+		return safe
+	}
+	return errors.New("database operation failed; check connection configuration and PostgreSQL logs")
+}
+
+var sqlStatePattern = regexp.MustCompile(`^[0-9A-Z]{5}$`)
+
+// Only return fixed diagnostics or a well-formed SQLSTATE. A request can
+// fail outside PostgreSQL, so let the caller choose the fallback.
+func knownOperationError(err error) error {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		return context.DeadlineExceeded
@@ -86,7 +98,7 @@ func databaseError(err error) error {
 	}
 
 	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) {
+	if errors.As(err, &pgErr) && pgErr != nil && sqlStatePattern.MatchString(pgErr.Code) {
 		if pgErr.Code == "42703" {
 			return errors.New("PostgreSQL undefined column (SQLSTATE 42703); check migration version and generated query")
 		}
@@ -96,9 +108,7 @@ func databaseError(err error) error {
 		)
 	}
 
-	return errors.New(
-		"database operation failed; check connection configuration and PostgreSQL logs",
-	)
+	return nil
 }
 
 // Match a specific uniqueness invariant, not every integrity failure.

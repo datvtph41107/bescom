@@ -8,7 +8,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"log"
 	"net"
 	"net/http"
 	"net/mail"
@@ -17,6 +16,7 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -85,7 +85,12 @@ func validEmail(email string) bool {
 }
 
 func authFailure(w http.ResponseWriter, operation string, err error) {
-	log.Printf("auth request_id=%s operation=%q: %v", w.Header().Get("X-Request-ID"), operation, databaseError(err))
+	// Operation is a fixed caller label. Never log the original error.
+	cause := "unknown"
+	if safe := knownOperationError(err); safe != nil {
+		cause = safe.Error()
+	}
+	log.ErrorWithSkip(1, "auth request_id=%s operation=%q cause=%q", w.Header().Get("X-Request-ID"), operation, cause)
 	writeStatus(w, http.StatusInternalServerError, "internal_error")
 }
 

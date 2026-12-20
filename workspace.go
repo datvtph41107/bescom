@@ -15,12 +15,12 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func writeWorkspaceError(w http.ResponseWriter, err error) {
+func writeWorkspaceError(w http.ResponseWriter, operation string, err error) {
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeStatus(w, http.StatusNotFound, "workspace_not_found")
 		return
 	}
-	writeRequestError(w, "workspace operation", err)
+	writeRequestError(w, operation, err)
 }
 func workspaceID(value string) (int64, bool) {
 	if !validSessionSelector(value) {
@@ -128,11 +128,11 @@ func (a *authService) workspaceRequest(w http.ResponseWriter, r *http.Request, o
 		}
 		defer func() { <-a.work }()
 	}
-	a.workspaceTransaction(w, r, hash, fn)
+	a.workspaceTransaction(w, r, operation, hash, fn)
 }
 
 // Called after rate-limit admission. Sensitive operations recheck the password inside the transaction.
-func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, hash []byte, fn func(context.Context, *db.Queries, db.UserSession) (any, error)) {
+func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Request, operation string, hash []byte, fn func(context.Context, *db.Queries, db.UserSession) (any, error)) {
 	var result any
 	active, err := a.sessionTx(r, hash, func(ctx context.Context, q *db.Queries, s db.UserSession) error {
 		var err error
@@ -140,7 +140,7 @@ func (a *authService) workspaceTransaction(w http.ResponseWriter, r *http.Reques
 		return err
 	})
 	if err != nil {
-		writeWorkspaceError(w, err)
+		writeWorkspaceError(w, operation, err)
 		return
 	}
 	if !active {

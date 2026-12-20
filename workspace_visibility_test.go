@@ -77,7 +77,7 @@ func TestWorkspaceSettingsVisibility(t *testing.T) {
 				}
 			}
 			rec := httptest.NewRecorder()
-			writeWorkspaceError(rec, err)
+			writeWorkspaceError(rec, "workspace_settings_read", err)
 			if rec.Code != http.StatusNotFound || rec.Body.String() != `{"status":"workspace_not_found"}`+"\n" ||
 				rec.Header().Get("Cache-Control") != "no-store" || rec.Header().Get("Content-Type") != "application/json" {
 				t.Fatalf("HTTP %d %q headers=%v", rec.Code, rec.Body.String(), rec.Header())
@@ -95,7 +95,7 @@ func TestWorkspaceContentWithoutGrant(t *testing.T) {
 		t.Fatal("content allowed without an active grant")
 	}
 	rec := httptest.NewRecorder()
-	writeWorkspaceError(rec, err)
+	writeWorkspaceError(rec, "workspace_material_read", err)
 	if rec.Code != http.StatusForbidden || rec.Body.String() != `{"status":"team_access_required"}`+"\n" {
 		t.Fatalf("HTTP %d %q", rec.Code, rec.Body.String())
 	}

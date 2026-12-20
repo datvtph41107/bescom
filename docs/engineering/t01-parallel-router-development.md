@@ -33,6 +33,42 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-04-04-07"></a>
+### LOG-04.04.07 · Database Error Logging Ownership · 20/12/2026
+
+**Vấn đề.** Khi [logger.db.MODE](../../conf/app.ini) trống, người vận hành vẫn cần biết thao tác nào trả 500 và vì sao. Trên dev ca8a4f95, [authFailure](https://github.com/datvtph41107/bescom/blob/ca8a4f95aa7cc9b205fd6810e3ce63679b6bda08/user.go#L87-L90) ghi qua log.Printf. Đường chính đánh mất nhãn workspace_settings_read khi [chuyển lỗi](https://github.com/datvtph41107/bescom/blob/ca8a4f95aa7cc9b205fd6810e3ce63679b6bda08/workspace.go#L18-L24). Đường song song đã có nhãn đó. Cả hai trả cùng HTTP 500 và body.status internal_error.
+
+**Gitea fab4e500.** [PR #27545](https://github.com/go-gitea/gitea/commit/b748d62b461f9f23823f8772bc708b44b15a23a7) thêm cảnh báo SQL chậm. Đọc riêng từng nơi nhận lỗi.
+
+1. [ListBranches](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/repo/branch.go#L318-L348) chuyển lỗi db.Count hoặc db.Find cho APIErrorInternal. [apiErrorAuto và apiError](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L90-L121) ánh xạ lỗi công khai, ghi 500 qua ErrorWithSkip và chọn thông báo cho client. BESCOM giữ mã lỗi ổn định, không chuyển err.Error() gốc vào log.
+2. [Engine](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/engine_init.go#L58-L74) gắn [XORMLogBridge](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/log.go#L21-L53) với logger xorm. [EngineHook](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/engine_hook.go#L32-L51) cảnh báo theo thời gian, có SQL và đối số. BESCOM chỉ lấy [tên lệnh cố định](../../db/sqlc/query_name.go).
+3. [logPrinter](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/routing/logger.go#L67-L103) xét panic, status và metadata handler. Không suy ra câu SQL hoặc nguyên nhân từ 500.
+
+**Quyết định trên BESCOM.**
+
+| Nơi ghi | Dữ liệu riêng | Khi tắt DB logger |
+|---|---|---|
+| [authFailure](../../user.go#L87-L95), tầng ứng dụng | Một ERROR mặc định kèm operation, nguyên nhân an toàn và ID. [writeRequestError](../../http.go#L61-L70) vẫn trả lỗi nghiệp vụ đã phân loại trước bước này. | Giữ |
+| [pgx tracer](../../database_logging.go#L19-L74), tầng nền tảng | Tên statement, kết quả, thời lượng. Ở DEBUG còn có begin, commit hoặc rollback. | [Không tạo tracer](../../modules/setting/log.go#L139-L158) |
+| [EndEvent](../../modules/web/routing/logger.go#L63-L95) | HTTP status, route, thời lượng, byte, abort và lỗi ghi. Khi trả trọn JSON 500, ERROR completed. | Phụ thuộc router |
+| [Access](../../ingress.go#L68-L73) | Một bản ghi truy cập độc lập, lặp một số trường với router. | Phụ thuộc access |
+
+[Handler chính](../../workspace.go#L355-L364) truyền nhãn cố định qua [workspaceRequest và workspaceTransaction](../../workspace.go#L115-L151) tới [writeWorkspaceError](../../workspace.go#L18-L24), cùng nhãn với [đường song song](../../workspace_settings_parallel.go#L45-L56). Các caller dùng chung workspaceRequest cũng giữ nhãn của mình. Lỗi trước dispatch giữ nhãn resolve browser session. Caller trong log là nơi gọi authFailure, ví dụ writeRequestError. [Bộ lọc](../../database.go#L77-L112) chỉ dùng deadline, canceled, connection refused hoặc SQLSTATE gồm năm chữ số hay chữ cái ASCII viết hoa. Không ghi SQL, tham số, lỗi thô hay thông tin kết nối. authFailure còn được gọi khi tạo token hoặc hash thất bại nên dùng unknown khi chưa xác định, không quy mọi lỗi cho PostgreSQL. Giữ chẩn đoán dự phòng của databaseError cho các caller riêng của DB.
+
+**Runtime trước và sau.** Overlay HTTP/1.1 loopback với PostgreSQL 17.12 tạm và pool một connection. Mỗi cấu hình chạy hai đường Settings và sáu ca trên mỗi đường. Kiểm tra 200, sai selector 401, workspace vắng 404, giữ connection tới hết hạn 80 ms, đổi tên cột logo_color trên bảng tạm và đổi tên cột context_hash trên view tạm. Hai lỗi cột có SQLSTATE 42703, một lỗi trong transaction và một lỗi khi tra session. Dưới đây là số dòng cho một lỗi GetWorkspaceView sau sửa.
+
+| Cấu hình | Default | DB | Router | Access |
+|---|---:|---:|---:|---:|
+| Tắt cả ba kênh tùy chọn | 1 | 0 | 0 | 0 |
+| Chỉ bật router | 1 | 0 | 1 | 0 |
+| Chỉ bật db WARN | 1 | 1 | 0 | 0 |
+| Bật đủ, db ERROR | 1 | 1 | 1 | 1 |
+| Bật đủ, db DEBUG | 1 | 13 | 1 | 1 |
+
+Trong 60 cặp request, status và độ dài body giữ nguyên. Cả 30 lỗi 500 mỗi lượt đều trả đúng JSON 28 byte. Mỗi lỗi chuyển từ một dòng standard log sang một ERROR mặc định. 200, 401, 404 không tạo ERROR ứng dụng. Ở DEBUG, lỗi GetWorkspaceView có một dòng query failed và một rollback thành công trong 13 dòng DB. Trường hợp chờ pool hết hạn không có dòng pgx cùng ID vì chưa bắt đầu query. Vì vậy không bỏ log ứng dụng khi bật db, không khử trùng theo ID và không cộng số ERROR các kênh để đếm request. Khi tắt db, tên query và thời lượng từng statement không có trong log. Thứ tự dòng giữa các writer có thể khác nhau.
+
+**Kiểm tra lại.** [Test hồi quy](../../workspace_database_error_test.go) dùng store giả lập, bao gồm lỗi commit, deadline, SQLSTATE sai định dạng và lỗi ngoài DB. [Test tích hợp](../../database_logging_postgres_test.go) cần PostgreSQL dùng riêng. Ma trận 60 request dùng overlay tạm riêng. Chạy `go test -race -count=20 -run 'TestWorkspaceDatabaseErrorOwnership|TestAuthFailureRedaction|TestWorkspaceSettingsContract|TestWorkspaceSettingsVisibility|TestWorkspaceContentWithoutGrant|TestWorkspaceEndEvent|TestDatabaseLog|TestWorkspaceDatabaseLoggerPostgres' .`.
+
 <a id="log-04-04-06"></a>
 ### LOG-04.04.06 · Nơi ghi lỗi JSON · 20/12/2026
 
@@ -134,7 +170,7 @@ Không có bằng chứng một lỗi JSON bị ghi hai lần vào logger mặc 
 <a id="log-04-04-03"></a>
 ### LOG-04.04.03 · EndEvent, HTTP 500 và panic · 20/12/2026
 
-**Vấn đề.** Với GET Workspace Settings, [workspaceTransaction](../../workspace.go#L135-L151) có thể nhận lỗi đọc dữ liệu hoặc commit rồi trả JSON 500 qua [writeRequestError](../../http.go#L61-L70) và [authFailure](../../user.go#L87-L90). Handler trả về bình thường. Trên dev a29859a8, routerOutcome chỉ xét aborted, cảnh báo chậm và thời lượng. Khi đặt router ở ERROR, người vận hành mất dòng kết thúc của request 500. Tầng nền tảng cần giữ mã HTTP, trạng thái kết thúc và mức log riêng. Tầng nghiệp vụ vẫn quyết định response.
+**Vấn đề.** Với GET Workspace Settings, [workspaceTransaction](../../workspace.go#L135-L151) có thể nhận lỗi đọc dữ liệu hoặc commit rồi trả JSON 500 qua [writeRequestError](../../http.go#L61-L70) và [authFailure](../../user.go#L87-L95). Handler trả về bình thường. Trên dev a29859a8, routerOutcome chỉ xét aborted, cảnh báo chậm và thời lượng. Khi đặt router ở ERROR, người vận hành mất dòng kết thúc của request 500. Tầng nền tảng cần giữ mã HTTP, trạng thái kết thúc và mức log riêng. Tầng nghiệp vụ vẫn quyết định response.
 
 **Đọc source Gitea.** [PR #17308](https://github.com/go-gitea/gitea/commit/5bf8d5445e3e3ec6b2be156654dcb233d78a570e) đã phân biệt failed, completed và trường hợp thiếu handler. Đối chiếu bản fab4e500 theo thứ tự thực thi.
 
@@ -478,7 +514,7 @@ if !ok {
 [Helper](../../modules/util/optional_arg.go) giữ cách gọi của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/util/util.go#L285-L302). Ưu tiên đối số đầu, đến giá trị mặc định, cuối cùng là zero value của T. Chỉ kiểm tra độ dài slice. Khi caller truyền rõ `""`, false, 0 hoặc nil, giữ nguyên giá trị đó. Nên truyền tối đa một giá trị mỗi nhóm. Không dùng cho danh sách như nhiều writer.
 
 - [APIErrorNotFound](../../services/context/api.go#L28) truyền mặc định "not found". Giữ nguyên D14, D15 và URL rỗng.
-- [writeLoginSession](../../session_transport.go#L150) không truyền mặc định. [Đăng nhập mật khẩu](../../user.go#L250) bỏ qua sự kiện, [Google](../../google.go#L334) truyền chuỗi sự kiện. [notifyLogin](../../auth_notifications.go#L74) vẫn quyết định việc thông báo.
+- [writeLoginSession](../../session_transport.go#L150) không truyền mặc định. [Đăng nhập mật khẩu](../../user.go#L255) bỏ qua sự kiện, [Google](../../google.go#L334) truyền chuỗi sự kiện. [notifyLogin](../../auth_notifications.go#L74) vẫn quyết định việc thông báo.
 
 [Kiểm thử](../../modules/util/optional_arg_test.go) bằng `go test -race -run 'TestOptionalArg|TestAPIErrorNotFound' ./modules/util ./services/context`. Go 1.27.1 Linux amd64 với `-gcflags='github.com/datvtph41107/bescom...=-m'` xác nhận inline tại hai caller. Thử riêng bằng testing.AllocsPerRun(10000, ...) cho slice nil, một chuỗi rỗng và một chuỗi có chữ, cả cách cũ lẫn helper đều 0 allocs/run khi chọn chuỗi. Chưa đo latency hay cấp phát của cả request.
 

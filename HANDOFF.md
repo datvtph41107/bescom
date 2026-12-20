@@ -3,6 +3,10 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**LOG-04.04.07 · Database Error Logging Ownership** · Nền dev ca8a4f95aa7cc9b205fd6810e3ce63679b6bda08. [Source và số liệu](docs/engineering/t01-parallel-router-development.md#log-04-04-07). [authFailure](user.go) dùng logger mặc định với [nguyên nhân an toàn](database.go). [Workspace](workspace.go) giữ nhãn operation của caller. Không đổi tracer, EndEvent, cấu hình, transaction hay JSON. Đã cập nhật [bản đồ năng lực](docs/engineering/backend-capabilities.md) và [TODO](TODO.md#current).
+
+**Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` và 20 lượt race tập trung gồm [test mới](workspace_database_error_test.go), [quyền Settings](workspace_visibility_test.go) và PostgreSQL. Overlay tạm so 60 cặp request trên năm cấu hình. Đã thử lỗi session, truy vấn và chờ pool. Lỗi commit dùng store giả lập. Chưa thử rollback thất bại, không chạy migration hay triển khai production.
+
 **LOG-04.04.06 · JSON Error Logging Ownership** · Nền dev 7849d3c65aede4430a538ac78a4c97437ca9c0ed. [Đối chiếu Gitea, kết quả và giới hạn](docs/engineering/t01-parallel-router-development.md#log-04-04-06). [authJSON](http.go), [Base.JSON và body dự phòng](services/context/base.go) dùng LogJSONWriteError để ghi một ERROR cho mỗi lỗi Write kèm loại lỗi, caller và ID do server tạo. Giữ riêng lỗi encode, dòng kết thúc router và access tùy chọn. Không thay đổi cấu hình, HTTP hay transaction. Đã cập nhật [bản đồ năng lực](docs/engineering/backend-capabilities.md) và [TODO](TODO.md#current).
 
 **Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` và 20 lượt race tập trung gồm [test mới](workspace_json_logging_test.go). Overlay tạm so 40 cặp request trước và sau trên năm cấu hình, kiểm tra thêm reset TCP thật sau sửa. Chưa đo tải, không chạy migration hoặc triển khai production.
