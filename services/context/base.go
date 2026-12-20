@@ -86,7 +86,7 @@ func (b *Base) JSON(status int, content any) {
 	b.Status(status)
 
 	if _, err = b.Write(data); err != nil {
-		log.ErrorWithSkip(1, "JSON response write failed type=%T", err)
+		LogJSONWriteError(1, b.Resp, err)
 	}
 }
 
@@ -103,6 +103,12 @@ func WriteJSONEncodingError(w http.ResponseWriter, err error) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusInternalServerError)
 	if _, err := w.Write([]byte("{\"status\":\"internal_error\"}\n")); err != nil {
-		log.ErrorWithSkip(2, "JSON response write failed type=%T request_id=%s", err, id)
+		LogJSONWriteError(2, w, err)
 	}
+}
+
+// LogJSONWriteError keeps the diagnostic independent of optional router logs.
+// Skip the JSON helpers to identify the caller that selected the response.
+func LogJSONWriteError(skip int, w http.ResponseWriter, err error) {
+	log.ErrorWithSkip(skip+1, "JSON response write failed type=%T request_id=%s", err, w.Header().Get("X-Request-ID"))
 }

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log"
 	"net/http"
 
 	appctx "github.com/datvtph41107/bescom/services/context"
@@ -38,7 +37,7 @@ func authJSON(w http.ResponseWriter, status int, value any) {
 	w.WriteHeader(status)
 	// Preserve the trailing newline previously emitted by Encoder.Encode.
 	if _, err := w.Write(append(data, '\n')); err != nil {
-		log.Printf("write JSON response failed request_id=%s", w.Header().Get("X-Request-ID"))
+		appctx.LogJSONWriteError(1, w, err)
 	}
 }
 

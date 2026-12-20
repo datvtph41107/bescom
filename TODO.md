@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.05](docs/engineering/t01-parallel-router-development.md#log-04-04-05) xử lý lỗi encode trước Write trên cả hai đường Workspace Settings. Đã kiểm chứng 500 JSON, lỗi ghi body dự phòng và tương quan Request ID. Nếu tiếp tục review logging, kiểm tra khả năng truy vết lỗi JSON khi tắt router log, chỉ trên Settings.
+**Đã tích hợp** · [LOG-04.04.06](docs/engineering/t01-parallel-router-development.md#log-04-04-06) thống nhất chẩn đoán lỗi ghi JSON ở logger mặc định. Đã kiểm tra khi bật, tắt và lọc router. Nếu tiếp tục review cùng request Settings, đối chiếu log của authFailure khi lỗi DB với Database Logger và EndEvent trước khi quyết định có cần thay đổi.
+
+**Đã tích hợp** · [LOG-04.04.05](docs/engineering/t01-parallel-router-development.md#log-04-04-05) xử lý lỗi encode trước Write trên cả hai đường Workspace Settings. Đã kiểm chứng 500 JSON, lỗi ghi body dự phòng và tương quan Request ID.
 
 **Đã tích hợp** · [LOG-04.04.04](docs/engineering/t01-parallel-router-development.md#log-04-04-04) ghi failed khi Write hoặc Flush báo lỗi dù handler trả về bình thường. Đã thử ghi một phần và ngắt TCP thật.
 

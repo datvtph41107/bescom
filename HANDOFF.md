@@ -3,6 +3,10 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**LOG-04.04.06 · JSON Error Logging Ownership** · Nền dev 7849d3c65aede4430a538ac78a4c97437ca9c0ed. [Đối chiếu Gitea, kết quả và giới hạn](docs/engineering/t01-parallel-router-development.md#log-04-04-06). [authJSON](http.go), [Base.JSON và body dự phòng](services/context/base.go) dùng LogJSONWriteError để ghi một ERROR cho mỗi lỗi Write kèm loại lỗi, caller và ID do server tạo. Giữ riêng lỗi encode, dòng kết thúc router và access tùy chọn. Không thay đổi cấu hình, HTTP hay transaction. Đã cập nhật [bản đồ năng lực](docs/engineering/backend-capabilities.md) và [TODO](TODO.md#current).
+
+**Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` và 20 lượt race tập trung gồm [test mới](workspace_json_logging_test.go). Overlay tạm so 40 cặp request trước và sau trên năm cấu hình, kiểm tra thêm reset TCP thật sau sửa. Chưa đo tải, không chạy migration hoặc triển khai production.
+
 **LOG-04.04.05 · JSON Encoding Error** · Nền dev 4a49667c218c21cfae8bc1b0aef0ebe5d981b3e3. [Source và kết quả](docs/engineering/t01-parallel-router-development.md#log-04-04-05). [authJSON](http.go) marshal trước WriteHeader. Dùng chung [WriteJSONEncodingError với Base.JSON](services/context/base.go), giữ response thành công và schema lỗi của trình duyệt. Không đổi transaction, router hoặc access. Đã cập nhật [bản đồ năng lực](docs/engineering/backend-capabilities.md) và [TODO](TODO.md#current).
 
 **Kiểm chứng** · Go 1.27.1 linux/amd64, sqlc 1.31.1, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` và 20 lượt race tập trung vào [HTTP Settings](workspace_settings_parallel_test.go), [encode và lỗi ghi](workspace_json_encoding_test.go), partial write, EndEvent và APIError. Đã thử riêng JSON v2 của Gitea. Overlay PostgreSQL trước và sau dùng hạn grant bất thường, không phải bằng chứng sự cố production. Chưa đo tải, không chạy migration hoặc triển khai production.
