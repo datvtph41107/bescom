@@ -40,8 +40,8 @@ func TestWorkspaceEndEvent(t *testing.T) {
 		{"no grant", 200, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in "},
 		{"revoked", 401, false, "[I] completed"},
 		{"missing", 404, false, "[I] completed"},
-		{"database failure", 500, false, "[E] completed"},
-		{"commit failure", 500, false, "[E] completed"},
+		{"database failure", 500, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in "},
+		{"commit failure", 500, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in "},
 		{"panic before write", 0, true, "[W] failed"},
 		{"panic after flush", 200, true, "[W] failed"},
 		{"abort", 0, true, "[W] failed"},
@@ -57,7 +57,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 				return l
 			}
 			level := log.INFO
-			if tc.status == 500 {
+			if tc.scenario == "recovered panic" {
 				level = log.ERROR
 			}
 			logger := capture("router", level, &router)
@@ -136,7 +136,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 			}
 			want := fmt.Sprintf("status=%d aborted=%t ", tc.status, tc.aborted)
 			wantRouter := tc.outcome
-			if tc.status != 200 || tc.aborted {
+			if !strings.Contains(tc.outcome, "router: completed") {
 				wantRouter += ` method=GET route="GET /api/v1/me/workspaces/{id}/settings" ` + want
 			}
 			if !strings.Contains(router.String(), wantRouter) || !strings.Contains(access.String(), want) {

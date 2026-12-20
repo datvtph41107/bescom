@@ -27,7 +27,7 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var out bytes.Buffer
-			writer := log.NewEventWriterBase("encoding", "memory", log.WriterMode{Level: log.ERROR})
+			writer := log.NewEventWriterBase("encoding", "memory", log.WriterMode{Level: log.INFO})
 			writer.OutputWriteCloser = util.NopCloser{Writer: &out}
 			stop := log.StartDefault(writer)
 			defer stop()
@@ -67,10 +67,19 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 					strings.Count(got, "JSON response write failed") != 1 {
 					t.Fatal(got)
 				}
-			} else if rec.Body.String() != fallback || !strings.Contains(got, "[E] completed method=GET") ||
-				!strings.Contains(got, "written_bytes=28 request_id="+id) || strings.Contains(got, "write_failed") ||
-				strings.Contains(got, "JSON response write failed") {
-				t.Fatal(got)
+			} else {
+				if rec.Body.String() != fallback || strings.Contains(got, "write_failed") || strings.Contains(got, "JSON response write failed") {
+					t.Fatal(got)
+				}
+				if tc.parallel {
+					// The parallel handler has no FuncInfo.
+					if !strings.Contains(got, "[E] completed method=GET") || !strings.Contains(got, "written_bytes=28 request_id="+id) {
+						t.Fatal(got)
+					}
+				} else if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
+					!strings.Contains(got, "getWorkspaceSettings) request_id="+id) || strings.Count(got, "[E]") != 1 {
+					t.Fatal(got)
+				}
 			}
 		})
 	}

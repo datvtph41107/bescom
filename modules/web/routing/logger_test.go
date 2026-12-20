@@ -12,6 +12,7 @@ import (
 
 func TestRouterOutcome(t *testing.T) {
 	const limit = 3 * time.Second
+	known := RequestRecordInfo{FuncInfo: GetFuncInfo(TestRouterOutcome)}
 	for _, tc := range []struct {
 		name   string
 		event  RequestLog
@@ -23,7 +24,13 @@ func TestRouterOutcome(t *testing.T) {
 		{"above", RequestLog{Status: 200, Elapsed: limit + time.Nanosecond}, log.WARN, "slow_completed"},
 		{"already slow", RequestLog{Status: 200, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.INFO, "completed"},
 		{"client error without handler", RequestLog{Status: 499}, log.INFO, "completed"},
-		{"server error", RequestLog{Status: 500}, log.ERROR, "completed"},
+		{"500 before dispatch", RequestLog{Status: 500}, log.ERROR, "completed"},
+		{"500 with handler", RequestLog{RequestRecordInfo: known, Status: 500}, log.INFO, "completed"},
+		{"500 after warning", RequestLog{RequestRecordInfo: RequestRecordInfo{FuncInfo: known.FuncInfo, SlowReported: true}, Status: 500, Elapsed: limit}, log.INFO, "completed"},
+		{"500 missed slow warning", RequestLog{RequestRecordInfo: known, Status: 500, Elapsed: limit}, log.ERROR, "slow_completed"},
+		{"503 with handler", RequestLog{RequestRecordInfo: known, Status: 503}, log.ERROR, "completed"},
+		{"failed 500 with handler", RequestLog{RequestRecordInfo: known, Status: 500, WriteFailed: true}, log.ERROR, "failed"},
+		{"panic after 500 with handler", RequestLog{RequestRecordInfo: known, Status: 500, Aborted: true}, log.ERROR, "failed"},
 		{"write error", RequestLog{Status: 200, WriteFailed: true}, log.WARN, "failed"},
 		{"slow write error", RequestLog{Status: 200, Elapsed: limit, WriteFailed: true}, log.WARN, "failed"},
 		{"write error during error response", RequestLog{Status: 500, WriteFailed: true}, log.ERROR, "failed"},

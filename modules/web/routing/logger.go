@@ -64,7 +64,7 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
-			if action == "completed" && r.Status == http.StatusOK && r.FuncInfo != nil {
+			if action == "completed" && r.FuncInfo != nil && (r.Status == http.StatusOK || r.Status == http.StatusInternalServerError) {
 				// Use the registered path, never RequestURI. HEAD can match a GET pattern.
 				path := r.Pattern
 				if _, rest, ok := strings.Cut(path, " "); ok {
@@ -100,8 +100,12 @@ func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
 		level, action = log.WARN, "failed"
 	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
 		level, action = log.WARN, "slow_completed"
+	case r.Status == http.StatusInternalServerError && r.FuncInfo != nil:
+		// As in Gitea, a known handler can complete with 500. The application
+		// owns the cause. Failed writes, panic and missed slow warnings take precedence.
+		return log.INFO, "completed"
 	}
-	// Keep the server error visible even when the router filters INFO and WARN.
+	// Keep pre-dispatch errors, failed responses and other 5xx visible.
 	if r.Status >= 500 && r.Status < 600 {
 		level = log.ERROR
 	}
