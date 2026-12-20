@@ -62,8 +62,8 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 				t.Fatal(got)
 			}
 			if tc.partial {
-				if partial.calls != 1 || rec.Body.String() != fallback[:7] || !strings.Contains(got, "[E] failed method=GET") ||
-					!strings.Contains(got, "status=500 aborted=false write_failed=true") || !strings.Contains(got, "written_bytes=7 request_id="+id) ||
+				if partial.calls != 1 || rec.Body.String() != fallback[:7] || !strings.Contains(got, "[E] router: failed    GET") ||
+					!strings.Contains(got, "status=500 aborted=false write_failed=true") || !strings.Contains(got, "written_bytes=7 in ") ||
 					strings.Count(got, "JSON response write failed") != 1 {
 					t.Fatal(got)
 				}
@@ -75,8 +75,8 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 				if tc.parallel {
 					method = "getWorkspaceSettingsAPI"
 				}
-				if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") ||
-					!strings.Contains(got, "."+method+") request_id="+id) || strings.Count(got, "[E]") != 1 {
+				if !strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/42/settings for unknown, 500 Internal Server Error in ") ||
+					!strings.Contains(got, "."+method+")\n") || strings.Count(got, "[E]") != 1 {
 					t.Fatal(got)
 				}
 			}

@@ -58,10 +58,10 @@ func TestCompletedHeadUsesRequestMethod(t *testing.T) {
 	w.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 	l := log.NewLoggerWithWriters(t.Context(), "router", w)
 	printEvent := LogPrinter(l, 0)
-	r := RequestLog{RequestRecordInfo: RequestRecordInfo{Method: "HEAD", Pattern: "GET /settings", FuncInfo: GetFuncInfo(TestCompletedHeadUsesRequestMethod)}, ID: "abc", Status: 200, Elapsed: 140411 * time.Nanosecond}
+	r := RequestLog{RequestRecordInfo: RequestRecordInfo{Method: "HEAD", Pattern: "GET /settings", RemoteAddr: "[::1]:81", FuncInfo: GetFuncInfo(TestCompletedHeadUsesRequestMethod)}, ID: "abc", Status: 200, Elapsed: 140411 * time.Nanosecond}
 	printEvent(EndEvent, r)
 	l.Close()
-	if got := strings.TrimSpace(out.String()); got != "[I] router: completed HEAD /settings, 200 OK in 0.1ms @ "+r.FuncInfo.String()+" request_id=abc" {
+	if got := strings.TrimSpace(out.String()); got != "[I] router: completed HEAD /settings for [::1]:81, 200 OK in 0.1ms @ "+r.FuncInfo.String() {
 		t.Fatal(got)
 	}
 }

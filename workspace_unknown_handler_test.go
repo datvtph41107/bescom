@@ -30,14 +30,14 @@ func (s *settingsEntryProbe) GetSessionUser(ctx context.Context, hash []byte) (d
 func TestWorkspaceUnknownHandler500(t *testing.T) {
 	const path = "/api/v1/me/workspaces/{id}/settings"
 	for _, tc := range []struct {
-		name, scenario, operation, route string
-		parallel                         bool
-		reads                            int
+		name, scenario, operation string
+		parallel                  bool
+		reads                     int
 	}{
-		{"session before mux", "deadline", "resolve browser session", "unmatched", false, 0},
-		{"direct handler", "database failure", "workspace_settings_read", path, false, 1},
-		{"session inside mux", "deadline", "resolve browser session", path, true, 0},
-		{"parallel handler", "database failure", "workspace_settings_read", path, true, 1},
+		{"session before mux", "deadline", "resolve browser session", false, 0},
+		{"direct handler", "database failure", "workspace_settings_read", false, 1},
+		{"session inside mux", "deadline", "resolve browser session", true, 0},
+		{"parallel handler", "database failure", "workspace_settings_read", true, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var app, router bytes.Buffer
@@ -80,10 +80,10 @@ func TestWorkspaceUnknownHandler500(t *testing.T) {
 			if tc.parallel && tc.reads == 1 {
 				level, handler = "[I]", routing.GetFuncInfo((*authService).getWorkspaceSettingsAPI).String()
 			}
-			if strings.Count(line, "\n") != 1 || !strings.Contains(line, level+" router: completed GET "+tc.route+", 500 Internal Server Error in ") || !strings.HasSuffix(line, "ms @ "+handler+" request_id="+id+"\n") {
+			if strings.Count(line, "\n") != 1 || !strings.Contains(line, level+" router: completed GET /api/v1/me/workspaces/42/settings for unknown, 500 Internal Server Error in ") || !strings.HasSuffix(line, "ms @ "+handler+"\n") {
 				t.Fatal("unexpected router completion", line)
 			}
-			for _, s := range []string{"private", "/42/", "getWorkspaceSettings-fm", "127.0.0.1", "bescom-local-session"} {
+			for _, s := range []string{"private", "request_id=", id, "getWorkspaceSettings-fm", "127.0.0.1", "bescom-local-session"} {
 				if strings.Contains(line, s) {
 					t.Fatal("unexpected request or handler data")
 				}

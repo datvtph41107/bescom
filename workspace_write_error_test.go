@@ -73,9 +73,9 @@ func TestWorkspacePartialWrite(t *testing.T) {
 			}
 			line := out.String()
 			want := fmt.Sprintf("status=%d aborted=false write_failed=true ", tc.status)
-			if strings.Count(line, "request_id=") != 1 || !strings.Contains(line, tc.level+" failed method=GET ") ||
-				!strings.Contains(line, want) || !strings.Contains(line, "written_bytes=7 request_id="+id) ||
-				strings.Contains(line, "private") || strings.Contains(line, "/42/") {
+			if strings.Contains(line, "request_id=") || !strings.Contains(line, tc.level+" router: failed    GET ") ||
+				!strings.Contains(line, want) || !strings.Contains(line, "written_bytes=7 in ") ||
+				strings.Contains(line, "private") || !strings.Contains(line, "/42/settings for unknown, ") {
 				t.Fatal(line)
 			}
 		})

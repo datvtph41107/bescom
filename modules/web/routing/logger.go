@@ -43,53 +43,49 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 	}
 	const caller = "HTTPRequest"
 	return func(trigger Event, r RequestLog) {
+		if trigger == StartEvent && logger.GetLevel() != log.TRACE {
+			return
+		}
+		path := r.Path
+		if path == "" {
+			path = r.Pattern
+			if _, rest, ok := strings.Cut(path, " "); ok {
+				path = rest
+			}
+			if path == "" {
+				path = "unmatched"
+			}
+		}
+		addr := r.RemoteAddr
+		if addr == "" {
+			addr = "unknown"
+		}
+		// The server ID remains the tracking key. Only Access and the
+		// application-side loggers print it.
+		ms := float64(r.Elapsed.Microseconds()) / 1000
 		switch trigger {
 		case StartEvent:
-			if logger.GetLevel() == log.TRACE {
-				logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller}, "started method=%s request_id=%s", r.Method, r.ID)
-			}
+			logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller},
+				"router: started   %s %s for %s", r.Method, path, addr)
 		case StillExecutingEvent:
-			route := r.Pattern
-			if route == "" {
-				route = "unknown"
-			}
 			var operation string
 			if r.Operation != "" {
 				operation = " operation=" + r.Operation
 			}
-			// A nil FuncInfo is expected during session lookup. Do not guess a
-			// handler from the URL or read status before the response is complete.
 			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
-				"slow route=%q elapsed=%s method=%s%s request_id=%s @ %s",
-				route, r.Elapsed, r.Method, operation, r.ID, r.FuncInfo.String())
+				"router: slow      %s %s for %s, elapsed %.1fms @ %s%s", r.Method, path, addr, ms, r.FuncInfo.String(), operation)
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
-			// FuncInfo.String reports unknown-handler on nil. A matched route
-			// alone cannot tell us whether the endpoint ran.
-			if action == "completed" && (r.Status == http.StatusInternalServerError ||
-				(r.Status == http.StatusOK && r.FuncInfo != nil)) {
-				// Use the registered path, never RequestURI. HEAD can match a GET pattern.
-				path := r.Pattern
-				if _, rest, ok := strings.Cut(path, " "); ok {
-					path = rest
-				}
+			if action == "failed" {
+				// Keep partial writes distinguishable from completed responses.
 				logger.Log(0, &log.Event{Level: level, Caller: caller},
-					"router: completed %s %s, %d %s in %.1fms @ %s request_id=%s",
-					r.Method, path, r.Status, http.StatusText(r.Status),
-					float64(r.Elapsed.Microseconds())/1000, r.FuncInfo.String(), r.ID)
+					"router: failed    %s %s for %s, status=%d aborted=%t write_failed=%t written_bytes=%d in %.1fms @ %s",
+					r.Method, path, addr, r.Status, r.Aborted, r.WriteFailed, r.WrittenBytes, ms, r.FuncInfo.String())
 				return
 			}
-			var writeFailure string
-			if r.WriteFailed {
-				writeFailure = " write_failed=true"
-			}
-			var suffix string
-			if r.FuncInfo != nil {
-				suffix = " @ " + r.FuncInfo.String()
-			}
 			logger.Log(0, &log.Event{Level: level, Caller: caller},
-				"%s method=%s route=%q status=%d aborted=%t%s duration=%s written_bytes=%d request_id=%s%s",
-				action, r.Method, r.Pattern, r.Status, r.Aborted, writeFailure, r.Elapsed, r.WrittenBytes, r.ID, suffix)
+				"router: %s %s %s for %s, %d %s in %.1fms @ %s",
+				action, r.Method, path, addr, r.Status, http.StatusText(r.Status), ms, r.FuncInfo.String())
 		}
 	}
 }

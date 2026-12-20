@@ -65,25 +65,25 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				logger.Close()
 				got := out.String()
 				warning, completion, ok := strings.Cut(got, "\n")
-				want := `[W] slow route="unknown" elapsed=1s method=GET operation=GetBoundBrowserSession request_id=` + before.id + " @ unknown-handler"
+				want := "[W] router: slow      GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, elapsed 1000.0ms @ unknown-handler operation=GetBoundBrowserSession"
 				if !ok || !strings.HasSuffix(warning, want) || strings.Contains(warning, "status=") || strings.Contains(warning, "written_bytes=") || strings.Contains(warning, "getWorkspaceSettings") {
 					t.Fatal("invalid warning before dispatch", warning)
 				}
-				wantCompletion := "[I] completed method="
+				wantCompletion := "[I] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 401 Unauthorized in "
 				if tc.status == 200 {
-					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in 1000.0ms"
+					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 200 OK in 1000.0ms"
 				} else if tc.status == 500 {
-					wantCompletion = "[E] router: completed GET unmatched, 500 Internal Server Error in "
-					if !strings.Contains(completion, " @ unknown-handler request_id="+before.id) {
+					wantCompletion = "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 500 Internal Server Error in "
+					if !strings.Contains(completion, " @ unknown-handler") {
 						t.Fatal("missing handler fallback after session timeout", completion)
 					}
 				}
 				if w.Code != tc.status || w.Header().Get("X-Request-ID") != before.id ||
-					strings.Count(got, "request_id="+before.id) != 2 || strings.Contains(completion, "operation=") ||
+					strings.Contains(got, "request_id=") || strings.Contains(got, before.id) || strings.Contains(completion, "operation=") ||
 					!strings.Contains(completion, wantCompletion) || strings.Contains(completion, "getWorkspaceSettings") != (tc.status == 200) {
 					t.Fatalf("status=%d logs=%s", w.Code, got)
 				}
-				for _, s := range []string{"PRIVATE", session, browser, "/42/", "127.0.0.1", "192.0.2.1", "slow_completed"} {
+				for _, s := range []string{"PRIVATE", session, browser, "127.0.0.1", "slow_completed"} {
 					if strings.Contains(got, s) {
 						t.Fatal("unexpected data in router log")
 					}

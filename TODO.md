@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
-**LOG-06.04 · Đã tích hợp** · [Kiểm tra FuncInfo của Workspace Settings](workspace_request_record_test.go) trên router chính và đường APIContext song song. Tiếp theo đối chiếu URL, địa chỉ client và Request ID trong Router Logger với Gitea.
+**LOG-06.05 · Router Output** · [Quy tắc và bằng chứng](docs/engineering/log-06-05.md). Khi cần tra theo Request ID dùng response hoặc Access. Trước khi đưa vào vận hành, rà soát quyền xem IP và ID workspace, cùng các bộ lọc đang đọc định dạng cũ của Router.
+
+**LOG-06.04 · Đã tích hợp** · [Kiểm tra FuncInfo của Workspace Settings](workspace_request_record_test.go) trên router chính và đường APIContext song song.
 
 **Đã tích hợp** · [LOG-05.05](docs/engineering/t01-parallel-router-development.md#log-05-05) chuyển sự kiện từ chối tại ingress sang security WARN và panic ngoài handler sang Application ERROR. Đã kiểm tra pipe stderr đầy, Router bật/tắt và quá tải. Queue hữu hạn có thể mất sự kiện.
 

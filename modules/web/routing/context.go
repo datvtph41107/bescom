@@ -16,7 +16,15 @@ type contextKeyType struct{}
 
 // WithRequestRecord starts a fresh record at the ingress boundary.
 func WithRequestRecord(ctx context.Context, method ...string) context.Context {
-	return context.WithValue(ctx, contextKeyType{}, &requestRecord{startTime: time.Now(), method: util.OptionalArg(method)})
+	return WithHTTPRecord(ctx, util.OptionalArg(method), "", "")
+}
+
+// WithHTTPRecord copies immutable request metadata before the manager sees it.
+// path is an allowlisted display path, never a raw request URI.
+func WithHTTPRecord(ctx context.Context, method, path, remoteAddr string) context.Context {
+	return context.WithValue(ctx, contextKeyType{}, &requestRecord{
+		startTime: time.Now(), method: method, path: path, remoteAddr: remoteAddr,
+	})
 }
 
 func getRequestRecord(ctx context.Context) *requestRecord {
@@ -66,6 +74,8 @@ func (record *requestRecord) snapshotLocked() RequestRecordInfo {
 	return RequestRecordInfo{
 		RecoveredPanic: record.recoveredPanic,
 		Method:         record.method,
+		Path:           record.path,
+		RemoteAddr:     record.remoteAddr,
 		Operation:      record.operation,
 		HasRecord:      true,
 		StartTime:      record.startTime,

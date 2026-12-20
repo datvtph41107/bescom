@@ -234,19 +234,24 @@ func checkWorkspaceLogs(t *testing.T, got string, before map[string]routing.Requ
 	t.Helper()
 	n := len(before)
 	label := " @ " + routing.GetFuncInfo((*authService).getWorkspaceSettings).String()
-	byID := make(map[string][]string, n)
+	// Every HTTP/1.1 connection is held open at the barrier. The ports are
+	// distinct in this test only. Request IDs remain the internal keys.
+	byPeer := make(map[string][]string, n)
 	for line := range strings.Lines(got) {
-		_, rest, ok := strings.Cut(line, "request_id=")
-		if !ok || len(rest) < 32 {
+		_, rest, ok := strings.Cut(line, " GET /api/v1/me/workspaces/42/settings for ")
+		if !ok || strings.Contains(line, "request_id=") {
 			t.Fatalf("invalid log line %q", line)
 		}
-		id := rest[:32]
-		byID[id] = append(byID[id], line)
+		peer, _, _ := strings.Cut(strings.TrimSpace(rest), ",")
+		byPeer[peer] = append(byPeer[peer], line)
 	}
-	for id := range before {
-		lines := byID[id]
-		if len(lines) < 2 || !strings.Contains(lines[0], "started method=") || !strings.Contains(lines[len(lines)-1], "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in ") {
-			t.Fatalf("wrong log order %s", id)
+	if len(byPeer) != n {
+		t.Fatalf("distinct peers=%d", len(byPeer))
+	}
+	for id, info := range before {
+		lines := byPeer[info.RemoteAddr]
+		if len(lines) < 2 || !strings.Contains(lines[0], "router: started ") || !strings.Contains(lines[len(lines)-1], "[I] router: completed ") || !strings.Contains(lines[len(lines)-1], ", 200 OK in ") || !strings.Contains(lines[len(lines)-1], label) {
+			t.Fatalf("wrong order %s: %v", id, lines)
 		}
 		if !slow {
 			if len(lines) != 2 {
@@ -254,13 +259,11 @@ func checkWorkspaceLogs(t *testing.T, got string, before map[string]routing.Requ
 			}
 			continue
 		}
-		if len(lines) != 3 || !strings.Contains(lines[1], `[W] slow route="GET /api/v1/me/workspaces/{id}/settings" elapsed=`) ||
-			!strings.Contains(lines[1], label) ||
-			strings.Contains(lines[1], "status=") || strings.Contains(lines[1], "/42/") {
+		if len(lines) != 3 || !strings.Contains(lines[1], "[W] router: slow ") || !strings.Contains(lines[1], ", elapsed ") || !strings.Contains(lines[1], label) || strings.Contains(lines[1], "status=") {
 			t.Fatalf("invalid slow notification %s", id)
 		}
 	}
-	starts, ends := strings.Count(got, "started method="), strings.Count(got, "router: completed ")
+	starts, ends := strings.Count(got, "router: started "), strings.Count(got, "router: completed ")
 	if starts != n || ends != n || strings.Contains(got, "client-supplied") {
 		t.Fatalf("started=%d completed=%d", starts, ends)
 	}

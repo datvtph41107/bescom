@@ -93,6 +93,9 @@ func TestWorkspaceJSONLoggingOwnership(t *testing.T) {
 				strings.Count(app, "\n") != 8 || mode == "" && router != "" {
 				t.Fatal("unexpected, duplicate or unsafe JSON log", app, router)
 			}
+			if mode != "" && (strings.Count(router, "router: ") != len(requests) || strings.Count(router, "router: failed") != 4 || strings.Contains(router, "request_id=")) {
+				t.Fatal(router)
+			}
 			for _, want := range requests {
 				key := "request_id=" + want.id
 				encode, write := 0, 0
@@ -113,7 +116,7 @@ func TestWorkspaceJSONLoggingOwnership(t *testing.T) {
 					}
 				}
 				if encode != want.encode || write != want.write ||
-					mode != "" && strings.Count(router, key) != 1 {
+					strings.Contains(router, want.id) {
 					t.Fatalf("caller=%s encode=%d write=%d id=%s\n%s\n%s", want.caller, encode, write, want.id, app, router)
 				}
 			}

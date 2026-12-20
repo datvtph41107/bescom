@@ -67,11 +67,14 @@ func TestWorkspaceCompleted500Postgres(t *testing.T) {
 				t.Fatal("missing or duplicate application cause")
 			}
 			if tc.router == log.INFO {
-				if !strings.Contains(router.String(), "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in ") || !strings.Contains(router.String(), "getWorkspaceSettings) request_id="+id) {
+				if !strings.Contains(router.String(), "[I] router: completed GET /api/v1/me/workspaces/42/settings for unknown, 500 Internal Server Error in ") || !strings.Contains(router.String(), "getWorkspaceSettings)\n") {
 					t.Fatal("expected one INFO completion for the handler")
 				}
 			} else if router.Len() != 0 {
 				t.Fatal("filtered router still emitted a record")
+			}
+			if strings.Contains(router.String(), "request_id=") || strings.Contains(router.String(), "private") || strings.Count(router.String(), "\n") > 1 {
+				t.Fatal(router.String())
 			}
 			if tc.database {
 				if !strings.Contains(sql.String(), "[E] operation=GetWorkspaceView outcome=failed") {
@@ -80,7 +83,7 @@ func TestWorkspaceCompleted500Postgres(t *testing.T) {
 			} else if sql.Len() != 0 {
 				t.Fatal("unexpected query record")
 			}
-			for _, out := range []*bytes.Buffer{&app, &router, &sql} {
+			for _, out := range []*bytes.Buffer{&app, &sql} {
 				if out.Len() == 0 {
 					continue
 				}

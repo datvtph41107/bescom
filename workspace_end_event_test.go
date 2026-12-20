@@ -37,15 +37,15 @@ func TestWorkspaceEndEvent(t *testing.T) {
 		aborted  bool
 		outcome  string
 	}{
-		{"no grant", 200, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 200 OK in "},
-		{"revoked", 401, false, "[I] completed"},
-		{"missing", 404, false, "[I] completed"},
-		{"database failure", 500, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in "},
-		{"commit failure", 500, false, "[I] router: completed GET /api/v1/me/workspaces/{id}/settings, 500 Internal Server Error in "},
-		{"panic before write", 0, true, "[W] failed"},
-		{"panic after flush", 200, true, "[W] failed"},
-		{"abort", 0, true, "[W] failed"},
-		{"recovered panic", 500, false, "[E] failed"},
+		{"no grant", 200, false, "[I] router: completed"},
+		{"revoked", 401, false, "[I] router: completed"},
+		{"missing", 404, false, "[I] router: completed"},
+		{"database failure", 500, false, "[I] router: completed"},
+		{"commit failure", 500, false, "[I] router: completed"},
+		{"panic before write", 0, true, "[W] router: failed   "},
+		{"panic after flush", 200, true, "[W] router: failed   "},
+		{"abort", 0, true, "[W] router: failed   "},
+		{"recovered panic", 500, false, "[E] router: failed   "},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
 			var router, access bytes.Buffer
@@ -135,17 +135,16 @@ func TestWorkspaceEndEvent(t *testing.T) {
 				}
 			}
 			want := fmt.Sprintf("status=%d aborted=%t ", tc.status, tc.aborted)
-			wantRouter := tc.outcome
-			if !strings.Contains(tc.outcome, "router: completed") {
-				wantRouter += ` method=GET route="GET /api/v1/me/workspaces/{id}/settings" ` + want
+			line := router.String()
+			if !strings.Contains(line, tc.outcome+" GET /api/v1/me/workspaces/42/settings for 127.0.0.1:") || !strings.Contains(access.String(), want) || strings.Count(access.String(), "request_id="+id) != 1 || strings.Contains(access.String(), "/42/") || strings.Contains(line, "request_id=") || strings.Contains(line+access.String(), "private") {
+				t.Fatal(line, access.String())
 			}
-			if !strings.Contains(router.String(), wantRouter) || !strings.Contains(access.String(), want) {
-				t.Fatal(router.String(), access.String())
-			}
-			for _, line := range []string{router.String(), access.String()} {
-				if strings.Count(line, "request_id=") != 1 || !strings.Contains(line, "request_id="+id) || strings.Contains(line, "private") || strings.Contains(line, "/42/") {
-					t.Fatal("incorrect or unsafe end log", line)
+			if strings.Contains(tc.outcome, "failed") {
+				if !strings.Contains(line, want) {
+					t.Fatal(line)
 				}
+			} else if !strings.Contains(line, fmt.Sprintf(", %d %s in ", tc.status, http.StatusText(tc.status))) {
+				t.Fatal(line)
 			}
 		})
 	}

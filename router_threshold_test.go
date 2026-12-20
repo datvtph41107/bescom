@@ -60,12 +60,17 @@ func TestRouterThresholdHTTP(t *testing.T) {
 	logger.Close()
 	got := out.String()
 	t.Log(got)
-	for _, want := range []string{`[I] completed method=GET route="GET /health" status=200`, `[W] slow_completed method=GET route="GET /slow" status=200`, `[W] failed method=GET route="GET /panic" status=0 aborted=true`} {
+	for _, want := range []string{
+		"[I] router: completed GET /health for 127.0.0.1:",
+		"[W] router: slow_completed GET /slow for 127.0.0.1:",
+		"[W] router: failed    GET /panic for 127.0.0.1:",
+		"status=0 aborted=true",
+	} {
 		if strings.Count(got, want) != 1 {
 			t.Error(want)
 		}
 	}
-	if strings.Contains(got, "private-marker") || strings.Count(got, "duration=") != 3 {
+	if strings.Contains(got, "private-marker") || strings.Count(got, "ms @ ") != 3 || strings.Count(got, ", 200 OK in ") != 2 {
 		t.Fatal(got)
 	}
 }

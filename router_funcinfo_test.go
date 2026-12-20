@@ -89,14 +89,14 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 	t.Log(got)
 	label := " @ " + routing.GetFuncInfo((*authService).getWorkspaceSettings).String()
 	first, _, _ := strings.Cut(got, "\n")
-	want := regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} HTTPRequest \[I\] router: completed GET /api/v1/me/workspaces/\{id\}/settings, 200 OK in [0-9]+\.[0-9]ms` + regexp.QuoteMeta(label+" request_id="+id) + "$")
-	if len(id) != 32 || !want.MatchString(first) || strings.Count(got, " @ ") != 1 || strings.Count(got, "router: completed") != 1 {
+	want := regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} HTTPRequest \[I\] router: completed GET /api/v1/me/workspaces/42/settings for 192\.0\.2\.1:1234, 200 OK in [0-9]+\.[0-9]ms` + regexp.QuoteMeta(label) + "$")
+	if len(id) != 32 || !want.MatchString(first) || strings.Count(got, label) != 1 || strings.Count(got, "router: completed") != 4 || strings.Contains(got, "request_id=") {
 		t.Fatal("unexpected Workspace Settings completion", got)
 	}
 	if !strings.Contains(access.String(), `route="GET /api/v1/me/workspaces/{id}/settings" status=200 aborted=false written_bytes=`) || !strings.Contains(access.String(), "request_id="+id) {
 		t.Fatal("missing access record", access.String())
 	}
-	if strings.Contains(access.String(), " @ ") || strings.Contains(access.String(), "getWorkspaceSettings") || strings.Contains(got+access.String(), "PRIVATE") || strings.Contains(got+access.String(), "/42/") {
+	if strings.Contains(access.String(), " @ ") || strings.Contains(access.String(), "getWorkspaceSettings") || strings.Contains(got+access.String(), "PRIVATE") || strings.Contains(access.String(), "/42/") {
 		t.Fatal("unexpected handler or raw request data")
 	}
 }
@@ -113,7 +113,7 @@ func BenchmarkWorkspaceCompleted(b *testing.B) {
 	printEvent := routing.LogPrinter(logger, 3*time.Second)
 	r := routing.RequestLog{
 		RequestRecordInfo: routing.RequestRecordInfo{
-			Method: "GET", Pattern: "GET /api/v1/me/workspaces/{id}/settings",
+			Method: "GET", Path: "/api/v1/me/workspaces/42/settings", RemoteAddr: "127.0.0.1:54321", Pattern: "GET /api/v1/me/workspaces/{id}/settings",
 			FuncInfo: routing.GetFuncInfo((*authService).getWorkspaceSettings),
 		},
 		ID: "0123456789abcdef0123456789abcdef", Status: 200, WrittenBytes: 141,

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -18,7 +19,7 @@ import (
 
 // captureMatchedRoute records ServeMux's choice on the request used for
 // dispatch. The outer ingress may hold a different copy of the request.
-// Only the route pattern is used for logging.
+// Access and Security always use the route pattern.
 func captureMatchedRoute(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// ServeMux sets Pattern on this request copy, including for routes
@@ -35,8 +36,50 @@ type httpLoggers struct {
 	requests *routing.LoggerRequestManager
 }
 
+// The request target is available before routing. Only Settings permits a
+// concrete numeric ID. Never copy query strings or arbitrary path segments.
+func routerPath(r *http.Request) string {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return ""
+	}
+	if r.URL.RawPath != "" {
+		return ""
+	}
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/me/workspaces/")
+	if !ok {
+		return ""
+	}
+	id, ok := strings.CutSuffix(rest, "/settings")
+	if !ok || len(id) > 19 {
+		return ""
+	}
+	if _, valid := workspaceID(id); !valid {
+		return ""
+	}
+	return r.URL.Path
+}
+
 // One explicitly trusted same-host proxy. It must overwrite, not append,
 // forwarding headers. Local mode ignores forwarded client IP entirely.
+func ingressRequest(r *http.Request, cfg *config, origin *url.URL) (*http.Request, bool) {
+	if cfg.Environment != "local" {
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		forwarded := r.Header.Values("X-Forwarded-For")
+		protos := r.Header.Values("X-Forwarded-Proto")
+		if err != nil || !net.ParseIP(host).Equal(cfg.TrustedProxyIP) || origin == nil ||
+			!strings.EqualFold(r.Host, origin.Host) || len(forwarded) != 1 || len(protos) != 1 || protos[0] != "https" {
+			return r, false
+		}
+		ip := net.ParseIP(forwarded[0])
+		if ip == nil {
+			return r, false
+		}
+		r = r.Clone(r.Context())
+		r.RemoteAddr = net.JoinHostPort(ip.String(), "0")
+	}
+	return r, true
+}
+
 func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 	origin, _ := url.Parse(cfg.FrontendURL)
 	// Bind the application logger for this server's lifetime, including aborts
@@ -52,7 +95,16 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 		sw := appctx.WrapResponseWriter(w)
 		ctx := reqctx.WithRequestID(r.Context(), requestID)
-		ctx = routing.WithRequestRecord(ctx, r.Method)
+		// Resolve the peer once before publishing any event, including TRACE.
+		r, valid := ingressRequest(r, &cfg, origin)
+		var path, remote string
+		if logs.router != nil {
+			path = routerPath(r)
+			if addr, err := netip.ParseAddrPort(r.RemoteAddr); err == nil && addr.Addr().Zone() == "" {
+				remote = r.RemoteAddr
+			}
+		}
+		ctx = routing.WithHTTPRecord(ctx, r.Method, path, remote)
 		r = r.WithContext(ctx)
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
@@ -62,7 +114,7 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			if status == 0 && failure == nil {
 				status = http.StatusOK
 			}
-			// Log matched route, not raw URL/query/body/headers or tokens.
+			// Route labels for Access and Security never include resource IDs.
 			info := routing.GetRequestRecordInfo(ctx)
 			route := info.Pattern
 			if route == "" {
@@ -103,24 +155,15 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			defer end()
 		}
 		if logs.router != nil {
-			logs.router(routing.StartEvent, routing.RequestLog{ID: requestID, RequestRecordInfo: routing.RequestRecordInfo{Method: r.Method}})
+			logs.router(routing.StartEvent, routing.RequestLog{ID: requestID, RequestRecordInfo: routing.RequestRecordInfo{
+				Method: r.Method, Path: path, RemoteAddr: remote,
+			}})
+		}
+		if !valid {
+			writeStatus(sw, http.StatusForbidden, "invalid_ingress")
+			return
 		}
 		if cfg.Environment != "local" {
-			host, _, err := net.SplitHostPort(r.RemoteAddr)
-			forwarded := r.Header.Values("X-Forwarded-For")
-			protos := r.Header.Values("X-Forwarded-Proto")
-			if err != nil || !net.ParseIP(host).Equal(cfg.TrustedProxyIP) || origin == nil ||
-				!strings.EqualFold(r.Host, origin.Host) || len(forwarded) != 1 || len(protos) != 1 || protos[0] != "https" {
-				writeStatus(sw, http.StatusForbidden, "invalid_ingress")
-				return
-			}
-			ip := net.ParseIP(forwarded[0])
-			if ip == nil {
-				writeStatus(sw, http.StatusForbidden, "invalid_ingress")
-				return
-			}
-			r = r.Clone(r.Context())
-			r.RemoteAddr = net.JoinHostPort(ip.String(), "0")
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000")
 		}
 		next.ServeHTTP(sw, r)

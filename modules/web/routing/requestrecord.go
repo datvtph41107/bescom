@@ -15,7 +15,7 @@ import (
 type requestRecord struct {
 	startTime time.Time // immutable after publication
 
-	method string // immutable, copied at ingress
+	method, path, remoteAddr string // immutable, copied at ingress
 
 	lock           sync.RWMutex
 	recoveredPanic bool   // inner recovery boundary, never the panic payload
@@ -27,12 +27,13 @@ type requestRecord struct {
 
 // RequestRecordInfo is a snapshot. Its zero value means there is no record.
 type RequestRecordInfo struct {
-	HasRecord      bool
-	RecoveredPanic bool
-	Method         string
-	Operation      string
-	StartTime      time.Time
-	Pattern        string
-	FuncInfo       *FuncInfo
-	SlowReported   bool // a slow notification was claimed, not a delivery receipt
+	HasRecord        bool
+	RecoveredPanic   bool
+	Method           string
+	Path, RemoteAddr string
+	Operation        string
+	StartTime        time.Time
+	Pattern          string
+	FuncInfo         *FuncInfo
+	SlowReported     bool // a slow notification was claimed, not a delivery receipt
 }
