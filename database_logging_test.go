@@ -106,3 +106,38 @@ func TestDatabaseLogger(t *testing.T) {
 		}
 	}
 }
+
+func TestDatabaseLoggerCommitResult(t *testing.T) {
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "error", time.Hour)
+	for _, result := range []pgx.TraceQueryEndData{
+		{CommandTag: pgconn.NewCommandTag("COMMIT")},
+		{CommandTag: pgconn.NewCommandTag("ROLLBACK")},
+		{Err: fmt.Errorf("PRIVATE connection")},
+		{Err: &pgconn.PgError{Code: "23505", Message: "PRIVATE"}},
+	} {
+		ctx := tracer.TraceQueryStart(t.Context(), nil, pgx.TraceQueryStartData{SQL: "commit"})
+		tracer.TraceQueryEnd(ctx, nil, result)
+	}
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	got := out.String()
+	if strings.Count(got, "[E] operation=commit ") != 3 || strings.Contains(got, "PRIVATE") {
+		t.Fatal("unexpected commit diagnostics")
+	}
+	for _, outcome := range []string{"rolled_back", "unknown", "failed"} {
+		if strings.Count(got, "outcome="+outcome+" ") != 1 {
+			t.Fatal(outcome)
+		}
+	}
+}
+
+func TestCommitUnknownSQLState(t *testing.T) {
+	for _, code := range []string{"08007", "40003"} {
+		err := &pgconn.PgError{Code: code, Message: "PRIVATE"}
+		if !commitOutcomeUnknown(err) || knownOperationError(err).Error() != "SQLSTATE "+code {
+			t.Fatal("inconclusive SQLSTATE reported as a rejection")
+		}
+	}
+}

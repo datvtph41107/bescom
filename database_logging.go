@@ -47,6 +47,15 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 	elapsed := time.Since(trace.started)
 	slow := t.slowThreshold > 0 && elapsed >= t.slowThreshold
 	level, outcome := queryOutcome(data.Err, slow)
+	// pgx traces Exec before Tx.Commit interprets the command tag.
+	if trace.operation == "commit" {
+		switch {
+		case data.Err == nil && data.CommandTag.String() == "ROLLBACK":
+			level, outcome = log.ERROR, "rolled_back"
+		case data.Err != nil && commitOutcomeUnknown(data.Err):
+			level, outcome = log.ERROR, "unknown"
+		}
+	}
 	if level < t.logger.GetLevel() {
 		return
 	}

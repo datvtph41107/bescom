@@ -22,7 +22,10 @@ func (store *SQLStore) ExecTx(ctx context.Context, fn func(*Queries) error) erro
 	if err := fn(New(tx)); err != nil {
 		return err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return &CommitError{cause: err}
+	}
+	return nil
 }
 
 // Cleanup must survive request cancellation and preserve the original result.
@@ -34,6 +37,13 @@ func rollbackTx(ctx context.Context, tx pgx.Tx) {
 		log.Error("PostgreSQL transaction rollback failed type=%T request_id=%s", err, reqctx.RequestID(cleanupCtx))
 	}
 }
+
+// CommitError identifies the phase without exposing driver diagnostics.
+// Callers can still inspect the original error with errors.Is and errors.As.
+type CommitError struct{ cause error }
+
+func (*CommitError) Error() string   { return "PostgreSQL commit failed" }
+func (e *CommitError) Unwrap() error { return e.cause }
 
 const serializeIdentityChangeSQL = "SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))"
 

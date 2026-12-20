@@ -22,7 +22,7 @@ import (
 
 // Opt in with a disposable PostgreSQL database. All fixtures are session-local.
 // A one-connection pool keeps the same temporary tables across transactions.
-func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer) (config, *pgxpool.Pool) {
+func settingsTestConfig(t *testing.T) config {
 	t.Helper()
 	raw := os.Getenv("BESCOM_TEST_POSTGRES_URL")
 	if raw == "" {
@@ -36,12 +36,23 @@ func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer)
 	params.Set("pool_max_conns", "1")
 	params.Set("search_path", "pg_temp,pg_catalog")
 	u.RawQuery = params.Encode()
-	cfg := config{Environment: "local", DatabaseURL: u.String(), DBConnectTimeout: 3 * time.Second}
+	return config{Environment: "local", DatabaseURL: u.String(), DBConnectTimeout: 3 * time.Second}
+}
+
+func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer) (config, *pgxpool.Pool) {
+	t.Helper()
+	cfg := settingsTestConfig(t)
 	pool, err := openDatabase(ctx, cfg, tracer)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
+	loadSettingsFixtures(t, ctx, pool)
+	return cfg, pool
+}
+
+func loadSettingsFixtures(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
+	t.Helper()
 	const fixtures = `
  -- Inject a delay into the display_name field read by GetSessionUser.
  CREATE TEMP VIEW users AS SELECT 9::bigint id,
@@ -68,7 +79,6 @@ func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer)
 	if _, err := pool.Exec(ctx, "INSERT INTO pg_temp.browser_contexts VALUES ($1,5)", browserHash); err != nil {
 		t.Fatal(err)
 	}
-	return cfg, pool
 }
 
 func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {

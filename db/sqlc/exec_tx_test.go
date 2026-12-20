@@ -13,6 +13,7 @@ import (
 	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type rollbackProbe struct {
@@ -69,5 +70,19 @@ func TestRollbackTx(t *testing.T) {
 				t.Fatal("expected one sanitized rollback error with request ID")
 			}
 		})
+	}
+}
+
+func TestCommitError(t *testing.T) {
+	pgErr := &pgconn.PgError{Code: "23505", Message: "PRIVATE"}
+	var original *pgconn.PgError
+	err := &CommitError{cause: pgErr}
+	if !errors.As(err, &original) || original != pgErr || strings.Contains(err.Error(), "PRIVATE") {
+		t.Fatal("commit must preserve the cause without printing it")
+	}
+	for _, cause := range []error{pgx.ErrTxCommitRollback, context.DeadlineExceeded, context.Canceled} {
+		if !errors.Is(&CommitError{cause: cause}, cause) {
+			t.Fatal("lost commit cause")
+		}
 	}
 }

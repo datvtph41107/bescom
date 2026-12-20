@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"syscall"
 
+	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -86,6 +87,38 @@ var sqlStatePattern = regexp.MustCompile(`^[0-9A-Z]{5}$`)
 // Only return fixed diagnostics or a well-formed SQLSTATE. A request can
 // fail outside PostgreSQL, so let the caller choose the fallback.
 func knownOperationError(err error) error {
+	if errors.Is(err, pgx.ErrTxCommitRollback) {
+		return errors.New("PostgreSQL commit rolled back")
+	}
+	safe := knownDatabaseCause(err)
+	var commit *db.CommitError
+	if !errors.As(err, &commit) {
+		return safe
+	}
+	if safe == nil {
+		return errors.New("PostgreSQL commit outcome unknown")
+	}
+	if commitOutcomeUnknown(err) {
+		return fmt.Errorf("PostgreSQL commit outcome unknown (%w)", safe)
+	}
+	return fmt.Errorf("commit: %w", safe)
+}
+
+// Without a definitive server response, COMMIT might have taken effect.
+func commitOutcomeUnknown(err error) bool {
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr == nil || !sqlStatePattern.MatchString(pgErr.Code) {
+		return true
+	}
+	return unknownSQLState(pgErr.Code)
+}
+
+// Transaction resolution unknown or statement completion unknown.
+func unknownSQLState(code string) bool {
+	return code == "08007" || code == "40003"
+}
+
+func knownDatabaseCause(err error) error {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		return context.DeadlineExceeded
@@ -99,6 +132,9 @@ func knownOperationError(err error) error {
 
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr != nil && sqlStatePattern.MatchString(pgErr.Code) {
+		if unknownSQLState(pgErr.Code) {
+			return fmt.Errorf("SQLSTATE %s", pgErr.Code)
+		}
 		if pgErr.Code == "42703" {
 			return errors.New("PostgreSQL undefined column (SQLSTATE 42703); check migration version and generated query")
 		}
