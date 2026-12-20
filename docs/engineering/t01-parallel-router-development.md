@@ -33,6 +33,32 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-04-04-08"></a>
+### LOG-04.04.08 · Transaction Rollback Error · 20/12/2026
+
+**Vấn đề vận hành.** [GetWorkspaceView](../../workspace.go#L374-L386) lỗi trong transaction. Nếu mất connection ngay sau đó, người vận hành cần biết cả lỗi đọc Settings và lỗi dọn transaction thuộc request nào. Trên [dev 51bc4e3e](https://github.com/datvtph41107/bescom/blob/51bc4e3e53bfdd5ee55323825c635f05b14de4b9/db/sqlc/exec_tx.go), dòng log.Print báo rollback thất bại thiếu cả level và Request ID. Tắt DB logger thì chỉ lỗi gốc có ID.
+
+**Đối chiếu source.**
+
+1. Gitea chuyển dần caller sang WithTx và WithTx2 trong [PR #35428](https://github.com/go-gitea/gitea/commit/e35e724e42c98172d9eee679b0cb931f1a6af833). [WithTx](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/context.go#L141-L176) đóng session dùng lại ngay khi callback lỗi. Khi tạo session mới, txWithNoCheck hoãn Close và chỉ Commit khi callback thành công. [XORM 1.4.3](https://gitea.com/xorm/xorm/src/commit/16a18cefa1fb1fa500f592db6b12a7dd87b9ee09/session.go#L146-L173) có thể trả lỗi Rollback từ Close. Hai nhánh trên không dùng kết quả Close để thay lỗi callback.
+2. [pgx 5.13.0](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/tx.go#L218-L261) phân biệt transaction đã đóng với connection đã đóng. Sau Commit, Rollback trả ErrTxClosed trước khi gửi SQL. Khi transaction còn mở, pgx thử gửi rollback. Nếu lệnh lỗi, pgx đánh dấu transaction đã đóng và gọi conn.die(). [pgxpool.Tx](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/tx.go#L25-L44) tự gọi [Release](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/conn.go#L19-L38), loại connection hỏng.
+3. BESCOM đặt [rollbackTx](../../db/sqlc/exec_tx.go#L15-L36) ngay sau Begin thành công bằng defer. Giữ context.WithoutCancel và giới hạn riêng 5 giây. Thành công hoặc errors.Is(err, pgx.ErrTxClosed) thì im lặng. Lỗi khác ghi một ERROR mặc định chứa kiểu Go và [ID do ingress cấp](../../modules/reqctx/request_id.go), dùng dấu trừ khi thiếu ID. Không ghi nội dung lỗi thô, SQL hay tham số. Giữ nguyên kết quả callback hoặc Commit, không retry và không tự Release.
+
+**Runtime trước và sau.** Mỗi lượt dùng HTTP/1.1 loopback, hai đường Settings, PostgreSQL 17.12 tạm, pool tối đa một connection. Ba cấu hình gồm tắt db/router/access, bật cả ba với db ERROR và bật cả ba với db DEBUG. Đổi tên cột logo_color trên bảng tạm để buộc GetWorkspaceView trả SQLSTATE 42703. Riêng ca cuối, tracer thử nghiệm đóng đúng pgx.Conn trong TraceQueryEnd sau lỗi query và trước rollback. Số ERROR mặc định dưới đây tính cho một request sau sửa.
+
+| Tình huống | Kết quả transaction quan sát qua pgx | HTTP | ERROR mặc định |
+|---|---|---|---:|
+| Settings hợp lệ | Commit thành công, không gửi rollback | 200 | 0 |
+| Workspace vắng | Rollback thành công | 404 | 0 |
+| Lỗi query | Rollback thành công | 500 | 1 |
+| Lỗi query rồi đóng connection | Rollback trả lỗi conn closed | 500 | 2 |
+
+24 cặp request giữ status và kích thước body. Cả 12 response 500 mỗi lượt trả đúng JSON internal_error 28 byte kể cả LF. Sau sửa, 6/6 lỗi rollback có cùng ID với lỗi gốc. SELECT pg_backend_pid() tiếp theo thành công với PID khác cả 6 lần. Đây là bằng chứng pool dùng được sau lỗi, không chứng minh server đã nhận lệnh rollback. Kiểu quan sát được là *pgconn.connLockError, chi tiết nội bộ có thể đổi theo phiên bản.
+
+**Thông tin lặp.** Khi bật db ERROR, [tracer](../../database_logging.go) ghi GetWorkspaceView failed và rollback failed kèm thời lượng. Logger mặc định lặp kết quả rollback nhưng thêm kiểu lỗi, giữ chẩn đoán khi tắt tracer. [authFailure](../../user.go#L87-L95) giữ operation workspace_settings_read và SQLSTATE gốc. Dòng rollback có thể xuất hiện trước authFailure vì defer chạy trước khi ExecTx trả về. [EndEvent](../../modules/web/routing/logger.go) báo completed 500 vì đã ghi trọn response. Đếm request theo ID, không cộng số dòng ERROR.
+
+**Kiểm tra lại.** Chạy sqlc generate, đặt BESCOM_TEST_POSTGRES_URL tới PostgreSQL dùng riêng, chạy `go test -race -count=20 -run 'TestRollbackTx|TestWorkspaceRollbackFailurePostgres|TestWorkspaceDatabaseLoggerPostgres|TestWorkspaceDatabaseErrorOwnership|TestDatabaseLogger|TestWorkspaceRequestManager100' . ./db/sqlc`. [Unit test](../../db/sqlc/exec_tx_test.go) gồm hủy context cha, thiếu ID, lỗi đã bọc và lọc dữ liệu. [Test PostgreSQL](../../database_logging_postgres_test.go) giữ ca đóng connection trên đường chính. Ma trận HTTP đầy đủ dùng overlay tạm.
+
 <a id="log-04-04-07"></a>
 ### LOG-04.04.07 · Database Error Logging Ownership · 20/12/2026
 
@@ -49,7 +75,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 | Nơi ghi | Dữ liệu riêng | Khi tắt DB logger |
 |---|---|---|
 | [authFailure](../../user.go#L87-L95), tầng ứng dụng | Một ERROR mặc định kèm operation, nguyên nhân an toàn và ID. [writeRequestError](../../http.go#L61-L70) vẫn trả lỗi nghiệp vụ đã phân loại trước bước này. | Giữ |
-| [pgx tracer](../../database_logging.go#L19-L74), tầng nền tảng | Tên statement, kết quả, thời lượng. Ở DEBUG còn có begin, commit hoặc rollback. | [Không tạo tracer](../../modules/setting/log.go#L139-L158) |
+| [pgx tracer](../../database_logging.go#L20-L71), tầng nền tảng | Tên statement, kết quả, thời lượng. Ở DEBUG còn có begin, commit hoặc rollback. | [Không tạo tracer](../../modules/setting/log.go#L139-L158) |
 | [EndEvent](../../modules/web/routing/logger.go#L63-L95) | HTTP status, route, thời lượng, byte, abort và lỗi ghi. Khi trả trọn JSON 500, ERROR completed. | Phụ thuộc router |
 | [Access](../../ingress.go#L68-L73) | Một bản ghi truy cập độc lập, lặp một số trường với router. | Phụ thuộc access |
 
@@ -335,7 +361,7 @@ Gitea fab4e500 [bật middleware theo logger](https://github.com/go-gitea/gitea/
 
 | Bước | Căn cứ và kết quả cần xác định |
 |---|---|
-| LOG-00.01 · Caller | Lần từ [main](../../main.go), [config](../../config.go), recovery, Base và APIError tới level, caller, thông báo, đích ghi. Tách [ingress](../../ingress.go) và rollback dùng log chuẩn. So sánh default, router, access, database với [bản đồ source](#logging-sources) |
+| LOG-00.01 · Caller | Lần từ [main](../../main.go), [config](../../config.go), recovery, Base và APIError tới level, caller, thông báo, đích ghi. Theo dõi [ingress](../../ingress.go) và [rollback dùng logger mặc định](#log-04-04-08). So sánh default, router, access, database với [bản đồ source](#logging-sources) |
 | LOG-00.02 · Môi trường | So sánh server, CLI, worker, terminal và redirect. Xác định ai đọc stdout/stderr, có cần lưu hoặc xoay file theo [D11](#log-delivery) không. Giữ giới hạn production của main |
 | LOG-00.03 · Vòng đời | Đối chiếu setting, [process và TraceCallback](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/init.go), [graceful trên Unix](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/graceful/manager_unix.go) với signal.NotifyContext, HTTP shutdown và drain của BESCOM. Kiểm tra vòng gọi ngược và log bị mất khi dừng |
 | LOG-00.04 · Database | [XORM Logger và slow query hook](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/engine_init.go#L58-L74) đối chiếu [SQLC](../../sqlc.yaml) sinh code và [pgxpool](../../database.go) thực thi. [QueryTracer](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/tracer.go) đã dùng cho [Database Logger](#database-log). Chưa đo thời gian lấy connection qua AcquireTracer. |

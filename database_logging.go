@@ -7,6 +7,7 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/jackc/pgx/v5"
 )
@@ -49,13 +50,9 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 	if level < t.logger.GetLevel() {
 		return
 	}
-	id, _ := ctx.Value(requestIDKey{}).(string)
-	if id == "" {
-		id = "-"
-	}
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
 		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
-		trace.operation, outcome, slow, elapsed.Microseconds(), id)
+		trace.operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
 }
 
 func queryOutcome(err error, slow bool) (log.Level, string) {

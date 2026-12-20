@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.07](docs/engineering/t01-parallel-router-development.md#log-04-04-07) giữ một ERROR ứng dụng kèm operation và nguyên nhân đã lọc ngay cả khi tắt DB logger. Nếu tiếp tục review Settings, kiểm chứng trường hợp bản thân rollback thất bại trong ExecTx và phân biệt với lỗi truy vấn ban đầu.
+**Đã tích hợp** · [LOG-04.04.08](docs/engineering/t01-parallel-router-development.md#log-04-04-08) ghi riêng lỗi rollback theo Request ID và giữ lỗi query ban đầu. Nếu tiếp tục với Settings, kiểm chứng lỗi Commit bằng PostgreSQL tạm và phân biệt pgx.ErrTxCommitRollback với mất kết nối khi chờ kết quả Commit.
+
+**Đã tích hợp** · [LOG-04.04.07](docs/engineering/t01-parallel-router-development.md#log-04-04-07) giữ một ERROR ứng dụng kèm operation và nguyên nhân đã lọc ngay cả khi tắt DB logger.
 
 **Đã tích hợp** · [LOG-04.04.06](docs/engineering/t01-parallel-router-development.md#log-04-04-06) thống nhất chẩn đoán lỗi ghi JSON ở logger mặc định. Đã kiểm tra khi bật, tắt và lọc router.
 

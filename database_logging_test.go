@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
@@ -69,7 +70,7 @@ func TestDatabaseLogger(t *testing.T) {
 		{"other", pgx.ErrNoRows, false},
 	} {
 		wg.Go(func() {
-			ctx := context.WithValue(t.Context(), requestIDKey{}, fmt.Sprintf("req%d", i))
+			ctx := reqctx.WithRequestID(t.Context(), fmt.Sprintf("req%d", i))
 			ctx = tracer.TraceQueryStart(ctx, nil, pgx.TraceQueryStartData{SQL: tc.sql, Args: []any{"PRIVATE"}})
 			// Set elapsed time without relying on scheduler timing.
 			span := ctx.Value(queryTraceKey{}).(queryTrace)

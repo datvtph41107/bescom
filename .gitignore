@@ -25,4 +25,5 @@ app/coverage/
 /db/sqlc/*.go
 !/db/sqlc/store.go
 !/db/sqlc/exec_tx.go
+!/db/sqlc/exec_tx_test.go
 !/db/sqlc/query_name.go

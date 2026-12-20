@@ -13,6 +13,7 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/datvtph41107/bescom/modules/web/routing"
@@ -31,7 +32,7 @@ type concurrentSettingsStore struct {
 }
 
 func (s concurrentSettingsStore) pause(ctx context.Context, resume <-chan struct{}) error {
-	id, _ := ctx.Value(requestIDKey{}).(string)
+	id := reqctx.RequestID(ctx)
 	select {
 	case s.entered <- sessionObservation{id, routing.GetRequestRecordInfo(ctx)}:
 	case <-ctx.Done():

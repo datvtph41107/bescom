@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"log"
@@ -12,13 +11,14 @@ import (
 	"time"
 
 	applog "github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/web/routing"
 	appctx "github.com/datvtph41107/bescom/services/context"
 )
 
-// Only the server-generated ID is propagated to pgx.
-type requestIDKey struct{}
-
+// captureMatchedRoute records ServeMux's choice on the request used for
+// dispatch. The outer ingress may hold a different copy of the request.
+// Only the route pattern is used for logging.
 func captureMatchedRoute(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// ServeMux sets Pattern on this request copy, including for routes
@@ -47,7 +47,7 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Frame-Options", "DENY")
 		sw := appctx.WrapResponseWriter(w)
-		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
+		ctx := reqctx.WithRequestID(r.Context(), requestID)
 		ctx = routing.WithRequestRecord(ctx, r.Method)
 		r = r.WithContext(ctx)
 		defer func() {

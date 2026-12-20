@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,11 +13,17 @@ import (
 	"time"
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
+	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/util"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Opt in with a disposable PostgreSQL database. All fixtures are session-local.
 // A one-connection pool keeps the same temporary tables across transactions.
-func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
+func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer) (config, *pgxpool.Pool) {
+	t.Helper()
 	raw := os.Getenv("BESCOM_TEST_POSTGRES_URL")
 	if raw == "" {
 		t.Skip("set BESCOM_TEST_POSTGRES_URL for the PostgreSQL integration test")
@@ -29,16 +36,12 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 	params.Set("pool_max_conns", "1")
 	params.Set("search_path", "pg_temp,pg_catalog")
 	u.RawQuery = params.Encode()
-	var out bytes.Buffer
-	tracer, stop := testDBLogger(t, &out, "debug", 20*time.Millisecond)
-	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
-	defer cancel()
 	cfg := config{Environment: "local", DatabaseURL: u.String(), DBConnectTimeout: 3 * time.Second}
 	pool, err := openDatabase(ctx, cfg, tracer)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer pool.Close()
+	t.Cleanup(pool.Close)
 	const fixtures = `
  -- Inject a delay into the display_name field read by GetSessionUser.
  CREATE TEMP VIEW users AS SELECT 9::bigint id,
@@ -65,16 +68,23 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 	if _, err := pool.Exec(ctx, "INSERT INTO pg_temp.browser_contexts VALUES ($1,5)", browserHash); err != nil {
 		t.Fatal(err)
 	}
+	return cfg, pool
+}
+
+func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "debug", 20*time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	cfg, pool := settingsTestPool(t, ctx, tracer)
 	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	live := newRouter(a, http.NotFound)
 	parallel := http.NewServeMux()
 	parallel.Handle("GET /api/v1/me/workspaces/{id}/settings", a.parallelWorkspaceSettings())
 	request := func(handler http.Handler, id string, want int) string {
 		t.Helper()
-		req := httptest.NewRequestWithContext(ctx, "GET", "/api/v1/me/workspaces/"+id+"/settings", nil)
-		req.Header.Set(sessionSelectorHeader, "5")
-		req.AddCookie(&http.Cookie{Name: "bescom-local-session", Value: token})
-		req.AddCookie(&http.Cookie{Name: "bescom-local-context", Value: browser})
+		req := settingsWriteRequest(t, "http://localhost").WithContext(ctx)
+		req.URL.Path = "/api/v1/me/workspaces/" + id + "/settings"
 		w := httptest.NewRecorder()
 		ingress(cfg, httpLoggers{}, handler).ServeHTTP(w, req)
 		rid := w.Header().Get("X-Request-ID")
@@ -94,7 +104,7 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 		t.Fatal("drain timeout")
 	}
 	got := out.String()
-	if strings.Contains(got, "PRIVATE") || strings.Contains(got, token) || strings.Contains(got, "SELECT") {
+	if strings.Contains(got, "PRIVATE") || strings.Contains(got, strings.Repeat("A", 43)) || strings.Contains(got, "SELECT") {
 		t.Fatal("sensitive data in db log")
 	}
 	for _, rid := range []string{ok, missing, alt} {
@@ -126,5 +136,69 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 	}
 	if strings.Count(got, "[W] operation=GetSessionUser outcome=completed slow=true") != 3 || !strings.Contains(got, "[E] operation=other outcome=failed") {
 		t.Fatal("missing slow or failed operation")
+	}
+}
+
+// Close only this test's connection after PostgreSQL rejected the query,
+// before control returns to ExecTx. No application DB logger is installed.
+type closeOnViewError struct {
+	pid            uint32
+	rollbackFailed bool
+}
+
+type testOperationKey struct{}
+
+func (*closeOnViewError) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
+	return context.WithValue(ctx, testOperationKey{}, db.QueryName(data.SQL))
+}
+
+func (probe *closeOnViewError) TraceQueryEnd(ctx context.Context, conn *pgx.Conn, data pgx.TraceQueryEndData) {
+	switch ctx.Value(testOperationKey{}) {
+	case "GetWorkspaceView":
+		var pgErr *pgconn.PgError
+		if errors.As(data.Err, &pgErr) && pgErr.Code == "42703" && conn.Close(ctx) == nil {
+			probe.pid = conn.PgConn().PID()
+		}
+	case "rollback":
+		probe.rollbackFailed = conn.IsClosed() && data.Err != nil
+	}
+}
+
+func TestWorkspaceRollbackFailurePostgres(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	probe := &closeOnViewError{}
+	cfg, pool := settingsTestPool(t, ctx, probe)
+	if _, err := pool.Exec(ctx, "ALTER TABLE pg_temp.workspaces RENAME COLUMN logo_color TO private_marker"); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	writer := log.NewEventWriterBase("default", "memory", log.WriterMode{Level: log.ERROR})
+	writer.OutputWriteCloser = util.NopCloser{Writer: &out}
+	stop := log.StartDefault(writer)
+	defer stop()
+	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	w := httptest.NewRecorder()
+	req := settingsWriteRequest(t, "http://localhost").WithContext(ctx)
+	ingress(cfg, httpLoggers{}, newRouter(a, http.NotFound)).ServeHTTP(w, req)
+	if w.Code != 500 || w.Body.String() != "{\"status\":\"internal_error\"}\n" {
+		t.Fatal("unexpected error response")
+	}
+	var pid uint32
+	if err := pool.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+	if !probe.rollbackFailed || probe.pid == 0 || pid == probe.pid {
+		t.Fatal("expected rollback on closed connection and a new backend")
+	}
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	id, got := w.Header().Get("X-Request-ID"), out.String()
+	if len(id) != 32 || strings.Count(got, "request_id="+id) != 2 ||
+		strings.Count(got, "[E] PostgreSQL transaction rollback failed") != 1 ||
+		strings.Count(got, "[E] auth request_id="+id) != 1 ||
+		strings.Count(got, "SQLSTATE 42703") != 1 || strings.Contains(got, "logo_color") || strings.Contains(got, "PRIVATE") {
+		t.Fatal("expected separate sanitized cleanup and query errors with the same ID")
 	}
 }
