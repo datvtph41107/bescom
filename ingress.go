@@ -40,6 +40,7 @@ func routerOutcome(aborted bool, elapsed, threshold time.Duration) (applog.Level
 
 type httpLoggers struct {
 	router, access *applog.LoggerImpl
+	requests       *routing.LoggerRequestManager
 }
 
 // One explicitly trusted same-host proxy. It must overwrite, not append,
@@ -58,10 +59,6 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
 		ctx = routing.WithRequestRecord(ctx)
 		r = r.WithContext(ctx)
-		if logs.router != nil && logs.router.GetLevel() == applog.TRACE {
-			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
-				"started method=%s request_id=%s", r.Method, requestID)
-		}
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
 			// potentially sensitive panic value or reporting a false success.
@@ -103,6 +100,15 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 				log.Printf("security event=request_rejected request_id=%s route=%q status=%d", requestID, route, status)
 			}
 		}()
+		if logs.requests != nil {
+			// LIFO: remove the record before completion logging, even on panic.
+			end := logs.requests.Track(ctx, requestID)
+			defer end()
+		}
+		if logs.router != nil && logs.router.GetLevel() == applog.TRACE {
+			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
+				"started method=%s request_id=%s", r.Method, requestID)
+		}
 		if cfg.Environment != "local" {
 			host, _, err := net.SplitHostPort(r.RemoteAddr)
 			forwarded := r.Header.Values("X-Forwarded-For")

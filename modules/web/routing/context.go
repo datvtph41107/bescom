@@ -50,6 +50,10 @@ func GetRequestRecordInfo(ctx context.Context) RequestRecordInfo {
 	if record == nil {
 		return RequestRecordInfo{}
 	}
+	return record.snapshot()
+}
+
+func (record *requestRecord) snapshot() RequestRecordInfo {
 	record.lock.RLock()
 	defer record.lock.RUnlock()
 	return RequestRecordInfo{

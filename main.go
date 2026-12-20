@@ -14,6 +14,7 @@ import (
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
+	"github.com/datvtph41107/bescom/modules/web/routing"
 )
 
 var errLogDrainTimeout = errors.New("default logger drain timed out")
@@ -34,6 +35,7 @@ func main() {
 func startHTTPLoggers(cfg setting.LogConfig) httpLoggers {
 	var logs httpLoggers
 	if cfg.Router.Writer != nil {
+		logs.requests = &routing.LoggerRequestManager{}
 		logs.router = log.GetLogger("router")
 		logs.router.ReplaceAllWriters(cfg.Router.Writer)
 	}
