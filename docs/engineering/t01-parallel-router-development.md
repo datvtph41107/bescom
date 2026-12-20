@@ -33,10 +33,36 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-04-04-05"></a>
+### LOG-04.04.05 · JSON Encoding Error · 20/12/2026
+
+**Vấn đề.** Trên dev 4a49667c, [workspaceTransaction](../../workspace.go#L135-L151) đã ra khỏi sessionTx khi [authJSON](https://github.com/datvtph41107/bescom/blob/4a49667c218c21cfae8bc1b0aef0ebe5d981b3e3/http.go#L28-L35) chọn 200 rồi gọi Encode. [Encoder.Encode của Go](https://github.com/golang/go/blob/go1.27.1/src/encoding/json/stream.go#L216-L249) có thể trả lỗi ở bước marshal trước khi chạm vào writer. Khi đó log cũ báo lỗi ghi, response 200 rỗng và EndEvent ghi INFO completed. [Base.JSON cũ](https://github.com/datvtph41107/bescom/blob/4a49667c218c21cfae8bc1b0aef0ebe5d981b3e3/services/context/base.go#L74-L92) marshal trước nên trả 500, nhưng http.Error tạo văn bản. [Frontend](../../app/src/core/http/error.ts#L8-L23) cần mã ổn định trong body.status.
+
+**Đối chiếu Gitea fab4e500.** [PR #35392](https://github.com/go-gitea/gitea/commit/151ef80e28fce55a2b56b13427d42f17114c304f) đưa JSON v2 vào Gitea.
+
+1. [Base.JSON](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go#L97-L103) đặt Content-Type và gọi WriteHeader trước khi render. [Response.WriteHeader](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/response.go#L59-L71) đã chuyển status cho writer bên dưới.
+2. [MarshalWriteRelaxed](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/json/json.go#L39-L43) chuyển cho DefaultJSONHandler. [JSONv2](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/json/jsonv2.go#L25-L61) cho phép thay UTF-8 lỗi và gọi jsonv2.MarshalWrite trực tiếp trên writer. Lỗi time.Time hoặc JSON thiếu dữ liệu vẫn có thể xảy ra.
+3. Base.JSON log lỗi render rồi return. [logPrinter](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/routing/logger.go#L69-L103) không nhận lỗi encode qua WrittenStatus. Thử riêng method Base.JSON, Response và modules/json đã đối chiếu source, dùng Base tối giản, log thay thế, Go 1.27.1 với GOEXPERIMENT=jsonv2. Với hạn năm 10000 trên dữ liệu nhỏ, status 200 và không gọi Write. Mở rộng tên lên 65536 byte, writer đã nhận 65560 byte trước lỗi, JSON thiếu phần cuối. Không chạy cả ứng dụng Gitea.
+
+**Dữ liệu và giới hạn.** [readWorkspaceSettings](../../workspace.go#L374-L397) dùng json.RawMessage từ [GetWorkspaceView](../../db/query/workspace/workspaces.sql#L69-L79) và time.Time từ [GetActiveWorkspaceGrantDeadline](../../db/query/workspace/workspace_session_grants.sql#L40-L70). Một view hỏng được giả lập trong store, vì truy vấn thật tạo jsonb. Với PostgreSQL 17.12 tạm, chèn trực tiếp hạn grant năm 9999 rồi 10000 vào bảng tạm. Cả hai đọc được qua pgx và sqlc. [time.Time.MarshalJSON](https://github.com/golang/go/blob/go1.27.1/src/time/time.go#L1591-L1601) yêu cầu [năm bốn chữ số](https://github.com/golang/go/blob/go1.27.1/src/time/format_rfc3339.go#L66-L73). Đây là phép thử biên có chủ đích. [IssueWorkspaceGrant](../../db/query/workspace/workspace_session_grants.sql#L1-L19) giới hạn hạn dùng theo phiên và 12 giờ từ lúc xác thực.
+
+| HTTP/1.1, PostgreSQL tạm | Trước | Sau |
+|---|---|---|
+| Năm 9999, đường chính / song song | 200 JSON, 186 / 185 byte | 200 JSON, 186 / 185 byte |
+| Năm 10000, đường chính | 200, không gọi Write, INFO completed | 500 JSON, Write một lần 28 byte, ERROR completed |
+| Năm 10000, đường song song | 500 text/plain, 22 byte, ERROR completed | 500 JSON, Write một lần 28 byte, ERROR completed |
+
+**Quyết định.** Tầng nền tảng chịu trách nhiệm tạo một response hoàn chỉnh. [authJSON](../../http.go#L30-L43) và [Base.JSON](../../services/context/base.go#L74-L91) marshal trước khi chọn status. Giữ newline của authJSON và charset của Base.JSON khi thành công. Các caller dùng chung hai hàm này đều nhận cách xử lý mới. Marshal tạo bản sao trong bộ nhớ, phù hợp response JSON đơn, chưa đo chi phí với payload lớn.
+
+- [WriteJSONEncodingError](../../services/context/base.go#L93-L108) ghi loại lỗi và Request ID, không log giá trị hoặc nội dung lỗi. Nếu wrapper đã ghi status cuối thì dừng. Nếu còn có thể trả lỗi, xóa Content-Length cũ, đặt no-store, ghi 500 và JSON cố định `{"status":"internal_error"}` kèm newline. Không gọi lại encoder.
+- Trong từng request thử nghiệm, commit đã thành công. Cùng ID nối SQL, log encode, access và router. Log encode cho biết nguyên nhân. [EndEvent](../../modules/web/routing/logger.go#L63-L95) ghi ERROR completed vì body lỗi đã ghi trọn. Khi giả lập chỉ ghi được 7/28 byte, EndEvent chuyển ERROR failed với write_failed=true. Không retry, đổi transaction hoặc thêm cờ encode vào writer.
+
+**Kiểm chứng lại.** [Test HTTP](../../workspace_settings_parallel_test.go) có bốn ca lỗi encode thất bại trước khi sửa, đạt sau sửa. [Test log](../../workspace_json_encoding_test.go) kiểm tra hai đường, ID, lỗi ghi body dự phòng và response đã commit. Chạy `go test -race -count=20 -run 'TestWorkspaceJSONEncodingError|TestAuthJSONEncodingAfterCommit|TestWorkspaceSettingsContract|TestWorkspacePartialWrite|TestWorkspaceEndEvent|TestAPIError' . ./services/context`. Phép đo PostgreSQL và Gitea dùng chương trình thử tạm riêng.
+
 <a id="log-04-04-04"></a>
 ### LOG-04.04.04 · Response Write Error · 20/12/2026
 
-**Vấn đề.** Trên dev 1205d785, GET Workspace Settings có thể trả JSON dở dang. [workspaceTransaction](../../workspace.go#L135-L151) đã ra khỏi sessionTx trước khi [authJSON](../../http.go#L28-L35) chọn status và gọi Encode. Encoder trả lỗi, handler ghi log rồi return bình thường. Người vận hành lại thấy INFO completed 200. Tầng nền tảng cần phản ánh lỗi ghi đã quan sát trong EndEvent, giữ quyết định transaction của tầng nghiệp vụ.
+**Vấn đề.** Trên dev 1205d785, GET Workspace Settings có thể trả JSON dở dang. [workspaceTransaction](../../workspace.go#L135-L151) đã ra khỏi sessionTx trước khi [authJSON cũ](https://github.com/datvtph41107/bescom/blob/1205d785b5eebc0cc2eca72237a053a1cdcd33fc/http.go#L28-L35) chọn status và gọi Encode. Encoder trả lỗi, handler ghi log rồi return bình thường. Người vận hành lại thấy INFO completed 200. Tầng nền tảng cần phản ánh lỗi ghi đã quan sát trong EndEvent, giữ quyết định transaction của tầng nghiệp vụ.
 
 **Đối chiếu Gitea fab4e500 theo đường gọi.** [PR #33346](https://github.com/go-gitea/gitea/commit/6fe4d1c038dd699269cfbeb1ef435288e2ddf457) bỏ Status trùng với WrittenStatus. Giá trị này chỉ cho biết mã HTTP.
 
@@ -47,7 +73,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 **Ownership trong BESCOM.**
 
 - [Response.Write](../../services/context/response.go#L49-L62) chuyển tiếp n và lỗi gốc. Nếu writer trả thiếu byte kèm nil trái [hợp đồng io.Writer](https://pkg.go.dev/io#Writer), trả io.ErrShortWrite để [Encoder.Encode](https://github.com/golang/go/blob/go1.27.1/src/encoding/json/stream.go#L245-L249) thấy lỗi. Cộng đúng n. [FlushError](../../services/context/response.go#L64-L84) nhận lỗi khi có flush qua ResponseController. ErrNotSupported chỉ phản ánh thiếu hỗ trợ flush. Cờ WriteFailed giữ nguyên sau lần lỗi đầu tiên, không lưu thông tin socket.
-- authJSON trên router chính và [Base.JSON](../../services/context/base.go#L74-L92) trên đường song song xử lý lỗi tại nơi ghi. Không retry, ghi body thứ hai, đổi status đã chọn hay rollback transaction đã commit. Lỗi mã hóa trước Write là trường hợp riêng.
+- authJSON trên router chính và [Base.JSON](../../services/context/base.go#L74-L91) trên đường song song xử lý lỗi tại nơi ghi. Không retry, ghi body thứ hai, đổi status đã chọn hay rollback transaction đã commit. Lỗi mã hóa trước Write được xử lý ở [LOG-04.04.05](#log-04-04-05).
 - [Ingress](../../ingress.go#L68-L81) lấy cờ từ cùng Response khi kết thúc. Chỉ gửi bool cho [router](../../modules/web/routing/logger.go#L63-L95), không mở rộng interface, requestRecord hoặc detector. Lỗi ghi ưu tiên hơn slow_completed, cho WARN failed với write_failed=true, 5xx giữ ERROR. Aborted vẫn biểu thị panic thoát đến ingress. Giữ format access và log của caller khi router bị tắt. Cờ áp dụng chung cho response qua ingress.
 
 **Kiểm chứng trước và sau.** HTTP/1.1 loopback Linux, Go 1.27.1. Overlay tạm dùng store giả lập, handler Settings thật, bọc bằng Response, manager và printer Gitea đã đối chiếu source, thay dịch vụ nền và đích log. Ca flush dùng trực tiếp writer Go dưới wrapper BESCOM để nhận error. Không chạy cả ứng dụng Gitea. Chặn ngay trước Write của net/http, client đóng TCP với SetLinger(0), đợi context bị hủy rồi tiếp tục ghi. JSON lớn dùng fixture phóng đại để vượt bộ đệm. Lặp sau sửa 10 lần với race detector.
@@ -71,7 +97,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 <a id="log-04-04-03"></a>
 ### LOG-04.04.03 · EndEvent, HTTP 500 và panic · 20/12/2026
 
-**Vấn đề.** Với GET Workspace Settings, [workspaceTransaction](../../workspace.go#L135-L151) có thể nhận lỗi đọc dữ liệu hoặc commit rồi trả JSON 500 qua [writeRequestError](../../http.go#L54-L63) và [authFailure](../../user.go#L87-L90). Handler trả về bình thường. Trên dev a29859a8, routerOutcome chỉ xét aborted, cảnh báo chậm và thời lượng. Khi đặt router ở ERROR, người vận hành mất dòng kết thúc của request 500. Tầng nền tảng cần giữ mã HTTP, trạng thái kết thúc và mức log riêng. Tầng nghiệp vụ vẫn quyết định response.
+**Vấn đề.** Với GET Workspace Settings, [workspaceTransaction](../../workspace.go#L135-L151) có thể nhận lỗi đọc dữ liệu hoặc commit rồi trả JSON 500 qua [writeRequestError](../../http.go#L62-L71) và [authFailure](../../user.go#L87-L90). Handler trả về bình thường. Trên dev a29859a8, routerOutcome chỉ xét aborted, cảnh báo chậm và thời lượng. Khi đặt router ở ERROR, người vận hành mất dòng kết thúc của request 500. Tầng nền tảng cần giữ mã HTTP, trạng thái kết thúc và mức log riêng. Tầng nghiệp vụ vẫn quyết định response.
 
 **Đọc source Gitea.** [PR #17308](https://github.com/go-gitea/gitea/commit/5bf8d5445e3e3ec6b2be156654dcb233d78a570e) đã phân biệt failed, completed và trường hợp thiếu handler. Đối chiếu bản fab4e500 theo thứ tự thực thi.
 
@@ -293,7 +319,7 @@ Với từng file, truy lịch sử và nguồn upstream → mô tả contract c
 | Workspace vắng mặt hoặc không có role hợp lệ | 404, status workspace_not_found |
 | Lỗi truy vấn hoặc commit mô phỏng | 500, status internal_error |
 
-**Triển khai** · [parallelWorkspaceSettings](../../workspace_settings_parallel.go) dùng sessionTransport → RequestContextHandler → APIContexter → getWorkspaceSettingsAPI. Chỉ đăng ký GET trên mux riêng trong test. authService, sessionTx và kiểm tra membership thuộc package main, chưa tách package hay tạo router mới. [readWorkspaceSettings](../../workspace.go#L373) dùng cùng q trong transaction cho membership, kind, view và grant của phiên. Thiếu grant không chặn đọc settings. Chỉ ánh xạ ErrNoRows từ thao tác đọc ở đây thành requestProblem 404. Trả lỗi sau khi sessionTx kết thúc qua [writeRequestError và writeStatus](../../http.go#L37-L63). Khi thành công dùng Base.JSON. So sánh JSON đã decode, media type application/json và Cache-Control no-store. Charset và newline có thể khác. Lỗi panic hoặc lỗi encode của Base.JSON vẫn theo cơ chế riêng, ngoài các ca này.
+**Triển khai** · [parallelWorkspaceSettings](../../workspace_settings_parallel.go) dùng sessionTransport → RequestContextHandler → APIContexter → getWorkspaceSettingsAPI. Chỉ đăng ký GET trên mux riêng trong test. authService, sessionTx và kiểm tra membership thuộc package main, chưa tách package hay tạo router mới. [readWorkspaceSettings](../../workspace.go#L374) dùng cùng q trong transaction cho membership, kind, view và grant của phiên. Thiếu grant không chặn đọc settings. Chỉ ánh xạ ErrNoRows từ thao tác đọc ở đây thành requestProblem 404. Trả lỗi sau khi sessionTx kết thúc qua [writeRequestError và writeStatus](../../http.go#L45-L71). Khi thành công dùng Base.JSON. So sánh JSON đã decode, media type application/json và Cache-Control no-store. Charset và newline có thể khác. Lỗi encode đã có [test riêng](#log-04-04-05). Panic theo cơ chế recovery.
 
 **Tái hiện** · Từ gốc repo với SQLC và dependencies frontend đã chuẩn bị.
 
@@ -350,7 +376,7 @@ handler := common.RequestContextHandler()(context.APIContexter()(http.HandlerFun
 <a id="api-error"></a>
 ### T01 · APIContext.APIError(status, msg)
 
-**Vấn đề thực tế** · [getWorkspaceSettings](../../workspace.go#L355) đang gọi [writeStatus](../../http.go#L37) với 400 và `invalid_workspace` nếu ID không hợp lệ. [writeWorkspaceError](../../workspace.go#L18) ánh xạ pgx.ErrNoRows sang 404. Khi lỗi hệ thống qua [writeRequestError](../../http.go#L56) đến [authFailure](../../user.go#L87), client nhận 500 và `internal_error`. Router hiện tại dùng trường status. Không thay trực tiếp bằng message vì client có thể đang phân nhánh theo status. Không suy ra quyền truy cập từ 404.
+**Vấn đề thực tế** · [getWorkspaceSettings](../../workspace.go#L355) đang gọi [writeStatus](../../http.go#L45) với 400 và `invalid_workspace` nếu ID không hợp lệ. [writeWorkspaceError](../../workspace.go#L18) ánh xạ pgx.ErrNoRows sang 404. Khi lỗi hệ thống qua [writeRequestError](../../http.go#L64) đến [authFailure](../../user.go#L87), client nhận 500 và `internal_error`. Router hiện tại dùng trường status. Không thay trực tiếp bằng message vì client có thể đang phân nhánh theo status. Không suy ra quyền truy cập từ 404.
 
 **Gitea** · [Caller khi search mode sai](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/repo/repo.go#L175-L177) gọi APIError rồi return. [APIContext](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L57-L104) dùng message để hiển thị, lấy url từ setting.API.SwaggerURL, log message với 500 và làm rỗng message ở production trừ admin. [Base.JSON](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/base.go#L96-L104) ghi status rồi encode.
 
@@ -380,7 +406,7 @@ if !ok {
 <a id="api-internal"></a>
 ### T01 · APIErrorInternal(err) và APIErrorAuto(err)
 
-**Caller hiện hữu** · [GetWorkspaceView](../../db/query/workspace/workspaces.sql#L69) đọc một hàng. Khi Scan lỗi, [getWorkspaceSettings](../../workspace.go#L370) trả err khỏi callback. Sau sessionTx, [workspaceTransaction](../../workspace.go#L135) giao lỗi cho [writeWorkspaceError](../../workspace.go#L18). Tại đây pgx.ErrNoRows thành 404. [writeRequestError](../../http.go#L56) nhận requestError đã phân loại hoặc chuyển cho authFailure. Không ghi response từ giữa transaction. Chưa chuyển handler này sang APIContext.
+**Caller hiện hữu** · [GetWorkspaceView](../../db/query/workspace/workspaces.sql#L69) đọc một hàng. Khi Scan lỗi, [readWorkspaceSettings](../../workspace.go#L383-L386) trả err khỏi callback. Sau sessionTx, [workspaceTransaction](../../workspace.go#L135) giao lỗi cho [writeWorkspaceError](../../workspace.go#L18). Tại đây pgx.ErrNoRows thành 404. [writeRequestError](../../http.go#L64) nhận requestError đã phân loại hoặc chuyển cho authFailure. Không ghi response từ giữa transaction. Chưa chuyển handler này sang APIContext.
 
 **Gitea** · [Caller](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/api/v1/repo/repo.go#L255-L264) dùng APIErrorAuto và APIErrorInternal. [Hai hàm](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L106-L121) cùng gọi apiErrorAuto. [ErrorUnwrapForUser](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/util/error.go#L79-L91) tìm kiểu lỗi, có thể lấy err.Error() của lớp bọc và hỗ trợ dịch. Gitea dựa vào nơi tạo lỗi để giữ message an toàn.
 

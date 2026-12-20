@@ -6,6 +6,8 @@ import (
 	"io"
 	"log"
 	"net/http"
+
+	appctx "github.com/datvtph41107/bescom/services/context"
 )
 
 func readAuthJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
@@ -26,10 +28,16 @@ func readAuthJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
 }
 
 func authJSON(w http.ResponseWriter, status int, value any) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		appctx.WriteJSONEncodingError(w, err)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(value); err != nil {
+	// Preserve the trailing newline previously emitted by Encoder.Encode.
+	if _, err := w.Write(append(data, '\n')); err != nil {
 		log.Printf("write JSON response failed request_id=%s", w.Header().Get("X-Request-ID"))
 	}
 }

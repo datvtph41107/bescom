@@ -3,7 +3,9 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
-**Đã tích hợp** · [LOG-04.04.04](docs/engineering/t01-parallel-router-development.md#log-04-04-04) ghi failed khi Write hoặc Flush báo lỗi dù handler trả về bình thường. Đã thử ghi một phần và ngắt TCP thật. Nếu tiếp tục review, kiểm tra lỗi encode trước Write trên cùng Workspace Settings và phân biệt với lỗi ghi.
+**Đã tích hợp** · [LOG-04.04.05](docs/engineering/t01-parallel-router-development.md#log-04-04-05) xử lý lỗi encode trước Write trên cả hai đường Workspace Settings. Đã kiểm chứng 500 JSON, lỗi ghi body dự phòng và tương quan Request ID. Nếu tiếp tục review logging, kiểm tra khả năng truy vết lỗi JSON khi tắt router log, chỉ trên Settings.
+
+**Đã tích hợp** · [LOG-04.04.04](docs/engineering/t01-parallel-router-development.md#log-04-04-04) ghi failed khi Write hoặc Flush báo lỗi dù handler trả về bình thường. Đã thử ghi một phần và ngắt TCP thật.
 
 **Đã tích hợp** · [LOG-04.04.03](docs/engineering/t01-parallel-router-development.md#log-04-04-03) ghi ERROR cho 5xx, phân biệt handler trả lỗi với panic được phục hồi và kết nối bị ngắt. Đã kiểm tra Workspace Settings qua HTTP/1.1 và PostgreSQL tạm.
 

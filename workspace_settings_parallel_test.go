@@ -88,6 +88,9 @@ func (tx settingsTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.
 				return errors.New("private database failure")
 			}
 			view := teamSettingsView
+			if mode == "invalid JSON view" {
+				view = `{"name":"private"`
+			}
 			if mode == "personal" {
 				view = personalSettingsView
 			}
@@ -96,10 +99,14 @@ func (tx settingsTx) QueryRow(ctx context.Context, sql string, args ...any) pgx.
 			if mode == "personal" || args[0] != int64(42) || args[1] != int64(5) {
 				panic("wrong grant scope")
 			}
-			if mode != "grant" {
+			if mode != "grant" && mode != "invalid deadline" {
 				return pgx.ErrNoRows
 			}
-			*dest[0].(*pgtype.Timestamptz) = pgtype.Timestamptz{Time: time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC), Valid: true}
+			year := 2030
+			if mode == "invalid deadline" {
+				year = 10000 // Valid PostgreSQL timestamp, outside RFC 3339.
+			}
+			*dest[0].(*pgtype.Timestamptz) = pgtype.Timestamptz{Time: time.Date(year, 1, 1, 0, 0, 0, 0, time.UTC), Valid: true}
 		default:
 			if strings.HasPrefix(sql, "-- name: GetWorkspaceRole ") && (args[0] != int64(9) || args[1] != int64(42)) {
 				panic("wrong membership scope")
@@ -132,6 +139,8 @@ func TestWorkspaceSettingsContract(t *testing.T) {
 		{"non-member", 404, missing},
 		{"database failure", 500, failure},
 		{"commit failure", 500, failure},
+		{"invalid deadline", 500, failure},
+		{"invalid JSON view", 500, failure},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a := &authService{store: settingsStore{scenario: tc.name}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}

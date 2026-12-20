@@ -78,8 +78,7 @@ func (b *Base) JSON(status int, content any) {
 
 	data, err := json.Marshal(content)
 	if err != nil {
-		log.ErrorWithSkip(1, "JSON encoding failed type=%T", err)
-		http.Error(b.Resp, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		WriteJSONEncodingError(b.Resp, err)
 		return
 	}
 
@@ -88,5 +87,22 @@ func (b *Base) JSON(status int, content any) {
 
 	if _, err = b.Write(data); err != nil {
 		log.ErrorWithSkip(1, "JSON response write failed type=%T", err)
+	}
+}
+
+// WriteJSONEncodingError preserves the browser's body.status contract.
+// A fixed body avoids invoking a failing marshaler a second time.
+func WriteJSONEncodingError(w http.ResponseWriter, err error) {
+	id := w.Header().Get("X-Request-ID")
+	log.ErrorWithSkip(2, "JSON encoding failed type=%T request_id=%s", err, id)
+	if resp, ok := w.(ResponseWriter); ok && resp.WrittenStatus() != 0 {
+		return
+	}
+	w.Header().Del("Content-Length")
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusInternalServerError)
+	if _, err := w.Write([]byte("{\"status\":\"internal_error\"}\n")); err != nil {
+		log.ErrorWithSkip(2, "JSON response write failed type=%T request_id=%s", err, id)
 	}
 }
