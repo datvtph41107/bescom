@@ -266,19 +266,13 @@ func (l *LoggerImpl) sendLogEvent(event *Event, writers map[string]writerEntry) 
 		msg := b.FormatMessage(b.Mode, &origin, event.msgFormat, event.msgArgs...)
 		formatted := &EventFormatted{Origin: &origin, Msg: msg}
 
-		// Never call a formatter, a Stringer or an output under this lock.
-		l.eventWriterMu.RLock()
-		// A same-name replacement may have retired b while formatting.
-		if l.eventWriters[name].base != b || l.ctx.Err() != nil {
-			l.eventWriterMu.RUnlock()
-			continue
+		// Serialize the budget check and enqueue with other producers and
+		// queue retirement. Formatting and I/O stay outside this lock.
+		l.eventWriterMu.Lock()
+		if l.eventWriters[name].base == b && l.ctx.Err() == nil {
+			b.enqueue(formatted)
 		}
-		select {
-		case b.Queue <- formatted:
-		default:
-			b.dropped.Add(1)
-		}
-		l.eventWriterMu.RUnlock()
+		l.eventWriterMu.Unlock()
 	}
 }
 

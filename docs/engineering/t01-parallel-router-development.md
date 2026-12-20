@@ -33,6 +33,32 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-05-01"></a>
+### LOG-05.01 · Log Queue Overflow & Error Delivery · 20/12/2026
+
+**Vấn đề vận hành.** Trên [dev a58f5ac6](https://github.com/datvtph41107/bescom/blob/a58f5ac60728accc8196c92a9a08de91c202cbd7/modules/log/logger_impl.go#L256-L282), DEBUG lấp đầy queue của writer DB. Khi Workspace Settings trả 500, người vận hành còn thấy lỗi ứng dụng nếu writer mặc định vẫn ghi được, nhưng mất tên thao tác DB bị lỗi trên cùng Request ID. Bộ đếm tổng chưa cho biết có mất ERROR hay không.
+
+**Đối chiếu.** Gitea [tạo queue mặc định 1.000](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L117-L133). [SendLogEvent](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L38-L68) lọc level, format, thử gửi qua select. Khi đầy, producer marshal event và [ghi thẳng stderr](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_global.go#L11-L14). Với BESCOM, cách này có thể làm request chờ stderr và đưa nội dung event ra ngoài đích đã chọn.
+
+**Quyết định tại modules/log.** Mỗi [writer](../../modules/log/event_writer_base.go) nhận nhiều mức dưới và từ ERROR dùng một FIFO. Khi số phần tử đang chờ đạt BufferLen, chỉ ERROR trở lên được vào phần dư bằng min(100, max(1, BufferLen/10)) với phép chia nguyên. Mặc định 1.000 + 100 để chịu được đợt 100 lỗi sau tải DEBUG. Writer chỉ nhận ERROR trở lên giữ nguyên dung lượng. Không đổi app.ini, pgx, authFailure hay response.
+
+- [LoggerImpl](../../modules/log/logger_impl.go) format ngoài khóa. Dùng khóa ghi hiện có để kiểm tra writer còn hoạt động, kiểm tra ngưỡng và thử gửi. Nếu nhiều producer cùng giữ khóa đọc, chúng có thể cùng thấy một chỗ trống và dùng lấn phần dự phòng. Producer có thể tranh khóa, nhưng không chờ queue trống hay gọi I/O khi tràn.
+- Worker ghi theo thứ tự vào queue. ERROR vẫn có thể chờ sau 1.000 DEBUG. Khi worker chạy tiếp, stderr chỉ nhận tên writer và số mất tăng thêm. error_or_higher là phần nằm trong tổng. DroppedErrors() tách lỗi mất do đầy khỏi WriteFailures() và DrainTimeouts().
+- Chi phí mặc định thêm 100 ô con trỏ cho mỗi writer hỗn hợp, cộng bộ nhớ các event được giữ. Format vẫn tốn chi phí cả khi bị loại. Đo riêng đường DEBUG với RunParallel, 1 và 8 CPU, đích io.Discard hoặc bị chặn, ba lượt mỗi trường hợp đều ghi nhận 632 B và 13 lần cấp phát mỗi thao tác ở cả hai bản. Thời gian dao động, chưa kết luận về throughput.
+
+**Kiểm chứng trước và sau.** Go 1.27.1, PostgreSQL 17.12 tạm, một connection, HTTP loopback qua ingress và router chính, DB DEBUG, writer ứng dụng riêng vẫn ghi được. Mỗi lượt gửi 100 GET /api/v1/me/workspaces/42/settings đồng thời, đủ 100 HTTP 200. Đổi tên cột logo_color trên bảng tạm để GetWorkspaceView lỗi. Đợi nhận toàn bộ HTTP 500 với status internal_error trước khi mở lại đầu ghi DB. Đếm các dòng ERROR theo X-Request-ID sau khi xả queue.
+
+| Đầu ghi DB | HTTP 500 | ERROR DB trước | ERROR DB sau | ERROR ứng dụng mỗi bản | DroppedErrors sau |
+|---|---:|---:|---:|---:|---:|
+| Bình thường | 1 | 1 | 1 | 1 | 0 |
+| Chặn từ lần ghi đầu | 1 | 0 | 1 | 1 | 0 |
+| Chặn từ lần ghi đầu | 100 | 0 | 100 | 100 | 0 |
+| Chặn từ lần ghi đầu | 120 | 0 | 100 | 120 | 20 |
+
+Cả ngưỡng chậm 500 ms và lượt đối chứng tắt cảnh báo chậm cho cùng kết quả ERROR. Ở lượt đối chứng bị chặn, 1.400 DEBUG ban đầu gồm 1 đang ghi, 1.000 trong queue và 399 bị loại ở cả hai bản. Không có lỗi ghi I/O hay hai dòng ERROR DB trùng ID. Hai đầu ghi cùng phụ thuộc stderr vẫn có thể cùng kẹt. FIFO hữu hạn không bảo đảm ghi bền vững khi quá tải kéo dài, lỗi I/O hoặc hết thời gian đóng.
+
+**Hồi quy.** [TestQueueOverflowFIFO và TestQueueOverflowConcurrent](../../modules/log/queue_overflow_test.go) kiểm tra thứ tự, writer độc lập, giới hạn, số mất và fallback. [TestWorkspaceQueueOverflowPostgres](../../workspace_queue_postgres_test.go) kiểm tra 100 thành công rồi 1 lỗi qua handler với PostgreSQL. Ma trận HTTP nhiều lỗi ở trên là thí nghiệm riêng. Đặt BESCOM_TEST_POSTGRES_URL trỏ tới PostgreSQL kiểm thử, chạy go test -race -count=1 -run 'TestQueueOverflow|TestWorkspaceQueueOverflowPostgres' ./modules/log . sau khi sinh sqlc.
+
 <a id="log-04-04-14"></a>
 ### LOG-04.04.14 · Connection Hold Duration · 20/12/2026
 
@@ -782,7 +808,8 @@ Gitea pin cho nhánh API/log là [fab4e500](https://github.com/go-gitea/gitea/tr
 
 | Quan sát | Ý nghĩa | Giới hạn |
 |---|---|---|
-| Dropped() | Hàng đợi đã đầy khi gửi | Không đếm lỗi I/O |
+| Dropped() | Tổng số mất do hết chỗ cho level đó | Không đếm lỗi I/O |
+| DroppedErrors() | Phần ERROR trở lên trong Dropped() | Không cộng hai số |
 | WriteFailures() | Worker gặp lỗi khi ghi event | Write đang kẹt chưa trả lỗi. Không đếm lỗi Close |
 | DrainTimeouts() | Hết hạn chờ worker | Không thể ngắt một Write đang chặn |
 
@@ -853,7 +880,7 @@ logger.Log(0, &log.Event{Level: log.ERROR}, "status=%d", 503)
 ```
 
 1. Theo [Gitea SendLogEvent](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/logger_impl.go#L38-L68), Log chuẩn bị caller, text và đối số trên goroutine gọi. Mỗi lời gọi đang chạy cần Event riêng. SendLogEvent nhận event đã chuẩn bị, giữ một bản chụp chỉ đọc không có đối số cho mọi worker. Bỏ qua writer dưới ngưỡng trước khi format. Formatter phải trả buffer riêng. Expression áp dụng khi worker lấy sự kiện ra, regex sai sẽ cảnh báo rồi bỏ lọc.
-2. RWMutex bảo vệ cấu hình, danh sách worker và thao tác gửi với thao tác đóng queue. Khi queue đầy, select/default bỏ bản ghi của riêng writer đó. [Dropped()](../../modules/log/event_writer_base.go) đếm số lần đầy. Worker báo số tăng trên stderr khi có thể, tránh ghi đồng bộ lại payload từ producer. Không tính lỗi I/O, sự kiện bị lọc hay hủy vào bộ đếm này. Không dùng cho dữ liệu bắt buộc ghi đủ.
+2. RWMutex bảo vệ cấu hình và danh sách worker. [Kiểm tra ngưỡng và gửi](#log-05-01) dùng khóa ghi để đồng bộ producer với nhau và với thao tác đóng queue. Worker báo số mất trên stderr khi có thể. Không dùng cho dữ liệu bắt buộc ghi đủ.
 3. Dừng producer rồi gọi Close trước khi hủy appCtx. Close chặn gửi mới, đóng các queue một lần và chờ tối đa 2 giây chung cho các worker, khác mốc từng writer của [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/event_writer_base.go#L161-L169). Sự kiện còn đang format có thể chưa tới mọi writer khi đóng. Cancel có thể bỏ bản ghi còn chờ và không ngắt được Write đang nghẽn. DrainTimeouts() đếm số lần hết hạn chờ, kể cả khi gỡ hoặc thay writer.
 
 #### Thêm và thay writer riêng trong lúc chạy

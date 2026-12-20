@@ -14,6 +14,8 @@ type EventWriter interface {
 // WriterMode contains common configuration for event writers.
 // WriterOption holds writer-specific options passed by value.
 type WriterMode struct {
+	// BufferLen is the shared queue budget. Mixed-level writers reserve
+	// additional space in the same FIFO for bursts of ERROR and above.
 	BufferLen int
 
 	Level    Level

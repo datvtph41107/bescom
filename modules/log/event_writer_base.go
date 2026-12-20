@@ -35,7 +35,8 @@ type EventWriterBaseImpl struct {
 
 	claimed       atomic.Bool
 	stopped       chan struct{}
-	dropped       atomic.Uint64
+	droppedNormal atomic.Uint64
+	droppedErrors atomic.Uint64
 	writeFailures atomic.Uint64
 	usesStderr    bool
 }
@@ -59,11 +60,17 @@ func NewEventWriterBase(name, writerType string, mode WriterMode) *EventWriterBa
 		mode.StacktraceLevel = NONE
 	}
 
+	// Keep the normal budget intact. One FIFO preserves admission order
+	// and the existing worker, replacement and shutdown protocol.
+	capacity := mode.BufferLen
+	if mode.Level < ERROR {
+		capacity += min(100, max(1, mode.BufferLen/10))
+	}
 	return &EventWriterBaseImpl{
 		writerType:    writerType,
 		Name:          name,
 		Mode:          &mode,
-		Queue:         make(chan *EventFormatted, mode.BufferLen),
+		Queue:         make(chan *EventFormatted, capacity),
 		FormatMessage: EventFormatTextMessage,
 	}
 }
@@ -73,8 +80,31 @@ func (b *EventWriterBaseImpl) GetWriterType() string      { return b.writerType 
 func (b *EventWriterBaseImpl) GetWriterName() string      { return b.Name }
 func (b *EventWriterBaseImpl) GetLevel() Level            { return b.Mode.Level }
 
-// Dropped counts queue overflows, excluding filtered messages and I/O errors.
-func (b *EventWriterBaseImpl) Dropped() uint64 { return b.dropped.Load() }
+// enqueue runs under the owning logger's exclusive lock. Only the consumer
+// can change queue occupancy between the budget check and the send.
+func (b *EventWriterBaseImpl) enqueue(event *EventFormatted) {
+	high := event.Origin.Level >= ERROR
+	if high || len(b.Queue) < b.Mode.BufferLen {
+		select {
+		case b.Queue <- event:
+			return
+		default:
+		}
+	}
+	if high {
+		b.droppedErrors.Add(1)
+	} else {
+		b.droppedNormal.Add(1)
+	}
+}
+
+// Dropped counts queue overflows at all levels, excluding filtering and I/O failures.
+func (b *EventWriterBaseImpl) Dropped() uint64 {
+	return b.droppedNormal.Load() + b.droppedErrors.Load()
+}
+
+// DroppedErrors is the subset of Dropped at ERROR or higher.
+func (b *EventWriterBaseImpl) DroppedErrors() uint64 { return b.droppedErrors.Load() }
 
 // WriteFailures counts failed events. An error after a partial write is one failure.
 // It is independent of queue overflow and shutdown timeouts.
@@ -108,11 +138,13 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 	}()
 
 	// Only the worker reports overload. A slow stderr cannot block dispatch.
-	var reported uint64
+	var reportedNormal, reportedErrors uint64
 	reportDrops := func() {
-		if total := b.Dropped(); total != reported {
-			FallbackErrorf("log: writer %q queue full, dropped %d events", b.Name, total-reported)
-			reported = total
+		normal, high := b.droppedNormal.Load(), b.droppedErrors.Load()
+		if normal != reportedNormal || high != reportedErrors {
+			lostErrors := high - reportedErrors
+			FallbackErrorf("log: writer %q queue full, dropped %d events, error_or_higher=%d", b.Name, normal-reportedNormal+lostErrors, lostErrors)
+			reportedNormal, reportedErrors = normal, high
 		}
 	}
 	defer reportDrops()
