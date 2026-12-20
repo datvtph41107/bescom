@@ -18,13 +18,18 @@ import (
 // Share the matched pattern across request copies created by middleware.
 type matchedRouteKey struct{}
 
+type matchedRoute struct {
+	pattern       string
+	handlerSuffix string
+}
+
 // Only the server-generated ID is propagated to pgx.
 type requestIDKey struct{}
 
 func captureMatchedRoute(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if route, ok := r.Context().Value(matchedRouteKey{}).(*string); ok {
-			defer func() { *route = r.Pattern }()
+		if match, ok := r.Context().Value(matchedRouteKey{}).(*matchedRoute); ok {
+			defer func() { match.pattern = r.Pattern }()
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -62,9 +67,9 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
 				"started method=%s request_id=%s", r.Method, requestID)
 		}
-		var matchedRoute string
+		var match matchedRoute
 		ctx := context.WithValue(r.Context(), requestIDKey{}, requestID)
-		r = r.WithContext(context.WithValue(ctx, matchedRouteKey{}, &matchedRoute))
+		r = r.WithContext(context.WithValue(ctx, matchedRouteKey{}, &match))
 		defer func() {
 			// Preserve net/http's abort semantics on panic, without logging a
 			// potentially sensitive panic value or reporting a false success.
@@ -74,7 +79,7 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 				status = http.StatusOK
 			}
 			// Log matched route, not raw URL/query/body/headers or tokens.
-			route := matchedRoute
+			route := match.pattern
 			if route == "" {
 				route = "unmatched"
 			}
@@ -88,8 +93,8 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			if logs.router != nil {
 				level, action := routerOutcome(failure != nil, elapsed, cfg.RouterSlowThreshold)
 				logs.router.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
-					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s",
-					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID)
+					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s%s",
+					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID, match.handlerSuffix)
 			}
 			if failure != nil {
 				if failure != http.ErrAbortHandler {

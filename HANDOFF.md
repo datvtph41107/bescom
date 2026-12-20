@@ -3,6 +3,10 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**LOG-04.01 · FuncInfo** · Nền dev `c4412c02ba169e4f1eab9c94a636f10e2d833405`. [Nguồn Gitea, quyết định, cách debug](docs/engineering/t01-parallel-router-development.md#log-04-01). [Router](router.go#L94) dùng method expression để [GetFuncInfo](modules/web/routing/funcinfo.go) tìm đúng vị trí. [Ingress](ingress.go#L93-L98) chỉ in hậu tố khi wrapper đã chạy. Không thay cách xác thực hay dữ liệu trả về.
+
+**Kiểm chứng** · Linux amd64, Go 1.27.1, sqlc 1.31.1. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...` với test PostgreSQL bật và `go test -trimpath -count=1 -run FuncInfo . ./modules/web/routing`. Test bổ sung qua Go overlay tạm dùng HTTP và PostgreSQL 17.12 với dữ liệu tạm. Router có workspace.go:355, Access không có tên hàm. HTTP 200, 141 byte, 14 thao tác pgx cùng ID. Chưa đo tải, chạy migration hay kiểm chứng production. [TODO](TODO.md#current) giữ phạm vi học hiện hành.
+
 **Database Logger · ENG-09, ENG-13** · Nền dev `3850cfd070b753422066d4d11e6a45778c13759b`. [Nhu cầu, nguồn đối chiếu và cách bật](docs/engineering/t01-parallel-router-development.md#database-log). [LoadLogConfig](modules/setting/log.go) thay LoadHTTPLogConfig. [Tracer](database_logging.go) mặc định tắt. [Nhãn thao tác](db/sqlc/query_name.go) là code viết tay, giữ nguyên code sinh tự động.
 
 **Đã kiểm chứng** · Linux amd64, Go 1.27.1, sqlc 1.31.1, pgx 5.13.0, PostgreSQL 17.12 tạm. Đạt `sqlc generate`, `go build ./...`, `go vet ./...`, `go test -count=1 ./...` và `go test -race -count=1 ./...` với test PostgreSQL bật. [Workspace Settings](database_logging_postgres_test.go) qua router chính và handler song song trả 200, mỗi luồng có 14 thao tác kể cả commit. Router chính trả 404 cho Workspace vắng mặt, có rollback cùng request ID. Tạo độ trễ 40ms ở GetSessionUser để kiểm tra WARN. [Test tracer](database_logging_test.go) kiểm tra phân loại lỗi, hủy, deadline, cấu hình và dữ liệu riêng tư. Chưa đo tải, xác minh schema triển khai hay chạy migration. [TODO](TODO.md#current) giữ bước thực hành APIContext.

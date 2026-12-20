@@ -5,8 +5,21 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// Bind the receiver only after resolving the declaration. The same method
+// supplies the log label and handles the request, with no reflective calls.
+func bindAuthHandler(auth *authService, method func(*authService, http.ResponseWriter, *http.Request)) http.HandlerFunc {
+	suffix := " @ " + routing.GetFuncInfo(method).String()
+	return func(w http.ResponseWriter, r *http.Request) {
+		if match, ok := r.Context().Value(matchedRouteKey{}).(*matchedRoute); ok {
+			match.handlerSuffix = suffix
+		}
+		method(auth, w, r)
+	}
+}
 
 func newRouter(auth *authService, ready http.HandlerFunc) http.Handler {
 	mux := http.NewServeMux()
@@ -78,7 +91,7 @@ func newRouter(auth *authService, ready http.HandlerFunc) http.Handler {
 	mux.HandleFunc("GET /api/v1/me/workspaces", auth.listWorkspaces)
 	mux.HandleFunc("POST /api/v1/me/workspaces", auth.createWorkspace)
 	mux.HandleFunc("GET /api/v1/me/workspaces/{id}", auth.getWorkspace)
-	mux.HandleFunc("GET /api/v1/me/workspaces/{id}/settings", auth.getWorkspaceSettings)
+	mux.HandleFunc("GET /api/v1/me/workspaces/{id}/settings", bindAuthHandler(auth, (*authService).getWorkspaceSettings))
 	mux.HandleFunc("POST /api/v1/me/workspaces/{id}/access", auth.enterWorkspace)
 	mux.HandleFunc("POST /api/v1/me/workspaces/{id}", auth.changeWorkspace)
 	mux.HandleFunc("POST /api/v1/me/delete", auth.handleDeleteUser)
