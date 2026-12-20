@@ -26,8 +26,8 @@ func TestRouterHTTP(t *testing.T) {
 			if err := os.WriteFile(path, []byte(cfg), 0600); err != nil {
 				t.Fatal(err)
 			}
-			routerCfg, err := setting.LoadRouterConfig(path, log.INFO)
-			w := routerCfg.Writer
+			routerCfg, err := setting.LoadHTTPLogConfig(path, log.INFO)
+			w := routerCfg.Router.Writer
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -42,7 +42,7 @@ func TestRouterHTTP(t *testing.T) {
 				routerLog.ReplaceAllWriters(w)
 			}
 			handler := newRouter(&authService{}, http.NotFound)
-			server := httptest.NewServer(ingress(config{Environment: "local"}, routerLog, handler))
+			server := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routerLog}, handler))
 			defer server.Close()
 			var ids []string
 			for _, tc := range []struct {
@@ -122,7 +122,7 @@ func TestRouterEndStates(t *testing.T) {
 			panic(http.ErrAbortHandler)
 		}
 	})
-	s := httptest.NewServer(ingress(config{Environment: "local"}, logger, next))
+	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: logger}, next))
 	defer s.Close()
 	for _, tc := range []struct {
 		path string

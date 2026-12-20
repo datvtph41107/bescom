@@ -81,12 +81,16 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 					}
 					t.Logf("outer: w=%p entered=%t cleaned=%t status=%d bytes=%d", outer, entered, cleaned, outer.WrittenStatus(), outer.WrittenSize())
 				})
-				var out bytes.Buffer
+				var out, accesses bytes.Buffer
 				w := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
 				w.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 				logger := log.NewLoggerWithWriters(t.Context(), "router", w)
 				defer logger.Close()
-				srv := httptest.NewServer(ingress(config{Environment: "local"}, logger, captureMatchedRoute(mux)))
+				aw := log.NewEventWriterConsole("access", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
+				aw.Base().OutputWriteCloser = util.NopCloser{Writer: &accesses}
+				access := log.NewLoggerWithWriters(t.Context(), "access", aw)
+				defer access.Close()
+				srv := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: logger, access: access}, captureMatchedRoute(mux)))
 				req, err := http.NewRequest("GET", srv.URL+"/api/v1/me/workspaces/42/settings", nil)
 				if err != nil {
 					t.Fatal(err)
@@ -111,10 +115,12 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 					t.Fatal(err, resp.Status)
 				}
 				logger.Close()
-				record := out.String()
+				access.Close()
 				id := resp.Header.Get("X-Request-ID")
-				if len(id) != 32 || !strings.Contains(record, fmt.Sprintf("route=%q status=%d ", pattern, tc.code)) || !strings.Contains(record, fmt.Sprintf("written_bytes=%d request_id=%s", len(body), id)) || strings.Contains(record, "/42/") || strings.Contains(record, strings.Repeat("A", 43)) {
-					t.Fatal("unexpected workspace router record", record)
+				for channel, record := range map[string]string{"router": out.String(), "access": accesses.String()} {
+					if len(id) != 32 || strings.Count(record, "request_id="+id) != 1 || !strings.Contains(record, fmt.Sprintf("route=%q status=%d ", pattern, tc.code)) || !strings.Contains(record, fmt.Sprintf("written_bytes=%d ", len(body))) || strings.Contains(record, "/42/") || strings.Contains(record, strings.Repeat("A", 43)) || strings.Contains(record, strings.Repeat("B", 42)) {
+						t.Fatal("unexpected workspace record", channel, record)
+					}
 				}
 				select {
 				case n := <-observed:

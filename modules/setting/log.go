@@ -10,29 +10,54 @@ import (
 	"gopkg.in/ini.v1"
 )
 
+type HTTPLogConfig struct {
+	Router RouterConfig
+	Access log.EventWriter
+}
+
 type RouterConfig struct {
 	Writer        log.EventWriter
 	SlowThreshold time.Duration
 }
 
-// LoadRouterConfig reads the policy once. A nil writer disables router logging.
-func LoadRouterConfig(path string, fallback log.Level) (RouterConfig, error) {
+// LoadHTTPLogConfig reads both channels once. Access is opt-in and independent
+// of router mode, LOG_LEVEL and the slow request threshold.
+func LoadHTTPLogConfig(path string, fallback log.Level) (HTTPLogConfig, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return RouterConfig{}, nil
+		return HTTPLogConfig{}, nil
 	}
 	if err != nil {
-		return RouterConfig{}, err
+		return HTTPLogConfig{}, err
 	}
 	cfg, err := ini.Load(data)
 	if err != nil {
-		return RouterConfig{}, errors.New("invalid logging INI")
+		return HTTPLogConfig{}, errors.New("invalid logging INI")
 	}
 	sec, err := cfg.GetSection("log")
 	if err != nil {
-		return RouterConfig{}, errors.New("missing [log]")
+		return HTTPLogConfig{}, errors.New("missing [log]")
 	}
 
+	var result HTTPLogConfig
+	switch sec.Key("logger.access.MODE").String() {
+	case "":
+	case "console":
+		result.Access = log.NewEventWriterConsole("access", log.WriterMode{
+			Level: log.INFO, Prefix: "[access] ", Flags: log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC),
+			WriterOption: log.WriterConsoleOption{Stderr: true},
+		})
+	default:
+		return HTTPLogConfig{}, errors.New("logger.access.MODE must be empty or console")
+	}
+	result.Router, err = routerConfig(cfg, sec, fallback)
+	if err != nil {
+		return HTTPLogConfig{}, err
+	}
+	return result, nil
+}
+
+func routerConfig(cfg *ini.File, sec *ini.Section, fallback log.Level) (RouterConfig, error) {
 	name := ","
 	if sec.HasKey("logger.router.MODE") {
 		name = sec.Key("logger.router.MODE").String()

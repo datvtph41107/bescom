@@ -53,7 +53,7 @@ func TestUnifiedHTTP(t *testing.T) {
 			}
 		}
 	})
-	srv := httptest.NewServer(ingress(config{Environment: "local"}, nil, handler))
+	srv := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{}, handler))
 	defer srv.Close()
 	for _, tc := range []struct {
 		method, path               string

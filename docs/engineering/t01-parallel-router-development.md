@@ -33,6 +33,15 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="access-log"></a>
+### Access Logger · 20/12/2026 · ENG-09, ENG-13
+
+Khi người dùng báo lỗi mở Workspace Settings, người vận hành có thể tra X-Request-ID từ phản hồi. [Test Router ở WARN](../../router_logging_test.go) cho thấy cả 200 và 404 thông thường đều bị lọc. Nếu cần tra các lượt này trong khi chỉ nhận cảnh báo từ router, đặt `logger.access.MODE = console` dưới `[log]` trong [conf/app.ini](../../conf/app.ini) rồi khởi động lại. Để trống hoặc bỏ khóa để tắt. Khi router đã ghi INFO, bật thêm access có thể tạo hai bản ghi cho cùng request.
+
+Gitea fab4e500 [bật middleware theo logger](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/common/middleware.go#L37-L39), [đọc status và size sau handler](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/access_log.go#L98-L130) rồi ghi INFO. [Mẫu mặc định](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/log.go#L33) có URI, danh tính, IP, Referer và User-Agent. BESCOM giữ kênh riêng và chỉ dùng thông tin vận hành cần thiết theo [R02.03](../research/R02-data-resource/R02.03-personal-learning-data.md).
+
+[Ingress](../../ingress.go) dùng chung Response và ghi trong defer, kể cả khi từ chối sớm hoặc panic. Một sự kiện INFO cho mỗi request đi qua ingress khi bật. Lọc stderr theo `[access]` và request_id do server sinh. Thời gian UTC, duration_us tính bằng micro giây, route là mẫu hoặc unmatched, written_bytes là số byte Write nhận. Status 0 khi abort trước khi ghi. Không suy ra quyền thành viên từ 404. [Hàng đợi](../../modules/log/logger_impl.go) có thể bỏ sự kiện khi đầy nên kênh này không đảm bảo lưu vết kiểm toán.
+
 <a id="logging-review"></a>
 ### LOG-00 · Điều kiện áp dụng logging trước LOG-01
 

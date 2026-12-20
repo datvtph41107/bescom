@@ -37,9 +37,13 @@ func routerOutcome(aborted bool, elapsed, threshold time.Duration) (applog.Level
 	return applog.INFO, "completed"
 }
 
+type httpLoggers struct {
+	router, access *applog.LoggerImpl
+}
+
 // One explicitly trusted same-host proxy. It must overwrite, not append,
 // forwarding headers. Local mode ignores forwarded client IP entirely.
-func ingress(cfg config, routerLog *applog.LoggerImpl, next http.Handler) http.Handler {
+func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 	origin, _ := url.Parse(cfg.FrontendURL)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var id [16]byte
@@ -51,8 +55,8 @@ func ingress(cfg config, routerLog *applog.LoggerImpl, next http.Handler) http.H
 		w.Header().Set("X-Frame-Options", "DENY")
 		sw := appctx.WrapResponseWriter(w)
 		started := time.Now()
-		if routerLog != nil && routerLog.GetLevel() == applog.TRACE {
-			routerLog.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
+		if logs.router != nil && logs.router.GetLevel() == applog.TRACE {
+			logs.router.Log(0, &applog.Event{Level: applog.TRACE, Caller: "HTTPRequest"},
 				"started method=%s request_id=%s", r.Method, requestID)
 		}
 		var matchedRoute string
@@ -70,10 +74,16 @@ func ingress(cfg config, routerLog *applog.LoggerImpl, next http.Handler) http.H
 			if route == "" {
 				route = "unmatched"
 			}
-			if routerLog != nil {
-				elapsed := time.Since(started)
+			elapsed := time.Since(started)
+			if logs.access != nil {
+				// Keep this fixed allowlist independent of request headers and raw paths.
+				logs.access.Log(0, &applog.Event{Level: applog.INFO, Caller: "HTTPAccess"},
+					"method=%s route=%q status=%d aborted=%t written_bytes=%d duration_us=%d request_id=%s",
+					r.Method, route, status, failure != nil, sw.WrittenSize(), elapsed.Microseconds(), requestID)
+			}
+			if logs.router != nil {
 				level, action := routerOutcome(failure != nil, elapsed, cfg.RouterSlowThreshold)
-				routerLog.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
+				logs.router.Log(0, &applog.Event{Level: level, Caller: "HTTPRequest"},
 					"%s method=%s route=%q status=%d aborted=%t duration=%s written_bytes=%d request_id=%s",
 					action, r.Method, route, status, failure != nil, elapsed, sw.WrittenSize(), requestID)
 			}

@@ -41,13 +41,13 @@ func TestRouterThresholdHTTP(t *testing.T) {
 	if err := os.WriteFile(path, []byte("[log]\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=info\nSLOW_THRESHOLD=250ms\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	rc, err := setting.LoadRouterConfig(path, log.INFO)
-	if err != nil || rc.Writer == nil || rc.SlowThreshold != 250*time.Millisecond {
+	rc, err := setting.LoadHTTPLogConfig(path, log.INFO)
+	if err != nil || rc.Router.Writer == nil || rc.Router.SlowThreshold != 250*time.Millisecond {
 		t.Fatal(rc, err)
 	}
 	var out bytes.Buffer
-	rc.Writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
-	logger := log.NewLoggerWithWriters(t.Context(), "router", rc.Writer)
+	rc.Router.Writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
+	logger := log.NewLoggerWithWriters(t.Context(), "router", rc.Router.Writer)
 	defer logger.Close()
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
@@ -59,7 +59,7 @@ func TestRouterThresholdHTTP(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		panic("private-marker")
 	})
-	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.SlowThreshold}, logger, captureMatchedRoute(mux)))
+	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.Router.SlowThreshold}, httpLoggers{router: logger}, captureMatchedRoute(mux)))
 	defer srv.Close()
 	for _, path := range []string{"/health", "/slow", "/panic"} {
 		srv.CloseClientConnections()

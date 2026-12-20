@@ -30,6 +30,20 @@ func main() {
 	}
 }
 
+// StartDefault owns the manager and drains both channels at shutdown.
+func startHTTPLoggers(cfg setting.HTTPLogConfig) httpLoggers {
+	var logs httpLoggers
+	if cfg.Router.Writer != nil {
+		logs.router = log.GetLogger("router")
+		logs.router.ReplaceAllWriters(cfg.Router.Writer)
+	}
+	if cfg.Access != nil {
+		logs.access = log.GetLogger("access")
+		logs.access.ReplaceAllWriters(cfg.Access)
+	}
+	return logs
+}
+
 func run() (runErr error) {
 	if len(os.Args) > 1 {
 		return errors.New("unknown command")
@@ -44,9 +58,9 @@ func run() (runErr error) {
 		return errors.New("canonical development schema is not approved for production; restore production integrity requirements first")
 	}
 
-	routerCfg, err := setting.LoadRouterConfig("conf/app.ini", cfg.LogLevel)
+	httpCfg, err := setting.LoadHTTPLogConfig("conf/app.ini", cfg.LogLevel)
 	if err != nil {
-		return fmt.Errorf("load router logging: %w", err)
+		return fmt.Errorf("load HTTP logging: %w", err)
 	}
 
 	// Register first so deferred HTTP, retention and database cleanup can still log.
@@ -62,12 +76,8 @@ func run() (runErr error) {
 		}
 	}()
 
-	cfg.RouterSlowThreshold = routerCfg.SlowThreshold
-	var routerLog *log.LoggerImpl
-	if routerCfg.Writer != nil {
-		routerLog = log.GetLogger("router")
-		routerLog.ReplaceAllWriters(routerCfg.Writer)
-	}
+	cfg.RouterSlowThreshold = httpCfg.Router.SlowThreshold
+	logs := startHTTPLoggers(httpCfg)
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -110,7 +120,7 @@ func run() (runErr error) {
 
 	server := &http.Server{
 		Addr: cfg.Addr,
-		Handler: ingress(cfg, routerLog, newRouter(
+		Handler: ingress(cfg, logs, newRouter(
 			auth,
 			readyHandler(pool, cfg.DBQueryTimeout),
 		)),

@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**Access Logger · ENG-09, ENG-13** · Nền dev `ce80d83797d34f96bac71aaf999e019e38180527`. [Đối chiếu và cách bật](docs/engineering/t01-parallel-router-development.md#access-log). [LoadHTTPLogConfig](modules/setting/log.go) thay LoadRouterConfig. [main](main.go) gắn hai writer độc lập vào manager. [Test HTTP](access_logging_test.go) kiểm tra router tắt hoặc WARN, 200, 404, panic và dữ liệu riêng tư. [Test Workspace Settings](workspace_response_trace_test.go) kiểm tra hai kênh trên 200, 401, 403, 404 với store giả lập. Linux amd64, Go 1.27.1, đạt `go vet ./...`, `go build ./...`, `go test -count=1 ./...`, `go test -race -count=1 ./...`. Chưa đo tải, chạy PostgreSQL thật hay triển khai. [TODO](TODO.md#current) giữ bước thực hành APIContext.
+
 **Router log · ENG-09, ENG-13** · Nền dev `78afb03968a533e68d20d3457bc01cc9501397e5`. [main.go](main.go) khởi tạo [manager](modules/log/manager.go) cho default và router, đợi các logger xả hàng đợi khi dừng. Mỗi logger sở hữu writer riêng. Default vẫn dùng LOG_LEVEL. [Cấu hình](modules/setting/log.go) đọc [conf/app.ini](conf/app.ini) từ thư mục chạy khi khởi động. Thiếu file hoặc để trống logger.router.MODE sẽ tắt router log. Mẫu ghi stderr, ngưỡng chậm 3s, đặt 0 để tắt cảnh báo chậm.
 
 [Ingress](ingress.go) dùng chung [Response](services/context/response.go) với APIContext. Log ghi mẫu route, trạng thái, thời lượng, request ID và số byte Write nhận, kể cả khi HEAD không gửi body. Panic trước khi ghi có status=0 và aborted=true. Log bảo mật vẫn độc lập.
