@@ -85,7 +85,9 @@ func TestAccessHTTP(t *testing.T) {
 					t.Fatal(got)
 				}
 			}
-			if router == "" && routes.Len() != 0 || router != "" && (strings.Count(routes.String(), "router: failed ") != 1 || strings.Contains(routes.String(), "completed")) {
+			if router == "" && routes.Len() != 0 || router != "" && (strings.Count(routes.String(), "\n") != 2 ||
+				strings.Count(routes.String(), "router: failed ") != 1 || strings.Count(routes.String(), "[E] router: completed GET unmatched ") != 1 ||
+				!strings.Contains(routes.String(), ", 404 Not Found in ") || strings.Contains(routes.String(), "PRIVATE")) {
 				t.Fatal(routes.String())
 			}
 			t.Log(got)

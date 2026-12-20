@@ -93,6 +93,10 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 	if len(id) != 32 || !want.MatchString(first) || strings.Count(got, label) != 1 || strings.Count(got, "router: completed") != 4 || strings.Contains(got, "request_id=") {
 		t.Fatal("unexpected Workspace Settings completion", got)
 	}
+	if !strings.Contains(got, "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 403 Forbidden in ") ||
+		!strings.Contains(got, "[E] router: completed GET unmatched for 192.0.2.1:1234, 404 Not Found in ") {
+		t.Fatal(got)
+	}
 	if !strings.Contains(access.String(), `route="GET /api/v1/me/workspaces/{id}/settings" status=200 aborted=false written_bytes=`) || !strings.Contains(access.String(), "request_id="+id) {
 		t.Fatal("missing access record", access.String())
 	}

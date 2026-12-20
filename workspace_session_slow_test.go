@@ -69,7 +69,7 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				if !ok || !strings.HasSuffix(warning, want) || strings.Contains(warning, "status=") || strings.Contains(warning, "written_bytes=") || strings.Contains(warning, "getWorkspaceSettings") {
 					t.Fatal("invalid warning before dispatch", warning)
 				}
-				wantCompletion := "[I] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 401 Unauthorized in "
+				wantCompletion := "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 401 Unauthorized in "
 				if tc.status == 200 {
 					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 200 OK in 1000.0ms"
 				} else if tc.status == 500 {

@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.06 · Router completed 401/403/404** · Nền dev 37aa45ad1989fb5e0126b54d83f4ca811e2bbc82. [routerOutcome](modules/web/routing/logger.go) chọn ERROR khi thiếu FuncInfo và INFO khi có. [Đối chiếu 12 ca](docs/engineering/log-06-06.md) trên PostgreSQL tạm, handler chính và APIContext song song. Cả 12 khớp Gitea về level, mã HTTP và handler sau sửa. Build, test, race và vet toàn bộ đạt. Chưa chạy production.
+
 **LOG-06.05 · Router Output** · Nền dev 6fa51cc1461c2e0b55a1c4cdfe3710160a33a3bd. [Ingress](ingress.go) xác định địa chỉ trước TRACE và chỉ cho phép hiện ID số trên đường dẫn GET/HEAD Workspace Settings. [Router](modules/web/routing/logger.go) thêm địa chỉ, bỏ Request ID trên terminal. [Đối chiếu, chi phí và kiểm chứng](docs/engineering/log-06-05.md). Hai lượt 100 request, PostgreSQL tạm, build, vet, test và race toàn bộ đều đạt. Chưa kiểm chứng production.
 
 **LOG-06.04 · Workspace Settings** · Nền dev 0f99f08a8cde03d7a44e2c78b56f4da99b9f66f3. [Adapter song song](workspace_settings_parallel.go) lấy FuncInfo lúc đăng ký, ghi ngay trước khi gọi getWorkspaceSettingsAPI như [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/web/handler.go#L139-L185). Sau [LOG-06.03](docs/engineering/log-06-03.md), ca lỗi view trên đường song song chuyển từ ERROR unknown-handler sang INFO có tên hàm. Lỗi session trước endpoint vẫn ERROR unknown-handler. Không thay router chính. Lab HTTP với PostgreSQL tạm, hai lượt 100 request đồng thời, go test và go test -race toàn bộ, go vet đều đạt. Chưa chạy production.

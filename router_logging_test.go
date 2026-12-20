@@ -19,7 +19,7 @@ import (
 )
 
 func TestRouterHTTP(t *testing.T) {
-	for _, level := range []string{"trace", "debug", "warn", "off"} {
+	for _, level := range []string{"trace", "debug", "warn", "error", "off"} {
 		t.Run(level, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "app.ini")
 			cfg := "[log]\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=" + level + "\nPREFIX=\"[router] \"\n"
@@ -78,7 +78,7 @@ func TestRouterHTTP(t *testing.T) {
 			}
 			got := out.String()
 			t.Log(got)
-			if level == "warn" || level == "off" {
+			if level == "off" {
 				if got != "" {
 					t.Fatal(got)
 				}
@@ -89,7 +89,17 @@ func TestRouterHTTP(t *testing.T) {
 					t.Fatal("router printed request ID")
 				}
 			}
-			if strings.Contains(got, "request_id=") || strings.Contains(got, "PRIVATE") || strings.Contains(got, "token=") || strings.Count(got, "completed ") != 2 || !strings.Contains(got, "GET /health for 127.0.0.1:") || !strings.Contains(got, "GET unmatched for 127.0.0.1:") || !strings.Contains(got, ", 200 OK in ") || !strings.Contains(got, ", 404 Not Found in ") {
+			if strings.Contains(got, "request_id=") || strings.Contains(got, "PRIVATE") || strings.Contains(got, "token=") ||
+				strings.Count(got, "[E] router: completed GET unmatched for 127.0.0.1:") != 1 || !strings.Contains(got, ", 404 Not Found in ") {
+				t.Fatal(got)
+			}
+			if level == "warn" || level == "error" {
+				if strings.Count(got, "\n") != 1 {
+					t.Fatal(got)
+				}
+				return
+			}
+			if strings.Count(got, "completed ") != 2 || !strings.Contains(got, "[I] router: completed GET /health for 127.0.0.1:") || !strings.Contains(got, ", 200 OK in ") {
 				t.Fatal(got)
 			}
 			if (level == "trace" && strings.Count(got, "started ") != 2) || (level != "trace" && strings.Contains(got, "started ")) {

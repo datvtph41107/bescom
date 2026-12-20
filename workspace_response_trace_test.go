@@ -123,14 +123,20 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 				if len(id) != 32 || strings.Count(accessLine, "request_id="+id) != 1 || strings.Contains(accessLine, "/42/") || !strings.Contains(accessLine, fmt.Sprintf("route=%q status=%d ", pattern, tc.code)) || !strings.Contains(accessLine, fmt.Sprintf("written_bytes=%d ", len(body))) {
 					t.Fatal(accessLine)
 				}
-				if strings.Contains(record, "request_id=") || !strings.Contains(record, "[I] router: completed GET /api/v1/me/workspaces/42/settings for 127.0.0.1:") || !strings.Contains(record, fmt.Sprintf(", %d %s in ", tc.code, http.StatusText(tc.code))) {
+				// The probe calls Settings without binding FuncInfo. Origin
+				// rejection stops before the binding on both paths.
+				known := !probe && tc.entersAPI
+				level := "[I]"
+				if !known && tc.code != http.StatusOK {
+					level = "[E]"
+				}
+				if strings.Contains(record, "request_id=") || !strings.Contains(record, level+" router: completed GET /api/v1/me/workspaces/42/settings for 127.0.0.1:") || !strings.Contains(record, fmt.Sprintf(", %d %s in ", tc.code, http.StatusText(tc.code))) {
 					t.Fatal(record)
 				}
 				if strings.Contains(record+accessLine, strings.Repeat("A", 43)) || strings.Contains(record+accessLine, strings.Repeat("B", 42)) {
 					t.Fatal("unexpected credentials")
 				}
-				// The diagnostic probe bypasses the registered endpoint.
-				if strings.Contains(record, "getWorkspaceSettingsAPI)") != (!probe && tc.entersAPI) {
+				if strings.Count(record, "router: completed") != 1 || strings.Contains(record, "getWorkspaceSettingsAPI)") != known || strings.Contains(record, " @ unknown-handler") == known {
 					t.Fatal(record)
 				}
 				select {
