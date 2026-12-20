@@ -61,7 +61,7 @@ func TestRouterThresholdHTTP(t *testing.T) {
 	got := out.String()
 	t.Log(got)
 	for _, want := range []string{
-		"[I] router: completed GET /health for 127.0.0.1:",
+		"[E] router: completed GET /health for 127.0.0.1:",
 		"[W] router: slow_completed GET /slow for 127.0.0.1:",
 		"[W] router: failed    GET /panic for 127.0.0.1:",
 		"status=0 aborted=true",

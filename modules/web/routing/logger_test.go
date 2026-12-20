@@ -19,10 +19,10 @@ func TestRouterOutcome(t *testing.T) {
 		level  log.Level
 		action string
 	}{
-		{"fast", RequestLog{Status: 200, Elapsed: limit - time.Nanosecond}, log.INFO, "completed"},
+		{"fast", RequestLog{Status: 200, RequestRecordInfo: known, Elapsed: limit - time.Nanosecond}, log.INFO, "completed"},
 		{"threshold", RequestLog{Status: 200, Elapsed: limit}, log.WARN, "slow_completed"},
 		{"above", RequestLog{Status: 200, Elapsed: limit + time.Nanosecond}, log.WARN, "slow_completed"},
-		{"already slow", RequestLog{Status: 200, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.INFO, "completed"},
+		{"already slow without handler", RequestLog{Status: 200, Elapsed: limit, RequestRecordInfo: RequestRecordInfo{SlowReported: true}}, log.ERROR, "completed"},
 		{"401 without handler", RequestLog{Status: 401}, log.ERROR, "completed"},
 		{"401 with handler", RequestLog{Status: 401, RequestRecordInfo: known}, log.INFO, "completed"},
 		{"403 without handler", RequestLog{Status: 403}, log.ERROR, "completed"},
@@ -32,8 +32,9 @@ func TestRouterOutcome(t *testing.T) {
 		{"401 failed write", RequestLog{Status: 401, WriteFailed: true}, log.WARN, "failed"},
 		{"403 aborted", RequestLog{Status: 403, Aborted: true}, log.WARN, "failed"},
 		{"404 missed slow warning", RequestLog{Status: 404, Elapsed: limit}, log.WARN, "slow_completed"},
-		{"429 without handler", RequestLog{Status: 429}, log.INFO, "completed"},
-		{"client error without handler", RequestLog{Status: 499}, log.INFO, "completed"},
+		{"429 with handler", RequestLog{Status: 429, RequestRecordInfo: known}, log.INFO, "completed"},
+		{"429 without handler", RequestLog{Status: 429}, log.ERROR, "completed"},
+		{"client error without handler", RequestLog{Status: 499}, log.ERROR, "completed"},
 		{"500 before dispatch", RequestLog{Status: 500}, log.ERROR, "completed"},
 		{"500 with handler", RequestLog{RequestRecordInfo: known, Status: 500}, log.INFO, "completed"},
 		{"500 after warning", RequestLog{RequestRecordInfo: RequestRecordInfo{FuncInfo: known.FuncInfo, SlowReported: true}, Status: 500, Elapsed: limit}, log.INFO, "completed"},
@@ -57,8 +58,19 @@ func TestRouterOutcome(t *testing.T) {
 			t.Errorf("%s: got %v %s, want %v %s", tc.name, level, action, tc.level, tc.action)
 		}
 	}
-	if level, action := routerOutcome(RequestLog{Status: 200, Elapsed: limit}, 0); level != log.INFO || action != "completed" {
+	if level, action := routerOutcome(RequestLog{Status: 200, RequestRecordInfo: known, Elapsed: limit}, 0); level != log.INFO || action != "completed" {
 		t.Errorf("disabled threshold: %v %s", level, action)
+	}
+}
+
+func TestUnknownHandlerCompleted(t *testing.T) {
+	// A route match is not evidence that the adapter ran.
+	for status := 100; status < 600; status++ {
+		event := RequestLog{Status: status, RequestRecordInfo: RequestRecordInfo{Pattern: "GET /settings"}}
+		level, action := routerOutcome(event, 0)
+		if level != log.ERROR || action != "completed" {
+			t.Fatalf("missing FuncInfo, HTTP %d: got %v %s", status, level, action)
+		}
 	}
 }
 

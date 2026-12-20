@@ -99,17 +99,15 @@ func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
 		level, action = log.WARN, "failed"
 	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
 		level, action = log.WARN, "slow_completed"
-	case r.FuncInfo == nil && (r.Status == http.StatusUnauthorized ||
-		r.Status == http.StatusForbidden || r.Status == http.StatusNotFound):
-		// Match Gitea's unknown-handler severity for these completions.
-		// A matched pattern alone does not identify the handler.
+	case r.FuncInfo == nil:
+		// As in Gitea, every completed request without handler metadata
+		// is an error in routing diagnostics, independent of HTTP status.
 		return log.ERROR, "completed"
-	case r.Status == http.StatusInternalServerError && r.FuncInfo != nil:
-		// As in Gitea, a known handler can complete with 500. The application
-		// owns the cause. Failed writes, panic and missed slow warnings take precedence.
+	case r.Status == http.StatusInternalServerError:
+		// The application owns the cause of a known handler's completed 500.
 		return log.INFO, "completed"
 	}
-	// Keep 500s without handler metadata, failed responses and other 5xx visible.
+	// Preserve the existing severity of failed, slow and other 5xx responses.
 	if r.Status >= 500 && r.Status < 600 {
 		level = log.ERROR
 	}

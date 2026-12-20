@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.07 · Unknown Handler** · [Bằng chứng và giới hạn](docs/engineering/log-06-07.md). Đăng ký route mới qua handle hoặc handleAuth để ghi nhận đúng hàm sau khi qua session. Khi điều tra ERROR unknown-handler cần phân biệt request dừng sớm và handler thiếu adapter.
+
 **LOG-06.06 · Router completed 401/403/404** · [Kết quả và giới hạn](docs/engineering/log-06-06.md). Khi rà soát cảnh báo, phân biệt lỗi thiếu metadata với sự kiện từ chối ở Security. Các route khác cũng có thể chưa đăng ký FuncInfo. Chưa mở rộng quy tắc sang mọi HTTP status.
 
 **LOG-06.05 · Router Output** · [Quy tắc và bằng chứng](docs/engineering/log-06-05.md). Khi cần tra theo Request ID dùng response hoặc Access. Trước khi đưa vào vận hành, rà soát quyền xem IP và ID workspace, cùng các bộ lọc đang đọc định dạng cũ của Router.

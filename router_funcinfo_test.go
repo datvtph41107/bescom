@@ -93,6 +93,9 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 	if len(id) != 32 || !want.MatchString(first) || strings.Count(got, label) != 1 || strings.Count(got, "router: completed") != 4 || strings.Contains(got, "request_id=") {
 		t.Fatal("unexpected Workspace Settings completion", got)
 	}
+	if !strings.Contains(got, " @ "+routing.GetFuncInfo(healthHandler).String()) {
+		t.Fatal("health handler missing from router output", got)
+	}
 	if !strings.Contains(got, "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 403 Forbidden in ") ||
 		!strings.Contains(got, "[E] router: completed GET unmatched for 192.0.2.1:1234, 404 Not Found in ") {
 		t.Fatal(got)
@@ -128,4 +131,42 @@ func BenchmarkWorkspaceCompleted(b *testing.B) {
 	}
 	logger.Close()
 	b.ReportMetric(float64(w.Base().Dropped()), "dropped")
+}
+
+// Keep the business response identical when comparing the direct handler
+// with the registered method. Both execute the same rate-limit check.
+func TestRouterReauth429(t *testing.T) {
+	for _, registered := range []bool{false, true} {
+		t.Run(fmt.Sprintf("registered=%t", registered), func(t *testing.T) {
+			var out bytes.Buffer
+			writer := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
+			writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
+			logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
+			a := &authService{store: rejectedStore{}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
+			next := newRouter(a, http.NotFound)
+			level, handler := "[I]", routing.GetFuncInfo((*authService).reauthenticate).String()
+			if !registered {
+				mux := http.NewServeMux()
+				mux.HandleFunc("POST /api/v1/auth/reauth", a.reauthenticate)
+				next = a.sessionTransport(captureMatchedRoute(mux))
+				level, handler = "[E]", "unknown-handler"
+			}
+			req := settingsWriteRequest(t, a.frontendURL)
+			req.Method, req.URL.Path = http.MethodPost, "/api/v1/auth/reauth"
+			req.Header.Set("Origin", a.frontendURL)
+			req.Header.Set("Content-Type", "application/json")
+			req.Body = io.NopCloser(strings.NewReader(`{"purpose":"change_password","currentPassword":"PRIVATE"}`))
+			w := httptest.NewRecorder()
+			ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger, 0)}, next).ServeHTTP(w, req)
+			logger.Close()
+			if w.Code != 429 || w.Header().Get("Retry-After") != "900" || w.Body.String() != "{\"status\":\"try_later\"}\n" {
+				t.Fatal(w.Code, w.Body.String())
+			}
+			got := out.String()
+			if strings.Count(got, "\n") != 1 || !strings.Contains(got, level+" router: completed POST /api/v1/auth/reauth for unknown, 429 Too Many Requests in ") ||
+				!strings.HasSuffix(got, " @ "+handler+"\n") || strings.Contains(got, "PRIVATE") {
+				t.Fatal(got)
+			}
+		})
+	}
 }

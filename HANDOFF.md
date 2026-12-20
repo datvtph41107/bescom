@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.07 · Unknown Handler** · Nền dev be14489335bbb3d0f882f504d41f9b7167059066. [routerOutcome](modules/web/routing/logger.go) ghi ERROR cho mọi completed thiếu FuncInfo. [Router chính](router.go) gắn tên hàm lúc dispatch cho 70 route. [Kiểm chứng](docs/engineering/log-06-07.md) gồm 10 ca 200/429, 12 ca hồi quy, 70 route kiểm tra đến adapter và hai lượt 100 request. Build, vet, test và race đạt với PostgreSQL tạm. Chưa chạy production.
+
 **LOG-06.06 · Router completed 401/403/404** · Nền dev 37aa45ad1989fb5e0126b54d83f4ca811e2bbc82. [routerOutcome](modules/web/routing/logger.go) chọn ERROR khi thiếu FuncInfo và INFO khi có. [Đối chiếu 12 ca](docs/engineering/log-06-06.md) trên PostgreSQL tạm, handler chính và APIContext song song. Cả 12 khớp Gitea về level, mã HTTP và handler sau sửa. Build, test, race và vet toàn bộ đạt. Chưa chạy production.
 
 **LOG-06.05 · Router Output** · Nền dev 6fa51cc1461c2e0b55a1c4cdfe3710160a33a3bd. [Ingress](ingress.go) xác định địa chỉ trước TRACE và chỉ cho phép hiện ID số trên đường dẫn GET/HEAD Workspace Settings. [Router](modules/web/routing/logger.go) thêm địa chỉ, bỏ Request ID trên terminal. [Đối chiếu, chi phí và kiểm chứng](docs/engineering/log-06-05.md). Hai lượt 100 request, PostgreSQL tạm, build, vet, test và race toàn bộ đều đạt. Chưa kiểm chứng production.

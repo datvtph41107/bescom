@@ -127,7 +127,7 @@ func TestWorkspaceResponseTrace(t *testing.T) {
 				// rejection stops before the binding on both paths.
 				known := !probe && tc.entersAPI
 				level := "[I]"
-				if !known && tc.code != http.StatusOK {
+				if !known {
 					level = "[E]"
 				}
 				if strings.Contains(record, "request_id=") || !strings.Contains(record, level+" router: completed GET /api/v1/me/workspaces/42/settings for 127.0.0.1:") || !strings.Contains(record, fmt.Sprintf(", %d %s in ", tc.code, http.StatusText(tc.code))) {
