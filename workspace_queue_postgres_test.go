@@ -5,6 +5,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -22,6 +24,10 @@ type blockedDBOutput struct {
 }
 
 func (s *blockedDBOutput) Write(p []byte) (int, error) {
+	// Ignore setup queries. The first request's DEBUG stays inside Write.
+	if bytes.Contains(p, []byte("request_id=-")) {
+		return len(p), nil
+	}
 	<-s.release
 	return s.buf.Write(p)
 }
@@ -38,9 +44,17 @@ func TestWorkspaceQueueOverflowPostgres(t *testing.T) {
 	dst := &blockedDBOutput{release: make(chan struct{})}
 	unblock := sync.OnceFunc(func() { close(dst.release) })
 	defer unblock()
-	w := log.NewEventWriterBase("db", "memory", log.WriterMode{Level: log.DEBUG, Flags: log.FlagsFromBits(log.Llevelinitial)})
+	path := filepath.Join(t.TempDir(), "app.ini")
+	if err := os.WriteFile(path, []byte("[log]\nlogger.db.MODE=console\n[log.db]\nLEVEL=debug\nSLOW_THRESHOLD=0s\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	logs, err := setting.LoadLogConfig(path, log.ERROR)
+	if err != nil || logs.Database.Writer == nil {
+		t.Fatal("missing DB logger", err)
+	}
+	w := logs.Database.Writer.Base()
 	w.OutputWriteCloser = util.NopCloser{Writer: dst}
-	cfg, pool := settingsTestPool(t, ctx, startDatabaseLogger(setting.DatabaseLogConfig{Writer: w}))
+	cfg, pool := settingsTestPool(t, ctx, startDatabaseLogger(logs.Database))
 	a := &authService{store: db.NewStore(pool), timeout: 10 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	handler := ingress(cfg, httpLoggers{}, newRouter(a, http.NotFound))
 	var wg sync.WaitGroup
@@ -75,7 +89,15 @@ func TestWorkspaceQueueOverflowPostgres(t *testing.T) {
 		t.Fatal("failed to drain DB error")
 	}
 	got := dst.buf.String()
-	if strings.Count(got, id) != 1 || !strings.Contains(got, "[E] operation=GetWorkspaceView outcome=failed") ||
+	// Assert the order rather than a wall-clock deadline. The in-flight
+	// DEBUG must finish, but the 1,000 queued DEBUGs must not delay ERROR.
+	first, rest, _ := strings.Cut(got, "\n")
+	second, backlog, _ := strings.Cut(rest, "\n")
+	if !strings.Contains(first, "[D]") || !strings.Contains(second, "[E] operation=GetWorkspaceView outcome=failed") ||
+		!strings.Contains(second, "request_id="+id) || strings.Count(backlog, "[D]") != 1000 {
+		t.Fatal("expected the DB error immediately after the in-flight DEBUG")
+	}
+	if strings.Count(got, id) != 1 ||
 		strings.Count(app.String(), id) != 1 || strings.Contains(got, "logo_color") || strings.Contains(got, "PRIVATE") {
 		t.Fatal("missing, duplicated or unsafe diagnostic")
 	}

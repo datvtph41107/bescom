@@ -29,6 +29,8 @@ type EventWriterBaseImpl struct {
 	Name  string
 	Mode  *WriterMode
 	Queue chan *EventFormatted
+	// Queue is the sole close signal. Both channels share one admission limit.
+	errorQueue chan *EventFormatted
 
 	FormatMessage     EventFormatter
 	OutputWriteCloser io.WriteCloser
@@ -60,17 +62,21 @@ func NewEventWriterBase(name, writerType string, mode WriterMode) *EventWriterBa
 		mode.StacktraceLevel = NONE
 	}
 
-	// Keep the normal budget intact. One FIFO preserves admission order
-	// and the existing worker, replacement and shutdown protocol.
+	var errorQueue chan *EventFormatted
 	capacity := mode.BufferLen
 	if mode.Level < ERROR {
 		capacity += min(100, max(1, mode.BufferLen/10))
+		if mode.PrioritizeErrors {
+			// A burst consisting entirely of errors can use the full budget.
+			errorQueue = make(chan *EventFormatted, capacity)
+		}
 	}
 	return &EventWriterBaseImpl{
 		writerType:    writerType,
 		Name:          name,
 		Mode:          &mode,
 		Queue:         make(chan *EventFormatted, capacity),
+		errorQueue:    errorQueue,
 		FormatMessage: EventFormatTextMessage,
 	}
 }
@@ -84,9 +90,16 @@ func (b *EventWriterBaseImpl) GetLevel() Level            { return b.Mode.Level 
 // can change queue occupancy between the budget check and the send.
 func (b *EventWriterBaseImpl) enqueue(event *EventFormatted) {
 	high := event.Origin.Level >= ERROR
-	if high || len(b.Queue) < b.Mode.BufferLen {
+	queue, limit := b.Queue, b.Mode.BufferLen
+	if high {
+		limit = cap(b.Queue)
+		if b.errorQueue != nil {
+			queue = b.errorQueue
+		}
+	}
+	if len(b.Queue)+len(b.errorQueue) < limit {
 		select {
-		case b.Queue <- event:
+		case queue <- event:
 			return
 		default:
 		}
@@ -120,6 +133,35 @@ func (w checkedOutput) Write(p []byte) (int, error) {
 		err = io.ErrShortWrite
 	}
 	return n, err
+}
+
+// next has a single consumer, so a buffered event cannot disappear after
+// the length check. Alternate when both groups are ready to prevent starvation.
+func (b *EventWriterBaseImpl) next(ctx context.Context, afterError bool) (*EventFormatted, bool) {
+	if b.errorQueue != nil {
+		if ctx.Err() != nil {
+			return nil, false
+		}
+		if afterError && len(b.Queue) > 0 {
+			return <-b.Queue, true
+		}
+		if len(b.errorQueue) > 0 {
+			return <-b.errorQueue, true
+		}
+	}
+	select {
+	case <-ctx.Done():
+		return nil, false
+	case event := <-b.errorQueue:
+		return event, true
+	case event, ok := <-b.Queue:
+		// The last producer may have queued an error just before retirement.
+		// Once Queue closes no more sends to either channel are possible.
+		if !ok && len(b.errorQueue) > 0 {
+			return <-b.errorQueue, true
+		}
+		return event, ok
+	}
 }
 
 // Run must be started once per writer with an application-scoped context.
@@ -159,44 +201,42 @@ func (b *EventWriterBaseImpl) Run(ctx context.Context) {
 		}
 	}
 
+	var afterError bool
 	for {
-		select {
-		case <-ctx.Done():
+		event, ok := b.next(ctx, afterError)
+		if !ok {
 			return
-		case event, ok := <-b.Queue:
-			if !ok {
-				return
-			}
-			reportDrops()
-			if event == nil || event.Origin == nil {
-				FallbackErrorf("log: missing event origin")
+		}
+		reportDrops()
+		if event == nil || event.Origin == nil {
+			FallbackErrorf("log: missing event origin")
+			continue
+		}
+		afterError = event.Origin.Level >= ERROR
+		if filter != nil {
+			origin := event.Origin
+			source := fmt.Sprintf("%s:%d:%s", origin.Filename, origin.Line, origin.Caller)
+			if !filter.MatchString(source) && !filter.MatchString(origin.MsgSimpleText) {
 				continue
 			}
-			if filter != nil {
-				origin := event.Origin
-				source := fmt.Sprintf("%s:%d:%s", origin.Filename, origin.Line, origin.Caller)
-				if !filter.MatchString(source) && !filter.MatchString(origin.MsgSimpleText) {
-					continue
-				}
-			}
+		}
 
-			// Never send output failures back through the logger or echo the payload.
-			var err error
-			switch msg := event.Msg.(type) {
-			case []byte:
-				_, err = out.Write(msg)
-			case string:
-				_, err = io.WriteString(out, msg)
-			case io.WriterTo:
-				_, err = msg.WriteTo(out)
-			default:
-				_, err = fmt.Fprint(out, msg)
-			}
-			if err != nil {
-				b.writeFailures.Add(1)
-				if !b.usesStderr {
-					FallbackErrorf("log: write failed (%T)", err)
-				}
+		// Never send output failures back through the logger or echo the payload.
+		var err error
+		switch msg := event.Msg.(type) {
+		case []byte:
+			_, err = out.Write(msg)
+		case string:
+			_, err = io.WriteString(out, msg)
+		case io.WriterTo:
+			_, err = msg.WriteTo(out)
+		default:
+			_, err = fmt.Fprint(out, msg)
+		}
+		if err != nil {
+			b.writeFailures.Add(1)
+			if !b.usesStderr {
+				FallbackErrorf("log: write failed (%T)", err)
 			}
 		}
 	}

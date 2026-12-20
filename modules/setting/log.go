@@ -155,8 +155,12 @@ func databaseLogConfig(cfg *ini.File, sec *ini.Section) (DatabaseLogConfig, erro
 		return DatabaseLogConfig{}, err
 	}
 	writer := log.NewEventWriterConsole("db", log.WriterMode{
-		Level: level, Prefix: "[db] ", Flags: log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
-		WriterOption: log.WriterConsoleOption{Stderr: true},
+		// A backlog of SQL diagnostics should not hide a failed query.
+		PrioritizeErrors: level <= log.DEBUG,
+		Level:            level,
+		Prefix:           "[db] ",
+		Flags:            log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
+		WriterOption:     log.WriterConsoleOption{Stderr: true},
 	})
 	return DatabaseLogConfig{Writer: writer, SlowThreshold: threshold}, nil
 }

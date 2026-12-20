@@ -111,3 +111,56 @@ func TestQueueOverflowConcurrent(t *testing.T) {
 		t.Fatalf("unexpected admission, lost=%d errors=%d", w.Dropped(), w.DroppedErrors())
 	}
 }
+
+// Both groups must make progress, including during writer retirement.
+func TestPriorityInterleavesAndDrains(t *testing.T) {
+	w := NewEventWriterBase("db", "memory", WriterMode{
+		Level: DEBUG, BufferLen: 5, PrioritizeErrors: true, Flags: FlagsFromBits(Llevelinitial),
+	})
+	dst := &gatedOutput{slowSink: &slowSink{entered: make(chan struct{}), release: make(chan struct{})}}
+	w.OutputWriteCloser = dst
+	l := NewLoggerWithWriters(t.Context(), "db", w)
+	defer l.Close()
+	unblock := sync.OnceFunc(func() { close(dst.release) })
+	defer unblock()
+
+	l.Log(0, &Event{Level: DEBUG}, "in flight")
+	await(t, dst.entered)
+	for i, level := range []Level{DEBUG, WARN, ERROR, ERROR, FATAL, ERROR, ERROR, INFO} {
+		l.Log(0, &Event{Level: level}, "%d", i)
+	}
+	if w.Dropped() != 2 || w.DroppedErrors() != 1 {
+		t.Fatal("both queues must share the same capacity")
+	}
+	unblock()
+	if err := l.RemoveWriter("db"); err != nil {
+		t.Fatal(err)
+	}
+	await(t, w.stopped)
+	want := "[D] in flight\n[E] 2\n[D] 0\n[E] 3\n[W] 1\n[F] 4\n[E] 5\n"
+	if dst.buf.String() != want || dst.closed.Load() != 1 || l.DrainTimeouts() != 0 {
+		t.Fatal("lost, duplicated or reordered events during drain")
+	}
+}
+
+func TestPriorityErrorOnlyBurst(t *testing.T) {
+	w := NewEventWriterBase("db", "memory", WriterMode{Level: DEBUG, PrioritizeErrors: true})
+	dst := &gatedOutput{slowSink: &slowSink{entered: make(chan struct{}), release: make(chan struct{})}}
+	w.OutputWriteCloser = dst
+	l := NewLoggerWithWriters(t.Context(), "db", w)
+	defer l.Close()
+	unblock := sync.OnceFunc(func() { close(dst.release) })
+	defer unblock()
+
+	l.Log(0, &Event{Level: ERROR}, "first")
+	await(t, dst.entered)
+	for range 1101 {
+		l.Log(0, &Event{Level: ERROR}, "burst")
+	}
+	unblock()
+	l.Close()
+	await(t, w.stopped)
+	if w.DroppedErrors() != 1 || strings.Count(dst.buf.String(), "burst") != 1100 {
+		t.Fatal("an all-error burst must be able to use the full budget")
+	}
+}

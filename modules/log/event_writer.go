@@ -15,8 +15,12 @@ type EventWriter interface {
 // WriterOption holds writer-specific options passed by value.
 type WriterMode struct {
 	// BufferLen is the shared queue budget. Mixed-level writers reserve
-	// additional space in the same FIFO for bursts of ERROR and above.
+	// additional space for bursts of ERROR and above.
 	BufferLen int
+
+	// PrioritizeErrors allows ERROR and higher to pass pending lower levels.
+	// FIFO is preserved within each group.
+	PrioritizeErrors bool
 
 	Level    Level
 	Prefix   string
