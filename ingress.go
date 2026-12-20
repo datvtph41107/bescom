@@ -3,7 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"log"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -29,6 +29,7 @@ func captureMatchedRoute(next http.Handler) http.Handler {
 }
 
 type httpLoggers struct {
+	security *applog.LoggerImpl
 	router   routing.Printer
 	access   *applog.LoggerImpl
 	requests *routing.LoggerRequestManager
@@ -38,6 +39,9 @@ type httpLoggers struct {
 // forwarding headers. Local mode ignores forwarded client IP entirely.
 func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 	origin, _ := url.Parse(cfg.FrontendURL)
+	// Bind the application logger for this server's lifetime, including aborts
+	// during shutdown. A later lookup could resolve to synchronous bootstrap.
+	app := applog.GetLogger(applog.DEFAULT)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var id [16]byte
 		_, _ = rand.Read(id[:])
@@ -81,12 +85,16 @@ func ingress(cfg config, logs httpLoggers, next http.Handler) http.Handler {
 			}
 			if failure != nil {
 				if failure != http.ErrAbortHandler {
-					log.Printf("http request_id=%s handler_panic_type=%T", requestID, failure)
+					// Resolve only the type here. Passing failure to the logger
+					// could invoke a panic value's LogString method.
+					app.Log(0, &applog.Event{Level: applog.ERROR},
+						"http request_id=%s handler_panic_type=%s", requestID, fmt.Sprintf("%T", failure))
 				}
 				panic(http.ErrAbortHandler)
 			}
-			if status == 401 || status == 403 || status == 429 {
-				log.Printf("security event=request_rejected request_id=%s route=%q status=%d", requestID, route, status)
+			if logs.security != nil && (status == http.StatusUnauthorized || status == http.StatusForbidden || status == http.StatusTooManyRequests) {
+				logs.security.Log(0, &applog.Event{Level: applog.WARN, Caller: "HTTPIngress"},
+					"security event=request_rejected request_id=%s route=%q status=%d", requestID, route, status)
 			}
 		}()
 		if logs.requests != nil {

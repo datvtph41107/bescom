@@ -31,9 +31,17 @@ func main() {
 	}
 }
 
-// StartDefault owns the manager and drains both channels at shutdown.
+// StartDefault owns the manager and drains all named loggers at shutdown.
 func startHTTPLoggers(cfg setting.LogConfig) httpLoggers {
-	var logs httpLoggers
+	// Keep rejections visible at LOG_LEVEL=error, independent of router/access.
+	// A burst of rejected requests must not consume the application error queue.
+	security := log.GetLogger("security")
+	security.ReplaceAllWriters(log.NewEventWriterConsole("security", log.WriterMode{
+		Level:        log.WARN,
+		Flags:        log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
+		WriterOption: log.WriterConsoleOption{Stderr: true},
+	}))
+	logs := httpLoggers{security: security}
 	if cfg.Router.Writer != nil {
 		logs.requests = &routing.LoggerRequestManager{}
 		router := log.GetLogger("router")

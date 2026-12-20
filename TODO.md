@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-20
 
+**Đã tích hợp** · [LOG-05.05](docs/engineering/t01-parallel-router-development.md#log-05-05) chuyển sự kiện từ chối tại ingress sang security WARN và panic ngoài handler sang Application ERROR. Đã kiểm tra pipe stderr đầy, Router bật/tắt và quá tải. Queue hữu hạn có thể mất sự kiện.
+
 **Đã tích hợp** · [LOG-05.03](docs/engineering/t01-parallel-router-development.md#log-05-03) phân biệt event chờ và lần ghi chưa trả về khi hết hạn hai giây. Đã kiểm tra ERROR của Workspace Settings còn trong queue, đang ghi và ghi xong muộn. Thống kê trong tiến trình theo từng writer.
 
 **Đã tích hợp** · [LOG-05.02](docs/engineering/t01-parallel-router-development.md#log-05-02) cho phép ERROR đi trước DEBUG đang chờ của Database Logger ở DEBUG và TRACE. Kiểm chứng thứ tự theo Request ID trên Workspace Settings, khả năng xả và giới hạn khi đóng.
