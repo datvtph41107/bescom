@@ -12,6 +12,7 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -139,14 +140,16 @@ func TestWorkspaceBeginPostgres(t *testing.T) {
 func TestExecTxPanicReleasesPostgres(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	_, pool := settingsTestPool(t, ctx, nil)
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "warn", time.Nanosecond)
+	_, pool := settingsTestPool(t, ctx, tracer)
 	func() {
 		defer func() {
 			if recover() != "test panic" {
 				t.Fatal("lost callback panic")
 			}
 		}()
-		_ = db.NewStore(pool).ExecTx(ctx, func(*db.Queries) error { panic("test panic") })
+		_ = db.NewStore(pool).ExecTx(reqctx.WithRequestID(ctx, "panic"), func(*db.Queries) error { panic("test panic") })
 	}()
 	// A premature release would discard the active connection and its temp tables.
 	if pool.Stat().AcquiredConns() != 0 {
@@ -154,5 +157,18 @@ func TestExecTxPanicReleasesPostgres(t *testing.T) {
 	}
 	if _, err := pool.Exec(ctx, "SELECT 1 FROM pg_temp.workspaces"); err != nil {
 		t.Fatal(err)
+	}
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	var ops []string
+	for line := range strings.Lines(out.String()) {
+		if strings.Contains(line, " request_id=panic") {
+			_, op, _ := strings.Cut(line, "operation=")
+			ops = append(ops, strings.Fields(op)[0])
+		}
+	}
+	if strings.Join(ops, " ") != "pool_acquire begin rollback pool_hold" {
+		t.Fatal("unexpected panic cleanup order", ops)
 	}
 }

@@ -33,6 +33,43 @@ Theo [quy trình DEV-R01–06](agent-workflow.md#backend-review). Các mã dư�
 
 Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát triển thêm router hoặc handler trong quá trình này. Giữ kiểm tra session, role, transaction và body.status của settings. Với cùng input, so sánh 200 cho thành viên Team hợp lệ dù có hay chưa có working grant, 401 invalid_session, 404 chung cho thiếu workspace hoặc role, 500 khi DB hoặc commit lỗi. Phân biệt lỗi encode với lỗi sau khi đã ghi.
 
+<a id="log-04-04-14"></a>
+### LOG-04.04.14 · Connection Hold Duration · 20/12/2026
+
+**Vấn đề.** Trên [dev 007cdb1f](https://github.com/datvtph41107/bescom/blob/007cdb1f2242d1053954f3cf69fdf38c56556e28/database_logging.go#L68-L110), khi một request dừng trong callback ExecTx sau BEGIN, 99 request khác chờ connection duy nhất đều ghi WARN pool_acquire. Request đang giữ connection không có dòng DB ở WARN vì từng statement đều nhanh. Khi dừng trước Scan của GetSessionUser, chính request đó đã có cảnh báo SQL. Người vận hành cần biết thời gian giữ của từng lượt mượn và phân biệt ID giữ với ID chờ.
+
+**Source và ownership.**
+
+1. Gitea fab4e500 [WithTx và txWithNoCheck](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/context.go#L141-L176) tái sử dụng transaction có sẵn hoặc tạo session, defer Close, Begin, chạy callback và Commit khi thành công. [Hook SQL](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/models/db/engine_hook.go#L24-L53) từ [#27545](https://github.com/go-gitea/gitea/commit/b748d62b461f9f23823f8772bc708b44b15a23a7) đo thao tác XORM. Khoảng dừng giữa các statement không nằm trong ExecuteTime của từng statement. Trong database/sql, [Tx.close](https://github.com/golang/go/blob/go1.27.1/src/database/sql/sql.go#L2240-L2244) trả connection và [Row.Scan](https://github.com/golang/go/blob/go1.27.1/src/database/sql/sql.go#L3535-L3569) đóng Rows.
+2. Hai lời gọi [session qua SQLStore](../../db/sqlc/store.go) dùng sqlc với [Pool.QueryRow](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/pool.go#L819-L835). Sau khi lấy được connection, [poolRow.Scan](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/rows.go#L105-L122) gọi Scan bên trong rồi Release, kể cả khi Scan lỗi hoặc panic. [Rows.Close](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/rows.go#L175-L210) kết thúc trace SQL. Dừng trước Scan làm tăng cả hai thời lượng.
+3. [ExecTx](../../db/sqlc/exec_tx.go#L15-L40) defer Release ngay khi lấy được connection. Sau BEGIN, defer rollback chạy trước Release theo thứ tự LIFO. Mỗi transaction có một lần giữ xuyên suốt callback và cleanup. Commit thành công, rollback, lỗi BEGIN và panic đều đi qua defer Release sau Acquire thành công.
+4. [ReleaseTracer](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/tracer.go#L25-L33) chỉ nhận pool và connection. [Release](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/conn.go#L17-L74) gọi hook trước khi quyết định tái sử dụng hay loại bỏ connection. Release lần hai bị bỏ qua. Hijack không đi qua hook này.
+
+**Quyết định.** [Tracer](../../database_logging.go#L43-L157) bắt đầu đo cuối TraceAcquireEnd khi lấy thành công, ngưỡng dương và logger cho phép WARN. Lưu thời điểm, caller, Request ID và thời lượng query chậm nếu cần trong [PgConn.CustomData](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgconn/pgconn.go#L2297-L2300). Mỗi connection có một bên mượn tại một thời điểm. Không giữ context của request, không cần bảng chung theo connection. TraceRelease xóa đúng khóa trước khi lọc hoặc ghi. Giữ [SLOW_THRESHOLD](../../conf/app.ini) chung, không đổi pool, sqlc, transaction hay HTTP.
+
+- Khi query session chậm, pgx không báo lỗi và operation trùng caller, TraceQueryEnd chuyển thời lượng cho TraceRelease để ghi một WARN có duration_us của query và hold_us của lượt mượn. Hai khoảng này chồng nhau. Tracer bọc ngoài phải chuyển tiếp cả Acquire và Release. Lỗi SQL vẫn ghi ngay.
+- Các lượt giữ chậm còn lại ghi pool_hold với duration_us, caller và ID của bên giữ. Dòng này không kết luận transaction đã commit. Không cộng hold với SQL để tính HTTP. Không phát sự kiện giữ nhanh, Acquire thất bại hay Release không có dữ liệu tương ứng.
+- Chỉ thấy kết quả khi bắt đầu Release. Không phát hiện trực tiếp lượt chưa trả, không đo thời gian xử lý sau hook và không suy ra cặp giữ/chờ trong pool nhiều connection từ ID đơn lẻ.
+
+**Kiểm chứng trước và sau.** Mỗi lượt 14 nhóm × 100 GET Settings đồng thời, HTTP/1.1 loopback, PostgreSQL 17.12 tạm, race detector. Overlay ngoài repo chặn trước Scan trong bản thử sqlc hoặc đầu callback sau BEGIN. Probe độc lập đối chiếu lần mượn, thứ tự SQL, Release, access log và ID response. Mỗi lượt có 1.200 HTTP 200, 100 HTTP 404 rollback, 100 HTTP 500 khi hết hạn chờ. Không còn lượt mượn mở cuối nhóm. Chỉ đếm dòng DB có ID thuộc nhóm.
+
+| Điều kiện | Dòng trước → sau | Quan sát sau sửa |
+|---|---:|---|
+| Pool 1, dừng 650 ms trước Scan tại GetBoundBrowserSession | 100 → 100 | 99 chờ, 1 SQL kèm hold_us 664.682 |
+| Pool 1, tương tự tại GetSessionUser | 100 → 100 | 99 chờ, 1 SQL kèm hold_us 656.539 |
+| Pool 1, dừng 650 ms trong ExecTx | 99 → 100 | 99 chờ, 1 pool_hold 740.028 µs |
+| Như trên, workspace thiếu | 99 → 100 | 99 chờ, 1 pool_hold 671.267 µs sau rollback |
+| Handler song song, hai nhóm GetSessionUser và ExecTx | 100 → 100 và 99 → 100 | Cùng quy tắc với router chính |
+| Pool 100, dừng cả 100 trước Scan GetSessionUser | 100 → 100 | 100 SQL có hold_us, không thêm pool_hold |
+| Pool 100, dừng cả 100 trong ExecTx | 0 → 100 | 100 pool_hold, không có statement vượt ngưỡng |
+| Timeout trước BEGIN 200 ms | 100 → 100 | 100 deadline ở Acquire, không có hold cho lần thất bại |
+| DEBUG dừng trong ExecTx | 1.499 → 1.500 | 1.400 SQL, 99 Acquire, 1 hold |
+| Bốn nhóm gồm chạy bình thường, ngưỡng 0, ERROR và tắt DB | 0 → 0 mỗi nhóm | Không cảnh báo giữ |
+
+Pool 1 dùng ngưỡng 500 ms trừ nhóm ngưỡng 0. Pool 100 dùng 100 connection mở sẵn, ngưỡng 1.500 ms và dừng thêm 1.650 ms sau khi cả 100 đã vào đúng vị trí. Thời lượng giữ p50/p95 lần lượt 1.675,06/1.683,18 ms ở GetSessionUser và 1.910,47/2.142,54 ms ở ExecTx. Đây là tải chủ động. Ba lượt benchmark tuần tự trên một connection ấm, WARN, không SQL hay race, Acquire và Release nhanh dùng 194 byte/4 lần cấp phát trước và 258 byte/5 lần sau. Không suy ra thông lượng production.
+
+[Test Settings](../../workspace_acquire_postgres_test.go) kiểm tra ba lần giữ và gộp cảnh báo. [Test PostgreSQL](../../database_logging_postgres_test.go) kiểm tra truy vấn chậm, Release lặp và dọn đúng khóa ngay cả khi không ghi. [Test panic](../../workspace_begin_postgres_test.go) xác nhận rollback trước pool_hold và connection còn dùng được.
+
 <a id="log-04-04-13"></a>
 ### LOG-04.04.13 · Pool Saturation · 20/12/2026
 
@@ -46,7 +83,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 
 **Đo trước khi sửa.** Với 100 request chờ ở ExecTx và một connection đang bị giữ, sau 100 ms có 1/1 đang dùng, 0 idle, 0 constructing, phần tăng EmptyAcquireCount vẫn bằng 0. Sau khi trả connection, phần tăng bằng 100. Khi cố ý giữ ở PrepareConn với 100 connection đã mở, cả 100 request thấy idle dương lúc Start, cả 100 thấy 100/100 đang dùng ở End và EmptyAcquireCount không tăng. Đo riêng ở End sẽ dễ gán nhầm nguyên nhân.
 
-**Quyết định.** [AcquireTracer](../../database_logging.go#L68-L110) lấy một snapshot ngay trước khi bấm giờ và giữ trong context của lần gọi. Trên dòng pool_acquire chậm hoặc lỗi đã qua lọc, pool_acquired_start là số đang dùng, pool_max là giới hạn, pool_idle_start là số rảnh và pool_constructing_start là số đang mở. Acquired bằng max cho biết mọi connection đang được sử dụng tại thời điểm lấy mẫu. Idle bằng 0 vẫn có thể còn chỗ mở thêm. Trạng thái có thể đổi ngay sau mẫu. Không gán nguyên nhân tự động, không thêm sự kiện, bộ đếm, goroutine hay đổi pool, SQL, transaction và HTTP.
+**Quyết định.** [AcquireTracer](../../database_logging.go#L78-L124) lấy một snapshot ngay trước khi bấm giờ và giữ trong context của lần gọi. Trên dòng pool_acquire chậm hoặc lỗi đã qua lọc, pool_acquired_start là số đang dùng, pool_max là giới hạn, pool_idle_start là số rảnh và pool_constructing_start là số đang mở. Acquired bằng max cho biết mọi connection đang được sử dụng tại thời điểm lấy mẫu. Idle bằng 0 vẫn có thể còn chỗ mở thêm. Trạng thái có thể đổi ngay sau mẫu. Không gán nguyên nhân tự động, không thêm sự kiện, bộ đếm, goroutine hay đổi pool, SQL, transaction và HTTP.
 
 **Kiểm chứng.** Mỗi lượt 16 nhóm × 100 GET Settings đồng thời, HTTP/1.1 loopback, PostgreSQL 17.12 tạm, race detector, ngưỡng 500 ms, router logger tắt, access bật. Dùng overlay ngoài repo và probe độc lập để đồng bộ và đếm 100 Request ID. Đối chiếu trước sửa, sau sửa khi chạy cùng bộ test khác và sau sửa khi chạy riêng. Mỗi lượt 1.300 HTTP 200 với 14 statement mỗi request, 300 HTTP 500 do deadline chủ động. Không còn connection bị giữ cuối nhóm. Bảng dùng lượt chạy riêng, chỉ tính pool_acquire của ID và caller mục tiêu, p50 và p95 là mẫu thứ 50 và 95 theo ms.
 
@@ -84,7 +121,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 | [Tra user](../../session.go#L147-L152) qua Queries.GetSessionUser | GetSessionUser | pgxpool khi Scan hoàn tất |
 | [Lấy connection trước BEGIN](../../db/sqlc/exec_tx.go#L15-L28) | ExecTx | ExecTx sau cleanup |
 
-[TraceAcquireEnd](../../database_logging.go#L68-L110) giữ Event.Caller là PGX và thêm trường caller vào dòng đã qua lọc. Ngoài các lời gọi được đánh dấu, caller=-. Hai phương thức bọc phải theo chữ ký sqlc và truyền context con đến QueryRow. ExecTx chỉ dùng context con cho Acquire. SQL giữ định dạng cũ. Chi phí khi có tracer gồm ba context con trên đường thành công, kể cả khi không phát WARN. Không sửa mã sinh, không thêm log hay thay đổi HTTP.
+[TraceAcquireEnd](../../database_logging.go#L78-L124) giữ Event.Caller là PGX và thêm trường caller vào dòng đã qua lọc. Ngoài các lời gọi được đánh dấu, caller=-. Hai phương thức bọc phải theo chữ ký sqlc và truyền context con đến QueryRow. ExecTx chỉ dùng context con cho Acquire. SQL giữ định dạng cũ. Chi phí khi có tracer gồm ba context con trên đường thành công, kể cả khi không phát WARN. Không sửa mã sinh, không thêm log hay thay đổi HTTP.
 
 **Runtime trước và sau.** Mỗi lượt 13 nhóm × 100 HTTP/1.1 request đồng thời trên loopback, PostgreSQL 17.12 tạm, pool một connection, race detector, router logger tắt, access bật, ngưỡng DB 500 ms. Overlay thử nghiệm chặn đủ 100 request trước đúng phương thức, giữ connection duy nhất, đợi đủ 100 ID bắt đầu Acquire rồi giữ thêm 650 ms. Nhóm deadline đặt hạn 200 ms tại bước thử và giữ 350 ms. Probe độc lập ghi thứ tự Acquire và SQL, đối chiếu với ID response, access và DB. Mỗi ô p50/p95 dưới đây tính theo ms từ 100 dòng WARN sau sửa, lấy mẫu thứ 50 và 95 khi sắp tăng dần.
 
@@ -111,7 +148,7 @@ Khi tới AC-02, đi xuống BA theo nhu cầu rồi quay lại AC. Không phát
 2. [XORM ContextHook](https://gitea.com/xorm/xorm/src/commit/16a18cefa1fb1fa500f592db6b12a7dd87b9ee09/contexts/hook.go#L24-L40) bắt đầu trước [DB.QueryContext](https://gitea.com/xorm/xorm/src/commit/16a18cefa1fb1fa500f592db6b12a7dd87b9ee09/core/db.go#L141-L149) của database/sql và kết thúc khi lời gọi trả về. Với query ngoài transaction, [Go lấy connection trong lời gọi này](https://github.com/golang/go/blob/go1.27.1/src/database/sql/sql.go#L1763-L1770). [BeginTx](https://gitea.com/xorm/xorm/src/commit/16a18cefa1fb1fa500f592db6b12a7dd87b9ee09/core/tx.go#L24-L36) cũng bao gồm bước lấy connection. Một cảnh báo chậm ở đây có thể bao gồm cả thời gian chờ pool.
 3. pgxpool v5.13.0 [nhận diện AcquireTracer](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/pool.go#L267-L269) trên tracer có sẵn. [Acquire](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/pool.go#L628-L719) gọi Start trước khi lấy connection và hoãn End cho cả thành công lẫn lỗi. Thời lượng có thể gồm chờ, mở connection, ping hoặc chuẩn bị connection. [QueryRow](https://github.com/jackc/pgx/blob/1e38d71d74e94fd3b35cbe5b3415109a870d5b91/pgxpool/pool.go#L828-L835) mới thực hiện query sau Acquire. Không cộng vào duration_us của statement.
 
-**Áp dụng.** Một lần đọc thành công trong bài thử có ba lần Acquire tại [GetBoundBrowserSession](../../session_transport.go#L185-L190), [GetSessionUser](../../session.go#L147-L152) và [ExecTx](../../db/sqlc/exec_tx.go#L15-L28). Các query trong transaction dùng chung connection. [Tracer DB](../../database_logging.go#L68-L125) giữ thời điểm bắt đầu theo từng lần gọi trong context bằng khóa riêng. Không lưu connection, SQL, đối số hay nội dung lỗi. Dùng chung [log.db](../../conf/app.ini) và [Request ID](../../modules/reqctx/request_id.go). Để logger.db.MODE trống thì không gắn tracer ứng dụng. Không thêm goroutine, không đổi pool, transaction hay HTTP.
+**Áp dụng.** Một lần đọc thành công trong bài thử có ba lần Acquire tại [GetBoundBrowserSession](../../session_transport.go#L185-L190), [GetSessionUser](../../session.go#L147-L152) và [ExecTx](../../db/sqlc/exec_tx.go#L15-L28). Các query trong transaction dùng chung connection. [Tracer DB](../../database_logging.go#L78-L172) giữ thời điểm bắt đầu theo từng lần gọi trong context bằng khóa riêng. Không lưu connection, SQL, đối số hay nội dung lỗi. Dùng chung [log.db](../../conf/app.ini) và [Request ID](../../modules/reqctx/request_id.go). Để logger.db.MODE trống thì không gắn tracer ứng dụng. Không thêm goroutine, không đổi pool, transaction hay HTTP.
 
 | Kết quả Acquire | Dòng pool_acquire trước lọc level |
 |---|---|
@@ -241,7 +278,7 @@ Bài thử giữ connection đến khi context 80 ms hết hạn và dùng Acqui
 | Nơi ghi | Dữ liệu riêng | Khi tắt DB logger |
 |---|---|---|
 | [authFailure](../../user.go#L87-L95), tầng ứng dụng | Một ERROR mặc định kèm operation, nguyên nhân an toàn và ID. [writeRequestError](../../http.go#L61-L70) vẫn trả lỗi nghiệp vụ đã phân loại trước bước này. | Giữ |
-| [pgx tracer](../../database_logging.go#L21-L125), tầng nền tảng | Tên statement, kết quả, thời lượng. Ở DEBUG còn có begin, commit hoặc rollback. | [Không tạo tracer](../../modules/setting/log.go#L139-L158) |
+| [pgx tracer](../../database_logging.go#L21-L172), tầng nền tảng | Tên statement, kết quả, thời lượng. Ở DEBUG còn có begin, commit hoặc rollback. | [Không tạo tracer](../../modules/setting/log.go#L139-L158) |
 | [EndEvent](../../modules/web/routing/logger.go#L63-L95) | HTTP status, route, thời lượng, byte, abort và lỗi ghi. Khi trả trọn JSON 500, ERROR completed. | Phụ thuộc router |
 | [Access](../../ingress.go#L68-L73) | Một bản ghi truy cập độc lập, lặp một số trường với router. | Phụ thuộc access |
 

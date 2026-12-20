@@ -20,6 +20,7 @@ import (
 type acquireProbe struct {
 	pgx.QueryTracer
 	pgxpool.AcquireTracer
+	pgxpool.ReleaseTracer
 	started chan string
 }
 
@@ -39,7 +40,10 @@ func TestWorkspacePoolAcquire100Postgres(t *testing.T) {
 	const threshold = 100 * time.Millisecond
 	var out bytes.Buffer
 	tracer, stop := testDBLogger(t, &out, "warn", threshold)
-	probe := &acquireProbe{QueryTracer: tracer, AcquireTracer: tracer.(pgxpool.AcquireTracer), started: make(chan string, n)}
+	probe := &acquireProbe{
+		QueryTracer: tracer, AcquireTracer: tracer.(pgxpool.AcquireTracer),
+		ReleaseTracer: tracer.(pgxpool.ReleaseTracer), started: make(chan string, n),
+	}
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	cfg, pool := settingsTestPool(t, ctx, probe)
@@ -125,11 +129,24 @@ func TestWorkspaceAcquireCallersPostgres(t *testing.T) {
 		t.Fatal("incomplete Settings request or log drain")
 	}
 	want := []string{"GetBoundBrowserSession", "GetSessionUser", "ExecTx"}
+	var holds []string
 	for line := range strings.Lines(out.String()) {
 		if !strings.Contains(line, " request_id="+id) {
 			continue
 		}
+		if strings.Contains(line, " operation=pool_hold ") {
+			if !strings.Contains(line, "[W] operation=pool_hold slow=true duration_us=") ||
+				!strings.Contains(line, " caller=ExecTx ") {
+				t.Fatal("unexpected separate hold warning", line)
+			}
+			holds = append(holds, "ExecTx")
+			continue
+		}
 		if !strings.Contains(line, " operation=pool_acquire ") {
+			if strings.Contains(line, " hold_us=") {
+				_, op, _ := strings.Cut(line, "operation=")
+				holds = append(holds, strings.Fields(op)[0])
+			}
 			if strings.Contains(line, " caller=") || strings.Contains(line, " pool_") {
 				t.Fatal("pool fields leaked into SQL event")
 			}
@@ -146,5 +163,8 @@ func TestWorkspaceAcquireCallersPostgres(t *testing.T) {
 	}
 	if len(want) != 0 {
 		t.Fatal("missing pool callers", want)
+	}
+	if strings.Join(holds, " ") != "GetBoundBrowserSession GetSessionUser ExecTx" {
+		t.Fatal("expected one hold measurement per checkout", holds)
 	}
 }

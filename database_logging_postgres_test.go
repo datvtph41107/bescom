@@ -14,6 +14,7 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
+	"github.com/datvtph41107/bescom/modules/reqctx"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -128,6 +129,12 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 			if !strings.Contains(line, "request_id="+rid) {
 				continue
 			}
+			if strings.Contains(line, " operation=pool_hold ") {
+				if !strings.Contains(line, " caller=ExecTx ") {
+					t.Fatal("duplicate session hold warning", line)
+				}
+				continue
+			}
 			if !strings.Contains(line, "outcome=completed") {
 				t.Fatal(line)
 			}
@@ -137,6 +144,9 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 				continue // The sequence below covers statements only.
 			}
 			if op == "GetSessionUser" {
+				if !strings.Contains(line, " hold_us=") {
+					t.Fatal("missing QueryRow hold duration", line)
+				}
 				t.Log(strings.TrimSpace(line))
 			}
 			ops = append(ops, op)
@@ -154,6 +164,48 @@ func TestWorkspaceDatabaseLoggerPostgres(t *testing.T) {
 	}
 	if strings.Count(got, "[W] operation=GetSessionUser outcome=completed slow=true") != 3 || !strings.Contains(got, "[E] operation=other outcome=failed") {
 		t.Fatal("missing slow or failed operation")
+	}
+}
+
+func TestDatabaseLoggerHoldCleanupPostgres(t *testing.T) {
+	var out bytes.Buffer
+	tracer, stop := testDBLogger(t, &out, "warn", time.Hour)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	_, pool := settingsTestPool(t, ctx, tracer)
+	for _, id := range []string{"fast", "slow"} {
+		conn, err := pool.Acquire(reqctx.WithRequestID(ctx, id))
+		if err != nil {
+			t.Fatal(err)
+		}
+		state := conn.Conn().PgConn().CustomData()
+		state["unrelated"] = true
+		hold, ok := state[poolHoldKey].(*poolHold)
+		if !ok || hold.requestID != id {
+			conn.Release()
+			t.Fatal("missing current borrower")
+		}
+		if id == "slow" {
+			hold.started = time.Now().Add(-2 * time.Hour)
+		}
+		conn.Release()
+		conn.Release()
+		// AcquireAllIdle bypasses TraceAcquireStart/End, exposing stale state.
+		idle := pool.AcquireAllIdle(ctx)
+		if len(idle) != 1 {
+			t.Fatal("expected one idle connection")
+		}
+		state = idle[0].Conn().PgConn().CustomData()
+		_, stale := state[poolHoldKey]
+		preserved := state["unrelated"] == true
+		idle[0].Release()
+		if stale || !preserved {
+			t.Fatal("incorrect cleanup at release")
+		}
+	}
+	if !stop() || strings.Count(out.String(), "operation=pool_hold ") != 1 ||
+		!strings.Contains(out.String(), " caller=- request_id=slow") {
+		t.Fatal("expected exactly one slow hold")
 	}
 }
 

@@ -40,7 +40,7 @@ func (t *queryTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx
 
 // pgx ends a query at Rows.Close. Elapsed time can include client scanning.
 // A successful statement says nothing about authorization or a later commit.
-func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryEndData) {
+func (t *queryTracer) TraceQueryEnd(ctx context.Context, conn *pgx.Conn, data pgx.TraceQueryEndData) {
 	trace, ok := ctx.Value(queryTraceKey{}).(queryTrace)
 	if !ok {
 		return
@@ -60,13 +60,24 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.T
 	if level < t.logger.GetLevel() {
 		return
 	}
+	// For a successful pool QueryRow, Scan releases the connection immediately
+	// after closing the rows. Report both durations in one warning at Release.
+	// Never defer errors or statements inside a transaction.
+	if slow && data.Err == nil && conn != nil {
+		hold, _ := conn.PgConn().CustomData()[poolHoldKey].(*poolHold)
+		if hold != nil && hold.caller == trace.operation {
+			hold.slowQuery = elapsed
+			return
+		}
+	}
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
 		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
 		trace.operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
 }
 
-// pgxpool discovers this optional interface on the configured query tracer.
+// pgxpool discovers both optional interfaces on the configured query tracer.
 var _ pgxpool.AcquireTracer = (*queryTracer)(nil)
+var _ pgxpool.ReleaseTracer = (*queryTracer)(nil)
 
 const poolAcquireOperation = "pool_acquire"
 
@@ -94,19 +105,55 @@ func (t *queryTracer) TraceAcquireEnd(ctx context.Context, _ *pgxpool.Pool, data
 	}
 	elapsed := time.Since(trace.started)
 	slow := t.slowThreshold > 0 && elapsed >= t.slowThreshold
-	if !slow && data.Err == nil {
+	if slow || data.Err != nil {
+		level, outcome := operationOutcome(poolAcquireOperation, data.Err, slow)
+		if level >= t.logger.GetLevel() {
+			s := trace.poolAtStart
+			t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
+				"operation=%s outcome=%s slow=%t duration_us=%d pool_acquired_start=%d pool_max=%d pool_idle_start=%d pool_constructing_start=%d caller=%s request_id=%s",
+				poolAcquireOperation, outcome, slow, elapsed.Microseconds(),
+				s.AcquiredConns(), s.MaxConns(), s.IdleConns(), s.ConstructingConns(),
+				db.AcquireCaller(ctx), reqctx.RequestID(ctx))
+		}
+	}
+	if data.Err == nil && data.Conn != nil && t.slowThreshold > 0 && t.logger.GetLevel() <= log.WARN {
+		data.Conn.PgConn().CustomData()[poolHoldKey] = &poolHold{
+			caller: db.AcquireCaller(ctx), requestID: reqctx.RequestID(ctx), started: time.Now(),
+		}
+	}
+}
+
+// Release has no context. The checked-out connection belongs to one borrower
+// until Release, so keep only the lease's timing and fixed labels on it.
+const poolHoldKey = "bescom.log.poolHold"
+
+type poolHold struct {
+	started           time.Time
+	caller, requestID string
+	slowQuery         time.Duration
+}
+
+// The hook runs before pgxpool decides whether to reuse or discard the connection.
+func (t *queryTracer) TraceRelease(_ *pgxpool.Pool, data pgxpool.TraceReleaseData) {
+	state := data.Conn.PgConn().CustomData()
+	hold, ok := state[poolHoldKey].(*poolHold)
+	if !ok {
 		return
 	}
-	level, outcome := operationOutcome(poolAcquireOperation, data.Err, slow)
-	if level < t.logger.GetLevel() {
+	elapsed := time.Since(hold.started)
+	delete(state, poolHoldKey)
+	if elapsed < t.slowThreshold {
 		return
 	}
-	s := trace.poolAtStart
-	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
-		"operation=%s outcome=%s slow=%t duration_us=%d pool_acquired_start=%d pool_max=%d pool_idle_start=%d pool_constructing_start=%d caller=%s request_id=%s",
-		poolAcquireOperation, outcome, slow, elapsed.Microseconds(),
-		s.AcquiredConns(), s.MaxConns(), s.IdleConns(), s.ConstructingConns(),
-		db.AcquireCaller(ctx), reqctx.RequestID(ctx))
+	if hold.slowQuery > 0 {
+		t.logger.Log(0, &log.Event{Level: log.WARN, Caller: "PGX"},
+			"operation=%s outcome=completed slow=true duration_us=%d hold_us=%d request_id=%s",
+			hold.caller, hold.slowQuery.Microseconds(), elapsed.Microseconds(), hold.requestID)
+		return
+	}
+	t.logger.Log(0, &log.Event{Level: log.WARN, Caller: "PGX"},
+		"operation=pool_hold slow=true duration_us=%d caller=%s request_id=%s",
+		elapsed.Microseconds(), hold.caller, hold.requestID)
 }
 
 func operationOutcome(operation string, err error, slow bool) (log.Level, string) {
