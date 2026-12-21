@@ -1,6 +1,6 @@
 package db
 
-// BoundBrowserSessionOperation is shared by session transport and the pgx tracer.
+// BoundBrowserSessionOperation labels both pool acquisition and SQL tracing.
 const BoundBrowserSessionOperation = "GetBoundBrowserSession"
 
 const sessionUserOperation = "GetSessionUser"

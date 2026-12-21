@@ -76,30 +76,11 @@ func (record *requestRecord) snapshotLocked() RequestRecordInfo {
 		Method:         record.method,
 		Path:           record.path,
 		RemoteAddr:     record.remoteAddr,
-		Operation:      record.operation,
 		HasRecord:      true,
 		StartTime:      record.startTime,
 		Pattern:        record.pattern,
 		FuncInfo:       record.funcInfo,
 		SlowReported:   record.slowDone != nil,
-	}
-}
-
-// RecordOperation scopes a fixed code label to a synchronous call on the
-// request goroutine. Never pass a URL, SQL text or a request value here.
-func RecordOperation(ctx context.Context, name string) func() {
-	record := getRequestRecord(ctx)
-	if record == nil {
-		return func() {}
-	}
-	record.lock.Lock()
-	previous := record.operation
-	record.operation = name
-	record.lock.Unlock()
-	return func() {
-		record.lock.Lock()
-		record.operation = previous
-		record.lock.Unlock()
 	}
 }
 

@@ -18,8 +18,7 @@ type requestRecord struct {
 	method, path, remoteAddr string // immutable, copied at ingress
 
 	lock           sync.RWMutex
-	recoveredPanic bool   // inner recovery boundary, never the panic payload
-	operation      string // fixed diagnostic label during a blocking call
+	recoveredPanic bool // inner recovery boundary, never the panic payload
 	pattern        string
 	funcInfo       *FuncInfo     // shared immutable registration metadata
 	slowDone       chan struct{} // set only when a detector claims this record
@@ -31,7 +30,6 @@ type RequestRecordInfo struct {
 	RecoveredPanic   bool
 	Method           string
 	Path, RemoteAddr string
-	Operation        string
 	StartTime        time.Time
 	Pattern          string
 	FuncInfo         *FuncInfo

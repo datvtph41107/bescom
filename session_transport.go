@@ -12,7 +12,6 @@ import (
 
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/util"
-	"github.com/datvtph41107/bescom/modules/web/routing"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -180,11 +179,9 @@ func lockBrowserContext(ctx context.Context,q *db.Queries,r *http.Request) error
 	return q.SerializeIdentityChange(ctx,"browser-context:"+hex.EncodeToString(hash))
 }
 
-// Only advertise the lookup while it is actually in progress. A request
-// rejected here never reaches ServeMux or a Workspace handler.
+// Bound the lookup to its own deadline before dispatching to ServeMux.
 func (a *authService) lookupBrowserSession(parent context.Context, params db.GetBoundBrowserSessionParams) (db.UserSession, error) {
 	ctx, cancel := context.WithTimeout(parent, a.timeout)
 	defer cancel()
-	defer routing.RecordOperation(ctx, db.BoundBrowserSessionOperation)()
 	return a.store.GetBoundBrowserSession(ctx, params)
 }

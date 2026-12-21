@@ -109,7 +109,7 @@ func (m *LoggerRequestManager) reportSlow(
 	}
 	done := make(chan struct{})
 	record.slowDone = done
-	// Capture the operation at claim time, before the request can advance.
+	// Capture handler metadata now. Session validation may finish before printing.
 	info := record.snapshotLocked()
 	record.lock.Unlock()
 

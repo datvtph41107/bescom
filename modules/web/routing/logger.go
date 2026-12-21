@@ -68,12 +68,8 @@ func LogPrinter(logger *log.LoggerImpl) Printer {
 			logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller},
 				"router: started   %s %s for %s", r.Method, path, addr)
 		case StillExecutingEvent:
-			var operation string
-			if r.Operation != "" {
-				operation = " operation=" + r.Operation
-			}
 			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
-				"router: slow      %s %s for %s, elapsed %.1fms @ %s%s", r.Method, path, addr, ms, r.FuncInfo.String(), operation)
+				"router: slow      %s %s for %s, elapsed %.1fms @ %s", r.Method, path, addr, ms, r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r)
 			if action == "failed" {

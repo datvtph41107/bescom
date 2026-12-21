@@ -44,7 +44,7 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				done := make(chan struct{})
 				go func() { defer close(done); handler.ServeHTTP(w, req) }()
 				before := <-store.entered
-				if before.info.FuncInfo != nil || before.info.Pattern != "" || before.info.Operation != "GetBoundBrowserSession" || before.info.Method != "GET" {
+				if before.info.FuncInfo != nil || before.info.Pattern != "" || before.info.Method != "GET" {
 					t.Fatal(before)
 				}
 				time.Sleep(time.Second)
@@ -55,7 +55,7 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				}
 				if tc.status == 200 {
 					inside := <-store.entered
-					if inside.id != before.id || inside.info.Operation != "" || inside.info.FuncInfo != routing.GetFuncInfo((*authService).getWorkspaceSettings) {
+					if inside.id != before.id || inside.info.FuncInfo != routing.GetFuncInfo((*authService).getWorkspaceSettings) {
 						t.Fatal(inside)
 					}
 					close(store.release)
@@ -65,8 +65,8 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				logger.Close()
 				got := out.String()
 				warning, completion, ok := strings.Cut(got, "\n")
-				want := "[W] router: slow      GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, elapsed 1000.0ms @ unknown-handler operation=GetBoundBrowserSession"
-				if !ok || !strings.HasSuffix(warning, want) || strings.Contains(warning, "status=") || strings.Contains(warning, "written_bytes=") || strings.Contains(warning, "getWorkspaceSettings") {
+				want := "[W] router: slow      GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, elapsed 1000.0ms @ unknown-handler"
+				if !ok || strings.Count(got, "router: ") != 2 || !strings.HasSuffix(warning, want) {
 					t.Fatal("invalid warning before dispatch", warning)
 				}
 				wantCompletion := "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 401 Unauthorized in "
@@ -74,16 +74,16 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 					wantCompletion = "[I] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 200 OK in 1000.0ms"
 				} else if tc.status == 500 {
 					wantCompletion = "[E] router: completed GET /api/v1/me/workspaces/42/settings for 192.0.2.1:1234, 500 Internal Server Error in "
-					if !strings.Contains(completion, " @ unknown-handler") {
-						t.Fatal("missing handler fallback after session timeout", completion)
-					}
+				}
+				if tc.status != http.StatusOK && !strings.HasSuffix(completion, " @ unknown-handler\n") {
+					t.Fatal("session rejection must not name the handler", completion)
 				}
 				if w.Code != tc.status || w.Header().Get("X-Request-ID") != before.id ||
-					strings.Contains(got, "request_id=") || strings.Contains(got, before.id) || strings.Contains(completion, "operation=") ||
+					strings.Contains(got, "request_id=") || strings.Contains(got, before.id) ||
 					!strings.Contains(completion, wantCompletion) || strings.Contains(completion, "getWorkspaceSettings") != (tc.status == 200) {
 					t.Fatalf("status=%d logs=%s", w.Code, got)
 				}
-				for _, s := range []string{"PRIVATE", session, browser, "127.0.0.1", "slow_completed"} {
+				for _, s := range []string{"PRIVATE", session, browser, "127.0.0.1", "slow_completed", "operation=", "GetBoundBrowserSession", "status=", "written_bytes="} {
 					if strings.Contains(got, s) {
 						t.Fatal("unexpected data in router log")
 					}
