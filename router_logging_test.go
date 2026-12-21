@@ -155,7 +155,7 @@ func TestRouterEndStates(t *testing.T) {
 	s.Close()
 	logger.Close()
 	got := out.String()
-	if strings.Contains(got, "PRIVATE") || strings.Count(got, ", 200 OK in ") != 2 || !strings.Contains(got, ", 204 No Content in ") || strings.Count(got, "[W] router: failed") != 2 || !strings.Contains(got, "status=0 aborted=true") || !strings.Contains(got, "status=202 aborted=true") {
+	if strings.Contains(got, "PRIVATE") || strings.Count(got, ", 200 OK in ") != 2 || !strings.Contains(got, ", 204 No Content in ") || strings.Count(got, "[W] router: failed") != 2 || strings.Count(got, ", panic in ") != 2 || strings.Count(got, "@ unknown-handler, err=aborted") != 2 || strings.Contains(got, "status=") {
 		t.Fatal(got)
 	}
 }

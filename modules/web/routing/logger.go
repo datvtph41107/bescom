@@ -30,7 +30,7 @@ type RequestLog struct {
 	Elapsed              time.Duration
 	Status, WrittenBytes int
 	Aborted              bool
-	WriteFailed          bool
+	WriteFailed          bool // observed I/O error, independent of handler panic
 }
 
 type Printer func(Event, RequestLog)
@@ -77,10 +77,15 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 		case EndEvent:
 			level, action := routerOutcome(r, threshold)
 			if action == "failed" {
-				// Keep partial writes distinguishable from completed responses.
+				// Keep the panic value and stack out of Router. The recovery
+				// boundary owns diagnostics and may already have logged them.
+				reason := "recovered"
+				if r.Aborted {
+					reason = "aborted"
+				}
 				logger.Log(0, &log.Event{Level: level, Caller: caller},
-					"router: failed    %s %s for %s, status=%d aborted=%t write_failed=%t written_bytes=%d in %.1fms @ %s",
-					r.Method, path, addr, r.Status, r.Aborted, r.WriteFailed, r.WrittenBytes, ms, r.FuncInfo.String())
+					"router: failed    %s %s for %s, panic in %.1fms @ %s, err=%s",
+					r.Method, path, addr, ms, r.FuncInfo.String(), reason)
 				return
 			}
 			logger.Log(0, &log.Event{Level: level, Caller: caller},
@@ -90,23 +95,20 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 	}
 }
 
-// As in Gitea, a completed response is classified by handler metadata,
-// independent of HTTP status. A committed status alone cannot prove completion.
+// Ingress sets Aborted only when recover sees a panic, including
+// http.ErrAbortHandler. A normal return cannot guarantee delivery to a client.
 func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
-	var action string
-	switch {
-	case r.Aborted || r.RecoveredPanic || r.WriteFailed:
-		action = "failed"
-	case !r.SlowReported && threshold > 0 && r.Elapsed >= threshold:
-		action = "slow_completed"
-	case r.FuncInfo == nil:
+	if r.Aborted || r.RecoveredPanic {
+		return log.WARN, "failed"
+	}
+	if !r.SlowReported && threshold > 0 && r.Elapsed >= threshold {
+		if r.Status >= 500 && r.Status < 600 {
+			return log.ERROR, "slow_completed"
+		}
+		return log.WARN, "slow_completed"
+	}
+	if r.FuncInfo == nil {
 		return log.ERROR, "completed"
-	default:
-		return log.INFO, "completed"
 	}
-	// BESCOM keeps 5xx failures and missed slow warnings visible at ERROR.
-	if r.Status >= 500 && r.Status < 600 {
-		return log.ERROR, action
-	}
-	return log.WARN, action
+	return log.INFO, "completed"
 }

@@ -39,23 +39,35 @@ func settingsWriteRequest(t *testing.T, base string) *http.Request {
 	return req
 }
 
+func settingsWriteLogs(t *testing.T, out *bytes.Buffer, end chan<- routing.RequestLog) httpLoggers {
+	t.Helper()
+	writer := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
+	writer.Base().OutputWriteCloser = util.NopCloser{Writer: out}
+	logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
+	t.Cleanup(logger.Close)
+	printEvent := routing.LogPrinter(logger, 0)
+	return httpLoggers{requests: &routing.LoggerRequestManager{}, router: func(event routing.Event, info routing.RequestLog) {
+		printEvent(event, info)
+		if event == routing.EndEvent {
+			logger.Close()
+			end <- info
+		}
+	}}
+}
+
 func TestWorkspacePartialWrite(t *testing.T) {
 	for _, tc := range []struct {
 		scenario string
 		status   int
-		level    string
 	}{
-		{"no grant", 200, "[W]"},
-		{"parallel", 200, "[W]"},
-		{"database failure", 500, "[E]"},
+		{"no grant", 200},
+		{"parallel", 200},
+		{"database failure", 500},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
 			var out bytes.Buffer
-			writer := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
-			writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
-			logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
-			defer logger.Close()
-			logs := httpLoggers{router: routing.LogPrinter(logger, 0), requests: &routing.LoggerRequestManager{}}
+			events := make(chan routing.RequestLog, 2)
+			logs := settingsWriteLogs(t, &out, events)
 			a := &authService{store: settingsStore{scenario: tc.scenario}, timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 			next := newRouter(a, http.NotFound)
 			if tc.scenario == "parallel" {
@@ -65,17 +77,22 @@ func TestWorkspacePartialWrite(t *testing.T) {
 			}
 			w := &partialSettingsWriter{ResponseRecorder: httptest.NewRecorder()}
 			ingress(config{Environment: "local"}, logs, next).ServeHTTP(w, settingsWriteRequest(t, "http://localhost"))
-			logger.Close()
+			if len(events) != 1 {
+				t.Fatalf("got %d EndEvents", len(events))
+			}
+			end := <-events
 			assertNoTrackedRequests(t, logs.requests)
 			id := w.Header().Get("X-Request-ID")
 			if w.calls != 1 || w.Code != tc.status || w.Body.Len() != 7 || len(id) != 32 {
 				t.Fatalf("writes=%d status=%d bytes=%d", w.calls, w.Code, w.Body.Len())
 			}
 			line := out.String()
-			want := fmt.Sprintf("status=%d aborted=false write_failed=true ", tc.status)
-			if strings.Contains(line, "request_id=") || !strings.Contains(line, tc.level+" router: failed    GET ") ||
-				!strings.Contains(line, want) || !strings.Contains(line, "written_bytes=7 in ") ||
-				strings.Contains(line, "private") || !strings.Contains(line, "/42/settings for unknown, ") {
+			if end.ID != id || end.Aborted || end.RecoveredPanic || !end.WriteFailed || end.WrittenBytes != 7 || end.Status != tc.status {
+				t.Fatalf("unexpected EndEvent %+v", end)
+			}
+			want := fmt.Sprintf("[I] router: completed GET /api/v1/me/workspaces/42/settings for unknown, %d %s in ", tc.status, http.StatusText(tc.status))
+			if strings.Count(line, "router: ") != 1 || !strings.Contains(line, want) ||
+				strings.Contains(line, "request_id=") || strings.Contains(line, "private") {
 				t.Fatal(line)
 			}
 		})
@@ -89,11 +106,8 @@ func TestWorkspaceClientDisconnect(t *testing.T) {
 	live := newRouter(a, http.NotFound)
 	ready := make(chan struct{})
 	end := make(chan routing.RequestLog, 1)
-	logs := httpLoggers{requests: &routing.LoggerRequestManager{}, router: func(event routing.Event, info routing.RequestLog) {
-		if event == routing.EndEvent {
-			end <- info
-		}
-	}}
+	var out bytes.Buffer
+	logs := settingsWriteLogs(t, &out, end)
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		live.ServeHTTP(w, r)
 		close(ready)
@@ -128,7 +142,11 @@ func TestWorkspaceClientDisconnect(t *testing.T) {
 	}
 	select {
 	case info := <-end:
-		if info.Status != 200 || info.Aborted || !info.WriteFailed || info.WrittenBytes == 0 {
+		if line := out.String(); !strings.Contains(line, "[I] router: completed GET /api/v1/me/workspaces/42/settings ") ||
+			!strings.Contains(line, ", 200 OK in ") || strings.Contains(line, "failed") {
+			t.Fatal(line)
+		}
+		if info.Status != 200 || info.Aborted || info.RecoveredPanic || !info.WriteFailed || info.WrittenBytes == 0 {
 			t.Fatalf("unexpected EndEvent %+v", info)
 		}
 	case <-time.After(5 * time.Second):

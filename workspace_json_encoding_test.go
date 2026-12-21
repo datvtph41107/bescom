@@ -62,8 +62,8 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 				t.Fatal(got)
 			}
 			if tc.partial {
-				if partial.calls != 1 || rec.Body.String() != fallback[:7] || !strings.Contains(got, "[E] router: failed    GET") ||
-					!strings.Contains(got, "status=500 aborted=false write_failed=true") || !strings.Contains(got, "written_bytes=7 in ") ||
+				if partial.calls != 1 || rec.Body.String() != fallback[:7] || strings.Count(got, "[I] router: completed GET") != 1 ||
+					!strings.Contains(got, ", 500 Internal Server Error in ") || strings.Count(got, "[E]") != 2 ||
 					strings.Count(got, "JSON response write failed") != 1 {
 					t.Fatal(got)
 				}

@@ -45,7 +45,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 		{"panic before write", 0, true, "[W] router: failed   "},
 		{"panic after flush", 200, true, "[W] router: failed   "},
 		{"abort", 0, true, "[W] router: failed   "},
-		{"recovered panic", 500, false, "[E] router: failed   "},
+		{"recovered panic", 500, false, "[W] router: failed   "},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
 			var router, access bytes.Buffer
@@ -56,11 +56,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 				t.Cleanup(l.Close)
 				return l
 			}
-			level := log.INFO
-			if tc.scenario == "recovered panic" {
-				level = log.ERROR
-			}
-			logger := capture("router", level, &router)
+			logger := capture("router", log.INFO, &router)
 			logs := httpLoggers{router: routing.LogPrinter(logger, 0), access: capture("access", log.INFO, &access), requests: &routing.LoggerRequestManager{}}
 			a := &authService{store: endEventStore{settingsStore{scenario: tc.scenario}}, timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 			next := newRouter(a, http.NotFound)
@@ -140,7 +136,13 @@ func TestWorkspaceEndEvent(t *testing.T) {
 				t.Fatal(line, access.String())
 			}
 			if strings.Contains(tc.outcome, "failed") {
-				if !strings.Contains(line, want) {
+				reason := "recovered"
+				if tc.aborted {
+					reason = "aborted"
+				}
+				if strings.Count(line, "router: ") != 1 || !strings.Contains(line, ", panic in ") ||
+					!strings.HasSuffix(line, ", err="+reason+"\n") || strings.Contains(line, "status=") ||
+					strings.Contains(line, "write_failed=") || strings.Contains(line, "written_bytes=") {
 					t.Fatal(line)
 				}
 			} else if !strings.Contains(line, fmt.Sprintf(", %d %s in ", tc.status, http.StatusText(tc.status))) {

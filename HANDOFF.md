@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.09 · Router failed** · Nền dev 1cec97e0073b089b2dcb4c64c186f423c41773fc. [Router](modules/web/routing/logger.go) chỉ ghi WARN failed khi có panic thoát ra hoặc được phục hồi. [Đối chiếu 9 ca](docs/engineering/log-06-09.md) gồm partial write và TCP reset. Lỗi ghi JSON vẫn do Application ghi. Giữ nguyên HTTP và luồng nghiệp vụ.
+
 **LOG-06.08 · Router completed 503** · Nền dev d3dc7653cc58a60317f2dcbf5fab9d5499d962fc. [routerOutcome](modules/web/routing/logger.go) trả INFO cho completed có FuncInfo trên mọi status và ERROR khi thiếu metadata. [Đối chiếu /ready](docs/engineering/log-06-08.md) với Gitea, PostgreSQL tạm và lọc DEBUG/WARN/ERROR. Build, vet, test và race toàn bộ đạt. Không đổi logic readiness, failed hoặc slow_completed. Chưa chạy production.
 
 **LOG-06.07 · Unknown Handler** · Nền dev be14489335bbb3d0f882f504d41f9b7167059066. [routerOutcome](modules/web/routing/logger.go) ghi ERROR cho mọi completed thiếu FuncInfo. [Router chính](router.go) gắn tên hàm lúc dispatch cho 70 route. [Kiểm chứng](docs/engineering/log-06-07.md) gồm 10 ca 200/429, 12 ca hồi quy, 70 route kiểm tra đến adapter và hai lượt 100 request. Build, vet, test và race đạt với PostgreSQL tạm. Chưa chạy production.

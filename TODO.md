@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.09 · Router failed** · [Kết quả và giới hạn](docs/engineering/log-06-09.md). Khi điều tra JSON thiếu byte, tra Application theo Request ID. Nếu chỉ Flush lỗi, kiểm tra caller. Phần chênh lệch tiếp theo cần đánh giá riêng là slow_completed khi detector chưa kịp cảnh báo.
+
 **LOG-06.08 · Router completed 503** · [Kết quả và giới hạn](docs/engineering/log-06-08.md). Giám sát readiness qua HTTP status. Khi Router ở WARN hoặc ERROR và Access tắt, một 503 có thể không hiện trên terminal. Không đếm ERROR để suy ra số request 5xx.
 
 **LOG-06.07 · Unknown Handler** · [Bằng chứng và giới hạn](docs/engineering/log-06-07.md). Đăng ký route mới qua handle hoặc handleAuth để ghi nhận đúng hàm sau khi qua session. Khi điều tra ERROR unknown-handler cần phân biệt request dừng sớm và handler thiếu adapter.
