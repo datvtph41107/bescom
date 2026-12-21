@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.14 · Tắt Router và lọc INFO** · Nền dev b1c0282c6aed764d487dd90e8cc0e50af7fa043b. [LogPrinter](modules/web/routing/logger.go) kiểm tra ngưỡng trước khi định dạng. [Đo Workspace Settings](docs/engineering/log-06-14.md) với PostgreSQL, WARN giảm 286 → 269 allocs/request. Tắt Router vẫn 266, ghi INFO vẫn 293. Duy trì requestRecord và quản lý slow. Test, race, vet và build toàn repo đạt.
+
 **LOG-06.13 · Chi phí Router** · Nền dev ab94abbfc97d5716d6964130c3fe841cec633a05. [Kết quả](docs/engineering/log-06-13.md) trên Workspace Settings, 38 → 24 allocs/event thuần, 307 → 293 allocs/request với PostgreSQL. Dùng lại đối số sau kiểm tra và MsgSimpleText. Giữ nguyên output và luồng HTTP. Đã qua test, race, vet và build.
 
 **LOG-06.12 · Router terminal** · Nền dev a240ab8dfa0167260b0a26bf8684b9443765d375. [Router](modules/web/routing/logger.go) dùng ColoredMethod, ColoredStatus và ColoredTime. [Cấu hình](modules/setting/log.go) mặc định theo stderr. [Đối chiếu màu và chi phí](docs/engineering/log-06-12.md) khớp 12 dòng HTTP sau chuẩn hóa thời gian và 1027 phép so sánh cố định. Đã qua test, race, build và vet.

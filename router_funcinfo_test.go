@@ -113,23 +113,27 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 // Use -benchtime=800x to stay below the default queue capacity even if the
 // scheduler does not run the worker until the loop finishes.
 func BenchmarkWorkspaceCompleted(b *testing.B) {
-	benchmarkWorkspaceCompleted(b, false)
+	benchmarkWorkspaceCompleted(b, log.INFO, false)
 }
 
 func BenchmarkWorkspaceCompletedColor(b *testing.B) {
-	benchmarkWorkspaceCompleted(b, true)
+	benchmarkWorkspaceCompleted(b, log.INFO, true)
 }
 
 func BenchmarkWorkspaceCompletedMixed(b *testing.B) {
-	benchmarkWorkspaceCompleted(b, false, true)
+	benchmarkWorkspaceCompleted(b, log.INFO, false, true)
 }
 
-func benchmarkWorkspaceCompleted(b *testing.B, colors ...bool) {
+func BenchmarkWorkspaceCompletedFiltered(b *testing.B) {
+	benchmarkWorkspaceCompleted(b, log.WARN, false)
+}
+
+func benchmarkWorkspaceCompleted(b *testing.B, level log.Level, colors ...bool) {
 	b.ReportAllocs()
 	var writers []log.EventWriter
 	for i, color := range colors {
 		w := log.NewEventWriterConsole(fmt.Sprintf("console-%d", i), log.WriterMode{
-			Level: log.INFO, Colorize: color, WriterOption: log.WriterConsoleOption{Stderr: true},
+			Level: level, Colorize: color, WriterOption: log.WriterConsoleOption{Stderr: true},
 		})
 		w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
 		writers = append(writers, w)
@@ -196,14 +200,68 @@ func TestRouterReauth429(t *testing.T) {
 // BenchmarkWorkspaceSettingsPostgres includes ingress, session and SQL.
 // Use a disposable BESCOM_TEST_POSTGRES_URL and -benchtime=100x.
 func BenchmarkWorkspaceSettingsPostgres(b *testing.B) {
+	benchmarkSettingsRouter(b, log.INFO, true)
+}
+
+func BenchmarkWorkspaceSettingsPostgresDisabled(b *testing.B) {
+	benchmarkSettingsRouter(b, log.NONE, true)
+}
+
+func BenchmarkWorkspaceSettingsPostgresFiltered(b *testing.B) {
+	benchmarkSettingsRouter(b, log.WARN, true)
+}
+
+// Use -benchtime=800x with this in-memory fixture to exclude SQL latency.
+func BenchmarkWorkspaceSettingsRouter(b *testing.B) {
+	for _, tc := range []struct {
+		name  string
+		level log.Level
+	}{
+		{"Disabled", log.NONE}, {"Filtered", log.WARN}, {"Info", log.INFO},
+	} {
+		b.Run(tc.name, func(b *testing.B) { benchmarkSettingsRouter(b, tc.level, false) })
+	}
+}
+
+type routerBenchmarkOutput struct{ lines int }
+
+func (out *routerBenchmarkOutput) Write(p []byte) (int, error) {
+	out.lines += bytes.Count(p, []byte("\n"))
+	return len(p), nil
+}
+
+func benchmarkSettingsRouter(b *testing.B, level log.Level, postgres bool) {
 	b.ReportAllocs()
-	cfg, pool := settingsTestPool(b, b.Context(), nil)
-	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
-	w := log.NewEventWriterConsole("console", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
-	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
-	logger := log.NewLoggerWithWriters(b.Context(), "router", w)
-	defer logger.Close()
-	logs := httpLoggers{router: routing.LogPrinter(logger), requests: &routing.LoggerRequestManager{}}
+	cfg := config{Environment: "local"}
+	a := &authService{store: settingsStore{scenario: "no grant"}, timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	if postgres {
+		c, pool := settingsTestPool(b, b.Context(), nil)
+		cfg = c
+		a.store = db.NewStore(pool)
+	}
+	var logs httpLoggers
+	var output routerBenchmarkOutput
+	// NONE here means no router writer, printer or manager, as for an empty MODE.
+	if level != log.NONE {
+		w := log.NewEventWriterConsole("console", log.WriterMode{Level: level, WriterOption: log.WriterConsoleOption{Stderr: true}})
+		w.Base().OutputWriteCloser = util.NopCloser{Writer: &output}
+		logger := log.NewLoggerWithWriters(b.Context(), "router", w)
+		logs.router = routing.LogPrinter(logger)
+		logs.requests = &routing.LoggerRequestManager{}
+		defer func() {
+			logger.Close()
+			if n := w.Base().Dropped(); n != 0 {
+				b.Fatalf("dropped %d router events", n)
+			}
+			want := 0
+			if level == log.INFO {
+				want = b.N + 1 // includes warm-up
+			}
+			if output.lines != want {
+				b.Fatalf("router lines=%d, want %d", output.lines, want)
+			}
+		}()
+	}
 	h := ingress(cfg, logs, newRouter(a, http.NotFound))
 	req := settingsWriteRequest(b, "http://localhost")
 	req.URL.RawQuery = ""
@@ -212,7 +270,7 @@ func BenchmarkWorkspaceSettingsPostgres(b *testing.B) {
 	hit := func() *httptest.ResponseRecorder {
 		rr := httptest.NewRecorder()
 		h.ServeHTTP(rr, req.Clone(b.Context()))
-		if rr.Code != 200 || rr.Body.Len() != 141 || len(rr.Header().Get("X-Request-ID")) != 32 {
+		if rr.Code != 200 || (postgres && rr.Body.Len() != 141) || rr.Body.Len() == 0 || len(rr.Header().Get("X-Request-ID")) != 32 {
 			b.Fatalf("code=%d bytes=%d", rr.Code, rr.Body.Len())
 		}
 		return rr
@@ -222,9 +280,5 @@ func BenchmarkWorkspaceSettingsPostgres(b *testing.B) {
 		if !bytes.Equal(hit().Body.Bytes(), first) {
 			b.Fatal("response changed")
 		}
-	}
-	logger.Close()
-	if w.Base().Dropped() != 0 {
-		b.Fatalf("dropped %d router events", w.Base().Dropped())
 	}
 }

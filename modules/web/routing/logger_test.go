@@ -94,3 +94,54 @@ func TestCompletedHeadUsesRequestMethod(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestRouterFilterBeforeFormatting(t *testing.T) {
+	var warnings, errors, info bytes.Buffer
+	writer := func(name string, level log.Level, dst *bytes.Buffer) log.EventWriter {
+		w := log.NewEventWriterConsole(name, log.WriterMode{
+			Level: level, Flags: log.FlagsFromBits(log.Llevelinitial), WriterOption: log.WriterConsoleOption{},
+		})
+		w.Base().OutputWriteCloser = util.NopCloser{Writer: dst}
+		return w
+	}
+	logger := log.NewLoggerWithWriters(t.Context(), "router", writer("warn", log.WARN, &warnings))
+	defer logger.Close()
+	printEvent := LogPrinter(logger)
+	r := RequestLog{Status: 200, Elapsed: 10 * time.Millisecond, RequestRecordInfo: RequestRecordInfo{
+		Method: "GET", Path: "/settings", FuncInfo: GetFuncInfo(TestRouterFilterBeforeFormatting),
+	}}
+	checkFiltered := func(trigger Event) {
+		t.Helper()
+		if n := testing.AllocsPerRun(100, func() { printEvent(trigger, r) }); n != 0 {
+			t.Errorf("filtered event %d allocated %v times", trigger, n)
+		}
+	}
+	checkFiltered(StartEvent)
+	checkFiltered(EndEvent)
+	r.Status = 500
+	checkFiltered(EndEvent)
+	printEvent(StillExecutingEvent, r)
+	r.Aborted = true
+	printEvent(EndEvent, r)
+
+	logger.ReplaceAllWriters(writer("errors", log.ERROR, &errors))
+	checkFiltered(StillExecutingEvent)
+	checkFiltered(EndEvent)
+	r.Aborted = false
+	r.FuncInfo = nil
+	printEvent(EndEvent, r)
+	logger.AddWriters(writer("info", log.INFO, &info))
+	r.FuncInfo = GetFuncInfo(TestRouterFilterBeforeFormatting)
+	printEvent(EndEvent, r)
+	logger.Close()
+
+	if got := warnings.String(); strings.Count(got, "\n") != 2 || !strings.Contains(got, "[W] router: slow") || !strings.Contains(got, "[W] router: failed") {
+		t.Fatalf("WARN output %q", got)
+	}
+	if got := errors.String(); strings.Count(got, "\n") != 1 || !strings.Contains(got, "[E] router: completed") || !strings.Contains(got, "unknown-handler") {
+		t.Fatalf("ERROR output %q", got)
+	}
+	if got := info.String(); strings.Count(got, "\n") != 1 || !strings.Contains(got, "[I] router: completed") || !strings.Contains(got, "500 Internal Server Error") {
+		t.Fatalf("INFO output %q", got)
+	}
+}

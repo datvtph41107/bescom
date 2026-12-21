@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.14 · Tắt Router và lọc INFO** · [Cấu hình và bằng chứng](docs/engineering/log-06-14.md). Dùng WARN để giữ slow, failed và unknown-handler. Để trống logger.router.MODE khi cần tắt cả theo dõi request chậm.
+
 **LOG-06.13 · Chi phí Router** · [Kết quả và lệnh đo lại](docs/engineering/log-06-13.md). Khi sửa formatter, kiểm tra cả writer thuần, màu và phối hợp. Tách chi phí mỗi event khỏi độ trễ request PostgreSQL.
 
 **LOG-06.12 · Router terminal** · [Kết quả và giới hạn](docs/engineering/log-06-12.md). Khi thu log qua terminal giả lập có thể đặt COLORIZE=false ở [log.router]. Nếu cần giảm chi phí, đo riêng việc chuẩn bị đối số khi mọi writer đều tắt màu.

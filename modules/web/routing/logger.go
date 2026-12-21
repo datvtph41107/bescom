@@ -51,7 +51,10 @@ func LogPrinter(logger *log.LoggerImpl) Printer {
 	}
 	const caller = "HTTPRequest"
 	return func(trigger Event, r RequestLog) {
-		if trigger == StartEvent && logger.GetLevel() != log.TRACE {
+		// Use the current minimum across writers. NONE can mean an empty
+		// writer set, so leave its diagnostic to LoggerImpl.Log.
+		threshold := logger.GetLevel()
+		if trigger == StartEvent && threshold != log.TRACE {
 			return
 		}
 		path := r.Path
@@ -75,11 +78,19 @@ func LogPrinter(logger *log.LoggerImpl) Printer {
 			logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller},
 				"router: %s %v %s for %s", startMessage, log.ColoredMethod(r.Method), path, addr)
 		case StillExecutingEvent:
+			if threshold > log.WARN && threshold != log.NONE {
+				return
+			}
 			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
 				"router: %s %v %s for %s, elapsed %v @ %s",
 				slowMessage, log.ColoredMethod(r.Method), path, addr, log.ColoredTime(r.Elapsed), r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r)
+			// Check the actual outcome before allocating arguments. Log still
+			// checks its own writer snapshot if writers change concurrently.
+			if threshold > level && threshold != log.NONE {
+				return
+			}
 			if action == "failed" {
 				// Keep the panic value and stack out of Router. The recovery
 				// boundary owns diagnostics and may already have logged them.
