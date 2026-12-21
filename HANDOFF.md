@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**Database Logger · LOG_SQL** · Nền dev 190d7672. [Bật SQL cho pgx](docs/engineering/database-log-sql.md) theo cấu hình Gitea. Mặc định tắt, giữ placeholder và request_id. Đã kiểm tra Workspace Settings trên PostgreSQL tạm với HTTP 200, 500 và QueryRow chậm.
+
 **API-01 · Tách package HTTP** · Nền dev 3972aeaad83af93c6851dd56cb59b8e88a20c47c. [api/](api/README.md) nhận 32 file và 24 file test, thêm constructor và TestNewHandler. Pool, tracer và lọc lỗi dùng chung ở db/. 70 đăng ký route giữ nguyên. Go 1.27.1, sqlc 1.31.1, PostgreSQL 17.12 tạm. Build, vet, test và race qua. 286 test gồm subtest kế thừa và 1 test mới, không bỏ qua ca nào. Chưa chạy E2E trình duyệt. Metadata log đổi theo package. Các lệnh test HTTP lịch sử dùng ./api thay cho dấu chấm.
 
 **LOG-06.15 · Chi phí theo dõi request** · Nền dev d9cc51c2a1606153cf4de855a3f844e952930ecc. [Track](modules/web/routing/logger_manager.go) giữ API và sync.Map, dùng method value cho cleanup. [Benchmark](docs/engineering/log-06-15.md) tuần tự 3 → 2 lần cấp phát, 112 → 64 B. PostgreSQL WARN 269 → 268 lần/request. Hai ca HTTP 100 request kết thúc không còn record. Test, race, build và vet đạt.

@@ -211,3 +211,87 @@ func TestWorkspaceRollbackFailurePostgres(t *testing.T) {
 		t.Fatal("expected separate sanitized cleanup and query errors with the same ID")
 	}
 }
+
+func TestWorkspaceSQLTemplatesPostgres(t *testing.T) {
+	var out bytes.Buffer
+	cfg, stop := dbtest.LoggerConfig(t, &out, "info", 30*time.Millisecond)
+	cfg.LogSQL = true
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	server, pool := settingsTestPool(t, ctx, database.StartLogger(cfg))
+	if _, err := pool.Exec(ctx, `
+		ALTER VIEW pg_temp.users RENAME TO fixture_users;
+		CREATE TEMP VIEW users AS SELECT u.* FROM pg_temp.fixture_users u CROSS JOIN pg_sleep(0.06)`); err != nil {
+		t.Fatal(err)
+	}
+	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	h := ingress(server, HTTPLoggers{}, newRouter(a, http.NotFound))
+	hit := func(want int) string {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, settingsWriteRequest(t, "http://localhost").WithContext(ctx))
+		id := rr.Header().Get("X-Request-ID")
+		if rr.Code != want || len(id) != 32 {
+			t.Fatalf("status=%d, want %d", rr.Code, want)
+		}
+		return id
+	}
+	okID := hit(200)
+	if _, err := pool.Exec(ctx, "ALTER TABLE pg_temp.workspaces RENAME COLUMN logo_color TO private_marker"); err != nil {
+		t.Fatal(err)
+	}
+	failedID := hit(500)
+	pool.Close()
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	got := out.String()
+	for _, secret := range []string{"PRIVATE", "private_marker", "pg_sleep", "-- name:", strings.Repeat("A", 43)} {
+		if strings.Contains(got, secret) {
+			t.Fatal("unregistered SQL or private data in output")
+		}
+	}
+	for _, id := range []string{okID, failedID} {
+		ops := map[string][]string{}
+		for line := range strings.Lines(got) {
+			if !strings.Contains(line, "request_id="+id) {
+				continue
+			}
+			_, rest, found := strings.Cut(line, " operation=")
+			op, _, _ := strings.Cut(rest, " ")
+			if !found {
+				t.Fatal(line)
+			}
+			if op == "pool_acquire" || op == "pool_hold" {
+				continue
+			}
+			if !strings.Contains(line, " - ") || (!strings.Contains(line, "[SQL] ") && !strings.Contains(line, "[Slow SQL Query] ")) {
+				t.Fatal(line)
+			}
+			ops[op] = append(ops[op], line)
+		}
+		for _, op := range []string{"GetBoundBrowserSession", "GetSessionUser", "begin", "GetWorkspaceKind", "GetWorkspaceView"} {
+			if len(ops[op]) != 1 {
+				t.Fatalf("%s count=%d", op, len(ops[op]))
+			}
+		}
+		slow := ops["GetSessionUser"][0]
+		if !strings.Contains(slow, "[W] [Slow SQL Query] SELECT") || !strings.Contains(slow, " hold_us=") {
+			t.Fatal(slow)
+		}
+		kind := ops["GetWorkspaceKind"][0]
+		if !strings.Contains(kind, "SELECT kind FROM workspaces WHERE id = $1::bigint - ") {
+			t.Fatal(kind)
+		}
+		view := ops["GetWorkspaceView"][0]
+		if id == okID {
+			if len(ops["commit"]) != 1 || len(ops["rollback"]) != 0 || !strings.Contains(view, "outcome=completed") {
+				t.Fatal(view)
+			}
+		} else if len(ops["commit"]) != 0 || len(ops["rollback"]) != 1 || !strings.Contains(view, "[E]") || !strings.Contains(view, "outcome=failed") {
+			t.Fatal(view)
+		}
+		t.Log(strings.TrimSpace(kind))
+		t.Log(strings.TrimSpace(slow))
+		t.Log(strings.TrimSpace(view))
+	}
+}

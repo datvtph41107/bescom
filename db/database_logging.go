@@ -14,6 +14,7 @@ import (
 )
 
 type queryTracer struct {
+	logSQL        bool
 	logger        *log.LoggerImpl
 	slowThreshold time.Duration
 }
@@ -25,18 +26,26 @@ func StartLogger(cfg setting.DatabaseLogConfig) pgx.QueryTracer {
 	}
 	logger := log.GetLogger("db")
 	logger.ReplaceAllWriters(cfg.Writer)
-	return &queryTracer{logger: logger, slowThreshold: cfg.SlowThreshold}
+	return &queryTracer{logger: logger, slowThreshold: cfg.SlowThreshold, logSQL: cfg.LogSQL}
 }
 
 type queryTraceKey struct{}
 type queryTrace struct {
 	started   time.Time
 	operation string
+	statement string
 }
 
-// Keep state per call. Never retain SQL, arguments, connection details or errors.
+// Only allowlisted templates can enter the trace. Never retain pgx arguments or raw errors.
 func (t *queryTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
-	return context.WithValue(ctx, queryTraceKey{}, queryTrace{started: time.Now(), operation: db.QueryName(data.SQL)})
+	var trace queryTrace
+	if t.logSQL {
+		trace.operation, trace.statement = db.QueryLogSQL(data.SQL)
+	} else {
+		trace.operation = db.QueryName(data.SQL)
+	}
+	trace.started = time.Now()
+	return context.WithValue(ctx, queryTraceKey{}, trace)
 }
 
 // pgx ends a query at Rows.Close. Elapsed time can include client scanning.
@@ -58,6 +67,9 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, conn *pgx.Conn, data pg
 			level, outcome = log.ERROR, "unknown"
 		}
 	}
+	if trace.statement != "" && level == log.DEBUG {
+		level = log.INFO
+	}
 	if level < t.logger.GetLevel() {
 		return
 	}
@@ -68,12 +80,35 @@ func (t *queryTracer) TraceQueryEnd(ctx context.Context, conn *pgx.Conn, data pg
 		hold, _ := conn.PgConn().CustomData()[poolHoldKey].(*poolHold)
 		if hold != nil && hold.caller == trace.operation {
 			hold.slowQuery = elapsed
+			hold.statement = trace.statement
 			return
 		}
+	}
+	if trace.statement != "" {
+		t.writeSQL(level, trace, elapsed, outcome, reqctx.RequestID(ctx), 0)
+		return
 	}
 	t.logger.Log(0, &log.Event{Level: level, Caller: "PGX"},
 		"operation=%s outcome=%s slow=%t duration_us=%d request_id=%s",
 		trace.operation, outcome, slow, elapsed.Microseconds(), reqctx.RequestID(ctx))
+}
+
+// Keep one event per statement, including a slow QueryRow reported at Release.
+func (t *queryTracer) writeSQL(
+	level log.Level, trace queryTrace, elapsed time.Duration, outcome, requestID string, hold time.Duration,
+) {
+	label := "[SQL]"
+	if t.slowThreshold > 0 && elapsed >= t.slowThreshold {
+		label = "[Slow SQL Query]"
+	}
+	event := &log.Event{Level: level, Caller: "PGX"}
+	if hold > 0 {
+		t.logger.Log(0, event, "%s %s - %v operation=%s outcome=%s hold_us=%d request_id=%s",
+			label, trace.statement, elapsed, trace.operation, outcome, hold.Microseconds(), requestID)
+		return
+	}
+	t.logger.Log(0, event, "%s %s - %v operation=%s outcome=%s request_id=%s",
+		label, trace.statement, elapsed, trace.operation, outcome, requestID)
 }
 
 // pgxpool discovers both optional interfaces on the configured query tracer.
@@ -132,6 +167,7 @@ type poolHold struct {
 	started           time.Time
 	caller, requestID string
 	slowQuery         time.Duration
+	statement         string
 }
 
 // The hook runs before pgxpool decides whether to reuse or discard the connection.
@@ -147,6 +183,11 @@ func (t *queryTracer) TraceRelease(_ *pgxpool.Pool, data pgxpool.TraceReleaseDat
 		return
 	}
 	if hold.slowQuery > 0 {
+		if hold.statement != "" {
+			trace := queryTrace{operation: hold.caller, statement: hold.statement}
+			t.writeSQL(log.WARN, trace, hold.slowQuery, "completed", hold.requestID, elapsed)
+			return
+		}
 		t.logger.Log(0, &log.Event{Level: log.WARN, Caller: "PGX"},
 			"operation=%s outcome=completed slow=true duration_us=%d hold_us=%d request_id=%s",
 			hold.caller, hold.slowQuery.Microseconds(), elapsed.Microseconds(), hold.requestID)

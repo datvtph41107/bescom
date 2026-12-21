@@ -245,3 +245,79 @@ func TestDatabaseLoggerHoldCleanupPostgres(t *testing.T) {
 		t.Fatal("expected exactly one slow hold")
 	}
 }
+
+func TestDatabaseSQLConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.ini")
+	for _, tc := range []struct {
+		mode, flag, level string
+		enabled, invalid  bool
+		want              log.Level
+	}{
+		{"", "true", "", false, false, log.NONE},
+		{"console", "", "", false, false, log.WARN},
+		{"console", "false", "debug", false, false, log.DEBUG},
+		{"console", "true", "", true, false, log.INFO},
+		{"console", "true", "warn", true, false, log.WARN},
+		{"console", "invalid", "", false, true, log.NONE},
+	} {
+		ini := "[log]\nlogger.router.MODE=\nlogger.db.MODE=" + tc.mode + "\n[database]\n"
+		if tc.flag != "" {
+			ini += "LOG_SQL=" + tc.flag + "\n"
+		}
+		if tc.level != "" {
+			ini += "[log.db]\nLEVEL=" + tc.level + "\n"
+		}
+		if err := os.WriteFile(path, []byte(ini), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := setting.LoadLogConfig(path, log.DEBUG)
+		if (err != nil) != tc.invalid {
+			t.Fatalf("%+v: %v", tc, err)
+		}
+		if err != nil {
+			continue
+		}
+		db := cfg.Database
+		level := log.NONE
+		if db.Writer != nil {
+			level = db.Writer.GetLevel()
+		}
+		if level != tc.want || db.LogSQL != tc.enabled {
+			t.Fatalf("%+v: level=%v enabled=%v", tc, level, db.LogSQL)
+		}
+	}
+}
+
+func TestDatabaseSQLNeverLogsArgumentsOrUnknownText(t *testing.T) {
+	var out bytes.Buffer
+	cfg, stop := dbtest.LoggerConfig(t, &out, "info", 0)
+	cfg.LogSQL = true
+	tracer := StartLogger(cfg)
+	ctx := reqctx.WithRequestID(t.Context(), "request-01")
+	for _, tc := range []struct {
+		sql string
+		err error
+		tag string
+	}{
+		{"begin", nil, "BEGIN"},
+		{"commit", nil, "ROLLBACK"},
+		{"rollback", context.Canceled, ""},
+		{"-- name: GetWorkspaceKind :one\nSELECT 'PRIVATE'\n", &pgconn.PgError{Message: "PRIVATE", Detail: "PRIVATE"}, "PRIVATE"},
+		{"SELECT 'PRIVATE'\n[SQL] fake", nil, "PRIVATE"},
+	} {
+		q := tracer.TraceQueryStart(ctx, nil, pgx.TraceQueryStartData{SQL: tc.sql, Args: []any{"PRIVATE"}})
+		tracer.TraceQueryEnd(q, nil, pgx.TraceQueryEndData{Err: tc.err, CommandTag: pgconn.NewCommandTag(tc.tag)})
+	}
+	if !stop() {
+		t.Fatal("drain timeout")
+	}
+	got := out.String()
+	if strings.Contains(got, "PRIVATE") || strings.Count(got, "request_id=request-01") != 4 || strings.Count(got, "[SQL]") != 3 {
+		t.Fatal(got)
+	}
+	for _, want := range []string{"[I] [SQL] BEGIN - ", "[E] [SQL] COMMIT - ", "operation=commit outcome=rolled_back", "[W] [SQL] ROLLBACK - ", "operation=other outcome=failed"} {
+		if !strings.Contains(got, want) {
+			t.Fatal(want, got)
+		}
+	}
+}

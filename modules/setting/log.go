@@ -17,6 +17,7 @@ type LogConfig struct {
 }
 
 type DatabaseLogConfig struct {
+	LogSQL        bool
 	Writer        log.EventWriter
 	SlowThreshold time.Duration
 }
@@ -148,8 +149,19 @@ func databaseLogConfig(cfg *ini.File, sec *ini.Section) (DatabaseLogConfig, erro
 	default:
 		return DatabaseLogConfig{}, errors.New("logger.db.MODE must be empty or console")
 	}
+	var logSQL bool
+	if database, err := cfg.GetSection("database"); err == nil && database.HasKey("LOG_SQL") {
+		logSQL, err = database.Key("LOG_SQL").Bool()
+		if err != nil {
+			return DatabaseLogConfig{}, errors.New("expected boolean [database] LOG_SQL")
+		}
+	}
 	mode := cfg.Section("log.db")
-	level, err := readLevel(mode, log.WARN)
+	defaultLevel := log.WARN
+	if logSQL {
+		defaultLevel = log.INFO
+	}
+	level, err := readLevel(mode, defaultLevel)
 	if err != nil {
 		return DatabaseLogConfig{}, err
 	}
@@ -159,11 +171,11 @@ func databaseLogConfig(cfg *ini.File, sec *ini.Section) (DatabaseLogConfig, erro
 	}
 	writer := log.NewEventWriterConsole("db", log.WriterMode{
 		// A backlog of SQL diagnostics should not hide a failed query.
-		PrioritizeErrors: level <= log.DEBUG,
+		PrioritizeErrors: level <= log.DEBUG || (logSQL && level == log.INFO),
 		Level:            level,
 		Prefix:           "[db] ",
 		Flags:            log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
 		WriterOption:     log.WriterConsoleOption{Stderr: true},
 	})
-	return DatabaseLogConfig{Writer: writer, SlowThreshold: threshold}, nil
+	return DatabaseLogConfig{Writer: writer, SlowThreshold: threshold, LogSQL: logSQL}, nil
 }
