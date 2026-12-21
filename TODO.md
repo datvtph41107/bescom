@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.12 · Router terminal** · [Kết quả và giới hạn](docs/engineering/log-06-12.md). Khi thu log qua terminal giả lập có thể đặt COLORIZE=false ở [log.router]. Nếu cần giảm chi phí, đo riêng việc chuẩn bị đối số khi mọi writer đều tắt màu.
+
 **LOG-06.11 · Router slow trước dispatch** · [Bằng chứng và giới hạn](docs/engineering/log-06-11.md). Nếu cần truy tìm SQL, dùng Database Logger và Request ID từ response hoặc Access. Với timeout DB mặc định 2 giây, tra session có thể hết hạn trước ngưỡng Router 3 giây.
 
 **LOG-06.10 · Router slow và completed** · [Kết quả và giới hạn](docs/engineering/log-06-10.md). Khi cần xác định mọi request vượt ngưỡng, dùng duration_us của Access nếu đã bật. Router có thể bỏ qua cảnh báo khi request kết thúc giữa hai lần quét.

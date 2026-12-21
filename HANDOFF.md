@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.12 · Router terminal** · Nền dev a240ab8dfa0167260b0a26bf8684b9443765d375. [Router](modules/web/routing/logger.go) dùng ColoredMethod, ColoredStatus và ColoredTime. [Cấu hình](modules/setting/log.go) mặc định theo stderr. [Đối chiếu màu và chi phí](docs/engineering/log-06-12.md) khớp 12 dòng HTTP sau chuẩn hóa thời gian và 1027 phép so sánh cố định. Đã qua test, race, build và vet.
+
 **LOG-06.11 · Router slow trước dispatch** · Nền dev 5a9db564d5466b421ca2174278da10a0be6fc8cf. [Router](modules/web/routing/logger.go) dừng ở unknown-handler khi chưa có FuncInfo. Đã bỏ RecordOperation trên đường session. [Đối chiếu 7 request](docs/engineering/log-06-11.md) khớp 12 dòng Router sau khi chuẩn hóa thời gian. Giữ tên truy vấn ở Database Logger. Test, race, build và vet đã qua.
 
 **LOG-06.10 · Router slow và completed** · Nền dev 9b0119868eef5b8460fc523eb937c3ff16a8b9c4. [LogPrinter](modules/web/routing/logger.go) bỏ tham số ngưỡng và nhánh slow_completed. Chỉ detector báo slow. [Đối chiếu 5 request Workspace Settings](docs/engineering/log-06-10.md) khớp Gitea về thứ tự và mức log. Test, race, build và vet đã qua.

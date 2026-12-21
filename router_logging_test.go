@@ -23,7 +23,7 @@ func TestRouterHTTP(t *testing.T) {
 	for _, level := range []string{"trace", "debug", "warn", "error", "off"} {
 		t.Run(level, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "app.ini")
-			cfg := "[log]\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=" + level + "\nPREFIX=\"[router] \"\n"
+			cfg := "[log]\nCOLORIZE=false\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=" + level + "\nPREFIX=\"[router] \"\n"
 			if level == "off" {
 				cfg = "[log]\nlogger.router.MODE=\n"
 			}

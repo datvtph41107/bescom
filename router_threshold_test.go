@@ -18,7 +18,7 @@ import (
 
 func TestRouterThresholdHTTP(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "app.ini")
-	if err := os.WriteFile(path, []byte("[log]\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=info\nSLOW_THRESHOLD=250ms\n"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte("[log]\nCOLORIZE=false\nlogger.router.MODE=router\n[log.router]\nMODE=console\nLEVEL=info\nSLOW_THRESHOLD=250ms\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	rc, err := setting.LoadLogConfig(path, log.INFO)

@@ -22,7 +22,7 @@ func TestWorkspaceJSONLoggingOwnership(t *testing.T) {
 	for _, mode := range []string{"", "console"} {
 		t.Run("router="+mode, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "app.ini")
-			if err := os.WriteFile(path, []byte("[log]\nlogger.router.MODE="+mode+"\n"), 0600); err != nil {
+			if err := os.WriteFile(path, []byte("[log]\nCOLORIZE=false\nlogger.router.MODE="+mode+"\n"), 0600); err != nil {
 				t.Fatal(err)
 			}
 			cfg, err := setting.LoadLogConfig(path, log.INFO)

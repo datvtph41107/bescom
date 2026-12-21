@@ -35,6 +35,14 @@ type RequestLog struct {
 
 type Printer func(Event, RequestLog)
 
+var (
+	startMessage          = log.NewColoredValue("started  ", log.DEBUG.ColorAttributes()...)
+	slowMessage           = log.NewColoredValue("slow     ", log.WARN.ColorAttributes()...)
+	failedMessage         = log.NewColoredValue("failed   ", log.WARN.ColorAttributes()...)
+	completedMessage      = log.NewColoredValue("completed", log.INFO.ColorAttributes()...)
+	unknownHandlerMessage = log.NewColoredValue("completed", log.ERROR.ColorAttributes()...)
+)
+
 // LogPrinter binds a router logger once. The detector and ingress can call
 // the returned function concurrently with their own independent snapshots.
 func LogPrinter(logger *log.LoggerImpl) Printer {
@@ -62,14 +70,14 @@ func LogPrinter(logger *log.LoggerImpl) Printer {
 		}
 		// The server ID remains the tracking key. Only Access and the
 		// application-side loggers print it.
-		ms := float64(r.Elapsed.Microseconds()) / 1000
 		switch trigger {
 		case StartEvent:
 			logger.Log(0, &log.Event{Level: log.TRACE, Caller: caller},
-				"router: started   %s %s for %s", r.Method, path, addr)
+				"router: %s %v %s for %s", startMessage, log.ColoredMethod(r.Method), path, addr)
 		case StillExecutingEvent:
 			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
-				"router: slow      %s %s for %s, elapsed %.1fms @ %s", r.Method, path, addr, ms, r.FuncInfo.String())
+				"router: %s %v %s for %s, elapsed %v @ %s",
+				slowMessage, log.ColoredMethod(r.Method), path, addr, log.ColoredTime(r.Elapsed), r.FuncInfo.String())
 		case EndEvent:
 			level, action := routerOutcome(r)
 			if action == "failed" {
@@ -80,13 +88,19 @@ func LogPrinter(logger *log.LoggerImpl) Printer {
 					reason = "aborted"
 				}
 				logger.Log(0, &log.Event{Level: level, Caller: caller},
-					"router: failed    %s %s for %s, panic in %.1fms @ %s, err=%s",
-					r.Method, path, addr, ms, r.FuncInfo.String(), reason)
+					"router: %s %v %s for %s, panic in %v @ %s, err=%s",
+					failedMessage, log.ColoredMethod(r.Method), path, addr, log.ColoredTime(r.Elapsed), r.FuncInfo.String(), reason)
 				return
 			}
+			message := completedMessage
+			if level == log.ERROR {
+				message = unknownHandlerMessage
+			}
 			logger.Log(0, &log.Event{Level: level, Caller: caller},
-				"router: %s %s %s for %s, %d %s in %.1fms @ %s",
-				action, r.Method, path, addr, r.Status, http.StatusText(r.Status), ms, r.FuncInfo.String())
+				"router: %s %v %s for %s, %v %v in %v @ %s",
+				message, log.ColoredMethod(r.Method), path, addr,
+				log.ColoredStatus(r.Status), log.ColoredStatus(r.Status, http.StatusText(r.Status)),
+				log.ColoredTime(r.Elapsed), r.FuncInfo.String())
 		}
 	}
 }

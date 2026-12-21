@@ -10,12 +10,15 @@ type ColorAttribute int
 const (
 	Reset      ColorAttribute = 0
 	Bold       ColorAttribute = 1
+	Faint      ColorAttribute = 2
 	FgRed      ColorAttribute = 31
 	FgGreen    ColorAttribute = 32
 	FgYellow   ColorAttribute = 33
 	FgBlue     ColorAttribute = 34
+	FgMagenta  ColorAttribute = 35
 	FgCyan     ColorAttribute = 36
 	BgRed      ColorAttribute = 41
+	BgMagenta  ColorAttribute = 45
 	FgHiYellow ColorAttribute = 93
 )
 
@@ -48,12 +51,15 @@ var (
 	resetBytes   = ColorBytes(Reset)
 	fgCyanBytes  = ColorBytes(FgCyan)
 	fgGreenBytes = ColorBytes(FgGreen)
-	levelColors  = map[Level][]byte{
-		TRACE: ColorBytes(Bold, FgCyan), DEBUG: ColorBytes(Bold, FgBlue),
-		INFO: ColorBytes(Bold, FgGreen), WARN: ColorBytes(Bold, FgYellow),
-		ERROR: ColorBytes(Bold, FgRed), FATAL: ColorBytes(Bold, BgRed),
-	}
+	levelColors  = make(map[Level][]byte)
 )
+
+// Share the label palette with the router without rebuilding level escapes per event.
+func init() {
+	for level := TRACE; level <= FATAL; level++ {
+		levelColors[level] = ColorBytes(level.ColorAttributes()...)
+	}
+}
 
 func (c *ColoredValue) Format(state fmt.State, verb rune) {
 	_, _ = state.Write(ColorBytes(c.colors...))

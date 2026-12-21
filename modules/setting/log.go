@@ -99,7 +99,10 @@ func routerConfig(cfg *ini.File, sec *ini.Section, fallback log.Level) (RouterCo
 	if err != nil {
 		return RouterConfig{}, err
 	}
+	// The router writes to stderr even when stdout is redirected.
+	colorize := sec.Key("COLORIZE").MustBool(log.CanColorStderr)
 	writer, err := log.NewEventWriter(name, kind, log.WriterMode{
+		Colorize:     mode.Key("COLORIZE").MustBool(colorize),
 		Level:        level,
 		Prefix:       mode.Key("PREFIX").String(),
 		WriterOption: log.WriterConsoleOption{Stderr: true},

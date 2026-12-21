@@ -65,6 +65,7 @@ logger.router.MODE = router
 [log.router]
 MODE = console
 LEVEL = debug
+COLORIZE = false
 PREFIX = "[router] "
 `
 	if err := os.WriteFile(path, []byte(config), 0600); err != nil {
@@ -126,6 +127,31 @@ func TestAccessMode(t *testing.T) {
 		cfg, err := LoadLogConfig(path, log.INFO)
 		if (err != nil) != strings.Contains(mode, "file") || cfg.Access != nil {
 			t.Errorf("%q: %v", mode, err)
+		}
+	}
+}
+
+func TestRouterConsoleColor(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.ini")
+	for _, tc := range []struct {
+		global, local string
+		want          bool
+	}{
+		{"", "", log.CanColorStderr},
+		{"COLORIZE=true", "", true},
+		{"COLORIZE=true", "COLORIZE=false", false},
+		{"COLORIZE=false", "COLORIZE=true", true},
+	} {
+		ini := "[log]\nlogger.router.MODE=router\n" + tc.global + "\n[log.router]\nMODE=console\n" + tc.local + "\n"
+		if err := os.WriteFile(path, []byte(ini), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := LoadLogConfig(path, log.INFO)
+		if err != nil || cfg.Router.Writer == nil {
+			t.Fatal(err)
+		}
+		if got := cfg.Router.Writer.Base().Mode.Colorize; got != tc.want {
+			t.Errorf("%q colorize=%t, want %t", ini, got, tc.want)
 		}
 	}
 }

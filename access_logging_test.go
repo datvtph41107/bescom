@@ -19,7 +19,7 @@ func TestAccessHTTP(t *testing.T) {
 	for _, router := range []string{"", "router"} {
 		t.Run("router="+router, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "app.ini")
-			ini := "[log]\nlogger.access.MODE=console\nlogger.router.MODE=" + router + "\n[log.router]\nMODE=console\nLEVEL=warn\n"
+			ini := "[log]\nCOLORIZE=false\nlogger.access.MODE=console\nlogger.router.MODE=" + router + "\n[log.router]\nMODE=console\nLEVEL=warn\n"
 			if err := os.WriteFile(path, []byte(ini), 0600); err != nil {
 				t.Fatal(err)
 			}
