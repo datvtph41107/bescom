@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.15 · Chi phí theo dõi request** · [Đo lại khi đổi Go hoặc thay vòng đời callback](docs/engineering/log-06-15.md). Phân biệt map đã khởi tạo với lô 100 request cùng hoạt động.
+
 **LOG-06.14 · Tắt Router và lọc INFO** · [Cấu hình và bằng chứng](docs/engineering/log-06-14.md). Dùng WARN để giữ slow, failed và unknown-handler. Để trống logger.router.MODE khi cần tắt cả theo dõi request chậm.
 
 **LOG-06.13 · Chi phí Router** · [Kết quả và lệnh đo lại](docs/engineering/log-06-13.md). Khi sửa formatter, kiểm tra cả writer thuần, màu và phối hợp. Tách chi phí mỗi event khỏi độ trễ request PostgreSQL.

@@ -20,28 +20,43 @@ type LoggerRequestManager struct {
 // Track registers the current record. Defer the returned function at ingress.
 // The request goroutine retains ownership of panic handling and end logging.
 func (m *LoggerRequestManager) Track(ctx context.Context, requestID string) func() {
-	record := getRequestRecord(ctx)
-	if record == nil || requestID == "" {
-		return func() {}
-	}
-	return m.handleRequestRecord(requestID, record)
+	return m.register(ctx, requestID).finish
 }
 
-func (m *LoggerRequestManager) handleRequestRecord(id string, record *requestRecord) func() {
+// A value receiver binds cleanup to this exact registration. Keeping Track
+// small lets the compiler inline it at ingress and keep the callback local.
+// The zero value is a no-op for missing records or empty request IDs.
+type trackedRequest struct {
+	manager *LoggerRequestManager
+	id      string
+	record  *requestRecord
+}
+
+func (m *LoggerRequestManager) register(ctx context.Context, id string) trackedRequest {
+	record := getRequestRecord(ctx)
+	if record == nil || id == "" {
+		return trackedRequest{}
+	}
 	m.reqRecords.Store(id, record)
-	return func() {
-		// A late cleanup must not remove a newer record under the same ID.
-		if m.reqRecords.CompareAndDelete(id, record) {
-			return
-		}
-		// If the detector won, let it submit the warning before ingress logs
-		// completion. Neither formatting nor waiting holds the metadata lock.
-		record.lock.RLock()
-		done := record.slowDone
-		record.lock.RUnlock()
-		if done != nil {
-			<-done
-		}
+	return trackedRequest{manager: m, id: id, record: record}
+}
+
+func (r trackedRequest) finish() {
+	record := r.record
+	if record == nil {
+		return
+	}
+	// A late cleanup must not remove a newer record under the same ID.
+	if r.manager.reqRecords.CompareAndDelete(r.id, record) {
+		return
+	}
+	// If the detector won, let it submit the warning before ingress logs
+	// completion. Neither formatting nor waiting holds the metadata lock.
+	record.lock.RLock()
+	done := record.slowDone
+	record.lock.RUnlock()
+	if done != nil {
+		<-done
 	}
 }
 

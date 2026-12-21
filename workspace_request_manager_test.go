@@ -318,3 +318,67 @@ func TestRequestManagerExit(t *testing.T) {
 		})
 	}
 }
+
+// BenchmarkWorkspaceTracking100 measures a batch, not a single request.
+// Hold 100 real ingress records at both session stages. WARN filters the
+// successful completion, and no detector runs during the measurement.
+func BenchmarkWorkspaceTracking100(b *testing.B) {
+	const n = 100
+	store := concurrentSettingsStore{
+		settingsStore: settingsStore{scenario: "no grant"},
+		entered:       make(chan sessionObservation, n),
+		dispatch:      make(chan struct{}, n),
+		release:       make(chan struct{}, n),
+	}
+	a := &authService{store: store, timeout: 10 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	w := log.NewEventWriterConsole("router", log.WriterMode{Level: log.WARN, WriterOption: log.WriterConsoleOption{Stderr: true}})
+	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
+	l := log.NewLoggerWithWriters(b.Context(), "router", w)
+	defer l.Close()
+	m := new(routing.LoggerRequestManager)
+	h := ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(l), requests: m}, newRouter(a, http.NotFound))
+	req := settingsWriteRequest(b, "http://localhost")
+	req.RemoteAddr = "127.0.0.1:1234"
+	req.URL.RawQuery = ""
+	req.RequestURI = req.URL.RequestURI()
+	count := func(want int) {
+		k := 0
+		m.Range(func(_ string, _ routing.RequestRecordInfo) bool {
+			k++
+			return true
+		})
+		if k != want {
+			b.Fatalf("tracked %d requests, want %d", k, want)
+		}
+	}
+	done := make(chan int, n)
+	hit := func() {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, req.Clone(b.Context()))
+		done <- rr.Code
+	}
+	for b.Loop() {
+		for range n {
+			go hit()
+		}
+		for _, gate := range []chan struct{}{store.dispatch, store.release} {
+			for range n {
+				select {
+				case <-store.entered:
+				case code := <-done:
+					b.Fatalf("early %d", code)
+				}
+			}
+			count(n)
+			for range n {
+				gate <- struct{}{}
+			}
+		}
+		for range n {
+			if code := <-done; code != 200 {
+				b.Fatal(code)
+			}
+		}
+		count(0)
+	}
+}

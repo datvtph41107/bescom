@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.15 · Chi phí theo dõi request** · Nền dev d9cc51c2a1606153cf4de855a3f844e952930ecc. [Track](modules/web/routing/logger_manager.go) giữ API và sync.Map, dùng method value cho cleanup. [Benchmark](docs/engineering/log-06-15.md) tuần tự 3 → 2 lần cấp phát, 112 → 64 B. PostgreSQL WARN 269 → 268 lần/request. Hai ca HTTP 100 request kết thúc không còn record. Test, race, build và vet đạt.
+
 **LOG-06.14 · Tắt Router và lọc INFO** · Nền dev b1c0282c6aed764d487dd90e8cc0e50af7fa043b. [LogPrinter](modules/web/routing/logger.go) kiểm tra ngưỡng trước khi định dạng. [Đo Workspace Settings](docs/engineering/log-06-14.md) với PostgreSQL, WARN giảm 286 → 269 allocs/request. Tắt Router vẫn 266, ghi INFO vẫn 293. Duy trì requestRecord và quản lý slow. Test, race, vet và build toàn repo đạt.
 
 **LOG-06.13 · Chi phí Router** · Nền dev ab94abbfc97d5716d6964130c3fe841cec633a05. [Kết quả](docs/engineering/log-06-13.md) trên Workspace Settings, 38 → 24 allocs/event thuần, 307 → 293 allocs/request với PostgreSQL. Dùng lại đối số sau kiểm tra và MsgSimpleText. Giữ nguyên output và luồng HTTP. Đã qua test, race, vet và build.
