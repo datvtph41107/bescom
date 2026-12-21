@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/datvtph41107/bescom/db"
 	db "github.com/datvtph41107/bescom/db/sqlc"
 )
 
@@ -41,7 +42,7 @@ func runRetentionCleanup(ctx context.Context, store db.Store, timeout time.Durat
 				if ctx.Err() != nil {
 					return
 				}
-				log.Printf("retention cleanup operation=%s failed: %v", op.name, databaseError(err))
+				log.Printf("retention cleanup operation=%s failed: %v", op.name, database.SafeError(err))
 				continue
 			}
 			removed += n

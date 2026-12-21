@@ -11,10 +11,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/datvtph41107/bescom/api"
+	"github.com/datvtph41107/bescom/db"
 	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
-	"github.com/datvtph41107/bescom/modules/web/routing"
 )
 
 var errLogDrainTimeout = errors.New("default logger drain timed out")
@@ -29,30 +30,6 @@ func main() {
 		}
 		os.Exit(1)
 	}
-}
-
-// StartDefault owns the manager and drains all named loggers at shutdown.
-func startHTTPLoggers(cfg setting.LogConfig) httpLoggers {
-	// Keep rejections visible at LOG_LEVEL=error, independent of router/access.
-	// A burst of rejected requests must not consume the application error queue.
-	security := log.GetLogger("security")
-	security.ReplaceAllWriters(log.NewEventWriterConsole("security", log.WriterMode{
-		Level:        log.WARN,
-		Flags:        log.FlagsFromBits(log.Ldate | log.Ltime | log.LUTC | log.Llevelinitial),
-		WriterOption: log.WriterConsoleOption{Stderr: true},
-	}))
-	logs := httpLoggers{security: security}
-	if cfg.Router.Writer != nil {
-		logs.requests = &routing.LoggerRequestManager{}
-		router := log.GetLogger("router")
-		router.ReplaceAllWriters(cfg.Router.Writer)
-		logs.router = routing.LogPrinter(router)
-	}
-	if cfg.Access != nil {
-		logs.access = log.GetLogger("access")
-		logs.access.ReplaceAllWriters(cfg.Access)
-	}
-	return logs
 }
 
 func run() (runErr error) {
@@ -88,7 +65,7 @@ func run() (runErr error) {
 	}()
 
 	cfg.RouterSlowThreshold = logCfg.Router.SlowThreshold
-	logs := startHTTPLoggers(logCfg)
+	logs := api.StartHTTPLoggers(logCfg)
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -103,7 +80,8 @@ func run() (runErr error) {
 	}
 
 	log.Debug("Opening PostgreSQL connection pool")
-	pool, err := openDatabase(ctx, cfg, startDatabaseLogger(logCfg.Database))
+	tracer := database.StartLogger(logCfg.Database)
+	pool, err := database.Open(ctx, cfg.DatabaseURL, cfg.Environment, cfg.DBConnectTimeout, tracer)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
@@ -124,17 +102,24 @@ func run() (runErr error) {
 	log.Info("PostgreSQL schema verified: version=%d", expected)
 
 	store := db.NewStore(pool)
-	auth, err := newAuth(store, cfg)
+	checkSchema := func(ctx context.Context) error { return verifySchema(ctx, pool, expected) }
+	handler, err := api.NewHandler(store, api.Config{
+		Environment:           cfg.Environment,
+		TrustedProxyIP:        cfg.TrustedProxyIP,
+		FrontendURL:           cfg.FrontendURL,
+		DBQueryTimeout:        cfg.DBQueryTimeout,
+		PasswordBlocklistFile: cfg.PasswordBlocklistFile,
+		AuthKey:               cfg.AuthKey,
+		SMTP:                  cfg.SMTP,
+		Google:                cfg.Google,
+	}, logs, checkSchema)
 	if err != nil {
 		return fmt.Errorf("initialize authentication: %w", err)
 	}
 
 	server := &http.Server{
-		Addr: cfg.Addr,
-		Handler: ingress(cfg, logs, newRouter(
-			auth,
-			readyHandler(pool, cfg.DBQueryTimeout),
-		)),
+		Addr:              cfg.Addr,
+		Handler:           handler,
 		ReadHeaderTimeout: cfg.ReadHeaderTimeout,
 		IdleTimeout:       cfg.IdleTimeout,
 		ReadTimeout:       15 * time.Second,
@@ -148,10 +133,8 @@ func run() (runErr error) {
 	defer listener.Close()
 
 	// One detector per HTTP server. Join it on every exit before draining writers.
-	if logs.requests != nil {
-		stopDetector := logs.requests.StartSlowQueryDetector(ctx, cfg.RouterSlowThreshold, logs.logSlowRequest)
-		defer stopDetector()
-	}
+	stopDetector := logs.StartSlowDetector(ctx, cfg.RouterSlowThreshold)
+	defer stopDetector()
 
 	retentionCtx, stopRetention := context.WithCancel(ctx)
 	retentionDone := make(chan struct{})

@@ -2,8 +2,8 @@ package main
 
 import (
 	"bufio"
-	"errors"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net"
 	"net/mail"
@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/datvtph41107/bescom/api"
 	"github.com/datvtph41107/bescom/modules/log"
 )
 
@@ -33,27 +34,11 @@ type config struct {
 	DBConnectTimeout time.Duration
 	DBQueryTimeout   time.Duration
 
-	SMTP smtpConfig
+	SMTP api.SMTPConfig
 	AuthKey []byte
 	PasswordBlocklistFile string
-	Google googleConfig
+	Google api.GoogleConfig
 	FrontendURL string
-}
-
-type googleConfig struct {
-	ClientID string
-	ClientSecret string
-	RedirectURI string
-}
-
-type smtpConfig struct {
-	Host     string
-	Port     string
-	From string
-	TLSMode string
-	Username string
-	Password string
-	Timeout  time.Duration
 }
 
 func loadConfig() (config, error) {
@@ -139,7 +124,7 @@ func loadConfig() (config, error) {
 		return config{}, err
 	}
 
-	cfg.SMTP = smtpConfig{
+	cfg.SMTP = api.SMTPConfig{
 		Host:     os.Getenv("SMTP_HOST"),
 		Port:     os.Getenv("SMTP_PORT"),
 		From: os.Getenv("SMTP_FROM"),
@@ -202,7 +187,7 @@ func loadConfig() (config, error) {
 		return config{}, errors.New("AUTH_OTP_KEY must contain 32 random bytes encoded as 64 hex characters")
 	}
 
-	cfg.Google = googleConfig{
+	cfg.Google = api.GoogleConfig{
 		ClientID: os.Getenv("GOOGLE_CLIENT_ID"),
 		ClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 		RedirectURI: os.Getenv("GOOGLE_REDIRECT_URI"),

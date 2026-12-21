@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**API-01 · Đã gom HTTP API** · [Điểm vào và cách chạy test](api/README.md). Khi review Workspace Settings, bắt đầu ở [router](api/router.go) và [handler](api/workspace.go). Giữ đường T01 song song.
+
 **LOG-06.15 · Chi phí theo dõi request** · [Đo lại khi đổi Go hoặc thay vòng đời callback](docs/engineering/log-06-15.md). Phân biệt map đã khởi tạo với lô 100 request cùng hoạt động.
 
 **LOG-06.14 · Tắt Router và lọc INFO** · [Cấu hình và bằng chứng](docs/engineering/log-06-14.md). Dùng WARN để giữ slow, failed và unknown-handler. Để trống logger.router.MODE khi cần tắt cả theo dõi request chậm.
@@ -25,7 +27,7 @@
 
 **LOG-06.05 · Router Output** · [Quy tắc và bằng chứng](docs/engineering/log-06-05.md). Khi cần tra theo Request ID dùng response hoặc Access. Trước khi đưa vào vận hành, rà soát quyền xem IP và ID workspace, cùng các bộ lọc đang đọc định dạng cũ của Router.
 
-**LOG-06.04 · Đã tích hợp** · [Kiểm tra FuncInfo của Workspace Settings](workspace_request_record_test.go) trên router chính và đường APIContext song song.
+**LOG-06.04 · Đã tích hợp** · [Kiểm tra FuncInfo của Workspace Settings](api/workspace_request_record_test.go) trên router chính và đường APIContext song song.
 
 **Đã tích hợp** · [LOG-05.05](docs/engineering/t01-parallel-router-development.md#log-05-05) chuyển sự kiện từ chối tại ingress sang security WARN và panic ngoài handler sang Application ERROR. Đã kiểm tra pipe stderr đầy, Router bật/tắt và quá tải. Queue hữu hạn có thể mất sự kiện.
 
@@ -71,11 +73,11 @@
 
 **Đã tích hợp** · [Database Logger cho Workspace Settings](docs/engineering/t01-parallel-router-development.md#database-log). Đã thử với PostgreSQL 17.12 và dữ liệu tạm. Kiểm tra trên schema triển khai vẫn đang hoãn.
 
-**Đã tích hợp** · [Access Logger tùy chọn, Router Logger và Response dùng chung](HANDOFF.md#current). Có thể theo dõi cùng con trỏ từ ingress đến APIContext trong [test Workspace Settings](workspace_response_trace_test.go) khi thực hành bước dưới.
+**Đã tích hợp** · [Access Logger tùy chọn, Router Logger và Response dùng chung](HANDOFF.md#current). Có thể theo dõi cùng con trỏ từ ingress đến APIContext trong [test Workspace Settings](api/workspace_response_trace_test.go) khi thực hành bước dưới.
 
 **NEXT · K05.02.02 · AC-02–05 · Người học tự viết và debug duy nhất APIContext.** [Bản đồ ba tầng](docs/engineering/backend-capabilities.md) · [Bài thực hành BESCOM và Gitea](docs/engineering/gitea/k05.md#api-context-scope) · [Test đã có](services/context/api_scope_test.go). Tầng 1 giữ đúng request cho consumer Settings tầng 2. Không mở tầng 3.
 
-Trên bản local, dự đoán rồi tự tách `ctx := &APIContext{Base: NewBaseContext(w, r)}` thành hai dòng trong [APIContexter](services/context/api.go#L101-L111). Theo con trỏ qua SetContextValue, [GetAPIContext](services/context/api.go#L90-L98) tới [handler Settings](workspace_settings_parallel.go#L16-L26). So với [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L183-L199). Dừng khi giải thích được ai tạo, lưu, đọc và cleanup, cùng điều xảy ra nếu thiếu middleware. Test tự động đã chạy không thay quan sát của người học. Giữ session, membership, transaction và `body.status`. Chưa tách adapter hoặc chuyển route.
+Trên bản local, dự đoán rồi tự tách `ctx := &APIContext{Base: NewBaseContext(w, r)}` thành hai dòng trong [APIContexter](services/context/api.go#L101-L111). Theo con trỏ qua SetContextValue, [GetAPIContext](services/context/api.go#L90-L98) tới [handler Settings](api/workspace_settings_parallel.go#L16-L26). So với [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/services/context/api.go#L183-L199). Dừng khi giải thích được ai tạo, lưu, đọc và cleanup, cùng điều xảy ra nếu thiếu middleware. Test tự động đã chạy không thay quan sát của người học. Giữ session, membership, transaction và `body.status`. Chưa tách adapter hoặc chuyển route.
 
 [Quy tắc tiếp tục và quyền Git](docs/engineering/agent-workflow.md#backend-review) · [Bản đồ review APIContext và Base](docs/engineering/t01-parallel-router-development.md#review-map) · [Bằng chứng](HANDOFF.md#current).
 

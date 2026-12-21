@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/datvtph41107/bescom/db"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -78,7 +79,7 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 		SELECT count(*), COALESCE(min(version), 0), COALESCE(bool_or(dirty), true)
 		FROM public.schema_migrations
 	`).Scan(&count, &version, &dirty); err != nil {
-		return fmt.Errorf("read schema migration state (expected version %d): %w", expected, databaseError(err))
+		return fmt.Errorf("read schema migration state (expected version %d): %w", expected, database.SafeError(err))
 	}
 	if count != 1 {
 		return fmt.Errorf("invalid schema migration state: expected one row, got %d", count)
@@ -117,7 +118,7 @@ func verifySchema(ctx context.Context, pool *pgxpool.Pool, expected int64) error
 		   AND to_regclass('public.workspace_members') IS NULL
 		   AND to_regclass('public.workspace_invitations') IS NULL
 	`, tables).Scan(&canonical); err != nil {
-		return fmt.Errorf("verify canonical schema: %w", databaseError(err))
+		return fmt.Errorf("verify canonical schema: %w", database.SafeError(err))
 	}
 	if !canonical {
 		return fmt.Errorf("schema history incompatible: foundation tables or integrity rules differ; use a fresh database or matching historical source")
