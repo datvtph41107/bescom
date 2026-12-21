@@ -28,7 +28,7 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 				writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 				logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
 				defer logger.Close()
-				logs := httpLoggers{router: routing.LogPrinter(logger, time.Second), requests: &routing.LoggerRequestManager{}}
+				logs := httpLoggers{router: routing.LogPrinter(logger), requests: &routing.LoggerRequestManager{}}
 				stop := logs.requests.StartSlowQueryDetector(t.Context(), time.Second, logs.logSlowRequest)
 				defer stop()
 				store := concurrentSettingsStore{settingsStore: settingsStore{scenario: "no grant"}, entered: make(chan sessionObservation, 2), dispatch: make(chan struct{}), release: make(chan struct{})}
@@ -89,6 +89,60 @@ func TestWorkspaceSlowBrowserSession(t *testing.T) {
 					}
 				}
 				assertNoTrackedRequests(t, logs.requests)
+			})
+		})
+	}
+}
+
+// Both handlers run for 3.5s. Only the second is still running when the
+// detector sees an age of at least 3s at its fourth tick.
+func TestWorkspaceSlowBetweenScans(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		offset   time.Duration
+		warnings int
+	}{
+		{"returned before scan", 200 * time.Millisecond, 0},
+		{"running at scan", 750 * time.Millisecond, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var out bytes.Buffer
+				writer := log.NewEventWriterConsole("router", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
+				writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
+				logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
+				defer logger.Close()
+				logs := httpLoggers{router: routing.LogPrinter(logger), requests: &routing.LoggerRequestManager{}}
+				stop := logs.requests.StartSlowQueryDetector(t.Context(), 3*time.Second, logs.logSlowRequest)
+				defer stop()
+				synctest.Wait()
+				time.Sleep(tc.offset)
+				store := concurrentSettingsStore{settingsStore: settingsStore{scenario: "no grant"}, entered: make(chan sessionObservation, 2), dispatch: make(chan struct{}), release: make(chan struct{})}
+				close(store.dispatch)
+				a := &authService{store: store, timeout: 7 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+				handler := ingress(config{Environment: "local"}, logs, newRouter(a, http.NotFound))
+				req := settingsWriteRequest(t, "http://localhost")
+				w := httptest.NewRecorder()
+				done := make(chan struct{})
+				go func() { defer close(done); handler.ServeHTTP(w, req) }()
+				<-store.entered // GetBoundBrowserSession
+				<-store.entered // GetSessionUser
+				time.Sleep(3500 * time.Millisecond)
+				synctest.Wait()
+				close(store.release)
+				<-done
+				assertNoTrackedRequests(t, logs.requests)
+				time.Sleep(time.Second)
+				stop()
+				logger.Close()
+				got := out.String()
+				if w.Code != http.StatusOK || strings.Count(got, "router: ") != tc.warnings+1 ||
+					strings.Count(got, "[W] router: slow ") != tc.warnings ||
+					!strings.Contains(got, "[I] router: completed GET /api/v1/me/workspaces/42/settings ") ||
+					!strings.Contains(got, ", 200 OK in 3500.0ms @ ") ||
+					strings.Index(got, "router: slow ") > strings.Index(got, "router: completed ") {
+					t.Fatalf("HTTP %d, logs %s", w.Code, got)
+				}
 			})
 		})
 	}

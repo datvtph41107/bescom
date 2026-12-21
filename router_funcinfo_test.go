@@ -53,7 +53,7 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 		return l
 	}
 	routerLog := capture("router", &router)
-	logs := httpLoggers{router: routing.LogPrinter(routerLog, 0), access: capture("access", &access)}
+	logs := httpLoggers{router: routing.LogPrinter(routerLog), access: capture("access", &access)}
 	a := &authService{store: settingsStore{scenario: "no grant"}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
 	handler := ingress(config{Environment: "local"}, logs, newRouter(a, http.NotFound))
 	const path = "/api/v1/me/workspaces/42/settings"
@@ -117,7 +117,7 @@ func BenchmarkWorkspaceCompleted(b *testing.B) {
 	})
 	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
 	logger := log.NewLoggerWithWriters(b.Context(), "router", w)
-	printEvent := routing.LogPrinter(logger, 3*time.Second)
+	printEvent := routing.LogPrinter(logger)
 	r := routing.RequestLog{
 		RequestRecordInfo: routing.RequestRecordInfo{
 			Method: "GET", Path: "/api/v1/me/workspaces/42/settings", RemoteAddr: "127.0.0.1:54321", Pattern: "GET /api/v1/me/workspaces/{id}/settings",
@@ -157,7 +157,7 @@ func TestRouterReauth429(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			req.Body = io.NopCloser(strings.NewReader(`{"purpose":"change_password","currentPassword":"PRIVATE"}`))
 			w := httptest.NewRecorder()
-			ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger, 0)}, next).ServeHTTP(w, req)
+			ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger)}, next).ServeHTTP(w, req)
 			logger.Close()
 			if w.Code != 429 || w.Header().Get("Retry-After") != "900" || w.Body.String() != "{\"status\":\"try_later\"}\n" {
 				t.Fatal(w.Code, w.Body.String())

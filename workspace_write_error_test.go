@@ -45,7 +45,7 @@ func settingsWriteLogs(t *testing.T, out *bytes.Buffer, end chan<- routing.Reque
 	writer.Base().OutputWriteCloser = util.NopCloser{Writer: out}
 	logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
 	t.Cleanup(logger.Close)
-	printEvent := routing.LogPrinter(logger, 0)
+	printEvent := routing.LogPrinter(logger)
 	return httpLoggers{requests: &routing.LoggerRequestManager{}, router: func(event routing.Event, info routing.RequestLog) {
 		printEvent(event, info)
 		if event == routing.EndEvent {

@@ -46,7 +46,7 @@ func TestRouterHTTP(t *testing.T) {
 				routerLog.ReplaceAllWriters(w)
 			}
 			handler := newRouter(&authService{}, http.NotFound)
-			server := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(routerLog, routerCfg.Router.SlowThreshold)}, handler))
+			server := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(routerLog)}, handler))
 			defer server.Close()
 			var ids []string
 			for _, tc := range []struct {
@@ -132,7 +132,7 @@ func TestRouterEndStates(t *testing.T) {
 			panic(http.ErrAbortHandler)
 		}
 	})
-	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger, 0)}, next))
+	s := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger)}, next))
 	// One attempt per case: a reused connection may retry GET after a panic.
 	s.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer s.Close()
@@ -178,7 +178,7 @@ func TestWorkspaceRouterPeer(t *testing.T) {
 			w := log.NewEventWriterConsole("router", log.WriterMode{Level: log.TRACE, WriterOption: log.WriterConsoleOption{Stderr: true}})
 			w.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 			logger := log.NewLoggerWithWriters(t.Context(), "router", w)
-			logs := httpLoggers{router: routing.LogPrinter(logger, 0)}
+			logs := httpLoggers{router: routing.LogPrinter(logger)}
 			cfg := config{Environment: tc.env, FrontendURL: "https://example.com", TrustedProxyIP: net.ParseIP("127.0.0.1")}
 			a := &authService{store: settingsStore{scenario: "no grant"}, timeout: time.Second, frontendURL: cfg.FrontendURL, cookieOnly: true}
 			req := httptest.NewRequest(http.MethodGet, cfg.FrontendURL+path+"?token=private", nil)
@@ -247,7 +247,7 @@ func TestReadyCompleted503(t *testing.T) {
 			writer := log.NewEventWriterConsole("router", log.WriterMode{Level: tc.level, WriterOption: log.WriterConsoleOption{Stderr: true}})
 			writer.Base().OutputWriteCloser = util.NopCloser{Writer: &out}
 			logger := log.NewLoggerWithWriters(t.Context(), "router", writer)
-			logs := httpLoggers{router: routing.LogPrinter(logger, 0)}
+			logs := httpLoggers{router: routing.LogPrinter(logger)}
 			w := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodGet, "/ready", nil)
 			ingress(config{Environment: "local"}, logs, tc.handler).ServeHTTP(w, req)

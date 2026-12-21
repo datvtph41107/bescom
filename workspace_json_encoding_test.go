@@ -31,7 +31,7 @@ func TestWorkspaceJSONEncodingError(t *testing.T) {
 			writer.OutputWriteCloser = util.NopCloser{Writer: &out}
 			stop := log.StartDefault(writer)
 			defer stop()
-			logs := httpLoggers{router: routing.LogPrinter(log.GetLogger(log.DEFAULT), 0), requests: &routing.LoggerRequestManager{}}
+			logs := httpLoggers{router: routing.LogPrinter(log.GetLogger(log.DEFAULT)), requests: &routing.LoggerRequestManager{}}
 			a := &authService{store: settingsStore{scenario: "invalid deadline"}, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
 			next := newRouter(a, http.NotFound)
 			if tc.parallel {

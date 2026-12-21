@@ -37,7 +37,7 @@ type Printer func(Event, RequestLog)
 
 // LogPrinter binds a router logger once. The detector and ingress can call
 // the returned function concurrently with their own independent snapshots.
-func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
+func LogPrinter(logger *log.LoggerImpl) Printer {
 	if logger == nil {
 		return nil
 	}
@@ -75,7 +75,7 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 			logger.Log(0, &log.Event{Level: log.WARN, Caller: caller},
 				"router: slow      %s %s for %s, elapsed %.1fms @ %s%s", r.Method, path, addr, ms, r.FuncInfo.String(), operation)
 		case EndEvent:
-			level, action := routerOutcome(r, threshold)
+			level, action := routerOutcome(r)
 			if action == "failed" {
 				// Keep the panic value and stack out of Router. The recovery
 				// boundary owns diagnostics and may already have logged them.
@@ -97,16 +97,12 @@ func LogPrinter(logger *log.LoggerImpl, threshold time.Duration) Printer {
 
 // Ingress sets Aborted only when recover sees a panic, including
 // http.ErrAbortHandler. A normal return cannot guarantee delivery to a client.
-func routerOutcome(r RequestLog, threshold time.Duration) (log.Level, string) {
+func routerOutcome(r RequestLog) (log.Level, string) {
 	if r.Aborted || r.RecoveredPanic {
 		return log.WARN, "failed"
 	}
-	if !r.SlowReported && threshold > 0 && r.Elapsed >= threshold {
-		if r.Status >= 500 && r.Status < 600 {
-			return log.ERROR, "slow_completed"
-		}
-		return log.WARN, "slow_completed"
-	}
+	// Only the detector emits slow warnings while a request is running.
+	// EndEvent reports elapsed time even when the request ended between scans.
 	if r.FuncInfo == nil {
 		return log.ERROR, "completed"
 	}

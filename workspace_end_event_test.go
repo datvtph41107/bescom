@@ -57,7 +57,7 @@ func TestWorkspaceEndEvent(t *testing.T) {
 				return l
 			}
 			logger := capture("router", log.INFO, &router)
-			logs := httpLoggers{router: routing.LogPrinter(logger, 0), access: capture("access", log.INFO, &access), requests: &routing.LoggerRequestManager{}}
+			logs := httpLoggers{router: routing.LogPrinter(logger), access: capture("access", log.INFO, &access), requests: &routing.LoggerRequestManager{}}
 			a := &authService{store: endEventStore{settingsStore{scenario: tc.scenario}}, timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
 			next := newRouter(a, http.NotFound)
 			switch tc.scenario {

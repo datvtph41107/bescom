@@ -50,7 +50,7 @@ func TestWorkspaceUnknownHandler500(t *testing.T) {
 			defer stop()
 			logger := log.GetLogger("router")
 			logger.ReplaceAllWriters(capture("router", log.INFO, &router))
-			logs := httpLoggers{router: routing.LogPrinter(logger, 0)}
+			logs := httpLoggers{router: routing.LogPrinter(logger)}
 			store := &settingsEntryProbe{failedSettingsStore: failedSettingsStore{settingsStore{scenario: tc.scenario}}}
 			a := &authService{store: store, timeout: time.Second, frontendURL: "http://localhost", cookieOnly: true}
 			mux := http.NewServeMux()

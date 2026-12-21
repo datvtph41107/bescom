@@ -39,7 +39,9 @@ func TestRouterThresholdHTTP(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		panic("private-marker")
 	})
-	srv := httptest.NewServer(ingress(config{Environment: "local", RouterSlowThreshold: rc.Router.SlowThreshold}, httpLoggers{router: routing.LogPrinter(logger, rc.Router.SlowThreshold)}, captureMatchedRoute(mux)))
+	// These routes lack FuncInfo. Without a detector, duration alone must
+	// neither synthesize a warning nor turn a panic into a completion.
+	srv := httptest.NewServer(ingress(config{Environment: "local"}, httpLoggers{router: routing.LogPrinter(logger)}, captureMatchedRoute(mux)))
 	// One attempt per case: a reused connection may retry GET after a panic.
 	srv.Client().Transport.(*http.Transport).DisableKeepAlives = true
 	defer srv.Close()
@@ -62,7 +64,7 @@ func TestRouterThresholdHTTP(t *testing.T) {
 	t.Log(got)
 	for _, want := range []string{
 		"[E] router: completed GET /health for 127.0.0.1:",
-		"[W] router: slow_completed GET /slow for 127.0.0.1:",
+		"[E] router: completed GET /slow for 127.0.0.1:",
 		"[W] router: failed    GET /panic for 127.0.0.1:",
 		", panic in ",
 	} {

@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.10 · Router slow và completed** · Nền dev 9b0119868eef5b8460fc523eb937c3ff16a8b9c4. [LogPrinter](modules/web/routing/logger.go) bỏ tham số ngưỡng và nhánh slow_completed. Chỉ detector báo slow. [Đối chiếu 5 request Workspace Settings](docs/engineering/log-06-10.md) khớp Gitea về thứ tự và mức log. Test, race, build và vet đã qua.
+
 **LOG-06.09 · Router failed** · Nền dev 1cec97e0073b089b2dcb4c64c186f423c41773fc. [Router](modules/web/routing/logger.go) chỉ ghi WARN failed khi có panic thoát ra hoặc được phục hồi. [Đối chiếu 9 ca](docs/engineering/log-06-09.md) gồm partial write và TCP reset. Lỗi ghi JSON vẫn do Application ghi. Giữ nguyên HTTP và luồng nghiệp vụ.
 
 **LOG-06.08 · Router completed 503** · Nền dev d3dc7653cc58a60317f2dcbf5fab9d5499d962fc. [routerOutcome](modules/web/routing/logger.go) trả INFO cho completed có FuncInfo trên mọi status và ERROR khi thiếu metadata. [Đối chiếu /ready](docs/engineering/log-06-08.md) với Gitea, PostgreSQL tạm và lọc DEBUG/WARN/ERROR. Build, vet, test và race toàn bộ đạt. Không đổi logic readiness, failed hoặc slow_completed. Chưa chạy production.
