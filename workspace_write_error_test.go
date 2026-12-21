@@ -27,7 +27,7 @@ func (w *partialSettingsWriter) Write(p []byte) (int, error) {
 	return n, errors.New("private write error")
 }
 
-func settingsWriteRequest(t *testing.T, base string) *http.Request {
+func settingsWriteRequest(t testing.TB, base string) *http.Request {
 	t.Helper()
 	req, err := http.NewRequest("GET", base+"/api/v1/me/workspaces/42/settings?token=private", nil)
 	if err != nil {

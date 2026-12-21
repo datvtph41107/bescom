@@ -25,6 +25,13 @@ func asLogStringer(v any) (LogStringer, bool) {
 }
 
 func messageArg(v any) (any, bool) {
+	// Reuse the interface when the string did not need redaction.
+	if str, ok := v.(string); ok {
+		if safe := protectSensitiveInfo(str); safe != str {
+			return safe, true
+		}
+		return v, false
+	}
 	if s, ok := asLogStringer(v); ok {
 		rv := reflect.ValueOf(s)
 		if rv.Kind() == reflect.Pointer && rv.IsNil() {
@@ -32,10 +39,6 @@ func messageArg(v any) (any, bool) {
 		}
 		// Resolve before fmt, including %#v, so the original struct is not dumped.
 		return s.LogString(), true
-	}
-	if str, ok := v.(string); ok {
-		safe := protectSensitiveInfo(str)
-		return safe, safe != str
 	}
 	return v, false
 }
@@ -84,7 +87,10 @@ func prepareArgs(args []any, colorize bool) (plain, colored []any) {
 			if colored == nil {
 				colored = append([]any(nil), plain...)
 			}
-			colored[i] = NewColoredValue(value, cv.colors...)
+			if changed {
+				cv = NewColoredValue(value, cv.colors...)
+			}
+			colored[i] = cv
 		} else if colored != nil {
 			colored[i] = value
 		}

@@ -23,7 +23,7 @@ import (
 
 // Opt in with a disposable PostgreSQL database. All fixtures are session-local.
 // A one-connection pool keeps the same temporary tables across transactions.
-func settingsTestConfig(t *testing.T) config {
+func settingsTestConfig(t testing.TB) config {
 	t.Helper()
 	raw := os.Getenv("BESCOM_TEST_POSTGRES_URL")
 	if raw == "" {
@@ -40,7 +40,7 @@ func settingsTestConfig(t *testing.T) config {
 	return config{Environment: "local", DatabaseURL: u.String(), DBConnectTimeout: 3 * time.Second}
 }
 
-func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer) (config, *pgxpool.Pool) {
+func settingsTestPool(t testing.TB, ctx context.Context, tracer pgx.QueryTracer) (config, *pgxpool.Pool) {
 	t.Helper()
 	cfg := settingsTestConfig(t)
 	pool, err := openDatabase(ctx, cfg, tracer)
@@ -52,7 +52,7 @@ func settingsTestPool(t *testing.T, ctx context.Context, tracer pgx.QueryTracer)
 	return cfg, pool
 }
 
-func loadSettingsFixtures(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
+func loadSettingsFixtures(t testing.TB, ctx context.Context, pool *pgxpool.Pool) {
 	t.Helper()
 	const fixtures = `
  CREATE TEMP VIEW users AS SELECT 9::bigint id,

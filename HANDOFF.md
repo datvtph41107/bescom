@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**LOG-06.13 · Chi phí Router** · Nền dev ab94abbfc97d5716d6964130c3fe841cec633a05. [Kết quả](docs/engineering/log-06-13.md) trên Workspace Settings, 38 → 24 allocs/event thuần, 307 → 293 allocs/request với PostgreSQL. Dùng lại đối số sau kiểm tra và MsgSimpleText. Giữ nguyên output và luồng HTTP. Đã qua test, race, vet và build.
+
 **LOG-06.12 · Router terminal** · Nền dev a240ab8dfa0167260b0a26bf8684b9443765d375. [Router](modules/web/routing/logger.go) dùng ColoredMethod, ColoredStatus và ColoredTime. [Cấu hình](modules/setting/log.go) mặc định theo stderr. [Đối chiếu màu và chi phí](docs/engineering/log-06-12.md) khớp 12 dòng HTTP sau chuẩn hóa thời gian và 1027 phép so sánh cố định. Đã qua test, race, build và vet.
 
 **LOG-06.11 · Router slow trước dispatch** · Nền dev 5a9db564d5466b421ca2174278da10a0be6fc8cf. [Router](modules/web/routing/logger.go) dừng ở unknown-handler khi chưa có FuncInfo. Đã bỏ RecordOperation trên đường session. [Đối chiếu 7 request](docs/engineering/log-06-11.md) khớp 12 dòng Router sau khi chuẩn hóa thời gian. Giữ tên truy vấn ở Database Logger. Test, race, build và vet đã qua.

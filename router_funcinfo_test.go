@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	db "github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/util"
 	"github.com/datvtph41107/bescom/modules/web/routing"
@@ -112,11 +113,28 @@ func TestWorkspaceRouterFuncInfo(t *testing.T) {
 // Use -benchtime=800x to stay below the default queue capacity even if the
 // scheduler does not run the worker until the loop finishes.
 func BenchmarkWorkspaceCompleted(b *testing.B) {
-	w := log.NewEventWriterConsole("console", log.WriterMode{
-		Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true},
-	})
-	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
-	logger := log.NewLoggerWithWriters(b.Context(), "router", w)
+	benchmarkWorkspaceCompleted(b, false)
+}
+
+func BenchmarkWorkspaceCompletedColor(b *testing.B) {
+	benchmarkWorkspaceCompleted(b, true)
+}
+
+func BenchmarkWorkspaceCompletedMixed(b *testing.B) {
+	benchmarkWorkspaceCompleted(b, false, true)
+}
+
+func benchmarkWorkspaceCompleted(b *testing.B, colors ...bool) {
+	b.ReportAllocs()
+	var writers []log.EventWriter
+	for i, color := range colors {
+		w := log.NewEventWriterConsole(fmt.Sprintf("console-%d", i), log.WriterMode{
+			Level: log.INFO, Colorize: color, WriterOption: log.WriterConsoleOption{Stderr: true},
+		})
+		w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
+		writers = append(writers, w)
+	}
+	logger := log.NewLoggerWithWriters(b.Context(), "router", writers...)
 	printEvent := routing.LogPrinter(logger)
 	r := routing.RequestLog{
 		RequestRecordInfo: routing.RequestRecordInfo{
@@ -130,7 +148,11 @@ func BenchmarkWorkspaceCompleted(b *testing.B) {
 		printEvent(routing.EndEvent, r)
 	}
 	logger.Close()
-	b.ReportMetric(float64(w.Base().Dropped()), "dropped")
+	var dropped uint64
+	for _, w := range writers {
+		dropped += w.Base().Dropped()
+	}
+	b.ReportMetric(float64(dropped), "dropped")
 }
 
 // Keep the business response identical when comparing the direct handler
@@ -168,5 +190,41 @@ func TestRouterReauth429(t *testing.T) {
 				t.Fatal(got)
 			}
 		})
+	}
+}
+
+// BenchmarkWorkspaceSettingsPostgres includes ingress, session and SQL.
+// Use a disposable BESCOM_TEST_POSTGRES_URL and -benchtime=100x.
+func BenchmarkWorkspaceSettingsPostgres(b *testing.B) {
+	b.ReportAllocs()
+	cfg, pool := settingsTestPool(b, b.Context(), nil)
+	a := &authService{store: db.NewStore(pool), timeout: 2 * time.Second, frontendURL: "http://localhost", cookieOnly: true}
+	w := log.NewEventWriterConsole("console", log.WriterMode{Level: log.INFO, WriterOption: log.WriterConsoleOption{Stderr: true}})
+	w.Base().OutputWriteCloser = util.NopCloser{Writer: io.Discard}
+	logger := log.NewLoggerWithWriters(b.Context(), "router", w)
+	defer logger.Close()
+	logs := httpLoggers{router: routing.LogPrinter(logger), requests: &routing.LoggerRequestManager{}}
+	h := ingress(cfg, logs, newRouter(a, http.NotFound))
+	req := settingsWriteRequest(b, "http://localhost")
+	req.URL.RawQuery = ""
+	req.RemoteAddr = "127.0.0.1:54321"
+	req.RequestURI = req.URL.RequestURI()
+	hit := func() *httptest.ResponseRecorder {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, req.Clone(b.Context()))
+		if rr.Code != 200 || rr.Body.Len() != 141 || len(rr.Header().Get("X-Request-ID")) != 32 {
+			b.Fatalf("code=%d bytes=%d", rr.Code, rr.Body.Len())
+		}
+		return rr
+	}
+	first := hit().Body.Bytes()
+	for b.Loop() {
+		if !bytes.Equal(hit().Body.Bytes(), first) {
+			b.Fatal("response changed")
+		}
+	}
+	logger.Close()
+	if w.Base().Dropped() != 0 {
+		b.Fatalf("dropped %d router events", w.Base().Dropped())
 	}
 }

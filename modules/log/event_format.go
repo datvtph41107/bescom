@@ -39,6 +39,11 @@ type EventFormatter func(
 
 // EventFormatTextMessage never modifies the input event.
 func EventFormatTextMessage(mode *WriterMode, event *Event, msgFormat string, msgArgs ...any) []byte {
+	// LoggerImpl already prepared the plain text. A mixed writer set may
+	// still pass color arguments, which a plain writer need not inspect.
+	if !mode.Colorize && event.MsgSimpleText != "" {
+		return formatText(mode, event, "", nil)
+	}
 	plain, colored := prepareArgs(msgArgs, mode.Colorize)
 
 	value := *event
