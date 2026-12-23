@@ -62,10 +62,9 @@ func LoadWebConfig() (WebConfig, error) {
 	}
 
 	cfg := WebConfig{
-		EnvFile:               path,
-		Environment:           e.get("APP_ENV"),
-		PasswordBlocklistFile: e.get("PASSWORD_BLOCKLIST_FILE"),
-		Addr:                  "127.0.0.1:8080",
+		EnvFile:     path,
+		Environment: e.get("APP_ENV"),
+		Addr:        "127.0.0.1:8080",
 	}
 
 	switch cfg.Environment {
@@ -98,6 +97,12 @@ func LoadWebConfig() (WebConfig, error) {
 		)
 	}
 
+	return loadWebFrom(e, cfg)
+}
+
+func loadWebFrom(e envValues, cfg WebConfig) (WebConfig, error) {
+	var err error
+	cfg.PasswordBlocklistFile = e.get("PASSWORD_BLOCKLIST_FILE")
 	cfg.ReadHeaderTimeout, err = e.durationEnv(
 		"HTTP_READ_HEADER_TIMEOUT", 5*time.Second,
 	)
@@ -275,28 +280,6 @@ func validateAuthEnvironment(cfg WebConfig, frontendExplicit bool) error {
 		return errors.New("dev and production require Google OAuth configuration for the supported sign-in journey")
 	}
 	return nil
-}
-
-// Keep operational errors visible, including recovery diagnostics.
-func (e envValues) logLevelEnv() (log.Level, error) {
-	value, ok := e.lookup("LOG_LEVEL")
-	if !ok {
-		return log.INFO, nil
-	}
-	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "trace":
-		return log.TRACE, nil
-	case "debug":
-		return log.DEBUG, nil
-	case "info":
-		return log.INFO, nil
-	case "warn", "warning":
-		return log.WARN, nil
-	case "error":
-		return log.ERROR, nil
-	default:
-		return log.UNDEFINED, errors.New("LOG_LEVEL must be trace, debug, info, warn, warning or error")
-	}
 }
 
 func (e envValues) durationEnv(

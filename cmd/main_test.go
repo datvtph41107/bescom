@@ -13,13 +13,13 @@ func TestCLI(t *testing.T) {
 		var out, diag bytes.Buffer
 		app.Writer = &out
 		app.ErrWriter = &diag
-		err := RunMainApp(app, "bescom", arg)
+		code := RunMainApp(app, "bescom", arg)
 		if arg == "--version" {
-			if err != nil || out.String() != "bescom version test build\n" {
-				t.Fatalf("%v %q", err, out.String())
+			if code != 0 || out.String() != "bescom version test build\n" {
+				t.Fatalf("%v %q", code, out.String())
 			}
-		} else if err == nil || out.Len() != 0 {
-			t.Fatalf("%s: %v", arg, err)
+		} else if code != 1 || out.Len() != 0 {
+			t.Fatalf("%s: %v", arg, code)
 		}
 		if diag.Len() != 0 {
 			t.Fatal(diag.String())
