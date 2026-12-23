@@ -1,4 +1,7 @@
 BINARY := bin/bescom
+VERSION ?= development
+TAGS ?=
+LDFLAGS += -X "main.Version=$(VERSION)" -X "main.Tags=$(TAGS)"
 MIGRATION_DIR := db/migrations
 
 include .env
@@ -33,7 +36,7 @@ migratev:
 	migrate -path $(MIGRATION_DIR) -database "$(DATABASE_URL)" version
 
 build: sqlc
-	go build -o $(BINARY) .
+	go build -tags '$(TAGS)' -ldflags '$(LDFLAGS)' -o $(BINARY) .
 
 server: sqlc
 	go run .

@@ -2,7 +2,9 @@ package setting
 
 import (
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -11,6 +13,7 @@ import (
 )
 
 type LogConfig struct {
+	Path     string // Absolute path of the loaded INI, empty when absent.
 	Router   RouterConfig
 	Database DatabaseLogConfig
 	Access   log.EventWriter
@@ -27,15 +30,36 @@ type RouterConfig struct {
 	SlowThreshold time.Duration
 }
 
-// LoadLogConfig reads app.ini once. Access and database logging are opt-in.
+// LoadLogConfig preserves the optional-file contract used by existing callers.
 func LoadLogConfig(path string, fallback log.Level) (LogConfig, error) {
+	return readLogConfig(path, fallback, false)
+}
+
+// ResolveLogConfig requires the INI only when selected explicitly by the operator.
+func ResolveLogConfig(file string, fallback log.Level) (LogConfig, error) {
+	if file == "" {
+		return LoadLogConfig("conf/app.ini", fallback)
+	}
+	return readLogConfig(file, fallback, true)
+}
+
+func readLogConfig(file string, fallback log.Level, required bool) (result LogConfig, err error) {
+	path, err := filepath.Abs(file)
+	if err != nil {
+		return LogConfig{}, err
+	}
 	data, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
+	if !required && errors.Is(err, os.ErrNotExist) {
 		return LogConfig{}, nil
 	}
 	if err != nil {
 		return LogConfig{}, err
 	}
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("config %q: %w", path, err)
+		}
+	}()
 	cfg, err := ini.Load(data)
 	if err != nil {
 		return LogConfig{}, errors.New("invalid logging INI")
@@ -45,7 +69,7 @@ func LoadLogConfig(path string, fallback log.Level) (LogConfig, error) {
 		return LogConfig{}, errors.New("missing [log]")
 	}
 
-	var result LogConfig
+	result.Path = path
 	switch sec.Key("logger.access.MODE").String() {
 	case "":
 	case "console":

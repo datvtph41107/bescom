@@ -1,30 +1,44 @@
-package main
+package setting
 
 import (
-	"bufio"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
 	"net/mail"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/datvtph41107/bescom/api"
 	"github.com/datvtph41107/bescom/modules/log"
 )
 
 // Additional HTTP write budget beyond the configured SMTP timeout.
 const httpWriteAllowance = 15 * time.Second
 
-type config struct {
-	Environment string
-	LogLevel log.Level
-	RouterSlowThreshold time.Duration
-	TrustedProxyIP net.IP
+type GoogleConfig struct {
+	ClientID     string
+	ClientSecret string
+	RedirectURI  string
+}
+
+type SMTPConfig struct {
+	Host     string
+	Port     string
+	From     string
+	TLSMode  string
+	Username string
+	Password string
+	Timeout  time.Duration
+}
+
+type WebConfig struct {
+	Environment       string
+	LogLevel          log.Level
+	EnvFile           string
+	WriteTimeout      time.Duration
+	TrustedProxyIP    net.IP
 	Addr              string
 	ReadHeaderTimeout time.Duration
 	IdleTimeout       time.Duration
@@ -34,112 +48,112 @@ type config struct {
 	DBConnectTimeout time.Duration
 	DBQueryTimeout   time.Duration
 
-	SMTP api.SMTPConfig
-	AuthKey []byte
+	SMTP                  SMTPConfig
+	AuthKey               []byte
 	PasswordBlocklistFile string
-	Google api.GoogleConfig
-	FrontendURL string
+	Google                GoogleConfig
+	FrontendURL           string
 }
 
-func loadConfig() (config, error) {
-	if err := loadEnv(".env"); err != nil {
-		return config{}, err
+func LoadWebConfig() (WebConfig, error) {
+	e, path, err := readDotEnv()
+	if err != nil {
+		return WebConfig{}, err
 	}
 
-	cfg := config{
-		Environment: os.Getenv("APP_ENV"),
-		PasswordBlocklistFile: os.Getenv("PASSWORD_BLOCKLIST_FILE"),
-		Addr: "127.0.0.1:8080",
+	cfg := WebConfig{
+		EnvFile:               path,
+		Environment:           e.get("APP_ENV"),
+		PasswordBlocklistFile: e.get("PASSWORD_BLOCKLIST_FILE"),
+		Addr:                  "127.0.0.1:8080",
 	}
-	if cfg.Environment == "" {
-		cfg.Environment = "local"
-	}
+
 	switch cfg.Environment {
+	case "":
+		cfg.Environment = "local"
 	case "local", "dev", "production":
 	default:
-		return config{}, errors.New("APP_ENV must be local, dev or production")
+		return WebConfig{}, errors.New("APP_ENV must be local, dev or production")
 	}
-
-	var err error
-	cfg.LogLevel, err = logLevelEnv()
+	cfg.LogLevel, err = e.logLevelEnv()
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	if value, ok := os.LookupEnv("HTTP_ADDR"); ok {
+	if value, ok := e.lookup("HTTP_ADDR"); ok {
 		cfg.Addr = value
 	}
 
 	_, port, err := net.SplitHostPort(cfg.Addr)
 	if err != nil {
-		return config{}, fmt.Errorf(
+		return WebConfig{}, fmt.Errorf(
 			"HTTP_ADDR must be host:port: %w", err,
 		)
 	}
 
 	n, err := strconv.Atoi(port)
 	if err != nil || n < 1 || n > 65535 {
-		return config{}, errors.New(
+		return WebConfig{}, errors.New(
 			"HTTP_ADDR must use a numeric port from 1 to 65535",
 		)
 	}
 
-	cfg.ReadHeaderTimeout, err = durationEnv(
+	cfg.ReadHeaderTimeout, err = e.durationEnv(
 		"HTTP_READ_HEADER_TIMEOUT", 5*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	cfg.IdleTimeout, err = durationEnv(
+	cfg.IdleTimeout, err = e.durationEnv(
 		"HTTP_IDLE_TIMEOUT", 60*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	cfg.ShutdownTimeout, err = durationEnv(
+	cfg.ShutdownTimeout, err = e.durationEnv(
 		"HTTP_SHUTDOWN_TIMEOUT", 10*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	cfg.DatabaseURL = os.Getenv("DATABASE_URL")
+	cfg.DatabaseURL = e.get("DATABASE_URL")
 	if strings.TrimSpace(cfg.DatabaseURL) == "" {
-		return config{}, errors.New("DATABASE_URL is required")
+		return WebConfig{}, errors.New("DATABASE_URL is required")
 	}
 
-	cfg.DBConnectTimeout, err = durationEnv(
+	cfg.DBConnectTimeout, err = e.durationEnv(
 		"DB_CONNECT_TIMEOUT", 5*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	cfg.DBQueryTimeout, err = durationEnv(
+	cfg.DBQueryTimeout, err = e.durationEnv(
 		"DB_QUERY_TIMEOUT", 2*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
-	cfg.SMTP = api.SMTPConfig{
-		Host:     os.Getenv("SMTP_HOST"),
-		Port:     os.Getenv("SMTP_PORT"),
-		From: os.Getenv("SMTP_FROM"),
-		TLSMode: os.Getenv("SMTP_TLS_MODE"),
-		Username: os.Getenv("SMTP_USERNAME"),
-		Password: os.Getenv("SMTP_PASSWORD"),
+	cfg.SMTP = SMTPConfig{
+		Host:     e.get("SMTP_HOST"),
+		Port:     e.get("SMTP_PORT"),
+		From:     e.get("SMTP_FROM"),
+		TLSMode:  e.get("SMTP_TLS_MODE"),
+		Username: e.get("SMTP_USERNAME"),
+		Password: e.get("SMTP_PASSWORD"),
 	}
 
 	if cfg.SMTP.Host == "" {
-		return config{}, errors.New("SMTP_HOST is required")
+		return WebConfig{}, errors.New("SMTP_HOST is required")
 	}
 
 	portNumber, err := strconv.Atoi(cfg.SMTP.Port)
 	if err != nil || portNumber < 1 || portNumber > 65535 {
-		return config{}, errors.New("invalid SMTP_PORT")
+		return WebConfig{}, errors.New("invalid SMTP_PORT")
 	}
 
 	// Preserve existing Gmail configuration when migrating an older .env.
@@ -151,70 +165,75 @@ func loadConfig() (config, error) {
 	}
 	sender, err := mail.ParseAddress(cfg.SMTP.From)
 	if err != nil || sender.Address != cfg.SMTP.From || strings.ContainsAny(cfg.SMTP.From, "\r\n") {
-		return config{}, errors.New("invalid SMTP_FROM")
+		return WebConfig{}, errors.New("invalid SMTP_FROM")
 	}
 	switch cfg.SMTP.TLSMode {
 	case "none":
 		ip := net.ParseIP(cfg.SMTP.Host)
 		if ip == nil || !ip.IsLoopback() {
-			return config{}, errors.New("plaintext SMTP requires a loopback IP")
+			return WebConfig{}, errors.New("plaintext SMTP requires a loopback IP")
 		}
 		if cfg.SMTP.Username != "" || cfg.SMTP.Password != "" {
-			return config{}, errors.New("plaintext SMTP must not use credentials")
+			return WebConfig{}, errors.New("plaintext SMTP must not use credentials")
 		}
 	case "implicit", "starttls":
 		if cfg.SMTP.Username == "" || cfg.SMTP.Password == "" {
-			return config{}, errors.New("SMTP credentials are required")
+			return WebConfig{}, errors.New("SMTP credentials are required")
 		}
 	default:
-		return config{}, errors.New("invalid SMTP_TLS_MODE")
+		return WebConfig{}, errors.New("invalid SMTP_TLS_MODE")
 	}
 
-	cfg.SMTP.Timeout, err = durationEnv(
+	cfg.SMTP.Timeout, err = e.durationEnv(
 		"SMTP_TIMEOUT", 10*time.Second,
 	)
 	if err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
 	// http.Server.WriteTimeout must remain positive after adding its allowance.
 	if cfg.SMTP.Timeout > time.Duration(1<<63-1)-httpWriteAllowance {
-		return config{}, errors.New("SMTP_TIMEOUT exceeds the HTTP write timeout range")
+		return WebConfig{}, errors.New("SMTP_TIMEOUT exceeds the HTTP write timeout range")
 	}
 
-	cfg.AuthKey, err = hex.DecodeString(os.Getenv("AUTH_OTP_KEY"))
+	cfg.WriteTimeout = cfg.SMTP.Timeout + httpWriteAllowance
+	cfg.AuthKey, err = hex.DecodeString(e.get("AUTH_OTP_KEY"))
 	if err != nil || len(cfg.AuthKey) != 32 {
-		return config{}, errors.New("AUTH_OTP_KEY must contain 32 random bytes encoded as 64 hex characters")
+		return WebConfig{}, errors.New("AUTH_OTP_KEY must contain 32 random bytes encoded as 64 hex characters")
 	}
 
-	cfg.Google = api.GoogleConfig{
-		ClientID: os.Getenv("GOOGLE_CLIENT_ID"),
-		ClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
-		RedirectURI: os.Getenv("GOOGLE_REDIRECT_URI"),
+	cfg.Google = GoogleConfig{
+		ClientID:     e.get("GOOGLE_CLIENT_ID"),
+		ClientSecret: e.get("GOOGLE_CLIENT_SECRET"),
+		RedirectURI:  e.get("GOOGLE_REDIRECT_URI"),
 	}
 	if cfg.Google.ClientID != "" || cfg.Google.ClientSecret != "" || cfg.Google.RedirectURI != "" {
 		u, err := url.Parse(cfg.Google.RedirectURI)
 		if err != nil || u.Hostname() == "" || u.User != nil || u.Fragment != "" || u.RawQuery != "" ||
 			(u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1" || u.Hostname() == "::1"))) ||
 			cfg.Google.ClientID == "" || cfg.Google.ClientSecret == "" {
-			return config{}, errors.New("configure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and a valid GOOGLE_REDIRECT_URI together")
+			return WebConfig{}, errors.New("configure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and a valid GOOGLE_REDIRECT_URI together")
 		}
 	}
 
-	cfg.FrontendURL = os.Getenv("FRONTEND_URL")
+	cfg.FrontendURL = e.get("FRONTEND_URL")
 	frontendExplicit := cfg.FrontendURL != ""
-	if !frontendExplicit { cfg.FrontendURL = "http://localhost:3000" }
+	if !frontendExplicit {
+		cfg.FrontendURL = "http://localhost:3000"
+	}
 	origin, err := url.Parse(cfg.FrontendURL)
 	if err != nil || origin.Hostname() == "" || origin.User != nil || origin.RawQuery != "" || origin.Fragment != "" || (origin.Path != "" && origin.Path != "/") || (origin.Scheme != "https" && !(origin.Scheme == "http" && (origin.Hostname() == "localhost" || origin.Hostname() == "127.0.0.1" || origin.Hostname() == "::1"))) {
-		return config{}, errors.New("FRONTEND_URL must be an HTTPS origin or loopback HTTP origin")
+		return WebConfig{}, errors.New("FRONTEND_URL must be an HTTPS origin or loopback HTTP origin")
 	}
 	cfg.FrontendURL = strings.TrimRight(cfg.FrontendURL, "/")
 	if cfg.Environment != "local" {
-		cfg.TrustedProxyIP = net.ParseIP(os.Getenv("TRUSTED_PROXY_IP"))
-		if cfg.TrustedProxyIP == nil || !cfg.TrustedProxyIP.IsLoopback() { return config{},errors.New("deployed environment requires TRUSTED_PROXY_IP as exact loopback proxy IP") }
+		cfg.TrustedProxyIP = net.ParseIP(e.get("TRUSTED_PROXY_IP"))
+		if cfg.TrustedProxyIP == nil || !cfg.TrustedProxyIP.IsLoopback() {
+			return WebConfig{}, errors.New("deployed environment requires TRUSTED_PROXY_IP as exact loopback proxy IP")
+		}
 	}
 	if err := validateAuthEnvironment(cfg, frontendExplicit); err != nil {
-		return config{}, err
+		return WebConfig{}, err
 	}
 
 	return cfg, nil
@@ -223,7 +242,7 @@ func loadConfig() (config, error) {
 // One deployment contract: the frontend and API share an origin, with a
 // same-host HTTPS reverse proxy in deployed environments. No environment
 // may silently exchange an OAuth code for a different frontend callback.
-func validateAuthEnvironment(cfg config, frontendExplicit bool) error {
+func validateAuthEnvironment(cfg WebConfig, frontendExplicit bool) error {
 	googleConfigured := cfg.Google.ClientID != "" || cfg.Google.ClientSecret != "" || cfg.Google.RedirectURI != ""
 	if googleConfigured && (cfg.Google.ClientID == "" || cfg.Google.ClientSecret == "" ||
 		cfg.Google.RedirectURI != cfg.FrontendURL+"/auth/google/callback") {
@@ -258,70 +277,9 @@ func validateAuthEnvironment(cfg config, frontendExplicit bool) error {
 	return nil
 }
 
-func loadEnv(path string) error {
-	file, err := os.Open(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-
-	if err != nil {
-		return fmt.Errorf("open %s: %w", path, err)
-	}
-	defer file.Close()
-
-	scanner := bufio.NewScanner(file)
-	lineNumber := 0
-
-	for scanner.Scan() {
-		lineNumber++
-
-		line := strings.TrimSpace(scanner.Text())
-
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-
-		key, value, ok := strings.Cut(line, "=")
-
-		if !ok {
-			return fmt.Errorf(
-				"%s:%d: expected KEY=VALUE",
-				path, lineNumber,
-			)
-		}
-
-		key = strings.TrimSpace(key)
-		value = strings.TrimSpace(value)
-
-		if key == "" || strings.ContainsAny(key, " \t") {
-			return fmt.Errorf(
-				"%s:%d: invalid environment key",
-				path, lineNumber,
-			)
-		}
-
-		if _, exists := os.LookupEnv(key); exists {
-			continue
-		}
-
-		if err := os.Setenv(key, value); err != nil {
-			return fmt.Errorf(
-				"%s:%d: invalid environment variable",
-				path, lineNumber,
-			)
-		}
-	}
-
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("read %s: %w", path, err)
-	}
-
-	return nil
-}
-
 // Keep operational errors visible, including recovery diagnostics.
-func logLevelEnv() (log.Level, error) {
-	value, ok := os.LookupEnv("LOG_LEVEL")
+func (e envValues) logLevelEnv() (log.Level, error) {
+	value, ok := e.lookup("LOG_LEVEL")
 	if !ok {
 		return log.INFO, nil
 	}
@@ -341,11 +299,11 @@ func logLevelEnv() (log.Level, error) {
 	}
 }
 
-func durationEnv(
+func (e envValues) durationEnv(
 	key string,
 	fallback time.Duration,
 ) (time.Duration, error) {
-	value, ok := os.LookupEnv(key)
+	value, ok := e.lookup(key)
 	if !ok {
 		return fallback, nil
 	}

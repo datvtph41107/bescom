@@ -24,21 +24,8 @@ type Config struct {
 	Google                GoogleConfig
 }
 
-type GoogleConfig struct {
-	ClientID     string
-	ClientSecret string
-	RedirectURI  string
-}
-
-type SMTPConfig struct {
-	Host     string
-	Port     string
-	From     string
-	TLSMode  string
-	Username string
-	Password string
-	Timeout  time.Duration
-}
+type GoogleConfig = setting.GoogleConfig
+type SMTPConfig = setting.SMTPConfig
 
 // StartHTTPLoggers configures the loggers used by ingress.
 // StartDefault owns the manager and drains all named loggers at shutdown.
