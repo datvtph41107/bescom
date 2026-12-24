@@ -3,63 +3,60 @@ package cmd
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
-	"os/signal"
-	"syscall"
 
-	"github.com/datvtph41107/bescom/api"
-	database "github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/urfave/cli/v3"
 )
 
+// Keep the existing CLI entry point. This checkpoint ends after initialization.
 func newWebCommand() *cli.Command {
 	return &cli.Command{
 		Name:         "web",
-		OnUsageError: usageError,
+		ArgValidator: validateWebArguments,
+		Before:       prepareWeb,
 		Action:       runWeb,
 	}
 }
 
-var ErrLogDrainTimeout = errors.New("logger drain timed out")
-
-func runWeb(parent context.Context, c *cli.Command) (runErr error) {
+func validateWebArguments(_ context.Context, c *cli.Command) error {
 	if c.Args().Present() {
-		return errors.New("expected bescom or bescom web without arguments")
+		return fmt.Errorf("%w: unexpected argument %q (expected bescom or bescom web)", ErrUsage, c.Args().First())
 	}
+	return nil
+}
 
-	ctx, stop := signal.NotifyContext(parent, os.Interrupt, syscall.SIGTERM)
-	defer stop()
+func prepareWeb(ctx context.Context, _ *cli.Command) (context.Context, error) {
+	if err := ctx.Err(); err != nil {
+		return ctx, err
+	}
+	return ctx, setting.InitWorkPathAndCommonConfig()
+}
 
-	cfg, err := setting.InitWebSettings()
-	if err != nil {
+func runWeb(ctx context.Context, _ *cli.Command) (runErr error) {
+	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if cfg.Environment == "production" {
-		return errors.New("canonical development schema is not approved for production; restore production integrity requirements first")
-	}
-	// Stop logging last, after all producers have stopped.
 	stopLogging := log.StartConsole(setting.Log.Level)
 	defer func() {
-		if !stopLogging() && runErr != nil {
+		if !stopLogging() {
 			runErr = errors.Join(runErr, ErrLogDrainTimeout)
 		}
 	}()
 
-	writers := setting.Log.NewWriters()
-	logs := api.StartHTTPLoggers(writers)
-	tracer := database.StartLogger(writers.Database)
-	showWebStartupMessage("Prepare to run web server")
-	return serveAPI(ctx, cfg, logs, tracer)
+	showWebStartupMessage()
+	return ctx.Err()
 }
 
-func showWebStartupMessage(msg string) {
+func showWebStartupMessage() {
+	log.Info("Starting BESCOM on PID: %d", os.Getpid())
 	log.Info("BESCOM version: %s%s", setting.AppVer, setting.AppBuiltWith)
 	log.Info("* RunMode: %s", setting.RunMode)
 	log.Info("* AppPath: %s", setting.AppPath)
 	log.Info("* WorkPath: %s", setting.AppWorkPath)
 	log.Info("* ConfigFile: %s", setting.CustomConf)
-	log.Info("* HTTP bind address (configured): %s", setting.Server.ListenAddr())
-	log.Info("%s", msg)
+	log.Info("* LogLevel: %s", setting.Log.Level)
+	log.Info("Application initialization completed")
 }
