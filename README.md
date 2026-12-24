@@ -1,5 +1,7 @@
 # Bescom
 
+**MAIN-05.07 · [Debug startup độc lập](startup/README.md)** — Chạy `cd startup && make build` hoặc mở `startup/` trong VS Code. Module này kết thúc sau khi khởi tạo và đóng logger. Backend HTTP vẫn ở root.
+
 **Bắt đầu từ [AGENTS.md](AGENTS.md) trên dev.** Toàn bộ hồ sơ dự án và code nằm trong repo. [Dùng với ChatGPT, tài khoản mới hoặc IDE agent](docs/engineering/agent-bootstrap.md) · [Việc tiếp theo](TODO.md#current) · [Bằng chứng gần nhất](HANDOFF.md#current) · [Quyết định](DECISIONS.md#t01-current).
 
 **[Bản đồ năng lực backend](docs/engineering/backend-capabilities.md)** · Từ yêu cầu tới source và phép thử theo ba tầng. Xem [APIContext trong Workspace Settings](docs/engineering/gitea/k05.md#api-context-scope) cho một ví dụ đã có test.

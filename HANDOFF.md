@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**MAIN-05.07 · 2026-12-24** — Nền `dev` [3f6a873](https://github.com/datvtph41107/bescom/tree/3f6a873dc73ce1703115ff0b3b466a1bc53879d5). [Module startup độc lập](startup/README.md) gồm entrypoint, cmd, setting, log, util, INI mẫu, vendor, Makefile, VS Code và test. Giữ backend ở root. MAIN-05.06 dùng GetKey một lần, kiểm tra snapshot và invalid LEVEL khi override. MAIN-05.07 giữ StartConsole trước startup message, khôi phục bootstrap trước drain. Linux amd64 Go 1.27.1 với GOPROXY=off đã qua `make build debug check-deps test vet race` trong `startup/`. Chạy local, dev, production với cấu hình mẫu đều chọn đúng INI và exit 0. Chưa thử F5 trên WSL, chưa deploy, không chạy lại backend gốc. [Bước tiếp theo](TODO.md#current).
+
 **Database Logger · LOG_SQL** · Nền dev 190d7672. [Bật SQL cho pgx](docs/engineering/database-log-sql.md) theo cấu hình Gitea. Mặc định tắt, giữ placeholder và request_id. Đã kiểm tra Workspace Settings trên PostgreSQL tạm với HTTP 200, 500 và QueryRow chậm.
 
 **API-01 · Tách package HTTP** · Nền dev 3972aeaad83af93c6851dd56cb59b8e88a20c47c. [api/](api/README.md) nhận 32 file và 24 file test, thêm constructor và TestNewHandler. Pool, tracer và lọc lỗi dùng chung ở db/. 70 đăng ký route giữ nguyên. Go 1.27.1, sqlc 1.31.1, PostgreSQL 17.12 tạm. Build, vet, test và race qua. 286 test gồm subtest kế thừa và 1 test mới, không bỏ qua ca nào. Chưa chạy E2E trình duyệt. Metadata log đổi theo package. Các lệnh test HTTP lịch sử dùng ./api thay cho dấu chấm.

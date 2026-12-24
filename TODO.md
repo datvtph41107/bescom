@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## Hiện hành · T01 · 2026-12-21
 
+**MAIN-05.07 · 2026-12-24** — [Đồng bộ và debug startup](startup/README.md) trong `startup/`. Kiểm tra `prepareWeb`, `StartConsole` và cleanup trên WSL. Bước kế tiếp sau review là lần theo constructor của console writer và thời điểm mở queue. Chưa đổi thứ tự startup message.
+
 **Database Logger · LOG_SQL** · [Cấu hình và test](docs/engineering/database-log-sql.md). Khi thêm câu sqlc cần hiện trên terminal, rà soát literal trước khi đăng ký mẫu.
 
 **API-01 · Đã gom HTTP API** · [Điểm vào và cách chạy test](api/README.md). Khi review Workspace Settings, bắt đầu ở [router](api/router.go) và [handler](api/workspace.go). Giữ đường T01 song song.
