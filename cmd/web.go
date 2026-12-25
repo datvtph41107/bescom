@@ -2,61 +2,46 @@ package cmd
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"os"
+	"net"
+	"net/http"
+	"strconv"
+	"time"
 
-	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/urfave/cli/v3"
 )
 
-// Keep the existing CLI entry point. This checkpoint ends after initialization.
 func newWebCommand() *cli.Command {
 	return &cli.Command{
-		Name:         "web",
-		ArgValidator: validateWebArguments,
-		Before:       prepareWeb,
-		Action:       runWeb,
+		Name:   "web",
+		Usage:  "Start the local HTTP server",
+		Action: runWeb,
 	}
 }
 
-func validateWebArguments(_ context.Context, c *cli.Command) error {
+func runWeb(_ context.Context, c *cli.Command) error {
 	if c.Args().Present() {
-		return fmt.Errorf("%w: unexpected argument %q (expected bescom or bescom web)", ErrUsage, c.Args().First())
+		return fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
-	return nil
-}
 
-func prepareWeb(ctx context.Context, _ *cli.Command) (context.Context, error) {
-	if err := ctx.Err(); err != nil {
-		return ctx, err
-	}
-	return ctx, setting.InitWorkPathAndCommonConfig()
-}
-
-func runWeb(ctx context.Context, _ *cli.Command) (runErr error) {
-	if err := ctx.Err(); err != nil {
+	cfg, err := setting.Load("conf/app.ini")
+	if err != nil {
 		return err
 	}
-	stopLogging := log.StartConsole(setting.Log.Level)
-	defer func() {
-		if !stopLogging() {
-			runErr = errors.Join(runErr, ErrLogDrainTimeout)
-		}
-	}()
 
-	showWebStartupMessage()
-	return ctx.Err()
-}
+	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(cfg.HTTPPort))
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "Welcome to BESCOM")
+	})
 
-func showWebStartupMessage() {
-	log.Info("Starting BESCOM on PID: %d", os.Getpid())
-	log.Info("BESCOM version: %s%s", setting.AppVer, setting.AppBuiltWith)
-	log.Info("* RunMode: %s", setting.RunMode)
-	log.Info("* AppPath: %s", setting.AppPath)
-	log.Info("* WorkPath: %s", setting.AppWorkPath)
-	log.Info("* ConfigFile: %s", setting.CustomConf)
-	log.Info("* LogLevel: %s", setting.Log.Level)
-	log.Info("Application initialization completed")
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return fmt.Errorf("listen HTTP: %w", err)
+	}
+
+	fmt.Printf("Listening on http://%s\n", listener.Addr())
+	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	return server.Serve(listener)
 }

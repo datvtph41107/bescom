@@ -1,5 +1,7 @@
 # Khởi động BESCOM từ phiên trống
 
+> Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
+
 Dùng với chat, tài khoản khác, IDE hoặc agent. Chỉ cần quyền đọc [repo dev](https://github.com/datvtph41107/bescom/tree/dev) hoặc bản chụp có SHA. Không yêu cầu bộ nhớ tài khoản. Quyền truy cập, tùy chỉnh và trạng thái cục bộ không tự chuyển theo. Hướng dẫn cá nhân giúp tìm điểm vào; khi dự án tiến lên, sửa hồ sơ trong Git thay vì đổi prompt liên tục.
 
 ## Prompt to copy

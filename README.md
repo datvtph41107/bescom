@@ -1,5 +1,18 @@
 # Bescom
 
+> **build-dev · 2026-12-25:** This branch is the minimal corebase rebuild. Start with [BUILD-DEV-01](docs/engineering/build-dev.md), [TODO](TODO.md#current), [HANDOFF](HANDOFF.md#current), and [decisions](DECISIONS.md#build-dev-current). The old dev source and documentation are preserved at [93beb790](https://github.com/datvtph41107/bescom/tree/93beb790c9c1452f3a24ca6668ed9f3de6b711e2). Historical checkpoints below describe the old implementation, not current build-dev behavior.
+
+Run from the repository root:
+
+```sh
+make build
+./bin/bescom web
+```
+
+Expected: `GET http://127.0.0.1:8080/` returns `Welcome to BESCOM`; config is `conf/app.ini`. See [source reading order, decisions and verification limits](docs/engineering/build-dev.md). This is a local-only checkpoint, not the existing business API.
+
+## Historical dev checkpoints
+
 **MAIN-05.07 · [Debug startup độc lập](startup/README.md)** — Chạy `cd startup && make build` hoặc mở `startup/` trong VS Code. Module này kết thúc sau khi khởi tạo và đóng logger. Backend HTTP vẫn ở root.
 
 **Bắt đầu từ [AGENTS.md](AGENTS.md) trên dev.** Toàn bộ hồ sơ dự án và code nằm trong repo. [Dùng với ChatGPT, tài khoản mới hoặc IDE agent](docs/engineering/agent-bootstrap.md) · [Việc tiếp theo](TODO.md#current) · [Bằng chứng gần nhất](HANDOFF.md#current) · [Quyết định](DECISIONS.md#t01-current).

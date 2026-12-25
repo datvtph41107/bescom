@@ -2,27 +2,29 @@ package cmd
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 )
 
-func TestCLI(t *testing.T) {
+func TestVersionWithoutConfig(t *testing.T) {
 	t.Chdir(t.TempDir())
-	t.Setenv("APP_ENV", "invalid-marker")
-	for _, arg := range []string{"--version", "--help", "--unknown", "webb", "--env=dev", "--env-file=dev.env", "--config="} {
-		app := NewMainApp(AppVersion{Version: "test", Extra: " build"})
-		var out, diag bytes.Buffer
-		app.Writer = &out
-		app.ErrWriter = &diag
-		code := RunMainApp(app, "bescom", arg)
-		if arg == "--version" {
-			if code != 0 || out.String() != "bescom version test build\n" {
-				t.Fatalf("%v %q", code, out.String())
-			}
-		} else if code != 1 || out.Len() != 0 {
-			t.Fatalf("%s: %v", arg, code)
-		}
-		if diag.Len() != 0 {
-			t.Fatal(diag.String())
+	app := NewMainApp("test")
+	var out bytes.Buffer
+	app.Writer = &out
+
+	if code := RunMainApp(app, "bescom", "--version"); code != 0 {
+		t.Fatalf("exit code = %d", code)
+	}
+	if !strings.Contains(out.String(), "test") {
+		t.Fatalf("version output = %q", out.String())
+	}
+}
+
+func TestWebRequiresConfig(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, args := range [][]string{{"bescom"}, {"bescom", "web"}} {
+		if code := RunMainApp(NewMainApp("test"), args...); code != 1 {
+			t.Fatalf("%v: exit code = %d; want 1", args, code)
 		}
 	}
 }

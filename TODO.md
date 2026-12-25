@@ -1,6 +1,13 @@
-# Bescom — canonical work queue (dev)
+# Bescom — build-dev work queue
 
 <a id="current"></a>
+## BUILD-DEV-01 · Current · 2026-12-25
+
+- Run `make build`, `make test` and the HTTP/bind/missing-config scenarios in [the baseline](docs/engineering/build-dev.md#verification-and-learning-tasks) on the learner's machine. Runtime acceptance OPEN; agent Go compiler unavailable.
+- Read main.go, cmd/main.go and cmd/web.go in execution order. Then review/rewrite the setting loader independently. Stop after one consumer. No new package, logger integration, DB, router framework, deployment or env overrides without review.
+
+## Historical dev queue (inactive on build-dev)
+
 ## Hiện hành · T01 · 2026-12-21
 
 **MAIN-05.07 · 2026-12-24** — [Đồng bộ và debug startup](startup/README.md) trong `startup/`. Kiểm tra `prepareWeb`, `StartConsole` và cleanup trên WSL. Bước kế tiếp sau review là lần theo constructor của console writer và thời điểm mở queue. Chưa đổi thứ tự startup message.

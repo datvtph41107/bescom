@@ -1,6 +1,12 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+## BUILD-DEV-01 · Current · 2026-12-25
+
+Base dev [93beb790](https://github.com/datvtph41107/bescom/tree/93beb790c9c1452f3a24ca6668ed9f3de6b711e2); target branch build-dev only. [Minimal implementation, decision rationale, old-source preservation, reading order and expected experiments](docs/engineering/build-dev.md). Source review and make dry-run performed; build/test blocked by missing Go compiler, runtime NOT_RUN; no DB/deploy operation. Next: local build and trace, then learner-owned rewrite. Historical runtime results below do not apply to the new implementation.
+
+## Historical dev handoff (inactive on build-dev)
+
 ## Hiện hành · T01 · 2026-12-21
 
 **MAIN-05.07 · 2026-12-24** — Nền `dev` [3f6a873](https://github.com/datvtph41107/bescom/tree/3f6a873dc73ce1703115ff0b3b466a1bc53879d5). [Module startup độc lập](startup/README.md) gồm entrypoint, cmd, setting, log, util, INI mẫu, vendor, Makefile, VS Code và test. Giữ backend ở root. MAIN-05.06 dùng GetKey một lần, kiểm tra snapshot và invalid LEVEL khi override. MAIN-05.07 giữ StartConsole trước startup message, khôi phục bootstrap trước drain. Linux amd64 Go 1.27.1 với GOPROXY=off đã qua `make build debug check-deps test vet race` trong `startup/`. Chạy local, dev, production với cấu hình mẫu đều chọn đúng INI và exit 0. Chưa thử F5 trên WSL, chưa deploy, không chạy lại backend gốc. [Bước tiếp theo](TODO.md#current).

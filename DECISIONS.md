@@ -1,5 +1,15 @@
 # Bescom decision register
 
+<a id="build-dev-current"></a>
+## BUILD-DEV — 2026-12-25
+
+- **BUILD-D01 / USER_DIRECTION:** Independent corebase branch build-dev derived from dev 93beb790; retain prior code and decisions in dev. Rebuild source incrementally with learner ownership, Gitea as selected engineering reference and SimpleBank as consumer-driven application reference. No merge/deploy.
+- **BUILD-D02 / USER_DIRECTION:** Single `conf/app.ini`; missing file stops startup. No .env or environment overrides. No logger integration; existing log source retained for future requirement-driven rewrite. No ConfigProvider until the equivalent need exists.
+- **BUILD-D03 / IMPLEMENTATION CHOICE (review pending):** Use root main and urfave default web, direct typed setting.Load in web action. One HTTP_PORT (default sample 8080, required key), fixed loopback and standard net/http GET /; no custom lifecycle/CLI flags or business APIs. Separate build/run/test from sqlc and .env. Old integrated Go packages excluded from build-dev, with immutable dev as reference; keep SQL query/migration sources, frontend, docs, log/util. No dependency tidy before toolchain check. See [rationale/verification](docs/engineering/build-dev.md).
+- **BUILD-D04 / OPEN:** Local build/test, port and missing-file experiments, and learner review. No claim of production readiness. Revisit settings/provider, Chi, logger, context/signal and database only through concrete next requirements.
+
+## Historical T01 decisions (dev reference)
+
 <a id="t01-current"></a>
 ## T01 — quyết định hiện hành, 2026-12-19
 
