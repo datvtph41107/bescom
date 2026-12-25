@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/datvtph41107/bescom/modules/setting"
+	"github.com/datvtph41107/bescom/routers"
+
 	"github.com/urfave/cli/v3"
 )
 
@@ -31,17 +33,20 @@ func runWeb(_ context.Context, c *cli.Command) error {
 	}
 
 	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(cfg.HTTPPort))
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "Welcome to BESCOM")
-	})
+	webRoutes := routers.NormalRoutes(c.Root().Version)
+	return listen(addr, webRoutes)
+}
 
+func listen(addr string, handler http.Handler) error {
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		return fmt.Errorf("listen HTTP: %w", err)
 	}
 
 	fmt.Printf("Listening on http://%s\n", listener.Addr())
-	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	server := &http.Server{
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 	return server.Serve(listener)
 }

@@ -3,7 +3,11 @@
 <a id="current"></a>
 ## BUILD-DEV-01 · Current · 2026-12-25
 
-Base dev [93beb790](https://github.com/datvtph41107/bescom/tree/93beb790c9c1452f3a24ca6668ed9f3de6b711e2); target branch build-dev only. [Minimal implementation, decision rationale, old-source preservation, reading order and expected experiments](docs/engineering/build-dev.md). Source review and make dry-run performed; build/test blocked by missing Go compiler, runtime NOT_RUN; no DB/deploy operation. Next: local build and trace, then learner-owned rewrite. Historical runtime results below do not apply to the new implementation.
+HTTP corebase on build-dev. Reviewed base [d0a079e](https://github.com/datvtph41107/bescom/tree/d0a079e0302514f2808fa9411c172fd58a82a0c8). Changed cmd/web.go, routers/init.go, routers/api/v1/api.go, routers/api/v1/misc/version.go, routers/init_test.go and Makefile. Updated README, [build-dev guide](docs/engineering/build-dev.md), decisions, TODO and this handoff.
+
+- Go 1.27.1 linux/amd64 on the active source snapshot. Baseline build and tests passed. Extracted ServeMux and final Chi passed the same root GET, HEAD, POST/Allow and unknown-path checks.
+- Final make build, make test, make server, go vet and go test -race passed for active packages. Verified loopback on 8080 and 9090, default and explicit web, duplicate bind with exit 1 and no false success, missing INI, invalid port, unexpected argument, help and version without INI. Verified version JSON for development and a build with -X main.Version=1.2.3. HEAD and POST checked on both routes.
+- Local development scope. No production, DB, deployment or learner-machine checks. Next: read the version request from CLI to handler and compare methods.
 
 ## Historical dev handoff (inactive on build-dev)
 

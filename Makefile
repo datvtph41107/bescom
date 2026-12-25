@@ -10,6 +10,6 @@ server:
 	go run . web
 
 test:
-	go test . ./cmd ./modules/setting
+	go test . ./cmd ./modules/setting ./routers/...
 
 .PHONY: build server test

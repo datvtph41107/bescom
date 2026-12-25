@@ -6,10 +6,11 @@ Run from the repository root:
 
 ```sh
 make build
+make test
 ./bin/bescom web
 ```
 
-Expected: `GET http://127.0.0.1:8080/` returns `Welcome to BESCOM`; config is `conf/app.ini`. See [source reading order, decisions and verification limits](docs/engineering/build-dev.md). This is a local-only checkpoint, not the existing business API.
+With the sample `conf/app.ini`, `GET http://127.0.0.1:8080/` returns the welcome message and `GET http://127.0.0.1:8080/api/v1/version` returns `{"version":"development"}`. See [startup, route ownership and checks](docs/engineering/build-dev.md). Local HTTP checkpoint only.
 
 ## Historical dev checkpoints
 
