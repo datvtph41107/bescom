@@ -9,6 +9,10 @@
 - **BUILD-D04 / VERIFIED IN WORKSPACE:** Go 1.27.1 build, tests and local HTTP experiments passed. See [HANDOFF](HANDOFF.md#current) for scope.
 - **BUILD-D05 / HTTP COREBASE:** Keep typed setting.Load, the required INI port and loopback binding. Pass addr and http.Handler to listen. Use Chi directly for NormalRoutes and the mounted v1 router. Register GET and HEAD explicitly for accurate Allow responses. Pass the root CLI version to the version handler so both consumers share one build value. Keep router-native 404/405 responses until an API error contract is agreed. No custom context or router layer yet.
 
+- **BUILD-D06 / SETTINGS** — [Checkpoint](docs/engineering/build-dev.md#settings-checkpoint) tại [ba64caf](https://github.com/datvtph41107/bescom/commit/ba64caf51f6da9048bac7bc304a8606d2f950cb5). Giữ Config cục bộ, port bắt buộc 1–65535 và thứ tự kiểm tra đối số trước khi load. Port 0 cho phép hệ điều hành chọn cổng.
+- **BUILD-D07 / CLI** — [08a5c886](https://github.com/datvtph41107/bescom/commit/08a5c88614c3a6f2339d0c727f6b9d1b4c89e083). RunMainApp báo lỗi một lần qua ErrWriter. main trả về bình thường khi thành công và thoát 1 khi lỗi.
+- **BUILD-D08 / ENGINEERING REVIEW · 2026-12-26** — Áp dụng [kỷ luật ra quyết định](docs/engineering/engineering-constitution.md) cho build-dev. So sánh đánh đổi và kiểm chứng qua consumer trước khi tăng complexity. Chọn review theo hành vi vì đếm nhánh hoặc sao chép pattern không phân biệt được validation có căn cứ với kiểm tra trùng. Chi phí là reviewer phải truy vết caller và failure case. Kiểm bằng một thay đổi giả định trên cùng input. Xem lại nếu quy tắc bỏ sót regression hoặc cản trở thay đổi nhỏ mà không thêm bằng chứng. Giữ nguyên D02–D07 và quyền triển khai.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

@@ -4,6 +4,8 @@
 
 For build-dev sessions, resolve and inspect build-dev HEAD, use its current entries and do not automatically switch to dev or apply historical T01 tasks. The product requirements and general engineering principles below remain in force. User writes each subsequent implementation unless explicitly authorizing an agent change. Do not merge or deploy this learning branch by default.
 
+**Quy chuẩn build-dev · BUILD-D08.** Khi khôi phục, đọc [kỷ luật ra quyết định](docs/engineering/engineering-constitution.md) cùng SHA. Trước thay đổi đáng kể, đối chiếu giữ nguyên và phương án nhỏ nhất trên cùng tình huống. Lần theo caller, state, resource và đường lỗi đến kết quả quan sát được. Yêu cầu căn cứ cho validation và abstraction. Phân biệt quy chuẩn Gitea, implementation, ý kiến review và policy BESCOM. Khi yêu cầu đọc toàn bộ source, báo rõ phạm vi nội dung đã đọc và phần chỉ kiểm kê. Tự kết luận trong thẩm quyền, ghi rõ điều kiện mở lại. Quy chuẩn này không mở rộng quyền sửa code.
+
 ## Historical dev entry (for legacy work only)
 
 - **Nguồn chuẩn** là [datvtph41107/bescom, nhánh dev](https://github.com/datvtph41107/bescom/tree/dev), gồm tài liệu trong Git và mã nguồn. Áp dụng [T01-D05–07](DECISIONS.md#t01-current) cho mọi phiên BESCOM. Không mở hay đồng bộ kho tài liệu, bảng lịch, sơ đồ hay bộ nhớ tài khoản khác để khôi phục dự án. Các chỉ dẫn cũ trái quy tắc này chỉ là lịch sử. Tài liệu kỹ thuật chính thức và source Gitea là bằng chứng đối chiếu. Không tự kết nối máy cá nhân.

@@ -4,6 +4,7 @@
 ## BUILD-DEV-01 · Current · 2026-12-25
 
 - HTTP corebase complete in the workspace. See [verification](docs/engineering/build-dev.md#verification-and-learning-tasks).
+- Áp dụng [BUILD-D08](docs/engineering/engineering-constitution.md) khi đọc version. Dự đoán nếu có thêm nguồn VERSION trong INI, rồi kiểm tra nguồn CLI và GET thực sự dùng. Giải thích vì sao TestHead chọn HTTP server thật.
 - Next learner review: trace one GET /api/v1/version from the root command to the response, then compare POST and HEAD on the same path. Keep business APIs, error schema, logging and persistence out of scope until separately reviewed.
 
 ## Historical dev queue (inactive on build-dev)
