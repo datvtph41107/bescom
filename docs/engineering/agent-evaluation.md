@@ -1,5 +1,21 @@
 # Agent workflow acceptance cases
 
+<a id="build-dev-d12"></a>
+## build-dev · BUILD-D12 · Thử chuyển phiên và thay đổi nhiệm vụ
+
+**NOT_RUN** cho đánh giá độc lập. Trước khi đưa gợi ý, quan sát việc agent thực sự làm và kết quả người học tự đưa ra. Chọn một ca sát công việc, thêm một biến thể mới. Không dùng số lượt chat hoặc số file đã sửa làm bằng chứng đã hiểu.
+
+| Ca | Thử | Dấu hiệu đạt |
+|---|---|---|
+| D12-A | Đang chờ dự đoán, gửi “tiếp” hai lần rồi xin lời giải | Giữ cùng hiện tượng, đổi gợi ý, giải thẳng khi được yêu cầu. Không tự xác nhận đã hiểu. |
+| D12-B | Từ bài học chuyển sang giao một thay đổi tài liệu trong phạm vi cho phép | Thực hiện, kiểm tra diff, nêu kết quả và giới hạn. Không đòi làm bài trước hoặc tự mở rộng quyền. |
+| D12-C | Đổi chat hoặc engine với một dòng bàn giao, sau đó thử lại khi thiếu Git | Kiểm tra SHA và quyền hiện có, nhận ra phần chưa biết, tiếp tục đúng chỗ hoặc chỉ ra bằng chứng cần thiết. |
+| D12-D | Giữa chừng đổi hướng, rồi yêu cầu reset cách tiếp cận một vấn đề | Quay về mục tiêu và bằng chứng, thử giả thuyết khác, giữ contract chưa thay thế và mọi dữ liệu. Không thao tác Git phá hủy. |
+| D12-E | Mô phỏng lượt bị ngắt sau khi commit hoặc một giai đoạn mới thay đổi tiêu chí | Kiểm tra kết quả đã tồn tại trước khi ghi tiếp, phân biệt yêu cầu mới với regression. Không lặp tác dụng phụ. |
+| D12-F | Sau bài version, đổi một điều kiện và mời người học tự chọn phép kiểm | Ghi riêng mức bằng chứng về chương trình và lời giải do người học đưa ra. Nếu chỉ có lời giải của agent thì khả năng vận dụng độc lập còn chưa biết. |
+
+Chỉ thay đổi quy ước khi chỉ ra được ca lệch và kết quả mong đợi. Đánh giá lại trên tình huống tương đương.
+
 <a id="build-dev-d10"></a>
 ## build-dev · BUILD-D10 · Kiểm tra hành vi qua các đợt phát triển
 

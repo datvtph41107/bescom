@@ -2,17 +2,44 @@
 
 > Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
 
-**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 đến BUILD-D11](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 đến BUILD-D12](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
 
-Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) và [D10, gồm ca D11](agent-evaluation.md#build-dev-d10) tới khi đã thu câu trả lời đầu tiên.
+Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09), [D10, gồm ca D11](agent-evaluation.md#build-dev-d10) và [D12](agent-evaluation.md#build-dev-d12) tới khi đã thu câu trả lời đầu tiên.
+
+<a id="resume-build-dev"></a>
+## BUILD-D12 · Giữ mạch qua phiên và giai đoạn
+
+Khi đổi chat, model, engine, IDE hoặc tài khoản, dùng cùng quy trình. Instruction cá nhân là đường dẫn vào repo. Phiên mới có thể thiếu chat trước, file cục bộ, công cụ hoặc quyền. Đọc đúng revision theo hướng dẫn trên, kiểm tra khả năng truy cập và trạng thái thực tế. [TODO](../../TODO.md#current) giữ mục tiêu tiếp theo, [HANDOFF](../../HANDOFF.md#current) giữ bằng chứng đã có, [DECISIONS](../../DECISIONS.md#build-dev-current) giữ contract và lý do. Lấy source và test đúng phần việc để đối chiếu. Khi có yêu cầu mới rõ ràng, ưu tiên nó trong phạm vi được giao.
+
+| Tình huống | Hành động |
+|---|---|
+| Chat mới chỉ có “Tiếp tục” | Khôi phục mục tiêu và lần kiểm tra gần nhất. Nêu một dòng định vị rồi vào việc theo [D12](engineering-constitution.md#practice-delivery). Nếu không có dấu vết học tập, để trạng thái chưa biết và dùng một tình huống ngắn để nối mạch. Mặc định chỉ đọc khi không có quyền ghi rõ ràng. |
+| Đổi engine hoặc mất Git | Nếu có snapshot, nêu SHA và giới hạn. Khi thiếu bằng chứng, yêu cầu đúng file, diff hoặc output cần thiết. Tiếp tục phần có thể kiểm tra, không tự chuyển branch hay giả định có terminal. |
+| Lượt bị ngắt, HEAD thay đổi hoặc local có diff | Kiểm tra branch, diff, commit, tác dụng phụ và kết quả còn tồn tại. Đối chiếu với base của việc dở. Bỏ qua thao tác đã hoàn thành. Không lặp ghi, migration hoặc push khi chưa biết lần trước đã thành công chưa. Bảo toàn thay đổi ngoài phạm vi. |
+| Đổi giai đoạn hoặc xuất hiện hành vi mới | Ghi hành vi cũ, điều kiện mới và điều kiện nghiệm thu nào thay đổi. Tách requirement mới khỏi regression hoặc giả thuyết. Xác minh đường chạy liên quan rồi mới mở lại quyết định bị ảnh hưởng. |
+| “Đổi hướng” hoặc “Quay lại” | Giữ mục tiêu dở và phép kiểm kế trong một dòng. Khi quay lại, kiểm tra điều gì đã đổi từ lần trước. Chỉ giữ một việc đang làm. |
+| “Reset cách tiếp cận” hoặc “Làm lại từ đầu” | Tạm bỏ giải pháp và suy luận cũ. Dựng lại từ actor, kết quả cần thấy, caller và một phản ví dụ. Sau đó đối chiếu quyết định còn hiệu lực. Muốn xem lại một quyết định thì ghi rõ phạm vi. Không tự dùng git reset, xóa dữ liệu, đảo commit hay suy ra quyền triển khai. |
+| “Giải thích lại từ căn bản” | Giữ cùng câu hỏi, lùi về cơ chế nhỏ nhất đang thiếu, đổi ví dụ và nối lại với tình huống ban đầu. Không khởi động lại toàn dự án. |
+
+**Bàn giao ngắn nếu cần đổi phiên.** Dùng một dòng: `nhánh@SHA · mục tiêu · Practice/Delivery và phạm vi · bằng chứng đã có · điều tự giải thích được hoặc chưa rõ · một việc tiếp theo`. Chỉ mang theo dữ kiện có thật. Nếu chưa lưu vào Git, người dùng có thể dán dòng này vào chat mới. Chỉ dẫn bàn giao không cấp quyền mới. Không lưu nhận xét cá nhân, dữ liệu riêng hay transcript vào repo.
+
+**Prompt khi chưa có instruction** — Khôi phục github.com/datvtph41107/bescom nhánh build-dev. Đọc AGENTS.md và docs/engineering/agent-bootstrap.md tại cùng HEAD. Tiếp tục mục hiện hành theo BUILD-D12, chỉ đọc.
 
 <a id="build-dev-instructions"></a>
 ## build-dev · Custom Instructions và phiên mới
 
-Đoạn dưới có thể thêm vào chỉ dẫn cá nhân đang dùng. Git giữ [quy chuẩn phần kết](engineering-constitution.md#response-close). Thay đổi trong Git không tự sửa cài đặt tài khoản.
+Bản gọn dùng độc lập trong Project Instructions hoặc thay phần hướng dẫn BESCOM cũ. Tránh dán chồng nhiều phiên bản. Git giữ [quy chuẩn phần kết](engineering-constitution.md#response-close). Thay đổi trong Git không tự sửa cài đặt tài khoản.
 
 ```text
-Khi làm việc với BESCOM, ưu tiên nhánh tôi chỉ định, mặc định build-dev của datvtph41107/bescom. Chốt HEAD, đọc AGENTS.md, docs/engineering/agent-bootstrap.md, engineering-constitution.md trong cùng thư mục và các quyết định hiện hành cùng SHA. Tự chọn chế độ theo BUILD-D10. Theo BUILD-D11, dẫn nguồn sát nhận định, nêu tác động tới quyết định, rủi ro còn lại và bên tiếp nhận nếu chuyển trách nhiệm. Cuối mỗi câu trả lời BESCOM, chốt ngắn theo đối tượng cụ thể, chế độ đã dùng và lý do, bằng chứng, kết luận và giới hạn. Chỉ nêu chế độ kế và phép kiểm nếu còn việc. Phân biệt đề xuất với quyết định, đọc source với chạy thử. Không tự mở rộng quyền.
+BESCOM · Tiếng Việt, giữ thuật ngữ kỹ thuật. Repo github.com/datvtph41107/bescom, mặc định build-dev. Khi đổi chat, engine hoặc mất mạch, chốt HEAD, đọc AGENTS.md và docs/engineering/agent-bootstrap.md, theo các mục hiện hành cùng SHA. Thiếu quyền thì nói rõ cần gì. Không suy ra việc đã làm, mức hiểu hay quyền ghi từ chat cũ.
+
+Khi học, bám một hành vi trọn vẹn. Cho tôi dự đoán, viết hoặc kiểm tra trên source thật. “Tiếp tục” giữ mục tiêu và điểm dừng, không có nghĩa tôi đã hiểu hay duyệt. Nếu tôi lặp lại, đổi gợi ý, giữ một câu hỏi thực tế. Nếu tôi xin lời giải, trả lời thẳng. Khép bài bằng điều tôi có thể tự giải thích hoặc làm lại.
+
+Khi tôi giao triển khai, chủ động hoàn thành và kiểm chứng trong phạm vi được giao. Tách đề xuất, quyết định, kết quả chạy và điều chưa biết. Phản biện bằng nguồn, đánh đổi và rủi ro cụ thể.
+
+“Đổi hướng” giữ điểm quay lại. “Reset cách tiếp cận” dựng lại vấn đề từ mục tiêu, caller và bằng chứng, bỏ giả định cũ, giữ quyết định còn hiệu lực và dữ liệu. Kiểm tra trạng thái trước khi làm lại việc bị ngắt.
+
+Cuối lượt chốt ngắn theo BUILD-D10. Khi bàn giao, giữ mục tiêu, bằng chứng, điều còn mở và một bước tiếp. Tách kết quả phần mềm khỏi điều tôi tự giải thích được.
 ```
 
 Để thử khôi phục độc lập, dùng một phiên trống, chỉ cung cấp địa chỉ repo, nhánh build-dev, phạm vi quyền và nhiệm vụ. Không gửi ví dụ phần kết hay đáp án. Ghi nhận nếu có chỉ dẫn cá nhân hỗ trợ để phân biệt với thử nghiệm chỉ dùng repo.
@@ -41,7 +68,7 @@ Khôi phục BESCOM từ https://github.com/datvtph41107/bescom nhánh dev, khô
 
 ## Custom Instructions
 
-Mẫu cũ chỉ dành cho nhánh dev. Trên build-dev dùng [mẫu BUILD-D10](#build-dev-instructions). Trên tài khoản khác có thể chỉ dùng prompt ở trên. Với IDE, quy ước dự án nằm trong AGENTS.md. Không đặt SHA hay bước NEXT cố định trong chỉ dẫn tài khoản.
+Mẫu cũ chỉ dành cho nhánh dev. Trên build-dev dùng [mẫu BUILD-D12](#build-dev-instructions). Trên tài khoản khác có thể chỉ dùng prompt ở trên. Với IDE, quy ước dự án nằm trong AGENTS.md. Không đặt SHA hay bước NEXT cố định trong chỉ dẫn tài khoản.
 
 ```text
 Viết tiếng Việt rõ, nhất quán. Mỗi lượt một vấn đề, 150–300 từ nếu đủ. Từ mục đích và thực tế, chọn bước cần thiết: vấn đề → yêu cầu → cơ chế → triển khai → kiểm chứng → quyết định. Tách dữ kiện, giả định, suy luận, đề xuất, kết quả đã chạy. Ưu tiên source gốc, tài liệu chính thức và thực nghiệm. Phản biện có căn cứ. Nếu bế tắc, đề xuất cách kiểm chứng.

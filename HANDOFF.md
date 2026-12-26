@@ -1,6 +1,12 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### BUILD-D12 · 2026-12-26 · Bàn giao sang thực hành
+
+Base [ac25ae99](https://github.com/datvtph41107/bescom/tree/ac25ae996eace1229b5d821052b7d09d36c9f9cc). Cập nhật AGENTS.md, DECISIONS.md, TODO.md, HANDOFF.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-workflow,agent-evaluation}.md. Thống nhất quy tắc “tiếp”, chuyển vai trò, đổi phiên và reset. [Instruction dùng lại](docs/engineering/agent-bootstrap.md#build-dev-instructions).
+
+**Điểm nối** — [Version](TODO.md#current) · Practice, chỉ đọc · đã đối chiếu luồng source CLI và API · chênh lệch version là tình huống giả lập, chưa có incident hoặc bằng chứng người học tự kiểm chứng · chờ một giả thuyết và phép kiểm. Không lặp lại bài nếu đã có kết quả mới. Build, runtime, đánh giá phiên/engine độc lập NOT_RUN trong thay đổi tài liệu này.
+
 ### BUILD-D11 · 2026-12-26 · Dẫn chứng và rủi ro
 
 Base [5590de0e](https://github.com/datvtph41107/bescom/tree/5590de0e12dc1d225a833770586d4afc320099bc). Cập nhật AGENTS.md, DECISIONS.md, HANDOFF.md, TODO.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-evaluation}.md. Đối chiếu cmd/web.go, cmd/main.go và Go 1.27.1 về Serve/Shutdown. Chốt quy ước review, chưa triển khai shutdown. Build, test runtime và đánh giá độc lập NOT_RUN. Áp dụng D11 trong [bài version](TODO.md#current).

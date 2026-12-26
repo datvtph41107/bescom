@@ -19,6 +19,8 @@
 
 - **BUILD-D11 / EVIDENCE AND RISK · 2026-12-26** — [Dùng nguồn để quyết định và theo dõi rủi ro](docs/engineering/engineering-constitution.md#evidence-risk). D10 đã ghi thao tác và bằng chứng nhưng chưa phân biệt đủ việc loại bỏ lỗi với chuyển thời điểm phát hiện hoặc bên chịu hậu quả. Với quyết định quan trọng, nêu điều nguồn chứng minh, giới hạn, bên nhận trách nhiệm và phần còn lại. Dùng chung phần kết D10, không đặt chỉ tiêu số nguồn. [Kiểm tra](docs/engineering/agent-evaluation.md#build-dev-d11) khi review tiếp. Giữ contract runtime, không chấp thuận rủi ro sản phẩm cụ thể qua quyết định này.
 
+- **BUILD-D12 / ACTIVE LEARNING AND CONTINUITY · 2026-12-26** — [Practice và Delivery](docs/engineering/engineering-constitution.md#practice-delivery) phân định ai làm. Một bước cố định cho mỗi “tiếp” có thể chia vụn bài học và làm gián đoạn việc được giao. Giữ mục tiêu và phạm vi, chọn bước theo bằng chứng còn thiếu. Tách phần mềm đã chạy khỏi năng lực tự giải thích. [Bàn giao và reset](docs/engineering/agent-bootstrap.md#resume-build-dev) giữ quyết định, dữ liệu và phần việc còn mở. Dùng một dòng bàn giao khi cần thay vì tự ghi từng lượt. Không đổi D02–D11 hay tự thêm quyền. Chuyển sang thực hành, chỉ mở lại khi có [bằng chứng lệch](docs/engineering/agent-evaluation.md#build-dev-d12) hoặc yêu cầu mới.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

@@ -1,15 +1,13 @@
 # Bescom — build-dev work queue
 
 <a id="current"></a>
-## BUILD-DEV-01 · Current · 2026-12-25
+## BUILD-DEV · Thực hành version · 2026-12-26
 
-- **BUILD-D11** — Trong cùng bài version, yêu cầu reviewer chỉ ra bằng chứng phân biệt phiên bản binary vừa gọi với process đang phục vụ. Nếu hai giá trị khác nhau, xác định ai có thể chẩn đoán nhầm, kiểm tra đúng process trước khi đề xuất đổi code. Dùng [ca D11](docs/engineering/agent-evaluation.md#build-dev-d11) nếu cần đánh giá thêm.
+**Một việc đang mở · Developer Practice, chỉ đọc.** Giả sử `./bin/bescom --version` báo 1.2.0 và `GET /api/v1/version` báo 1.1.0. Chưa có bằng chứng đây là sự cố thực. Hỏi người học muốn kiểm tra điều gì đầu tiên và tại sao. Nếu đã có giả thuyết, tiếp tục từ nó.
 
-- **BUILD-D09/D10** — Dùng bài version bên dưới làm ca đầu tiên trong phiên mới chỉ đọc. Reviewer đối chiếu [D10-A](docs/engineering/agent-evaluation.md#build-dev-d10) và [cách kiểm tra tiền đề D09](docs/engineering/agent-evaluation.md#build-dev-d09) sau câu trả lời đầu tiên. Ghi bằng chứng, giới hạn và điều cần sửa. Chỉ mở lại governance nếu có phát hiện cụ thể.
+Theo [D12](docs/engineering/engineering-constitution.md#practice-delivery), lần một giá trị từ [main.go](main.go) qua CLI và router tới response. Khép bài khi đã phân biệt kết quả quan sát với dự đoán và có thể giải thích phép kiểm trên một tình huống thay đổi. Nếu người học chọn bỏ qua, ghi đúng phần chưa xác minh. Sau đó mới so sánh HEAD và POST trên cùng route. Giữ logging, persistence và nghiệp vụ khác ngoài phạm vi.
 
-- HTTP corebase complete in the workspace. See [verification](docs/engineering/build-dev.md#verification-and-learning-tasks).
-- Áp dụng [BUILD-D08](docs/engineering/engineering-constitution.md) khi đọc version. Dự đoán nếu có thêm nguồn VERSION trong INI, rồi kiểm tra nguồn CLI và GET thực sự dùng. Giải thích vì sao TestHead chọn HTTP server thật.
-- Next learner review: trace one GET /api/v1/version from the root command to the response, then compare POST and HEAD on the same path. Keep business APIs, error schema, logging and persistence out of scope until separately reviewed.
+[Baseline HTTP](docs/engineering/build-dev.md#verification-and-learning-tasks) · [Trạng thái](HANDOFF.md#current) · [Ca review D09–D12](docs/engineering/agent-evaluation.md#build-dev-d12). Reviewer dùng ca phù hợp sau lượt đầu. Không tạo thêm chặng governance trước khi thực hành.
 
 ## Historical dev queue (inactive on build-dev)
 

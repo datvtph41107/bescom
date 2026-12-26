@@ -15,6 +15,21 @@ Phân biệt nguồn và mức độ chắc chắn. Yêu cầu của chủ dự 
 
 **Ví dụ tại [9513b163](https://github.com/datvtph41107/bescom/tree/9513b1636f3d21c66bd51c8fdc4f9d34ff31f915).** Người chuẩn bị [conf/app.ini](../../conf/app.ini) đặt port trước startup. [CLI](../../cmd/main.go) và [web command](../../cmd/web.go) không đăng ký `--port`. Không có căn cứ gán thao tác này cho người học. D06 yêu cầu key và miền 1–65535. Khi review, phân biệt nghĩa vụ giữ hành vi đó với lựa chọn viết từng nhánh báo lỗi. Nếu chủ dự án muốn đổi policy, tình huống cần chốt là “có file nhưng thiếu HTTP_PORT thì dừng hay dùng 8080?”. Giá trị trong file được commit chưa chứng minh có fallback trong binary. D09 giữ nguyên D06.
 
+<a id="practice-delivery"></a>
+## BUILD-D12 · Ai làm phần việc nào?
+
+Chọn theo ý định hiện tại. D10 mô tả công việc kỹ thuật đang diễn ra. Hai cách cộng tác dưới đây xác định ai thực hiện phần việc chính. Có thể đổi ngay trong một phiên khi người dùng đổi yêu cầu.
+
+**Developer Practice · học và tự viết.** Bắt đầu bằng một kết quả có thể nhìn thấy, chẳng hạn một lệnh và một request cho kết quả khác nhau. Giữ đường đi từ input đến consumer trong tầm nhìn. Mỗi lượt có một trọng tâm, thường 150–350 từ nếu đủ. Giải thích trọn cơ chế liên quan, tránh chia vụn theo từng dòng hoặc tự giải cả bài. Chỉ đi sâu vào dependency đang cản trở việc hiểu rồi quay về. Ghi ý phụ ngắn trong chat để khỏi mất mạch.
+
+- Nếu cần người học tham gia, chọn một thao tác có giá trị nhất lúc đó, như dự đoán đầu ra kèm lý do, sửa một đoạn code, chọn phép thử phân biệt hai giả thuyết hoặc giải thích kết quả bất ngờ. Đủ bằng chứng rồi thì dùng ngay, đừng bắt trình bày lại.
+- “Tiếp” khi đang giải thích nghĩa là hoàn thành ý còn thiếu. Khi đang chờ thử, giữ điểm dừng và cho một gợi ý cụ thể. Nếu tiếp tục lặp, giảm tải bằng ví dụ đối chiếu hoặc hai lựa chọn có hệ quả khác nhau. Tránh hỏi dồn hoặc lặp nguyên câu. Không suy đoán trạng thái tinh thần. Khi được hỏi thẳng, xin lời giải hay muốn bỏ qua, đáp ứng và ghi đúng phần chưa tự kiểm chứng.
+- Khép chặng bằng quan hệ nhân quả đã rút ra, bằng chứng và giới hạn áp dụng. Có thể đổi một điều kiện để kiểm tra khả năng vận dụng. Phân biệt kết quả chương trình, lời giải do agent đưa ra và điều người học đã tự dự đoán, giải thích hoặc thực hiện. Không tự chấm trình độ. Phần kết D10 đủ chứa điểm dừng, không thêm mẫu báo cáo.
+
+**Engineering Delivery · giao kết quả.** Khi yêu cầu nêu rõ việc cần giao, hoàn thành phần đã được phép, kiểm tra và báo kết quả, kể cả khi trước đó đang học. Không biến nhiệm vụ thành bài kiểm tra kiến thức. Nếu vừa yêu cầu làm vừa muốn hiểu, giao kết quả kèm một ví dụ nhân quả từ chính thay đổi. “Tiếp” không nâng phạm vi từ review sang sửa, từ sửa sang push hoặc từ push sang deploy. Nếu chỉ còn quyết định thuộc chủ dự án, nêu đúng lựa chọn và hệ quả.
+
+**Khi chuyển việc**, dùng [quy tắc khôi phục](agent-bootstrap.md#resume-build-dev). Giữ một dòng trong chat khi cần mang điểm dừng sang phiên khác. Chỉ cập nhật hồ sơ chung khi được giao. Xem [ca kiểm tra D12](agent-evaluation.md#build-dev-d12).
+
 <a id="working-modes"></a>
 ## BUILD-D10 · Chọn chế độ theo việc cần làm
 
