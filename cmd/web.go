@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/datvtph41107/bescom/modules/setting"
@@ -27,14 +26,13 @@ func runWeb(_ context.Context, c *cli.Command) error {
 		return fmt.Errorf("unexpected argument %q", c.Args().First())
 	}
 
-	cfg, err := setting.Load("conf/app.ini")
+	cfg, err := setting.Load()
 	if err != nil {
 		return err
 	}
 
-	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(cfg.HTTPPort))
 	webRoutes := routers.NormalRoutes(c.Root().Version)
-	return listen(addr, webRoutes)
+	return listen(cfg.Server.ListenAddr(), webRoutes)
 }
 
 func listen(addr string, handler http.Handler) error {

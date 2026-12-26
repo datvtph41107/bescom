@@ -1,6 +1,8 @@
 # BUILD-DEV-01 — Local HTTP corebase
 
-Branch `build-dev` · reviewed base [d0a079e](https://github.com/datvtph41107/bescom/tree/d0a079e0302514f2808fa9411c172fd58a82a0c8) · 2026-12-25
+Settings checkpoint BUILD-D06 · 2026-12-26 · [decision](#settings-checkpoint)
+
+Original HTTP baseline · reviewed base [d0a079e](https://github.com/datvtph41107/bescom/tree/d0a079e0302514f2808fa9411c172fd58a82a0c8) · 2026-12-25
 
 ## Requirement and reading order
 
@@ -9,8 +11,20 @@ The operator starts a local web server from the repository root. The client can 
 1. [main.go](../../main.go) supplies the build version (default `development`) and exit status.
 2. [cmd/main.go](../../cmd/main.go) registers web as the default urfave command. Help and version work without INI.
 3. [cmd/web.go](../../cmd/web.go) checks arguments and calls [setting.Load](../../modules/setting/setting.go) once. The working directory determines where `conf/app.ini` is read. The required [server] HTTP_PORT is an integer from 1 to 65535. Missing file, parse errors and invalid settings stop startup.
-4. `runWeb` combines the fixed loopback host with the port. It passes `c.Root().Version` to [NormalRoutes](../../routers/init.go). Chi registers the home handler and mounts [API v1](../../routers/api/v1/api.go). [misc.Version](../../routers/api/v1/misc/version.go) captures the build string when routes are assembled. No version key or mutable package state is needed.
+4. [server.go](../../modules/setting/server.go) maps the server section. `cfg.Server.ListenAddr()` combines the fixed IPv4 loopback address with the configured port. `runWeb` passes this address to `listen`. It passes `c.Root().Version` to [NormalRoutes](../../routers/init.go). Chi registers the home handler and mounts [API v1](../../routers/api/v1/api.go). [misc.Version](../../routers/api/v1/misc/version.go) captures the build string when routes are assembled. No version key or mutable package state is needed.
 5. `listen(addr, handler)` binds before printing the listener address. A bind failure propagates to the CLI with exit code 1. The server owns the listener through Serve and has a 5-second header read timeout. Stop local development with Ctrl+C.
+
+## Settings checkpoint
+
+The web action rejects unexpected arguments before reading the file. With no INI, `bescom web extra` reports the argument error. Moving loading into a web Before hook while leaving validation in the action would hide that error. The version and help commands never require configuration.
+
+Follow [Gitea's section loader](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/server.go) for the server-specific rules. Keep the result local to each command. Only `listen` opens the socket, so a valid port can still produce a bind error.
+
+BUILD-D06 closes the single-file settings scope. Keep port 1–65535 because port zero requests a system-selected port. Reopen only for a regression or a changed requirement such as another configuration source, write-back or a new consumer with a different initialization order.
+
+Verified on Linux with Go 1.27.1 against c88241f. Both builds passed make test and make build. The updated active packages passed vet and race checks. Both binaries agreed on missing and invalid configuration, argument precedence, help, version, default and explicit web, version JSON on ports 8080 and 9090 and duplicate bind failure.
+
+Next CLI task after BUILD-D06. Capture stderr from `bescom web --wat` and remove the duplicate diagnostic while keeping exit 1.
 
 ## Routing choices
 
