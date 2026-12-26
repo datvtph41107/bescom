@@ -10,5 +10,7 @@ var Version = "development"
 
 func main() {
 	app := cmd.NewMainApp(Version)
-	os.Exit(cmd.RunMainApp(app, os.Args...))
+	if code := cmd.RunMainApp(app, os.Args...); code != 0 {
+		os.Exit(code)
+	}
 }

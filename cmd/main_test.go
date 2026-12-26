@@ -46,3 +46,32 @@ func TestWebRejectsArgumentsBeforeLoadingConfig(t *testing.T) {
 		t.Fatalf("expected argument error before missing file, got %v", err)
 	}
 }
+
+func TestCommandErrorReportedOnce(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, tc := range []struct {
+		args string
+		want string
+	}{
+		{"--wat", "Incorrect Usage: flag provided but not defined: -wat"},
+		{"web --wat", "Incorrect Usage: flag provided but not defined: -wat"},
+		{"web extra", `unexpected argument "extra"`},
+		{"web", `load config "conf/app.ini"`},
+	} {
+		t.Run(tc.args, func(t *testing.T) {
+			app := NewMainApp("test")
+			var out, diagnostics bytes.Buffer
+			app.Writer, app.ErrWriter = &out, &diagnostics
+			args := strings.Fields("bescom " + tc.args)
+			if code := RunMainApp(app, args...); code != 1 {
+				t.Fatalf("exit code = %d, want 1", code)
+			}
+			if out.Len() != 0 {
+				t.Errorf("unexpected stdout %q", out.String())
+			}
+			if got := diagnostics.String(); !strings.Contains(got, tc.want) || strings.Count(got, "\n") != 1 || !strings.HasSuffix(got, "\n") {
+				t.Errorf("stderr = %q, want one line containing %q", got, tc.want)
+			}
+		})
+	}
+}

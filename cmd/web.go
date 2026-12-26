@@ -15,9 +15,10 @@ import (
 
 func newWebCommand() *cli.Command {
 	return &cli.Command{
-		Name:   "web",
-		Usage:  "Start the local HTTP server",
-		Action: runWeb,
+		Name:         "web",
+		Usage:        "Start the local HTTP server",
+		OnUsageError: usageError,
+		Action:       runWeb,
 	}
 }
 

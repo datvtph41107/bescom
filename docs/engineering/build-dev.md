@@ -24,7 +24,11 @@ BUILD-D06 closes the single-file settings scope. Keep port 1–65535 because por
 
 Verified on Linux with Go 1.27.1 against c88241f. Both builds passed make test and make build. The updated active packages passed vet and race checks. Both binaries agreed on missing and invalid configuration, argument precedence, help, version, default and explicit web, version JSON on ports 8080 and 9090 and duplicate bind failure.
 
-Next CLI task after BUILD-D06. Capture stderr from `bescom web --wat` and remove the duplicate diagnostic while keeping exit 1.
+## BUILD-D07 — CLI diagnostics
+
+The root and web commands return usage errors through `OnUsageError`. This suppresses urfave's automatic usage output. [RunMainApp](../../cmd/main.go) reports the returned error once through the root ErrWriter. A successful command returns normally from main. On failure main exits with status 1. Keep the same callback on future commands that parse flags.
+
+Compared with ba64caf, `bescom --wat` and `bescom web --wat` now produce one line on stderr, empty stdout and exit 1. Explicit help and version still work without configuration. Missing INI, an unexpected argument and an occupied port each produce one diagnostic and exit 1. Verified on Linux with the binary, make build, make test, vet and race checks for active packages.
 
 ## Routing choices
 
