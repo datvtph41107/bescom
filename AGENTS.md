@@ -4,6 +4,8 @@
 
 For build-dev sessions, resolve and inspect build-dev HEAD, use its current entries and do not automatically switch to dev or apply historical T01 tasks. The product requirements and general engineering principles below remain in force. User writes each subsequent implementation unless explicitly authorizing an agent change. Do not merge or deploy this learning branch by default.
 
+**BUILD-D09 · Kiểm tra tiền đề.** Trước khi đề xuất giải pháp, xác định ai thực hiện hành vi, qua đâu, trong giai đoạn nào và bằng chứng nào cho thấy cần can thiệp. Phân biệt yêu cầu với giả thuyết, thí nghiệm cũ và ví dụ từ dự án khác. Nếu lựa chọn còn thiếu làm đổi contract, kiểm tra nguồn trước rồi hỏi chủ dự án đúng điểm cần chốt. Xem [quy tắc và ví dụ](docs/engineering/engineering-constitution.md#problem-framing).
+
 **Quy chuẩn build-dev · BUILD-D08.** Khi khôi phục, đọc [kỷ luật ra quyết định](docs/engineering/engineering-constitution.md) cùng SHA. Trước thay đổi đáng kể, đối chiếu giữ nguyên và phương án nhỏ nhất trên cùng tình huống. Lần theo caller, state, resource và đường lỗi đến kết quả quan sát được. Yêu cầu căn cứ cho validation và abstraction. Phân biệt quy chuẩn Gitea, implementation, ý kiến review và policy BESCOM. Khi yêu cầu đọc toàn bộ source, báo rõ phạm vi nội dung đã đọc và phần chỉ kiểm kê. Tự kết luận trong thẩm quyền, ghi rõ điều kiện mở lại. Quy chuẩn này không mở rộng quyền sửa code.
 
 ## Historical dev entry (for legacy work only)

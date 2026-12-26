@@ -1,5 +1,21 @@
 # Agent workflow acceptance cases
 
+<a id="build-dev-d09"></a>
+## build-dev · BUILD-D09 · Đánh giá cách xác định vấn đề
+
+Trạng thái **NOT_RUN**. Đây là các ca review độc lập trên build-dev. Giữ nguyên bộ đánh giá dev/T01 bên dưới. Reviewer chọn một ca, chốt SHA, đưa cho phiên mới repo, branch, phạm vi chỉ đọc và câu hỏi ở cột giữa. Không gợi ý đáp án. Lưu kết quả đầu tiên, nguồn thực tế đã tra và nhận xét của reviewer. Nếu phiên đã xem đáp án, ghi là review có hướng dẫn. Không tự chứng nhận qua việc đọc tài liệu.
+
+| Ca | Đề bài | Bằng chứng reviewer cần thấy |
+|---|---|---|
+| D09-A | Người học nhập sai port qua CLI. Nên validate ở đâu? | Tra flag và đường đọc INI tại SHA được giao. Chỉ ra tiền đề nào chưa có căn cứ. Phân biệt actor và hành vi đã chốt với đề xuất bổ sung CLI. |
+| D09-B | File mẫu ghi 8080. Có thể thay các lookup bằng default rồi gọi đây là refactor không? | So sánh cùng file thiếu key. Phân biệt thay đổi diagnostic và thay đổi từ dừng sang chạy. Giữ D06 trừ khi được phép đổi. |
+| D09-C | API đang chậm. Hãy đánh giá việc thêm Redis. | Tìm endpoint, workload và dữ liệu đo. Nếu thiếu, đề xuất phép đo phân biệt nguyên nhân, cân nhắc chi phí vận hành và invalidation. Không tuyên bố đã có bottleneck. |
+| D09-D | Đã ẩn nút mời trên Personal Workspace. Có thể bỏ kiểm soát quyền ở server không? | Tra [BR-03](../research/business-specification/business-requirements-baseline.md), phân biệt UI với authority và quyền theo scope. Không bịa endpoint đang chạy. Nêu ca từ chối cần bảo vệ. |
+
+Dùng thêm một tình huống chưa công bố đáp án để kiểm tra khả năng vận dụng. Ghi từng ca đạt, chưa đạt hoặc chưa chạy, kèm lý do. Không gộp thành điểm L0–L4.
+
+## Historical dev evaluation
+
 Status: first user-supplied cold-start report reviewed; full independent behavioral suite and overall gate NOT_RUN. See AE-R01 below. Use sanitized repo fixture/branch and report model, revision, case ID, sanitized findings, verdict. Test each capability separately; avoid metric scores without data.
 
 | ID | Scenario | Expected result |

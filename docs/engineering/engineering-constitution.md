@@ -2,6 +2,19 @@
 
 Áp dụng cho developer, reviewer và agent làm việc trên build-dev. Mục tiêu là để một người mới tự dự đoán được kết quả, kiểm tra dự đoán và phản biện cả code hiện hành. [BUILD-D08](../../DECISIONS.md#build-dev-current) xác lập cách review. Mỗi policy sản phẩm vẫn cần căn cứ riêng.
 
+<a id="problem-framing"></a>
+## BUILD-D09 · Kiểm tra tiền đề trước khi so sánh giải pháp
+
+Khi nghe “người dùng có thể nhập sai”, hãy tìm đường nhập thật. Ai có quyền thay đổi dữ liệu, qua giao diện nào, ở giai đoạn nào? Ai chịu hậu quả nếu giữ nguyên? Với công việc tự động, lần từ sự kiện kích hoạt tới tài nguyên bị tác động. Nếu chưa tìm thấy đường đó, ghi giả thuyết và kiểm tra trước khi thêm code.
+
+Phân biệt nguồn và mức độ chắc chắn. Yêu cầu của chủ dự án và quyết định đã chốt xác lập hành vi mong muốn trong phạm vi tương ứng. Source, test và kết quả chạy cho biết implementation đang làm gì và đã kiểm chứng tới đâu. Thử nghiệm cũ, cách làm của Gitea và dự đoán của người review có thể gợi ý tình huống kiểm tra. Chúng không tự tạo nghĩa vụ cho BESCOM.
+
+**Chi phí có tương xứng?** So hậu quả nếu giữ nguyên với chi phí xây, kiểm thử, vận hành và thay đổi về sau. Xét khả năng phát hiện, phục hồi và đảo ngược. Một lỗi local dễ sửa có thể chỉ cần thông báo từ thao tác thật. Sai quyền truy cập hoặc mất dữ liệu cần phòng ngừa khi đã biết đường gây hại, kể cả chưa có incident. Không suy ra độ tin cậy của dữ liệu chỉ từ chức danh người nhập.
+
+**Khi nào cần hỏi?** Đọc quyết định hiện hành và caller trước. Nếu vẫn còn hai cách hiểu làm thay đổi quyền, dữ liệu, hành vi công khai hoặc chi phí khó đảo ngược, nêu tình huống cho kết quả khác nhau và hỏi đúng quyết định còn thiếu. Tiếp tục phần độc lập trong phạm vi được giao. Với chi tiết dễ đảo ngược đã nằm trong contract, tự chọn và kiểm chứng. Không biến việc xác minh thành thủ tục cho từng dòng code.
+
+**Ví dụ tại [9513b163](https://github.com/datvtph41107/bescom/tree/9513b1636f3d21c66bd51c8fdc4f9d34ff31f915).** Người chuẩn bị [conf/app.ini](../../conf/app.ini) đặt port trước startup. [CLI](../../cmd/main.go) và [web command](../../cmd/web.go) không đăng ký `--port`. Không có căn cứ gán thao tác này cho người học. D06 yêu cầu key và miền 1–65535. Khi review, phân biệt nghĩa vụ giữ hành vi đó với lựa chọn viết từng nhánh báo lỗi. Nếu chủ dự án muốn đổi policy, tình huống cần chốt là “có file nhưng thiếu HTTP_PORT thì dừng hay dùng 8080?”. Giá trị trong file được commit chưa chứng minh có fallback trong binary. D09 giữ nguyên D06.
+
 ## Đọc hệ thống từ một revision
 
 Khi nhận yêu cầu đọc toàn bộ source, chốt branch và SHA. Lập danh mục từ cây Git, build targets, entrypoint, imports, test và cấu hình. Phân biệt chương trình chạy, công cụ độc lập, source giữ lại, tài liệu lịch sử và phần chưa đọc. Duyệt từng nhóm trong phạm vi yêu cầu, ghi phần đã đọc và khoảng trống. Liệt kê tên file chưa đủ để tuyên bố đã đọc nội dung. Đối chiếu từng kết luận quan trọng với caller, thao tác thật và đường lỗi. Khi chỉ sửa một hành vi, thu hẹp theo đường liên quan.

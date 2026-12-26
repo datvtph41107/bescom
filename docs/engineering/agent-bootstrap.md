@@ -2,7 +2,9 @@
 
 > Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
 
-**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 và BUILD-D09](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+
+Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) tới khi đã thu câu trả lời đầu tiên.
 
 Dùng với chat, tài khoản khác, IDE hoặc agent. Chỉ cần quyền đọc [repo dev](https://github.com/datvtph41107/bescom/tree/dev) hoặc bản chụp có SHA. Không yêu cầu bộ nhớ tài khoản. Quyền truy cập, tùy chỉnh và trạng thái cục bộ không tự chuyển theo. Hướng dẫn cá nhân giúp tìm điểm vào; khi dự án tiến lên, sửa hồ sơ trong Git thay vì đổi prompt liên tục.
 

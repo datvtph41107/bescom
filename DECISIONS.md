@@ -13,6 +13,8 @@
 - **BUILD-D07 / CLI** — [08a5c886](https://github.com/datvtph41107/bescom/commit/08a5c88614c3a6f2339d0c727f6b9d1b4c89e083). RunMainApp báo lỗi một lần qua ErrWriter. main trả về bình thường khi thành công và thoát 1 khi lỗi.
 - **BUILD-D08 / ENGINEERING REVIEW · 2026-12-26** — Áp dụng [kỷ luật ra quyết định](docs/engineering/engineering-constitution.md) cho build-dev. So sánh đánh đổi và kiểm chứng qua consumer trước khi tăng complexity. Chọn review theo hành vi vì đếm nhánh hoặc sao chép pattern không phân biệt được validation có căn cứ với kiểm tra trùng. Chi phí là reviewer phải truy vết caller và failure case. Kiểm bằng một thay đổi giả định trên cùng input. Xem lại nếu quy tắc bỏ sót regression hoặc cản trở thay đổi nhỏ mà không thêm bằng chứng. Giữ nguyên D02–D07 và quyền triển khai.
 
+- **BUILD-D09 / ENGINEERING REVIEW · 2026-12-26** — [Xác định vấn đề](docs/engineering/engineering-constitution.md#problem-framing) trước khi áp dụng D08. Một giải pháp có thể hợp lệ về kỹ thuật dù actor hoặc đường nhập đang giả định chưa tồn tại. Xác minh nguồn, hậu quả và chi phí đảo ngược trước khi thêm policy. Hỏi khi thiếu lựa chọn quan trọng, tránh áp checklist cho việc nhỏ. Giữ D02–D08 và hành vi runtime. Xem lại khi [đánh giá độc lập](docs/engineering/agent-evaluation.md#build-dev-d09) cho thấy vẫn tự tạo requirement hoặc trì hoãn quyết định đã đủ căn cứ.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

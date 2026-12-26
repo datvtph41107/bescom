@@ -1,6 +1,10 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### BUILD-D09 · 2026-12-26 · Kiểm tra tiền đề
+
+Base [9513b163](https://github.com/datvtph41107/bescom/tree/9513b1636f3d21c66bd51c8fdc4f9d34ff31f915). Cập nhật AGENTS.md, DECISIONS.md, TODO.md, HANDOFF.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-evaluation}.md. Đối chiếu CLI, web, INI, loader và test. Không có flag port trong CLI tại base. Giữ D06, chưa đổi policy khi thiếu key. Chỉ thay tài liệu. Build, test runtime và đánh giá độc lập NOT_RUN. Bước kế theo [TODO](TODO.md#current).
+
 ### BUILD-D08 · 2026-12-26 · Engineering review
 
 Base [08a5c886](https://github.com/datvtph41107/bescom/tree/08a5c88614c3a6f2339d0c727f6b9d1b4c89e083). Thêm [docs/engineering/engineering-constitution.md](docs/engineering/engineering-constitution.md), nối AGENTS.md và docs/engineering/agent-bootstrap.md, cập nhật DECISIONS.md, TODO.md và HANDOFF.md. D06–D07 được lập chỉ mục lại theo commit có sẵn. D08 thay đổi cách review, giữ nguyên runtime.
