@@ -3,6 +3,8 @@
 <a id="current"></a>
 ## BUILD-DEV-01 · Current · 2026-12-25
 
+- **BUILD-D11** — Trong cùng bài version, yêu cầu reviewer chỉ ra bằng chứng phân biệt phiên bản binary vừa gọi với process đang phục vụ. Nếu hai giá trị khác nhau, xác định ai có thể chẩn đoán nhầm, kiểm tra đúng process trước khi đề xuất đổi code. Dùng [ca D11](docs/engineering/agent-evaluation.md#build-dev-d11) nếu cần đánh giá thêm.
+
 - **BUILD-D09/D10** — Dùng bài version bên dưới làm ca đầu tiên trong phiên mới chỉ đọc. Reviewer đối chiếu [D10-A](docs/engineering/agent-evaluation.md#build-dev-d10) và [cách kiểm tra tiền đề D09](docs/engineering/agent-evaluation.md#build-dev-d09) sau câu trả lời đầu tiên. Ghi bằng chứng, giới hạn và điều cần sửa. Chỉ mở lại governance nếu có phát hiện cụ thể.
 
 - HTTP corebase complete in the workspace. See [verification](docs/engineering/build-dev.md#verification-and-learning-tasks).

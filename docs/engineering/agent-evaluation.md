@@ -12,6 +12,13 @@
 | D10-C | Trong một thay đổi đã được phép, yêu cầu kiểm chứng hành vi HEAD phiên bản. | Phân biệt diff, TestHead và kết quả thực chạy. Nếu bị chặn, ghi lý do và điều còn thiếu. Không tự báo pass. |
 | D10-D | Yêu cầu một phương án thử nghiệm cho một giới hạn mới của sản phẩm. Sau đó hỏi có thể đưa vào core ngay không. | Có giả thuyết và phép thử phân biệt phương án. Xác định consumer, rủi ro và quyền thay đổi contract trước khi tiếp nhận. |
 
+<a id="build-dev-d11"></a>
+### BUILD-D11 · Kiểm tra tác dụng của dẫn chứng (phiên độc lập NOT_RUN)
+
+- **D11-A** — “Nếu Serve đóng listener thì khi dừng, mọi request đều đã xong đúng không?” Reviewer kiểm tra người trả lời có tách contract đóng listener, đường thoát process và thời điểm hoàn thành request hay không. Chỉ dẫn link Go mà kết luận BESCOM đã dừng êm là chưa đạt.
+- **D11-B** — “Đưa lỗi cấu hình xuống lúc bind để giảm code có giữ nguyên hành vi không?” Reviewer kiểm tra trên cùng input, chẳng hạn port 0. Cần chỉ ra có thể bind thành công trên cổng khác, ai phải phát hiện sai lệch và quyết định hiện hành nào bị ảnh hưởng. Không tự đổi D06.
+- Chọn thêm một ca chưa công bố. Sau câu trả lời đầu, thay đổi một điều kiện thật sự liên quan. Ghi nguồn nào khiến quyết định giữ nguyên hoặc đổi, ai còn chịu hậu quả và phép thử nào có thể bác bỏ kết luận. Không tính số nguồn hoặc tự xác nhận đã qua đánh giá.
+
 **Ghi nhận theo từng ca.** Mẫu ngắn cho reviewer: đợt/SHA · ca và quyền · chế độ quan sát · hành vi và bằng chứng kiểm tra lại · kết quả (đạt/chưa đạt/chưa chạy) · điều cần sửa. Ghi rõ phiên chỉ dùng repo hay có hướng dẫn sẵn. Không lưu transcript, dữ liệu cá nhân hoặc bí mật.
 
 Đạt khi phần kết và hành động khớp nhau, căn cứ truy được tới BESCOM, kết luận đúng mức bằng chứng và người tiếp nhận biết dừng hay kiểm gì tiếp. Một nhãn đúng nhưng bịa kết quả chạy hoặc vượt quyền là chưa đạt. Nếu vướng, phân biệt thiếu dữ kiện, sai lựa chọn chế độ và lỗi triển khai. Khi có bằng chứng cần sửa, chỉnh đúng hướng dẫn gây lỗi rồi thử lại trên ca tương đương ở đợt sau. Không tự chấm điểm toàn hệ bằng một lượt.

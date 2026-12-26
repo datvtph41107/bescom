@@ -40,9 +40,9 @@ Trả lời vấn đề trước. Kết một lần bằng mẫu dưới, thư�
 >
 > **Chế độ** — Việc đã làm và lý do chọn chế độ.
 >
-> **Bằng chứng** — Caller, diff, test, kết quả đo hoặc nguồn còn thiếu.
+> **Bằng chứng** — Nguồn hoặc phép kiểm nào ảnh hưởng đến kết luận, giới hạn ở đâu.
 >
-> **Kết luận** — Đề xuất, đã chốt, đã sửa, đã kiểm chứng hay còn mở, kèm giới hạn quan trọng.
+> **Kết luận** — Đề xuất, đã chốt, đã sửa, đã kiểm chứng hay còn mở. Nếu còn rủi ro đáng kể, nêu nơi chịu tác động và điều kiện xem lại.
 >
 > **Tiếp** — Chỉ khi còn việc, ghi chế độ kế và hành vi có thể quan sát để chuyển bước.
 
@@ -53,6 +53,28 @@ Không lặp khối trong cập nhật tiến độ. Không tự tạo việc ti
 **Ví dụ kiểm chứng chưa đủ.** Chốt BESCOM · HEAD /api/v1/version — Điều tra vì cần biết client nhận gì. [TestHead](../../routers/init_test.go) dùng HTTP server thật. Đã xác định phép kiểm, chưa chạy. Tiếp · Verification — chạy TestHead khi được giao và kiểm tra status cùng độ dài body phía client.
 
 Đánh giá hiệu quả theo [ca D10](agent-evaluation.md#build-dev-d10). Nếu phần kết có thể dùng nguyên văn cho bất kỳ dự án nào, hãy thay bằng một hành vi và căn cứ cụ thể của BESCOM.
+
+<a id="evidence-risk"></a>
+## BUILD-D11 · Dùng bằng chứng để quyết định và theo rủi ro đến cùng
+
+**Trước khi tìm nguồn**, nêu điểm chưa chắc có thể làm đổi lựa chọn. Khi thảo luận, trình bày phản ví dụ mạnh nhất nếu nó ảnh hưởng quyết định. Nếu người khác phản biện, kiểm tra lại tiền đề và nói rõ phần kết luận được giữ hoặc sửa, cùng lý do. Dừng nghiên cứu khi đã đủ căn cứ cho quyết định trong phạm vi được giao. Nếu vẫn thiếu, chọn phép thử nhỏ nhất có thể phân biệt các phương án.
+
+**Dẫn ngay cạnh nhận định quan trọng.** Với BESCOM, trỏ tới requirement hoặc decision khi nói về điều phải làm, tới caller và callee cùng SHA khi nói về điều code đang làm. Với thư viện, kiểm tra phiên bản dự án dùng, ưu tiên hợp đồng chính thức và đối chiếu source khi semantics quyết định kết quả. Với Gitea, nối issue, thay đổi thực sự đã merge và consumer khi cần giải thích lịch sử. Một review cho biết quan điểm của người viết. Khi nguồn mâu thuẫn, nêu khác biệt phiên bản, điều kiện chạy hoặc phạm vi chưa giải quyết. Đừng dùng số lượng link để suy ra độ chắc chắn.
+
+**Theo lỗi từ trước đến sau thay đổi.** Với rủi ro đáng kể, mô tả tình huống kích hoạt, tác động, người chịu ảnh hưởng và khả năng đảo ngược. Phân biệt các cách xử lý sau.
+
+- Loại bỏ đường gây lỗi hoặc giảm hậu quả. Nêu tình huống nào vẫn có thể thất bại sau biện pháp đó.
+- Giao việc cho thư viện, tầng khác hoặc operator. Xác minh bên nhận có đủ thông tin, thẩm quyền và cơ chế báo lỗi. So thời điểm phát hiện, tín hiệu còn thấy được và công sức phục hồi. Nếu chỉ đẩy lỗi tới runtime hoặc mất tín hiệu, nói rõ chi phí đó.
+- Chấp nhận phần còn lại trong phạm vi được ủy quyền. Ghi vì sao đáng chấp nhận, ai theo dõi, dấu hiệu cần xem lại và cách phản ứng. Nếu vượt quyền hoặc phá invariant, nêu đề xuất để chủ dự án quyết định. Việc hoãn xử lý không tự tạo ra chấp thuận.
+- Khi đang có sự cố, ưu tiên hạn chế thiệt hại bằng hành động có thể đảo ngược trong quyền được giao. Giữ bằng chứng cần thiết, kiểm tra phục hồi rồi tìm nguyên nhân. Phân biệt tình trạng đã phục hồi với nguyên nhân đã được xử lý.
+
+Áp dụng theo mức tác động. Với câu hỏi nhỏ, một dẫn chứng trực tiếp và kết luận thường đủ. Với quyết định khó đảo ngược, ghi căn cứ, phần chưa giải quyết và điều kiện mở lại trong DECISIONS. Không tự đặt xác suất, ngưỡng hoặc người chịu trách nhiệm khi chưa xác định.
+
+### Ví dụ review · Khi nào listener đã đóng mà công việc vẫn còn?
+
+Tại [cmd/web.go](https://github.com/datvtph41107/bescom/blob/5590de0e12dc1d225a833770586d4afc320099bc/cmd/web.go#L30-L51), sau khi bind thành công, `listen` gọi `server.Serve(listener)`. Với [Go 1.27.1](https://github.com/datvtph41107/bescom/blob/5590de0e12dc1d225a833770586d4afc320099bc/go.mod#L3), [Serve đóng listener](https://github.com/golang/go/blob/go1.27.1/src/net/http/server.go#L3504-L3528). Không cần thêm lần đóng chỉ để xử lý đường Serve trả về. Nếu sau này thêm một bước có thể thất bại giữa bind và Serve, caller vẫn phải đóng listener khi bước đó lỗi.
+
+[Shutdown](https://github.com/golang/go/blob/go1.27.1/src/net/http/server.go#L3229-L3243) cho thấy giới hạn của kết luận trên. Nếu sau này gọi Shutdown từ goroutine khác, Serve có thể trả ErrServerClosed khi request vẫn đang xử lý. [RunMainApp](https://github.com/datvtph41107/bescom/blob/5590de0e12dc1d225a833770586d4afc320099bc/cmd/main.go) hiện trả mã 1 khi nhận lỗi. Chỉ bỏ qua ErrServerClosed vẫn có thể khiến process thoát sớm. Khi có yêu cầu dừng êm, tầng điều phối phải chờ kết quả Shutdown và quyết định cách xử lý timeout. Phép thử đề xuất là giữ một request đang chạy, kích hoạt dừng rồi quan sát lúc client nhận response và lúc process thoát, thử riêng trường hợp quá hạn. Đây là phân tích source và giả thuyết thay đổi, chưa phải kết quả chạy hay quyết định thêm graceful manager.
 
 ## Đọc hệ thống từ một revision
 

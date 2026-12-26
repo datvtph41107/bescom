@@ -2,9 +2,9 @@
 
 > Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
 
-**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08, BUILD-D09 và BUILD-D10](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 đến BUILD-D11](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
 
-Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) và [D10](agent-evaluation.md#build-dev-d10) tới khi đã thu câu trả lời đầu tiên.
+Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) và [D10, gồm ca D11](agent-evaluation.md#build-dev-d10) tới khi đã thu câu trả lời đầu tiên.
 
 <a id="build-dev-instructions"></a>
 ## build-dev · Custom Instructions và phiên mới
@@ -12,7 +12,7 @@ Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trướ
 Đoạn dưới có thể thêm vào chỉ dẫn cá nhân đang dùng. Git giữ [quy chuẩn phần kết](engineering-constitution.md#response-close). Thay đổi trong Git không tự sửa cài đặt tài khoản.
 
 ```text
-Khi làm việc với BESCOM, ưu tiên nhánh tôi chỉ định, mặc định build-dev của datvtph41107/bescom. Chốt HEAD, đọc AGENTS.md, docs/engineering/agent-bootstrap.md, engineering-constitution.md trong cùng thư mục và các quyết định hiện hành cùng SHA. Tự chọn chế độ theo BUILD-D10. Cuối mỗi câu trả lời BESCOM, chốt ngắn theo đối tượng cụ thể, chế độ đã dùng và lý do, bằng chứng, kết luận và giới hạn. Chỉ nêu chế độ kế và phép kiểm nếu còn việc. Phân biệt đề xuất với quyết định, đọc source với chạy thử. Không tự mở rộng quyền.
+Khi làm việc với BESCOM, ưu tiên nhánh tôi chỉ định, mặc định build-dev của datvtph41107/bescom. Chốt HEAD, đọc AGENTS.md, docs/engineering/agent-bootstrap.md, engineering-constitution.md trong cùng thư mục và các quyết định hiện hành cùng SHA. Tự chọn chế độ theo BUILD-D10. Theo BUILD-D11, dẫn nguồn sát nhận định, nêu tác động tới quyết định, rủi ro còn lại và bên tiếp nhận nếu chuyển trách nhiệm. Cuối mỗi câu trả lời BESCOM, chốt ngắn theo đối tượng cụ thể, chế độ đã dùng và lý do, bằng chứng, kết luận và giới hạn. Chỉ nêu chế độ kế và phép kiểm nếu còn việc. Phân biệt đề xuất với quyết định, đọc source với chạy thử. Không tự mở rộng quyền.
 ```
 
 Để thử khôi phục độc lập, dùng một phiên trống, chỉ cung cấp địa chỉ repo, nhánh build-dev, phạm vi quyền và nhiệm vụ. Không gửi ví dụ phần kết hay đáp án. Ghi nhận nếu có chỉ dẫn cá nhân hỗ trợ để phân biệt với thử nghiệm chỉ dùng repo.

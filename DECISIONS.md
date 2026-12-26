@@ -17,6 +17,8 @@
 
 - **BUILD-D10 / WORKING MODES · 2026-12-26** — Áp dụng [sáu chế độ và phần kết BESCOM](docs/engineering/engineering-constitution.md#working-modes) cho build-dev. Chọn theo hành vi thực tế. Nhãn mức tính toán cũ không cho biết developer đã kiểm tra gì. Đổi lấy vài dòng cuối mỗi câu trả lời để reviewer đối chiếu căn cứ, kết luận và phần còn mở. Gói gọn cho câu ngắn. Kiểm qua [ca D10](docs/engineering/agent-evaluation.md#build-dev-d10) trước khi chỉnh tiếp. Giữ nguyên quyền làm việc và runtime.
 
+- **BUILD-D11 / EVIDENCE AND RISK · 2026-12-26** — [Dùng nguồn để quyết định và theo dõi rủi ro](docs/engineering/engineering-constitution.md#evidence-risk). D10 đã ghi thao tác và bằng chứng nhưng chưa phân biệt đủ việc loại bỏ lỗi với chuyển thời điểm phát hiện hoặc bên chịu hậu quả. Với quyết định quan trọng, nêu điều nguồn chứng minh, giới hạn, bên nhận trách nhiệm và phần còn lại. Dùng chung phần kết D10, không đặt chỉ tiêu số nguồn. [Kiểm tra](docs/engineering/agent-evaluation.md#build-dev-d11) khi review tiếp. Giữ contract runtime, không chấp thuận rủi ro sản phẩm cụ thể qua quyết định này.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

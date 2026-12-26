@@ -1,6 +1,10 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### BUILD-D11 · 2026-12-26 · Dẫn chứng và rủi ro
+
+Base [5590de0e](https://github.com/datvtph41107/bescom/tree/5590de0e12dc1d225a833770586d4afc320099bc). Cập nhật AGENTS.md, DECISIONS.md, HANDOFF.md, TODO.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-evaluation}.md. Đối chiếu cmd/web.go, cmd/main.go và Go 1.27.1 về Serve/Shutdown. Chốt quy ước review, chưa triển khai shutdown. Build, test runtime và đánh giá độc lập NOT_RUN. Áp dụng D11 trong [bài version](TODO.md#current).
+
 ### BUILD-D10 · 2026-12-26 · Chế độ và kết luận cuối lượt
 
 Base [8ce63dc6](https://github.com/datvtph41107/bescom/tree/8ce63dc6388c90f960278481374aa0ba6e31572a). Cập nhật AGENTS.md, DECISIONS.md, HANDOFF.md, TODO.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-evaluation}.md. Đối chiếu chỉ dẫn mode cũ và cách khôi phục. Trên build-dev dùng [một phần kết](docs/engineering/engineering-constitution.md#response-close). [Đoạn tùy chỉnh](docs/engineering/agent-bootstrap.md#build-dev-instructions) dành cho người dùng, không đồng bộ cài đặt tài khoản. Không đổi behavior Go. Build, test runtime và đánh giá độc lập NOT_RUN. Bước kế theo [TODO](TODO.md#current).
