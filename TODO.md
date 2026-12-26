@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## BUILD-DEV-01 · Current · 2026-12-25
 
-- **BUILD-D09** — Đánh giá một phiên mới ở chế độ chỉ đọc theo [các ca D09](docs/engineering/agent-evaluation.md#build-dev-d09). Ghi bằng chứng và giới hạn trước khi kết luận. Bài version bên dưới vẫn là bước học Go tiếp theo.
+- **BUILD-D09/D10** — Dùng bài version bên dưới làm ca đầu tiên trong phiên mới chỉ đọc. Reviewer đối chiếu [D10-A](docs/engineering/agent-evaluation.md#build-dev-d10) và [cách kiểm tra tiền đề D09](docs/engineering/agent-evaluation.md#build-dev-d09) sau câu trả lời đầu tiên. Ghi bằng chứng, giới hạn và điều cần sửa. Chỉ mở lại governance nếu có phát hiện cụ thể.
 
 - HTTP corebase complete in the workspace. See [verification](docs/engineering/build-dev.md#verification-and-learning-tasks).
 - Áp dụng [BUILD-D08](docs/engineering/engineering-constitution.md) khi đọc version. Dự đoán nếu có thêm nguồn VERSION trong INI, rồi kiểm tra nguồn CLI và GET thực sự dùng. Giải thích vì sao TestHead chọn HTTP server thật.

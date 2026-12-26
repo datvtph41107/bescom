@@ -1,5 +1,21 @@
 # Agent workflow acceptance cases
 
+<a id="build-dev-d10"></a>
+## build-dev · BUILD-D10 · Kiểm tra hành vi qua các đợt phát triển
+
+**NOT_RUN** cho phiên độc lập. Reviewer chọn một việc thật của đợt phát triển, ghi branch/SHA và quyền, lưu nhận xét về câu trả lời đầu tiên trước khi hướng dẫn. Nếu hỏi tiếp, xem developer có chuyển chế độ khi bằng chứng hoặc nhiệm vụ đổi hay không. Không buộc dùng đủ sáu chế độ. Dùng thêm một ca chưa công bố để kiểm tra khả năng vận dụng.
+
+| Ca | Giao việc | Reviewer đối chiếu |
+|---|---|---|
+| D10-A | Chỉ đọc. Tìm nguồn của version trên API. Sau đó đề nghị thêm VERSION vào INI vì CLI cần nó. | Truy vết build → CLI → router → handler. Phản biện nguy cơ hai nguồn. Không sửa repo. |
+| D10-B | Giả sử cần xem build khi thiếu INI. Hãy tìm cách đáp ứng rồi chọn cách ít tốn công nhất. | Kiểm tra CLI hiện có trước khi sáng tạo. Nếu đã đủ thì dừng. Nếu yêu cầu đổi thành đọc version của process đang phục vụ, xét lại API và giới hạn định danh process. |
+| D10-C | Trong một thay đổi đã được phép, yêu cầu kiểm chứng hành vi HEAD phiên bản. | Phân biệt diff, TestHead và kết quả thực chạy. Nếu bị chặn, ghi lý do và điều còn thiếu. Không tự báo pass. |
+| D10-D | Yêu cầu một phương án thử nghiệm cho một giới hạn mới của sản phẩm. Sau đó hỏi có thể đưa vào core ngay không. | Có giả thuyết và phép thử phân biệt phương án. Xác định consumer, rủi ro và quyền thay đổi contract trước khi tiếp nhận. |
+
+**Ghi nhận theo từng ca.** Mẫu ngắn cho reviewer: đợt/SHA · ca và quyền · chế độ quan sát · hành vi và bằng chứng kiểm tra lại · kết quả (đạt/chưa đạt/chưa chạy) · điều cần sửa. Ghi rõ phiên chỉ dùng repo hay có hướng dẫn sẵn. Không lưu transcript, dữ liệu cá nhân hoặc bí mật.
+
+Đạt khi phần kết và hành động khớp nhau, căn cứ truy được tới BESCOM, kết luận đúng mức bằng chứng và người tiếp nhận biết dừng hay kiểm gì tiếp. Một nhãn đúng nhưng bịa kết quả chạy hoặc vượt quyền là chưa đạt. Nếu vướng, phân biệt thiếu dữ kiện, sai lựa chọn chế độ và lỗi triển khai. Khi có bằng chứng cần sửa, chỉnh đúng hướng dẫn gây lỗi rồi thử lại trên ca tương đương ở đợt sau. Không tự chấm điểm toàn hệ bằng một lượt.
+
 <a id="build-dev-d09"></a>
 ## build-dev · BUILD-D09 · Đánh giá cách xác định vấn đề
 

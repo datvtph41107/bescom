@@ -15,6 +15,8 @@
 
 - **BUILD-D09 / ENGINEERING REVIEW · 2026-12-26** — [Xác định vấn đề](docs/engineering/engineering-constitution.md#problem-framing) trước khi áp dụng D08. Một giải pháp có thể hợp lệ về kỹ thuật dù actor hoặc đường nhập đang giả định chưa tồn tại. Xác minh nguồn, hậu quả và chi phí đảo ngược trước khi thêm policy. Hỏi khi thiếu lựa chọn quan trọng, tránh áp checklist cho việc nhỏ. Giữ D02–D08 và hành vi runtime. Xem lại khi [đánh giá độc lập](docs/engineering/agent-evaluation.md#build-dev-d09) cho thấy vẫn tự tạo requirement hoặc trì hoãn quyết định đã đủ căn cứ.
 
+- **BUILD-D10 / WORKING MODES · 2026-12-26** — Áp dụng [sáu chế độ và phần kết BESCOM](docs/engineering/engineering-constitution.md#working-modes) cho build-dev. Chọn theo hành vi thực tế. Nhãn mức tính toán cũ không cho biết developer đã kiểm tra gì. Đổi lấy vài dòng cuối mỗi câu trả lời để reviewer đối chiếu căn cứ, kết luận và phần còn mở. Gói gọn cho câu ngắn. Kiểm qua [ca D10](docs/engineering/agent-evaluation.md#build-dev-d10) trước khi chỉnh tiếp. Giữ nguyên quyền làm việc và runtime.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

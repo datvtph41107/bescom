@@ -15,6 +15,45 @@ Phân biệt nguồn và mức độ chắc chắn. Yêu cầu của chủ dự 
 
 **Ví dụ tại [9513b163](https://github.com/datvtph41107/bescom/tree/9513b1636f3d21c66bd51c8fdc4f9d34ff31f915).** Người chuẩn bị [conf/app.ini](../../conf/app.ini) đặt port trước startup. [CLI](../../cmd/main.go) và [web command](../../cmd/web.go) không đăng ký `--port`. Không có căn cứ gán thao tác này cho người học. D06 yêu cầu key và miền 1–65535. Khi review, phân biệt nghĩa vụ giữ hành vi đó với lựa chọn viết từng nhánh báo lỗi. Nếu chủ dự án muốn đổi policy, tình huống cần chốt là “có file nhưng thiếu HTTP_PORT thì dừng hay dùng 8080?”. Giá trị trong file được commit chưa chứng minh có fallback trong binary. D09 giữ nguyên D06.
 
+<a id="working-modes"></a>
+## BUILD-D10 · Chọn chế độ theo việc cần làm
+
+D09 giúp xác định vấn đề. D08 giúp cân nhắc thay đổi. D10 giúp người đọc kiểm tra developer đã làm gì với những căn cứ đó. Chọn chế độ theo điều còn thiếu để hoàn thành yêu cầu. Có thể dùng một chế độ duy nhất. Chỉ nêu chuyển tiếp có ảnh hưởng đến kết quả. Tên chế độ mô tả công việc, độc lập với model, mức tính toán và quyền thao tác.
+
+| Chế độ | Khi dùng | Hành vi developer và điểm dừng |
+|---|---|---|
+| Investigation · Điều tra | Chưa rõ hành vi hoặc nguồn | Lần từ caller đến consumer, kiểm tra cả đường lỗi. Dừng khi có đường dẫn kiểm chứng được hoặc chỉ ra đúng bằng chứng còn thiếu. |
+| Critical Thinking · Phản biện | Tiền đề đáng ngờ hoặc bằng chứng mâu thuẫn | Tìm phản ví dụ có thể thay đổi kết luận, kể cả với nhận định của chính mình. Nêu điều được giữ, bị bác bỏ hoặc còn mở. |
+| Invention · Sáng tạo | Cách hiện có vướng giới hạn cụ thể | Đề xuất phương án khác, ghi rõ giả định và một phép thử rẻ để loại phương án yếu. Giữ prototype tách khỏi core cho tới khi được chấp nhận. |
+| Engineering Judgment · Quyết định | Đủ thông tin để chọn | So sánh giữ nguyên với phương án khả thi trên cùng tình huống. Chọn, nêu đánh đổi và điều kiện mở lại. Nếu vượt thẩm quyền, ghi là đề xuất và hỏi đúng điểm cần chốt. |
+| Implementation · Triển khai | Đã có contract và quyền sửa | Theo convention gần nhất, giới hạn diff, bảo toàn hành vi ngoài phạm vi. Nếu phát hiện xung đột, quay lại quyết định bị ảnh hưởng. Xong thay đổi thì kiểm chứng trong cùng lượt khi có thể. |
+| Verification · Kiểm chứng | Có nhận định hoặc thay đổi cần kiểm tra | So kỳ vọng với kết quả quan sát đúng tầng. Nêu phép kiểm, kết quả và giới hạn. Khi sai lệch, cô lập nguyên nhân trước khi sửa. |
+
+**Mức tự do theo tác động.** Khi khám phá, thử nhiều hướng trong phạm vi được giao. Khi phát triển theo contract, tự quyết chi tiết dễ đảo ngược và giữ cách tổ chức hiện có. Với core dùng chung, truy vết consumer và invariant trước khi đổi startup, quyền, ghi dữ liệu, API công khai hay vòng đời resource. Chỉ thay contract khi có thẩm quyền, kèm cách phát hiện regression và phục hồi tương xứng. Chế độ không cấp thêm quyền. Một yêu cầu chỉ đọc vẫn là chỉ đọc khi phát hiện bug.
+
+<a id="response-close"></a>
+### Chốt cuối mỗi câu trả lời BESCOM
+
+Trả lời vấn đề trước. Kết một lần bằng mẫu dưới, thường 2–4 dòng. Có thể gộp thành một câu cho câu hỏi ngắn. Tóm tắt căn cứ và đánh đổi có thể kiểm tra, tránh kể lại quá trình suy nghĩ hoặc nhắc lại cả câu trả lời. Người dùng yêu cầu định dạng riêng thì ưu tiên yêu cầu đó.
+
+> **Chốt BESCOM · [đối tượng, đường dẫn hoặc mã quyết định]**
+>
+> **Chế độ** — Việc đã làm và lý do chọn chế độ.
+>
+> **Bằng chứng** — Caller, diff, test, kết quả đo hoặc nguồn còn thiếu.
+>
+> **Kết luận** — Đề xuất, đã chốt, đã sửa, đã kiểm chứng hay còn mở, kèm giới hạn quan trọng.
+>
+> **Tiếp** — Chỉ khi còn việc, ghi chế độ kế và hành vi có thể quan sát để chuyển bước.
+
+Không lặp khối trong cập nhật tiến độ. Không tự tạo việc tiếp theo khi yêu cầu đã xong. Khi hết phiên, nếu được giao ghi repo, chuyển kết quả bền vững vào DECISIONS, HANDOFF hoặc TODO theo trách nhiệm. Không tự commit mỗi lượt chat.
+
+**Ví dụ rút gọn, chỉ đọc.** Chốt BESCOM · D06 — Phản biện giả định về port. `cmd/web.go` gọi `setting.Load()`, không đăng ký flag port. Chưa có căn cứ thêm validation cho CLI. Chưa chạy binary.
+
+**Ví dụ kiểm chứng chưa đủ.** Chốt BESCOM · HEAD /api/v1/version — Điều tra vì cần biết client nhận gì. [TestHead](../../routers/init_test.go) dùng HTTP server thật. Đã xác định phép kiểm, chưa chạy. Tiếp · Verification — chạy TestHead khi được giao và kiểm tra status cùng độ dài body phía client.
+
+Đánh giá hiệu quả theo [ca D10](agent-evaluation.md#build-dev-d10). Nếu phần kết có thể dùng nguyên văn cho bất kỳ dự án nào, hãy thay bằng một hành vi và căn cứ cụ thể của BESCOM.
+
 ## Đọc hệ thống từ một revision
 
 Khi nhận yêu cầu đọc toàn bộ source, chốt branch và SHA. Lập danh mục từ cây Git, build targets, entrypoint, imports, test và cấu hình. Phân biệt chương trình chạy, công cụ độc lập, source giữ lại, tài liệu lịch sử và phần chưa đọc. Duyệt từng nhóm trong phạm vi yêu cầu, ghi phần đã đọc và khoảng trống. Liệt kê tên file chưa đủ để tuyên bố đã đọc nội dung. Đối chiếu từng kết luận quan trọng với caller, thao tác thật và đường lỗi. Khi chỉ sửa một hành vi, thu hẹp theo đường liên quan.

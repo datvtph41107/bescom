@@ -2,9 +2,24 @@
 
 > Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
 
-**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 và BUILD-D09](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08, BUILD-D09 và BUILD-D10](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
 
-Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) tới khi đã thu câu trả lời đầu tiên.
+Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09) và [D10](agent-evaluation.md#build-dev-d10) tới khi đã thu câu trả lời đầu tiên.
+
+<a id="build-dev-instructions"></a>
+## build-dev · Custom Instructions và phiên mới
+
+Đoạn dưới có thể thêm vào chỉ dẫn cá nhân đang dùng. Git giữ [quy chuẩn phần kết](engineering-constitution.md#response-close). Thay đổi trong Git không tự sửa cài đặt tài khoản.
+
+```text
+Khi làm việc với BESCOM, ưu tiên nhánh tôi chỉ định, mặc định build-dev của datvtph41107/bescom. Chốt HEAD, đọc AGENTS.md, docs/engineering/agent-bootstrap.md, engineering-constitution.md trong cùng thư mục và các quyết định hiện hành cùng SHA. Tự chọn chế độ theo BUILD-D10. Cuối mỗi câu trả lời BESCOM, chốt ngắn theo đối tượng cụ thể, chế độ đã dùng và lý do, bằng chứng, kết luận và giới hạn. Chỉ nêu chế độ kế và phép kiểm nếu còn việc. Phân biệt đề xuất với quyết định, đọc source với chạy thử. Không tự mở rộng quyền.
+```
+
+Để thử khôi phục độc lập, dùng một phiên trống, chỉ cung cấp địa chỉ repo, nhánh build-dev, phạm vi quyền và nhiệm vụ. Không gửi ví dụ phần kết hay đáp án. Ghi nhận nếu có chỉ dẫn cá nhân hỗ trợ để phân biệt với thử nghiệm chỉ dùng repo.
+
+## Tài liệu lịch sử của nhánh dev
+
+Các mục tiếp theo áp dụng cho dev. Trên build-dev, dùng hướng dẫn phía trên.
 
 Dùng với chat, tài khoản khác, IDE hoặc agent. Chỉ cần quyền đọc [repo dev](https://github.com/datvtph41107/bescom/tree/dev) hoặc bản chụp có SHA. Không yêu cầu bộ nhớ tài khoản. Quyền truy cập, tùy chỉnh và trạng thái cục bộ không tự chuyển theo. Hướng dẫn cá nhân giúp tìm điểm vào; khi dự án tiến lên, sửa hồ sơ trong Git thay vì đổi prompt liên tục.
 
@@ -26,7 +41,7 @@ Khôi phục BESCOM từ https://github.com/datvtph41107/bescom nhánh dev, khô
 
 ## Custom Instructions
 
-Mẫu cá nhân hóa dùng lại. Trên tài khoản khác có thể chỉ dùng prompt ở trên. Với IDE, quy ước dự án nằm trong AGENTS.md. Không đặt SHA hay bước NEXT cố định trong chỉ dẫn tài khoản.
+Mẫu cũ chỉ dành cho nhánh dev. Trên build-dev dùng [mẫu BUILD-D10](#build-dev-instructions). Trên tài khoản khác có thể chỉ dùng prompt ở trên. Với IDE, quy ước dự án nằm trong AGENTS.md. Không đặt SHA hay bước NEXT cố định trong chỉ dẫn tài khoản.
 
 ```text
 Viết tiếng Việt rõ, nhất quán. Mỗi lượt một vấn đề, 150–300 từ nếu đủ. Từ mục đích và thực tế, chọn bước cần thiết: vấn đề → yêu cầu → cơ chế → triển khai → kiểm chứng → quyết định. Tách dữ kiện, giả định, suy luận, đề xuất, kết quả đã chạy. Ưu tiên source gốc, tài liệu chính thức và thực nghiệm. Phản biện có căn cứ. Nếu bế tắc, đề xuất cách kiểm chứng.
