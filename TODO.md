@@ -1,13 +1,9 @@
 # Bescom — build-dev work queue
 
 <a id="current"></a>
-## BUILD-DEV · Thực hành version · 2026-12-26
+## BUILD-D14 · 2026-12-28 · Áp dụng vào review settings
 
-**Một việc đang mở · Developer Practice, chỉ đọc.** Giả sử `./bin/bescom --version` báo 1.2.0 và `GET /api/v1/version` báo 1.1.0. Chưa có bằng chứng đây là sự cố thực. Hỏi người học muốn kiểm tra điều gì đầu tiên và tại sao. Nếu đã có giả thuyết, tiếp tục từ nó.
-
-Theo [D12](docs/engineering/engineering-constitution.md#practice-delivery), lần một giá trị từ [main.go](main.go) qua CLI và router tới response. Khép bài khi đã phân biệt kết quả quan sát với dự đoán và có thể giải thích phép kiểm trên một tình huống thay đổi. Nếu người học chọn bỏ qua, ghi đúng phần chưa xác minh. Sau đó mới so sánh HEAD và POST trên cùng route. Giữ logging, persistence và nghiệp vụ khác ngoài phạm vi.
-
-[Baseline HTTP](docs/engineering/build-dev.md#verification-and-learning-tasks) · [Trạng thái](HANDOFF.md#current) · [Ca review D09–D12](docs/engineering/agent-evaluation.md#build-dev-d12). Reviewer dùng ca phù hợp sau lượt đầu. Không tạo thêm chặng governance trước khi thực hành.
+Khi tiếp tục, giữ Developer Practice, chỉ đọc. Đối chiếu source đang xét với HEAD trước khi chọn kỳ vọng về port. Dùng [một tình huống](docs/engineering/engineering-constitution.md#reference-decisions) để phân biệt test mapping với phép kiểm listener thực sự bind đúng địa chỉ. Nếu đã có kết quả, dùng kết quả đó. Không tự áp dụng hoặc push bản settings local. Lifecycle vẫn tạm dừng.
 
 ## Historical dev queue (inactive on build-dev)
 

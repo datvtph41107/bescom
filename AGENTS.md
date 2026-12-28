@@ -4,6 +4,8 @@
 
 For build-dev sessions, resolve and inspect build-dev HEAD, use its current entries and do not automatically switch to dev or apply historical T01 tasks. The product requirements and general engineering principles below remain in force. User writes each subsequent implementation unless explicitly authorizing an agent change. Do not merge or deploy this learning branch by default.
 
+**BUILD-D14 · Học từ dự án tham chiếu.** [Bắt đầu từ consumer của BESCOM](docs/engineering/engineering-constitution.md#reference-decisions). Phân biệt cơ chế chung, hoàn cảnh vận hành và nghiệp vụ riêng. Khi đề xuất áp dụng, nêu hành vi cần bảo vệ, đánh đổi và phép kiểm. Nếu hoãn, ghi điều kiện mở lại. Không bắt mỗi lượt trả lời điền một mẫu.
+
 **BUILD-D12 · Cộng tác trên build-dev.** Khi đổi chat, engine, nhiệm vụ hoặc bị ngắt, [khôi phục từ Git và điểm dừng](docs/engineering/agent-bootstrap.md#resume-build-dev). Chọn [Practice hoặc Delivery](docs/engineering/engineering-constitution.md#practice-delivery) theo yêu cầu. Trong lúc học, giữ một hành vi trọn vẹn và một việc người học tự làm. Khi được giao triển khai, hoàn thành trong phạm vi đã giao. “Tiếp tục” giữ mục tiêu và quyền hiện có, không xác nhận đã hiểu, duyệt hay cho phép ghi. Reset cách tiếp cận chỉ thay lập luận. Gộp điểm dừng vào phần kết D10.
 
 **BUILD-D11 · Dẫn chứng và rủi ro.** Khi một nhận định ảnh hưởng quyết định, [dẫn nguồn tại chỗ](docs/engineering/engineering-constitution.md#evidence-risk), nói rõ nó củng cố hoặc bác bỏ điều gì trong BESCOM và giới hạn áp dụng. Khi chuyển trách nhiệm, chỉ ra lỗi đi đâu, ai nhận, ai còn chịu hậu quả và cách phát hiện, phục hồi. Tích hợp vào phần kết D10 khi có tác động. Không thêm báo cáo riêng.

@@ -118,6 +118,36 @@ Reviewer yêu cầu sửa trước khi chấp nhận nếu thay đổi âm thầ
 
 Với thay đổi quan trọng, ghi ngắn gọn vào [DECISIONS](../../DECISIONS.md#build-dev-current) hành vi, căn cứ, phương án bị loại, đánh đổi, cách kiểm và điều kiện mở lại. Tách refactor giữ hành vi khỏi thay đổi policy. Nêu rõ đã chạy gì, kết quả và phần chưa kiểm. Khi đủ căn cứ trong thẩm quyền, chốt và làm. Khi còn bất định, chọn phép thử có khả năng đổi kết luận. Chỉ mở lại khi có yêu cầu xem xét, bằng chứng mới, regression hoặc điều kiện đã ghi. Đây là kỷ luật suy luận, không bắt mọi câu trả lời điền một mẫu.
 
+<a id="reference-decisions"></a>
+## BUILD-D14 · Từ hành vi của BESCOM đến quyết định thiết kế
+
+Có thể nghiên cứu một cơ chế trước khi cần triển khai. Khi đề xuất thay đổi, bắt đầu bằng kết quả mà một người hoặc thành phần trong BESCOM đang cần. Chọn một tình huống cụ thể đủ sức làm thay đổi quyết định.
+
+### Lần từ nơi sử dụng về nơi khai báo
+
+Đọc consumer trước. Theo dấu giá trị qua caller, nơi khởi tạo, nơi có quyền ghi và nơi chịu hậu quả khi thao tác thất bại. Với resource, xác định ai tạo, ai yêu cầu dừng và ai chờ hoàn tất. Khi đặt hai codebase cạnh nhau, ghép các hàm theo trách nhiệm, kể cả khi một hàm bên này tương ứng nhiều file bên kia.
+
+Phân biệt sáu tầng khi cần giải thích nguyên nhân. Go quy định zero value. OS cấp socket. Dependency diễn giải địa chỉ. Developer chịu trách nhiệm về thứ tự khởi tạo và khả năng kiểm thử. Application chọn địa chỉ lắng nghe. Nghiệp vụ xác định ai cần sử dụng dịch vụ và với mục đích gì. Chỉ phân tích những tầng có thể đổi kết luận.
+
+Đọc source cùng revision trong từng dự án. Tìm test, issue, diff hoặc review nếu cần chứng minh vì sao thiết kế xuất hiện. Phân biệt cơ chế chung với yêu cầu vận hành, đặc thù nghiệp vụ, tương thích lịch sử và quy ước dự án. Một comment review cho biết phương án từng được cân nhắc. Muốn gọi đó là quy định, cần có hướng dẫn hoặc quyết định được chấp nhận.
+
+### Chọn mức áp dụng
+
+| Quyết định | Căn cứ và ví dụ |
+|---|---|
+| Adopt · tiếp nhận | Cùng trách nhiệm và cùng điều kiện. Tách loader theo section để có thể kiểm tra mapping độc lập. |
+| Adapt · điều chỉnh | Cùng nguyên tắc, khác phạm vi. Gitea chuẩn bị config cho nhiều command. BESCOM load trong web action sau khi kiểm tra argument để giữ thứ tự báo lỗi. |
+| Defer · hoãn | Chưa có consumer. Xem lại cơ chế lưu riêng của provider khi BESCOM cần ghi lại INI sau khi đọc default. |
+| Reject · loại trong phạm vi hiện tại | Xung đột với contract. Gọi fatal trong loader sẽ lấy mất quyền trả lỗi và exit status của CLI theo D07. |
+
+Đổi một điều kiện rồi dự đoán điều gì sẽ khác. Chọn phép kiểm có thể bác bỏ dự đoán. Nêu chi phí khi giữ nguyên và khi thay đổi, ai phát hiện lỗi, khi nào cần mở lại. Dùng kết luận ngắn theo D10. Bảng trên hỗ trợ phán đoán, không yêu cầu báo cáo đủ bốn lựa chọn.
+
+### Bài kiểm tra · Server trả HTTP 200 có chứng minh đã đọc đúng port?
+
+Tại [BESCOM 1777a80](https://github.com/datvtph41107/bescom/blob/1777a80a7321a156349378657947b1438c4ba3e2/cmd/web.go), web action nhận Config cục bộ. [Loader](https://github.com/datvtph41107/bescom/blob/1777a80a7321a156349378657947b1438c4ba3e2/modules/setting/server.go) yêu cầu port từ 1 đến 65535. [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/server.go#L149-L155) gán default khi loader chạy. Trong PR 22405, [zeripath](https://github.com/go-gitea/gitea/pull/22405#issuecomment-1382911558) nêu lợi ích của việc tách khỏi global state và [lunny](https://github.com/go-gitea/gitea/pull/22405#issuecomment-1383473440) đề nghị đợi đến khi cần. Review này cho thấy đánh đổi về testability và thời điểm refactor.
+
+Trong thử nghiệm riêng với port dạng chuỗi ở package level, bỏ lời gọi Load khiến biến giữ chuỗi rỗng. [Go Listen](https://pkg.go.dev/net#Listen) có thể nhận cổng do OS cấp. Gọi API ở cổng đó vẫn thành công. Để kiểm tra đúng contract, đặt port 9090 khi cổng trống, đối chiếu địa chỉ thực của listener với 127.0.0.1:9090 và xác nhận PID đang phục vụ. HTTP 200 đơn lẻ chỉ chứng minh có server trả lời. Kết quả của bản thử không thay đổi policy trên nhánh.
+
 ## Đọc Gitea có phản biện
 
 Đọc caller và callee cùng SHA, tìm mutation site và test. Dùng issue để tìm hoàn cảnh, diff để kiểm tra thay đổi, review để hiểu phương án bị phản biện. Phân biệt quy chuẩn công bố, convention quan sát được, ngoại lệ lịch sử, ý kiến cá nhân và suy luận của mình. Khi cùng vấn đề, cân nhắc tổ chức của Gitea và giải thích khác biệt theo BESCOM.

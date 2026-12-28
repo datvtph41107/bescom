@@ -1,6 +1,12 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### BUILD-D14 · 2026-12-28 · Đọc dự án tham chiếu
+
+Base [1777a80](https://github.com/datvtph41107/bescom/tree/1777a80a7321a156349378657947b1438c4ba3e2). Chỉ cập nhật AGENTS.md, docs/engineering/agent-bootstrap.md, docs/engineering/engineering-constitution.md, DECISIONS.md, HANDOFF.md và TODO.md. [D14](docs/engineering/engineering-constitution.md#reference-decisions) bổ sung cách phân biệt cơ chế chung và policy sản phẩm. Bài version đã được kiểm chứng qua PID, inode và API. Không lặp lại bài theo ghi chú cũ.
+
+Bản settings BUILD-D13 đã được áp dụng local theo người dùng, ngoài phạm vi commit này. Đối chiếu diff trước khi review hoặc đồng bộ. Không suy ra quyền push code. Đã đối chiếu liên kết và phạm vi diff tài liệu. Không chạy lại runtime hoặc đánh giá phiên độc lập cho thay đổi tài liệu. [Điểm tiếp tục](TODO.md#current).
+
 ### BUILD-D12 · 2026-12-26 · Bàn giao sang thực hành
 
 Base [ac25ae99](https://github.com/datvtph41107/bescom/tree/ac25ae996eace1229b5d821052b7d09d36c9f9cc). Cập nhật AGENTS.md, DECISIONS.md, TODO.md, HANDOFF.md và docs/engineering/{engineering-constitution,agent-bootstrap,agent-workflow,agent-evaluation}.md. Thống nhất quy tắc “tiếp”, chuyển vai trò, đổi phiên và reset. [Instruction dùng lại](docs/engineering/agent-bootstrap.md#build-dev-instructions).

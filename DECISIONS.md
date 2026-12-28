@@ -21,6 +21,8 @@
 
 - **BUILD-D12 / ACTIVE LEARNING AND CONTINUITY · 2026-12-26** — [Practice và Delivery](docs/engineering/engineering-constitution.md#practice-delivery) phân định ai làm. Một bước cố định cho mỗi “tiếp” có thể chia vụn bài học và làm gián đoạn việc được giao. Giữ mục tiêu và phạm vi, chọn bước theo bằng chứng còn thiếu. Tách phần mềm đã chạy khỏi năng lực tự giải thích. [Bàn giao và reset](docs/engineering/agent-bootstrap.md#resume-build-dev) giữ quyết định, dữ liệu và phần việc còn mở. Dùng một dòng bàn giao khi cần thay vì tự ghi từng lượt. Không đổi D02–D11 hay tự thêm quyền. Chuyển sang thực hành, chỉ mở lại khi có [bằng chứng lệch](docs/engineering/agent-evaluation.md#build-dev-d12) hoặc yêu cầu mới.
 
+- **BUILD-D14 / ENGINEERING JUDGMENT · 2026-12-28** — [Đối chiếu dự án tham chiếu](docs/engineering/engineering-constitution.md#reference-decisions) từ consumer, cơ chế, nguồn gốc thiết kế và điều kiện BESCOM. Chọn Adopt, Adapt, Defer hoặc Reject khi cần ra quyết định. Chi phí truy vết phải tương xứng với rủi ro. Kiểm bằng phản ví dụ có thể đổi kết luận. Xem lại nếu quy ước biến thành thủ tục hoặc dẫn đến áp dụng thiết kế thiếu requirement. Chỉ thay hướng dẫn, giữ D06 và D07 trên nhánh.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

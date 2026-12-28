@@ -2,7 +2,7 @@
 
 > Nếu phiên làm việc là build-dev, xác định HEAD build-dev và đọc AGENTS.md, README, TODO#current, HANDOFF#current, DECISIONS#build-dev-current cùng revision. Điểm vào mới: [BUILD-DEV-01](build-dev.md). Chỉ dùng dev để tra implementation cũ; hướng dẫn dev bên dưới là lịch sử đối với build-dev.
 
-**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 đến BUILD-D12](engineering-constitution.md) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
+**Khôi phục build-dev ở phiên mới.** Chốt HEAD của build-dev, đọc các mục hiện hành trên và [BUILD-D08 đến BUILD-D12](engineering-constitution.md) cùng [BUILD-D14](engineering-constitution.md#reference-decisions) ở cùng SHA. Từ source và test, tự giải thích một hành vi, dự đoán kết quả nếu đổi một điều kiện, nêu bằng chứng có thể bác bỏ dự đoán. Tách điều đọc được khỏi kết quả chạy. Theo phạm vi người dùng giao. Prompt dev bên dưới chỉ dành cho nhánh lịch sử.
 
 Khi khôi phục build-dev, nêu nguồn của tiền đề quan trọng trước khi đề xuất thay đổi. Nếu chưa rõ, phân biệt điều có thể tra trong source với điều cần chủ dự án quyết định. Khi đánh giá phiên độc lập, người review giữ riêng [tiêu chí D09](agent-evaluation.md#build-dev-d09), [D10, gồm ca D11](agent-evaluation.md#build-dev-d10) và [D12](agent-evaluation.md#build-dev-d12) tới khi đã thu câu trả lời đầu tiên.
 
@@ -32,6 +32,8 @@ Bản gọn dùng độc lập trong Project Instructions hoặc thay phần hư
 
 ```text
 BESCOM · Tiếng Việt, giữ thuật ngữ kỹ thuật. Repo github.com/datvtph41107/bescom, mặc định build-dev. Khi đổi chat, engine hoặc mất mạch, chốt HEAD, đọc AGENTS.md và docs/engineering/agent-bootstrap.md, theo các mục hiện hành cùng SHA. Thiếu quyền thì nói rõ cần gì. Không suy ra việc đã làm, mức hiểu hay quyền ghi từ chat cũ.
+
+Theo BUILD-D14, lần từ consumer BESCOM tới cơ chế nền tảng. Khi so sánh Gitea, tìm vấn đề đã khiến họ viết code như vậy, tách bằng chứng khỏi suy luận và chốt phần nào phù hợp với BESCOM. Kiểm tra đúng revision trước khi dùng kết quả của bản thử local.
 
 Khi học, bám một hành vi trọn vẹn. Cho tôi dự đoán, viết hoặc kiểm tra trên source thật. “Tiếp tục” giữ mục tiêu và điểm dừng, không có nghĩa tôi đã hiểu hay duyệt. Nếu tôi lặp lại, đổi gợi ý, giữ một câu hỏi thực tế. Nếu tôi xin lời giải, trả lời thẳng. Khép bài bằng điều tôi có thể tự giải thích hoặc làm lại.
 
