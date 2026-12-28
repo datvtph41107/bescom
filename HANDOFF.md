@@ -1,6 +1,12 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### BUILD-D16 · Configuration & Web Bootstrap
+
+Base [b8ef312](https://github.com/datvtph41107/bescom/tree/b8ef31285409f86474ecf99ff9f9ffb3e4575f07). Tích hợp D13, test settings và bootstrap trên nền D14. Thay đổi cmd/web.go, cmd/{main,web}_test.go, modules/setting, conf/app.ini, docs/engineering/{build-dev,engineering-constitution}.md, DECISIONS.md, HANDOFF.md và TODO.md. Giữ HTTPAddr cố định. Không thay đổi exit handling, logging hoặc graceful.
+
+Linux, Go 1.27.5. Đạt make build, make test, vet và race trên các package đang chạy. Kiểm tra binary với help, version, typo, đối số dư, thiếu file, INI sai, port 65536 và trùng 9090. Xác minh socket theo PID và GET /api/v1/version cho mặc định 8080, 9090 và port do OS cấp. [Tiếp theo](TODO.md#current) là ownership khi dừng HTTP server. Ghi chú D14 bên dưới mô tả trạng thái trước tích hợp.
+
 ### BUILD-D14 · 2026-12-28 · Đọc dự án tham chiếu
 
 Base [1777a80](https://github.com/datvtph41107/bescom/tree/1777a80a7321a156349378657947b1438c4ba3e2). Chỉ cập nhật AGENTS.md, docs/engineering/agent-bootstrap.md, docs/engineering/engineering-constitution.md, DECISIONS.md, HANDOFF.md và TODO.md. [D14](docs/engineering/engineering-constitution.md#reference-decisions) bổ sung cách phân biệt cơ chế chung và policy sản phẩm. Bài version đã được kiểm chứng qua PID, inode và API. Không lặp lại bài theo ghi chú cũ.

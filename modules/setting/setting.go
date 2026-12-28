@@ -1,3 +1,4 @@
+// Package setting holds configuration loaded once before the web server starts.
 package setting
 
 import (
@@ -8,20 +9,13 @@ import (
 
 const configFile = "conf/app.ini"
 
-type Config struct {
-	Server Server
-}
-
-// Load reads the required configuration relative to the working directory.
-func Load() (Config, error) {
+// Load initializes package settings before any concurrent readers start.
+func Load() error {
 	cfg, err := ini.Load(configFile)
 	if err != nil {
-		return Config{}, fmt.Errorf("load config %q: %w", configFile, err)
+		return fmt.Errorf("load config %q: %w", configFile, err)
 	}
 
-	server, err := loadServerFrom(cfg)
-	if err != nil {
-		return Config{}, err
-	}
-	return Config{Server: server}, nil
+	loadServerFrom(cfg)
+	return nil
 }

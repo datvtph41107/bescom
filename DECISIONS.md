@@ -23,6 +23,10 @@
 
 - **BUILD-D14 / ENGINEERING JUDGMENT · 2026-12-28** — [Đối chiếu dự án tham chiếu](docs/engineering/engineering-constitution.md#reference-decisions) từ consumer, cơ chế, nguồn gốc thiết kế và điều kiện BESCOM. Chọn Adopt, Adapt, Defer hoặc Reject khi cần ra quyết định. Chi phí truy vết phải tương xứng với rủi ro. Kiểm bằng phản ví dụ có thể đổi kết luận. Xem lại nếu quy ước biến thành thủ tục hoặc dẫn đến áp dụng thiết kế thiếu requirement. Chỉ thay hướng dẫn, giữ D06 và D07 trên nhánh.
 
+- **BUILD-D13 / SETTINGS · tích hợp sau D14** — [Server settings](docs/engineering/build-dev.md#settings-checkpoint) thay phần Config cục bộ và port bắt buộc của D03, D05, D06. Giữ file bắt buộc và loopback 127.0.0.1. Nạp một lần trước khi phục vụ. Nếu thiếu hoặc để trống HTTP_PORT, dùng 8080. Sai tên key cũng có thể kích hoạt mặc định. Port 0 cho OS chọn cổng. Go phân giải port và báo lỗi bind. Xem lại package state khi cần reload hoặc nhiều cấu hình đồng thời.
+
+- **BUILD-D16 / CONFIGURATION & WEB BOOTSTRAP** — [Web command](cmd/web.go) dùng ArgValidator để chặn đối số dư trước Before. prepareWeb nạp INI trước Action. Giữ D07. Chạy qua CLI vì gọi thẳng runWeb bỏ qua initialization. [Kiểm thử](cmd/main_test.go) phân biệt thời điểm dừng với thông báo trả về. Xem lại nếu thêm validator cấp cha hoặc chia sẻ preparation giữa nhiều command.
+
 ## Historical T01 decisions (dev reference)
 
 <a id="t01-current"></a>

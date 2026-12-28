@@ -2,8 +2,13 @@ package cmd
 
 import (
 	"bytes"
+	"context"
+	"errors"
+	"os"
 	"strings"
 	"testing"
+
+	"github.com/urfave/cli/v3"
 )
 
 func TestVersionWithoutConfig(t *testing.T) {
@@ -39,11 +44,30 @@ func TestWebHelpWithoutConfig(t *testing.T) {
 	}
 }
 
-func TestWebRejectsArgumentsBeforeLoadingConfig(t *testing.T) {
+func TestWebRejectsArgumentsBeforePreparation(t *testing.T) {
 	t.Chdir(t.TempDir())
-	err := NewMainApp("test").Run(t.Context(), []string{"bescom", "web", "extra"})
-	if err == nil || !strings.Contains(err.Error(), `unexpected argument "extra"`) {
-		t.Fatalf("expected argument error before missing file, got %v", err)
+	for _, args := range [][]string{{"bescom", "typo"}, {"bescom", "web", "extra"}} {
+		app := NewMainApp("test")
+		app.Before = func(ctx context.Context, _ *cli.Command) (context.Context, error) {
+			t.Fatalf("unexpected preparation for %v", args)
+			return ctx, nil
+		}
+		err := app.Run(t.Context(), args)
+		if err == nil || !strings.Contains(err.Error(), "unexpected argument") {
+			t.Fatalf("%v: expected argument error, got %v", args, err)
+		}
+	}
+}
+
+func TestMissingConfigStopsBeforeWebAction(t *testing.T) {
+	t.Chdir(t.TempDir())
+	app := NewMainApp("test")
+	app.Command("web").Action = func(context.Context, *cli.Command) error {
+		t.Fatal("web action started without configuration")
+		return nil
+	}
+	if err := app.Run(t.Context(), []string{"bescom", "web"}); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected missing config, got %v", err)
 	}
 }
 
@@ -56,6 +80,7 @@ func TestCommandErrorReportedOnce(t *testing.T) {
 		{"--wat", "Incorrect Usage: flag provided but not defined: -wat"},
 		{"web --wat", "Incorrect Usage: flag provided but not defined: -wat"},
 		{"web extra", `unexpected argument "extra"`},
+		{"typo", `unexpected argument "typo"`},
 		{"web", `load config "conf/app.ini"`},
 	} {
 		t.Run(tc.args, func(t *testing.T) {

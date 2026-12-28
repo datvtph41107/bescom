@@ -1,9 +1,9 @@
 # Bescom — build-dev work queue
 
 <a id="current"></a>
-## BUILD-D14 · 2026-12-28 · Áp dụng vào review settings
+## Application Lifecycle & Graceful Shutdown
 
-Khi tiếp tục, giữ Developer Practice, chỉ đọc. Đối chiếu source đang xét với HEAD trước khi chọn kỳ vọng về port. Dùng [một tình huống](docs/engineering/engineering-constitution.md#reference-decisions) để phân biệt test mapping với phép kiểm listener thực sự bind đúng địa chỉ. Nếu đã có kết quả, dùng kết quả đó. Không tự áp dụng hoặc push bản settings local. Lifecycle vẫn tạm dừng.
+Đã tích hợp [settings và web bootstrap](docs/engineering/build-dev.md#settings-checkpoint). Điểm tiếp theo là xác định ai nhận SIGTERM, ai đóng listener và ai chờ request đang chạy hoàn tất khi Serve trả về. Bắt đầu từ [runWeb và listen](cmd/web.go). Đối chiếu một request hoàn tất trong deadline với một request vượt deadline. Rà soát bằng chứng đã có trước khi thử lại. Chưa chốt timeout hay manager. Giữ Developer Practice nếu chưa có yêu cầu triển khai.
 
 ## Historical dev queue (inactive on build-dev)
 
