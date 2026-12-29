@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"time"
 
+	"github.com/datvtph41107/bescom/modules/graceful"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/routers"
 
@@ -36,22 +36,20 @@ func prepareWeb(ctx context.Context, _ *cli.Command) (context.Context, error) {
 	return ctx, setting.Load()
 }
 
-func runWeb(_ context.Context, c *cli.Command) error {
-	addr := net.JoinHostPort(setting.HTTPAddr, setting.HTTPPort)
+func runWeb(ctx context.Context, c *cli.Command) error {
 	webRoutes := routers.NormalRoutes(c.Root().Version)
-	return listen(addr, webRoutes)
+	return listen(ctx, webRoutes)
 }
 
-func listen(addr string, handler http.Handler) error {
+func listen(ctx context.Context, handler http.Handler) error {
+	addr := net.JoinHostPort(setting.HTTPAddr, setting.HTTPPort)
+
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		return fmt.Errorf("listen HTTP: %w", err)
 	}
 
 	fmt.Printf("Listening on http://%s\n", listener.Addr())
-	server := &http.Server{
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
-	}
-	return server.Serve(listener)
+
+	return graceful.ServeHTTP(ctx, listener, handler)
 }

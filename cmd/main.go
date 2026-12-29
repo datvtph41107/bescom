@@ -16,16 +16,20 @@ func NewMainApp(version string) *cli.Command {
 		DefaultCommand: web.Name,
 		OnUsageError:   usageError,
 		Commands:       []*cli.Command{web},
+		// Let RunMainApp report command errors and release signals before main exits.
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 	}
 }
 
-// Return the diagnostic to RunMainApp so only one place writes to stderr.
 func usageError(_ context.Context, _ *cli.Command, err error, _ bool) error {
 	return fmt.Errorf("Incorrect Usage: %w", err)
 }
 
 func RunMainApp(app *cli.Command, args ...string) int {
-	if err := app.Run(context.Background(), args); err != nil {
+	ctx, stop := installSignals()
+	defer stop()
+
+	if err := app.Run(ctx, args); err != nil {
 		fmt.Fprintln(app.ErrWriter, err)
 		return 1
 	}

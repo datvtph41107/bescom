@@ -12,7 +12,19 @@ The operator starts a local web server from the repository root. The client can 
 2. [cmd/main.go](../../cmd/main.go) registers web as the default urfave command. Help and version work without INI.
 3. In [cmd/web.go](../../cmd/web.go), `rejectWebArgs` runs as the web command's ArgValidator. On normal dispatch it rejects extra arguments before root and web Before hooks. The web Before hook `prepareWeb` calls [setting.Load](../../modules/setting/setting.go) once. The working directory determines where `conf/app.ini` is read. A missing or malformed file prevents the action from starting.
 4. [server.go](../../modules/setting/server.go) defines the fixed IPv4 loopback constant `setting.HTTPAddr` and loads `setting.HTTPPort`. The INI cannot override the host. After preparation, `runWeb` joins the address and port and passes `c.Root().Version` to [NormalRoutes](../../routers/init.go). Chi registers the home handler and mounts [API v1](../../routers/api/v1/api.go). [misc.Version](../../routers/api/v1/misc/version.go) captures the build string when routes are assembled. No version key or mutable package state is needed.
-5. `listen(addr, handler)` binds before printing the listener address. A bind failure propagates to the CLI with exit code 1. The server owns the listener through Serve and has a 5-second header read timeout. Stop local development with Ctrl+C.
+5. `listen(ctx, handler)` joins the configured host and port and binds before printing the listener address. A bind failure propagates to the CLI with exit code 1. The server owns the listener through Serve and has a 5-second header read timeout. Stop local development with Ctrl+C.
+
+## HTTP shutdown (review draft)
+
+RunMainApp registers signals for one CLI invocation through installSignals in cmd/helper.go. It translates SIGINT (Ctrl+C) and SIGTERM into context cancellation. Both request the same shutdown. Repeated signals during draining do not accelerate it. Other signals keep their default behavior. The CLI passes the context through to web, reports a failure once and returns status 1. The root ExitErrHandler leaves returned command errors to RunMainApp, including cli.Exit errors. Its deferred stop runs before main receives the status. Only main calls os.Exit in BESCOM. A successful command returns normally.
+
+The web command binds, sets ReadHeaderTimeout on a fresh http.Server and hands the configured server and listener to [graceful.Serve](../../modules/graceful/server.go). The server closes admission and waits for active HTTP requests. The request contexts remain independent of the stop signal. Serve returning early on an Accept failure also initiates cleanup. The caller waits for the shutdown result on both paths. Only http.ErrServerClosed from Serve is expected. Other Serve errors and shutdown failures propagate together.
+
+Provisional policy for review: allow five seconds to drain, then call Close and report the deadline error. This is independent of ReadHeaderTimeout. Closing sockets does not guarantee termination of arbitrary handler code. No hijacked connections or additional services are managed.
+
+[Gitea's Unix manager](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/modules/graceful/manager_unix.go) also routes both signals to one shutdown operation. Its [server](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/modules/graceful/server.go#L149-L164) waits for active connections. BESCOM delegates that wait to net/http. Revisit coordination when another independently running resource needs ordered shutdown.
+
+Run `go test -race . ./modules/graceful` on Linux. The subprocess tests send real signals. The package tests hold a handler across listener closure and exercise completion, deadline and Accept failure.
 
 ## Settings checkpoint
 
@@ -24,7 +36,7 @@ The file is required. The section and key are optional. [Gitea's server loader](
 
 Load once during web preparation before starting concurrent readers. Treat package settings as read-only afterwards. Tests changing these values must restore them and run serially. Revisit shared state if concurrent configurations or live reload become necessary.
 
-When adding an option, start with its consumer. Decide what omission means, declare the setting and its loader in the section file, then call that loader from `Load`. Keep the sample, documentation and observable behavior tests in sync. The CLI owns the address and passes it to `listen`. Go resolves the TCP port, including service names supported by the host. Port 0 requests an OS-selected port. An unresolvable or busy port fails at listen and exits with status 1.
+When adding an option, start with its consumer. Decide what omission means, declare the setting and its loader in the section file, then call that loader from `Load`. Keep the sample, documentation and observable behavior tests in sync. The web command assembles the address in `listen`. Go resolves the TCP port, including service names supported by the host. Port 0 requests an OS-selected port. An unresolvable or busy port fails at listen and exits with status 1.
 
 ### Verifying the settings contract
 

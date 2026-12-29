@@ -1,6 +1,10 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+### Application Lifecycle · bản đề xuất trên 947c594
+
+Đọc [luồng dừng HTTP](docs/engineering/build-dev.md#http-shutdown-review-draft), main.go, cmd/main.go, cmd/helper.go, cmd/web.go và modules/graceful/server.go. RunMainApp quản lý signal và báo lỗi một lần, kể cả cli.Exit. Web cấu hình server và bind listener. graceful.Serve chỉ điều phối vòng đời. Linux Go 1.27.5 đã qua build, test, vet, race. Binary trả 0 sau SIGINT hoặc SIGTERM, trả 1 và in một lỗi khi thiếu config hoặc trùng port. Test deadline dùng handler bị giữ và thời gian chờ thật 5 giây. Mốc 5 giây và Close khi quá hạn đang chờ review.
+
 ### BUILD-D16 · Configuration & Web Bootstrap
 
 Base [b8ef312](https://github.com/datvtph41107/bescom/tree/b8ef31285409f86474ecf99ff9f9ffb3e4575f07). Tích hợp D13, test settings và bootstrap trên nền D14. Thay đổi cmd/web.go, cmd/{main,web}_test.go, modules/setting, conf/app.ini, docs/engineering/{build-dev,engineering-constitution}.md, DECISIONS.md, HANDOFF.md và TODO.md. Giữ HTTPAddr cố định. Không thay đổi exit handling, logging hoặc graceful.

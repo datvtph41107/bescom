@@ -1,14 +1,15 @@
 package misc
 
 import (
-	"encoding/json"
 	"net/http"
+
+	"github.com/datvtph41107/bescom/modules/context"
 )
 
-// Version serves the same build version as the CLI.
-func Version(version string) http.HandlerFunc {
-	return func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]string{"version": version})
+func Version(version string) func(*context.APIContext) {
+	return func(ctx *context.APIContext) {
+		ctx.JSON(http.StatusOK, map[string]string{
+			"version": version,
+		})
 	}
 }

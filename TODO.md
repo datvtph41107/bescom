@@ -3,7 +3,7 @@
 <a id="current"></a>
 ## Application Lifecycle & Graceful Shutdown
 
-Đã tích hợp [settings và web bootstrap](docs/engineering/build-dev.md#settings-checkpoint). Điểm tiếp theo là xác định ai nhận SIGTERM, ai đóng listener và ai chờ request đang chạy hoàn tất khi Serve trả về. Bắt đầu từ [runWeb và listen](cmd/web.go). Đối chiếu một request hoàn tất trong deadline với một request vượt deadline. Rà soát bằng chứng đã có trước khi thử lại. Chưa chốt timeout hay manager. Giữ Developer Practice nếu chưa có yêu cầu triển khai.
+Review [HTTP shutdown](docs/engineering/build-dev.md#http-shutdown-review-draft) và hai test trong modules/graceful/server_test.go. Chốt thời gian chờ và cách xử lý connection còn mở khi quá hạn. Chưa có nhu cầu điều phối nhiều server.
 
 ## Historical dev queue (inactive on build-dev)
 
