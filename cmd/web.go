@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/datvtph41107/bescom/modules/graceful"
+	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/routers"
 
@@ -49,7 +50,7 @@ func listen(ctx context.Context, handler http.Handler) error {
 		return fmt.Errorf("listen HTTP: %w", err)
 	}
 
-	fmt.Printf("Listening on http://%s\n", listener.Addr())
+	log.Info("Listening on http://%s", listener.Addr())
 
 	return graceful.ServeHTTP(ctx, listener, handler)
 }

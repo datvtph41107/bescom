@@ -1,9 +1,43 @@
 # BESCOM — bàn giao
 
 <a id="current"></a>
+
+### Logging · writer options
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng patch bescom-logging-through-settings.patch. modules/setting/log.go đọc route và giữ lỗi trong startup. modules/log/manager.go quản lý output mở thành công qua WriterOption trong event_writer*.go. Giữ nguyên INI. Đã chạy go test, race shuffle 10 lần, vet, build và kiểm tra process với file lỗi. BenchmarkLogStartup/shared tăng từ 47 lên 49 allocs/op, BenchmarkLogEvent dùng io.Discard giữ 11 allocs/op. Chưa hỗ trợ sửa writer khi đang chạy. Tiếp theo kiểm chứng router trên request thật.
+
+### Logging · setting và process lifecycle
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng patch stable logger. modules/setting/{setting,log}.go khởi tạo logger trực tiếp, bỏ log_init.go và LogConfig toàn cục. modules/log/{manager,logger_global}.go giữ writer dùng chung. cmd/web.go chỉ tạo router và listen sau prepareWeb. main.go đóng Manager sau RunMainApp. Các ghi chú logging dưới đây mô tả phiên bản cũ.
+
+Go 1.27.5 Linux, snapshot các package Go. Build, vet, test và race shuffle 10 lượt đạt. Test modules/setting, modules/log, modules/context và cmd kiểm tra identity, tắt logging, file dùng chung, lỗi mở một phần và API 500. Binary qua help/version, thiếu INI, thiếu [log], Warn, file lỗi, trùng port và SIGTERM. Dùng Go overlay riêng để giữ handler khi SIGTERM, nhận HTTP 200 và event cuối. Khi giữ quá 6s, process báo timeout và thoát 1. Overlay không thuộc patch. Chưa tích hợp router middleware.
+
+### Logging · giữ instance qua startup
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng patch logging-through-web. modules/log/{logger_impl,logger_global,manager}.go và modules/setting/log_init.go cập nhật logger tại chỗ. TestLoggerIdentityAcrossStartup trước sửa chỉ ghi LATE. Sau sửa ghi EARLY và LATE một lần mỗi dòng. Test modules/log, modules/setting, cmd và modules/context giữ đúng caller và kiểm tra dùng chung writer. Go 1.27.5 Linux trên snapshot package Go, build, vet, test, race shuffle 10 lượt và binary kiểm tra cấu hình tắt, Warn, lỗi mở một phần, trùng port, SIGTERM đều đạt. Các mục logging dưới đây ghi lịch sử trước khi bỏ InitManager và OpenLoggers. Vị trí gọi InitLoggers trong runWeb chưa đổi.
+
+### Logging · web lifecycle
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 với bốn patch logging. cmd/web.go, modules/setting/log_init.go và modules/log/logger_global.go nối lifecycle web, có cmd/web_logging_test.go và modules/log/shutdown_test.go. Snapshot package Go trên Linux Go 1.27.5 qua test, build, vet, race 10 lượt. Kiểm tra binary cho help, version, thiếu INI, thiếu [log], Warn, lỗi mở một phần, bind lỗi, HTTP version và SIGTERM. Binary thử riêng dùng Go overlay chèn handler chờ, SIGTERM khi handler chạy cho 200 và event cuối ở console/file. Quá hạn 6s trả mã 1. Không đưa handler thử vào source. Chưa tích hợp consumer router, access và database.
+
+### Logging · global API
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng ba patch logging. modules/log/logger_global.go và logger_impl.go dùng chung logger, modules/setting/log.go dùng log.DEFAULT. logger_global_test.go kiểm tra instance, level, vị trí caller. modules/context/api_log_test.go cài manager trong test và kiểm tra APIError 500 trả lỗi công khai, ghi chi tiết đúng một lần. Snapshot Go 1.27.5 Linux đạt test, vet, build và race 10 lượt cho log, context, setting. Web chưa tự cài manager.
+
+### Logging · shared writer
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng hai patch log contract và event writer. modules/setting/log_init.go mở từng tên writer sau khi parse. modules/log/manager.go giữ logger theo tên và đóng các output. Khi có lỗi mở, caller vẫn sở hữu manager và cần đóng sau khi dừng producer. Đường dẫn file tương đối tính từ working directory. Go 1.27.5 Linux trên snapshot các package Go, test, vet, build và race 10 lượt cho modules/log, modules/setting đều qua. manager_test.go kiểm tra đóng một lần và tổng hợp lỗi. log_init_test.go kiểm tra file thật, filtering và lỗi mở một phần. Chưa nối global logger vào web.
+
+### Logging · contract cấu hình
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7. conf/app.ini và conf/app.example.ini mô tả routing. modules/setting/{setting,log,log_test}.go nạp và kiểm tra routes, writers. modules/log/level.go trả NONE cho level không hợp lệ. Đã kiểm tra go test ./..., go vet ./... và go build ./... trên snapshot các package Go. Thử riêng với LoggerImpl và hai file tạm cho 4 event từ router và database, console nhận 2 Info, database.log nhận 2 event database và debug.log nhận đủ 4. Việc nối writer trong phép thử chưa được tích hợp vào web. Xem TODO.md.
 ### Application Lifecycle · bản đề xuất trên 947c594
 
 Đọc [luồng dừng HTTP](docs/engineering/build-dev.md#http-shutdown-review-draft), main.go, cmd/main.go, cmd/helper.go, cmd/web.go và modules/graceful/server.go. RunMainApp quản lý signal và báo lỗi một lần, kể cả cli.Exit. Web cấu hình server và bind listener. graceful.Serve chỉ điều phối vòng đời. Linux Go 1.27.5 đã qua build, test, vet, race. Binary trả 0 sau SIGINT hoặc SIGTERM, trả 1 và in một lỗi khi thiếu config hoặc trùng port. Test deadline dùng handler bị giữ và thời gian chờ thật 5 giây. Mốc 5 giây và Close khi quá hạn đang chờ review.
+
+### Logging · vòng đời writer đồng bộ
+
+Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7. modules/log/event_writer*.go và logger_global.go dùng constructor cho console và file. Bootstrap mượn stderr. File yêu cầu thư mục cha đã có, mở append và trả lỗi cho caller. Kiểm tra trên snapshot các package Go bằng Go 1.27.5 Linux, go test ./..., go vet ./..., go build ./... và go test -race -count=10 ./modules/log. Đã xác minh mở lại giữ dữ liệu, đóng đồng thời qua hai bản sao và stderr còn dùng được. Chưa gắn file vào web. Xem TODO.md.
 
 ### BUILD-D16 · Configuration & Web Bootstrap
 

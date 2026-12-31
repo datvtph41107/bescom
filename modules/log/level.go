@@ -49,9 +49,9 @@ func (l Level) String() string {
 }
 
 func LevelFromString(level string) Level {
-	if l, ok := toLevel[strings.ToLower(level)]; ok {
+	if l, ok := toLevel[strings.ToLower(level)]; ok && l != UNDEFINED {
 		return l
 	}
 
-	return INFO
+	return NONE
 }

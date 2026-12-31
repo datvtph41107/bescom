@@ -1,6 +1,11 @@
 # Bescom — build-dev work queue
 
 <a id="current"></a>
+
+## Logging · consumers
+
+Đã kiểm tra writer dùng chung và lỗi mở file tại setting.Load, đóng Manager tại main. Tiếp theo kiểm tra hành vi Router Logger trên request thật với route tắt và writer dùng chung. Access, database, rotation và reload chưa tích hợp.
+
 ## Application Lifecycle & Graceful Shutdown
 
 Review [HTTP shutdown](docs/engineering/build-dev.md#http-shutdown-review-draft) và hai test trong modules/graceful/server_test.go. Chốt thời gian chờ và cách xử lý connection còn mở khi quá hạn. Chưa có nhu cầu điều phối nhiều server.

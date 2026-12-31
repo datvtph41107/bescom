@@ -1,27 +1,27 @@
 package log
 
-import "os"
+const DEFAULT = "default"
 
-var defaultLogger = NewLoggerWithWriters(
-	EventWriter{
-		Name: "console",
-		Mode: WriterMode{
-			Level: INFO,
-		},
-		Output: os.Stderr,
-	},
-)
+var manager = NewManager()
 
-func InitDefault(writers ...EventWriter) {
-	defaultLogger = NewLoggerWithWriters(writers...)
+func init() {
+	GetLogger(DEFAULT).ReplaceAllWriters(NewEventWriterConsole("console", WriterMode{Level: INFO}))
+}
+
+func GetManager() *LoggerManager {
+	return manager
+}
+
+func GetLogger(name string) *LoggerImpl {
+	return GetManager().GetLogger(name)
 }
 
 func GetLevel() Level {
-	return defaultLogger.GetLevel()
+	return GetLogger(DEFAULT).GetLevel()
 }
 
 func Log(skip int, level Level, format string, v ...any) {
-	defaultLogger.Log(skip+1, level, format, v...)
+	GetLogger(DEFAULT).Log(skip+1, level, format, v...)
 }
 
 func Trace(format string, v ...any) {
