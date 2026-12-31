@@ -12,14 +12,14 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func NormalRoutes(version string, engine db.Engine) *chi.Mux {
+func NormalRoutes(version string, store *db.Store) *chi.Mux {
 	r := chi.NewRouter()
 	r.Use(common.RequestContextHandler)
 	r.Use(routing.NewRequestInfoHandler())
 
 	r.Get("/", home)
 	r.Head("/", home)
-	r.Mount("/api/v1", apiv1.Routes(version, engine))
+	r.Mount("/api/v1", apiv1.Routes(version, store))
 	return r
 }
 

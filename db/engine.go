@@ -9,16 +9,10 @@ import (
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const connectTimeout = 5 * time.Second
-
-// Engine runs queries. Both the pool and a pgx transaction satisfy it.
-type Engine interface {
-	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
-}
 
 // Open connects before the server accepts requests. The caller closes the pool
 // after the server has drained.

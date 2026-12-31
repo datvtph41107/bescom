@@ -53,8 +53,7 @@ func showWebStartupMessage(version string) {
 func runWeb(ctx context.Context, c *cli.Command) error {
 	showWebStartupMessage(c.Root().Version)
 
-	// A nil interface, not a nil pool, tells the router that there is no database.
-	var engine db.Engine
+	var store *db.Store
 	if setting.Database.URL != "" {
 		pool, err := db.Open(ctx)
 		if err != nil {
@@ -63,10 +62,10 @@ func runWeb(ctx context.Context, c *cli.Command) error {
 		// Runs after listen has drained the requests that still use connections.
 		defer pool.Close()
 		log.Info("Connected to the database")
-		engine = pool
+		store = db.NewStore(pool)
 	}
 
-	webRoutes := routers.NormalRoutes(c.Root().Version, engine)
+	webRoutes := routers.NormalRoutes(c.Root().Version, store)
 	return listen(ctx, webRoutes)
 }
 

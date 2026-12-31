@@ -12,7 +12,28 @@ sql:
           - "db/query/resource"
       gen:
           go:
-              package: "db"
+              package: "sqlc"
               out: "db/sqlc"
               sql_package: "pgx/v5"
-              emit_interface: true
+              omit_unused_structs: true
+              # Services see plain Go types. A nil pointer means NULL.
+              emit_pointers_for_null_types: true
+              overrides:
+                  # sqlc matches the type as written: the short name in tables,
+                  # the pg_catalog name for expressions. Each needs both forms.
+                  - db_type: "timestamptz"
+                    go_type: "time.Time"
+                  - db_type: "pg_catalog.timestamptz"
+                    go_type: "time.Time"
+                  - db_type: "timestamptz"
+                    nullable: true
+                    go_type:
+                        import: "time"
+                        type: "Time"
+                        pointer: true
+                  - db_type: "pg_catalog.timestamptz"
+                    nullable: true
+                    go_type:
+                        import: "time"
+                        type: "Time"
+                        pointer: true

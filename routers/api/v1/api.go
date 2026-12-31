@@ -11,8 +11,8 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// Routes mounts database routes only when an engine is given.
-func Routes(version string, engine db.Engine) *chi.Mux {
+// Routes mounts database routes only when a store is given.
+func Routes(version string, store *db.Store) *chi.Mux {
 	r := chi.NewRouter()
 
 	r.NotFound(context.APIHandler(notFound))
@@ -22,11 +22,11 @@ func Routes(version string, engine db.Engine) *chi.Mux {
 	r.Get("/version", showVersion)
 	r.Head("/version", showVersion)
 
-	if engine != nil {
+	if store != nil {
 		r.Group(func(r chi.Router) {
 			r.Use(common.RequestDeadline(setting.Database.QueryTimeout))
 
-			showProfile := context.APIHandler(user.PublicProfile(engine))
+			showProfile := context.APIHandler(user.PublicProfile(store))
 			r.Get("/profiles/{username}", showProfile)
 			r.Head("/profiles/{username}", showProfile)
 		})

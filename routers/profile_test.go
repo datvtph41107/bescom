@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/datvtph41107/bescom/db"
+	"github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
 
@@ -20,7 +21,7 @@ import (
 )
 
 // openTestDatabase applies the migrations that the profile needs in a throwaway schema.
-func openTestDatabase(t *testing.T) db.Engine {
+func openTestDatabase(t *testing.T) *db.Store {
 	t.Helper()
 	url := os.Getenv("BESCOM_TEST_DATABASE_URL")
 	if url == "" {
@@ -68,7 +69,7 @@ func openTestDatabase(t *testing.T) db.Engine {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	return pool
+	return db.NewStore(pool)
 }
 
 func TestPublicProfile(t *testing.T) {
@@ -97,13 +98,13 @@ func TestPublicProfile(t *testing.T) {
 		if body := strings.TrimSpace(rec.Body.String()); rec.Code != tc.status || body != tc.body {
 			t.Errorf("%s: status=%d body=%s", tc.username, rec.Code, body)
 		}
-		if got := strings.Count(sqlLog.String(), "[SQL] SELECT"); got != tc.queries || strings.Contains(sqlLog.String(), tc.username) {
+		if got := strings.Count(sqlLog.String(), "[SQL] "); got != tc.queries || strings.Contains(sqlLog.String(), tc.username) {
 			t.Errorf("%s: database log %q", tc.username, sqlLog.String())
 		}
 	}
 }
 
-func TestDatabaseRoutesNeedAnEngine(t *testing.T) {
+func TestDatabaseRoutesNeedAStore(t *testing.T) {
 	rec := httptest.NewRecorder()
 	NormalRoutes("test", nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/lan", nil))
 	if rec.Code != http.StatusNotFound {
@@ -112,12 +113,16 @@ func TestDatabaseRoutesNeedAnEngine(t *testing.T) {
 }
 
 // blockedEngine stands for an exhausted pool or a locked table.
-type blockedEngine struct{}
+type blockedDB struct{ sqlc.DBTX }
 
-func (blockedEngine) Query(ctx context.Context, _ string, _ ...any) (pgx.Rows, error) {
-	<-ctx.Done()
-	return nil, ctx.Err()
+type blockedRow struct{ ctx context.Context }
+
+func (r blockedRow) Scan(...any) error {
+	<-r.ctx.Done()
+	return r.ctx.Err()
 }
+
+func (blockedDB) QueryRow(ctx context.Context, _ string, _ ...any) pgx.Row { return blockedRow{ctx} }
 
 func TestDatabaseRouteHasDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
@@ -127,7 +132,7 @@ func TestDatabaseRouteHasDeadline(t *testing.T) {
 
 		start := time.Now()
 		rec := httptest.NewRecorder()
-		NormalRoutes("test", blockedEngine{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/lan", nil))
+		NormalRoutes("test", &db.Store{Queries: sqlc.New(blockedDB{})}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/lan", nil))
 		if rec.Code != http.StatusInternalServerError || time.Since(start) != 2*time.Second {
 			t.Fatalf("status=%d after %v", rec.Code, time.Since(start))
 		}
