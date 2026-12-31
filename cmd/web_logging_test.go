@@ -71,6 +71,9 @@ func TestWebLoggingLifecycle(t *testing.T) {
 			if tc.port == 0 && bytes.Count(data, []byte("Listening on")) != 1 {
 				t.Fatalf("startup log: %s", data)
 			}
+			if tc.port == 0 && bytes.Count(data, []byte("HTTP server stopped")) != 1 {
+				t.Fatalf("shutdown log: %s", data)
+			}
 			if tc.port != 0 && len(data) != 0 {
 				t.Fatalf("logged before successful bind: %s", data)
 			}

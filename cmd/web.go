@@ -52,5 +52,9 @@ func listen(ctx context.Context, handler http.Handler) error {
 
 	log.Info("Listening on http://%s", listener.Addr())
 
-	return graceful.ServeHTTP(ctx, listener, handler)
+	if err := graceful.ServeHTTP(ctx, listener, handler); err != nil {
+		return err
+	}
+	log.Info("HTTP server stopped")
+	return nil
 }
