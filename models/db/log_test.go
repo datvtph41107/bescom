@@ -24,11 +24,11 @@ func TestQueryTracer(t *testing.T) {
 		want    string
 	}{
 		{"fast query stays quiet", false, time.Millisecond, nil, ""},
-		{"LOG_SQL", true, time.Millisecond, nil, "[I] [SQL] SELECT $1 - 1ms"},
-		{"slow", false, time.Second, nil, "[W] [Slow SQL] SELECT $1 - 1s"},
-		{"server error", false, 0, &pgconn.PgError{Code: "22P02", Message: "invalid input: private"}, "[E] [Failed SQL] SELECT $1 - 0s, SQLSTATE 22P02"},
-		{"driver error", false, 0, errors.New("cannot encode private"), "[E] [Failed SQL] SELECT $1 - 0s, *errors.errorString"},
-		{"client left", false, 0, context.Canceled, "[W] [Canceled SQL] SELECT $1 - 0s"},
+		{"LOG_SQL", true, time.Millisecond, nil, "[I] [SQL] SELECT $1 - 1.0ms"},
+		{"slow", false, time.Second, nil, "[W] [Slow SQL] SELECT $1 - 1000.0ms"},
+		{"server error", false, 0, &pgconn.PgError{Code: "22P02", Message: "invalid input: private"}, "[E] [Failed SQL] SELECT $1 - 0.0ms, SQLSTATE 22P02"},
+		{"driver error", false, 0, errors.New("cannot encode private"), "[E] [Failed SQL] SELECT $1 - 0.0ms, *errors.errorString"},
+		{"client left", false, 0, context.Canceled, "[W] [Canceled SQL] SELECT $1 - 0.0ms"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {

@@ -20,11 +20,12 @@ func TestRouterLogging(t *testing.T) {
 	t.Cleanup(func() { logger.ReplaceAllWriters() })
 	router := NormalRoutes("test", nil)
 	router.Get("/empty", func(http.ResponseWriter, *http.Request) {})
-	for _, tc := range []struct{ method, path, status string }{
-		{"GET", "/api/v1/version", "200 OK"},
-		{"GET", "/api/v1/missing", "404 Not Found"},
-		{"POST", "/api/v1/version", "405 Method Not Allowed"},
-		{"GET", "/empty", "200 OK"},
+	for _, tc := range []struct{ method, path, status, route string }{
+		{"GET", "/api/v1/version", "200 OK", "/api/v1/version"},
+		{"GET", "/api/v1/missing", "404 Not Found", "/api/v1/*"},
+		{"GET", "/missing", "404 Not Found", "unknown-route"},
+		{"POST", "/api/v1/version", "405 Method Not Allowed", "/api/v1/*"},
+		{"GET", "/empty", "200 OK", "/empty"},
 	} {
 		trace.Reset()
 		info.Reset()
@@ -32,7 +33,7 @@ func TestRouterLogging(t *testing.T) {
 		router.ServeHTTP(httptest.NewRecorder(), req)
 		lines := strings.Split(strings.TrimSuffix(trace.String(), "\n"), "\n")
 		if len(lines) != 2 || !strings.Contains(lines[0], "HTTPRequest [T] router: started "+tc.method+" "+tc.path+" for ") ||
-			!strings.Contains(lines[1], "HTTPRequest [I] router: completed ") || !strings.Contains(lines[1], tc.status+" in ") ||
+			!strings.Contains(lines[1], "HTTPRequest [I] router: completed ") || !strings.Contains(lines[1], tc.status+" in ") || !strings.HasSuffix(lines[1], "ms @ "+tc.route) ||
 			lines[1]+"\n" != info.String() || strings.Contains(trace.String(), "private") {
 			t.Errorf("info=%q trace=%q", info.String(), trace.String())
 		}

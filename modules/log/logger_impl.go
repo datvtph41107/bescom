@@ -6,9 +6,17 @@ import (
 	"os"
 	"runtime"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 )
+
+// projectRoot turns build paths into repository paths. Several packages have a
+// profile.go, so the base name alone does not identify the source.
+var projectRoot = func() string {
+	_, file, _, _ := runtime.Caller(0)
+	return strings.TrimSuffix(file, "modules/log/logger_impl.go")
+}()
 
 // The zero value is a silent logger. Use a pointer to preserve its identity.
 type LoggerImpl struct {
@@ -80,7 +88,7 @@ func (l *LoggerImpl) Log(skip int, event Event, format string, v ...any) {
 	if event.Caller == "" {
 		event.Caller = "unknown"
 		if pc, file, line, ok := runtime.Caller(skip + 1); ok {
-			event.Filename, event.Line = file, line
+			event.Filename, event.Line = strings.TrimPrefix(file, projectRoot), line
 			if fn := runtime.FuncForPC(pc); fn != nil {
 				event.Caller = fn.Name()
 			}

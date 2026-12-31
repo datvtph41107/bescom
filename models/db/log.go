@@ -54,8 +54,8 @@ func (t *queryTracer) write(level log.Level, label, sql string, elapsed time.Dur
 	if level < t.logger.GetLevel() {
 		return
 	}
-	t.logger.Log(0, log.Event{Level: level, Caller: "Database"}, "%s %s - %v%s",
-		label, strings.Join(strings.Fields(sql), " "), elapsed, suffix)
+	t.logger.Log(0, log.Event{Level: level, Caller: "Database"}, "%s %s - %s%s",
+		label, strings.Join(strings.Fields(sql), " "), log.Milliseconds(elapsed), suffix)
 }
 
 // errorLabel omits driver messages because they can quote argument values.

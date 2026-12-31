@@ -31,5 +31,10 @@ func EventFormatTextMessage(event *Event) []byte {
 		caller = short
 	}
 	return fmt.Appendf(nil, "%s %s:%d:%s() [%s] %s\n",
-		timestamp, path.Base(event.Filename), event.Line, caller, level, event.MsgSimpleText)
+		timestamp, event.Filename, event.Line, caller, level, event.MsgSimpleText)
+}
+
+// Milliseconds keeps one unit for every duration, so lines compare at a glance.
+func Milliseconds(d time.Duration) string {
+	return fmt.Sprintf("%.1fms", float64(d.Microseconds())/1000)
 }

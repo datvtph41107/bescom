@@ -33,7 +33,7 @@ func TestGlobalManager(t *testing.T) {
 		t.Fatalf("unexpected output: %q", out.String())
 	}
 	for i, msg := range want {
-		suffix := fmt.Sprintf("logger_global_test.go:%d:TestGlobalManager() %s", line+i+1, msg)
+		suffix := fmt.Sprintf(" modules/log/logger_global_test.go:%d:TestGlobalManager() %s", line+i+1, msg)
 		if !strings.HasSuffix(lines[i], suffix) {
 			t.Errorf("got %q, want suffix %q", lines[i], suffix)
 		}
