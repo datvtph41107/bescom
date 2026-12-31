@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/datvtph41107/bescom/modules/web/routing"
 	apiv1 "github.com/datvtph41107/bescom/routers/api/v1"
 	"github.com/datvtph41107/bescom/routers/common"
 
@@ -13,6 +14,7 @@ import (
 func NormalRoutes(version string) *chi.Mux {
 	r := chi.NewRouter()
 	r.Use(common.RequestContextHandler)
+	r.Use(routing.NewRequestInfoHandler())
 
 	r.Get("/", home)
 	r.Head("/", home)

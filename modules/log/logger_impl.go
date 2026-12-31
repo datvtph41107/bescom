@@ -49,61 +49,45 @@ func (l *LoggerImpl) GetLevel() Level {
 }
 
 func (l *LoggerImpl) Trace(format string, v ...any) {
-	l.Log(1, TRACE, format, v...)
+	l.Log(1, Event{Level: TRACE}, format, v...)
 }
 
 func (l *LoggerImpl) Debug(format string, v ...any) {
-	l.Log(1, DEBUG, format, v...)
+	l.Log(1, Event{Level: DEBUG}, format, v...)
 }
 
 func (l *LoggerImpl) Info(format string, v ...any) {
-	l.Log(1, INFO, format, v...)
+	l.Log(1, Event{Level: INFO}, format, v...)
 }
 
 func (l *LoggerImpl) Warn(format string, v ...any) {
-	l.Log(1, WARN, format, v...)
+	l.Log(1, Event{Level: WARN}, format, v...)
 }
 
 func (l *LoggerImpl) Error(format string, v ...any) {
-	l.Log(1, ERROR, format, v...)
+	l.Log(1, Event{Level: ERROR}, format, v...)
 }
 
-func (l *LoggerImpl) Log(
-	skip int,
-	level Level,
-	format string,
-	v ...any,
-) {
+// Log fills missing metadata on a copy and dispatches through one writer snapshot.
+func (l *LoggerImpl) Log(skip int, event Event, format string, v ...any) {
 	set := l.output.Load()
-	if set == nil || level < set.level {
+	if set == nil || event.Level < set.level {
 		return
 	}
-
-	event := Event{
-		Time:     time.Now(),
-		Level:    level,
-		Caller:   "unknown",
-		Filename: "unknown",
+	if event.Time.IsZero() {
+		event.Time = time.Now()
 	}
-
-	if pc, file, line, ok := runtime.Caller(skip + 1); ok {
-		event.Filename = file
-		event.Line = line
-
-		if fn := runtime.FuncForPC(pc); fn != nil {
-			event.Caller = fn.Name()
+	if event.Caller == "" {
+		event.Caller = "unknown"
+		if pc, file, line, ok := runtime.Caller(skip + 1); ok {
+			event.Filename, event.Line = file, line
+			if fn := runtime.FuncForPC(pc); fn != nil {
+				event.Caller = fn.Name()
+			}
 		}
 	}
-
 	event.MsgSimpleText = fmt.Sprintf(format, v...)
-
 	set.send(&event)
-}
-
-func (l *LoggerImpl) SendLogEvent(event *Event) {
-	if set := l.output.Load(); set != nil && event.Level >= set.level {
-		set.send(event)
-	}
 }
 
 func (set *writerSet) send(event *Event) {

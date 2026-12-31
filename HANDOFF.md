@@ -2,6 +2,10 @@
 
 <a id="current"></a>
 
+### Router Logger · Start/End
+
+Base build-dev 232c163. modules/web/routing và routers/init.go theo dõi request. modules/log giữ một snapshot khi format và dispatch. Đã chạy race 5 lần, vet, build và process HTTP thật với console Info, file Trace và router tắt. Handler panic ghi Warn rồi truyền panic lên ngoài. Chưa theo dõi slow request, handler metadata, streaming hoặc reload.
+
 ### HTTP · RequestContextHandler
 
 Base 6cd4360. routers/init.go gắn middleware tại router gốc. routers/common/middleware.go chia sẻ writer cho handler thường, Chi và API. modules/context/{response,base,api}.go dùng chung trạng thái và một implementation JSON. Đã kiểm tra GET, HEAD, 404, 405, lỗi ghi dở, caller APIError, race, vet, build và chạy process. Middleware chưa thêm recovery, tracing hay router log. Handler chịu trách nhiệm return sau JSON. Nếu handler không ghi gì, WrittenStatus vẫn là 0 trước khi net/http hoàn tất request.

@@ -4,7 +4,7 @@
 
 ## Logging · consumers
 
-Đã gắn RequestContextHandler tại router gốc. Tiếp theo đặt RequestInfoHandler sau nó, đọc WrittenStatus từ writer hiện có và kiểm tra event completed với logger.router.MODE tắt hoặc dùng chung writer. Access, database, rotation và reload chưa tích hợp.
+Đã kiểm tra Router Logger Start/End, writer dùng chung và tắt riêng router. Tiếp theo xác định handler metadata cho route thường, 404 và 405 trước khi thêm slow detector. Access, database, rotation và reload chưa tích hợp.
 
 ## Application Lifecycle & Graceful Shutdown
 

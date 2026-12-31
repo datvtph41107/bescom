@@ -47,8 +47,8 @@ func TestSharedFileWriter(t *testing.T) {
 	defer writer.Close()
 	router := NewLoggerWithWriters(writer)
 	database := NewLoggerWithWriters(writer)
-	router.Log(0, DEBUG, "router-event")
-	database.Log(0, INFO, "database-event")
+	router.Log(0, Event{Level: DEBUG}, "router-event")
+	database.Log(0, Event{Level: INFO}, "database-event")
 
 	// The loggers have finished. Close copies concurrently, as a regression
 	// check that the close guard itself was not copied.
@@ -69,7 +69,7 @@ func TestSharedFileWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	NewLoggerWithWriters(reopened).Log(0, DEBUG, "after-restart")
+	NewLoggerWithWriters(reopened).Log(0, Event{Level: DEBUG}, "after-restart")
 	if err := reopened.Close(); err != nil {
 		t.Fatal(err)
 	}

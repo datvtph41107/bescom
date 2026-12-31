@@ -34,10 +34,10 @@ FILE_NAME = unused.log`)
 		_ = m.Close()
 		t.Fatal(err)
 	}
-	m.GetLogger("router").Log(0, log.DEBUG, "router-debug")
-	m.GetLogger("database").Log(0, log.DEBUG, "database-debug")
-	m.GetLogger("database").Log(0, log.INFO, "database-info")
-	m.GetLogger("access").Log(0, log.INFO, "access-off")
+	m.GetLogger("router").Log(0, log.Event{Level: log.DEBUG}, "router-debug")
+	m.GetLogger("database").Log(0, log.Event{Level: log.DEBUG}, "database-debug")
+	m.GetLogger("database").Log(0, log.Event{Level: log.INFO}, "database-info")
+	m.GetLogger("access").Log(0, log.Event{Level: log.INFO}, "access-off")
 	if err := m.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ FILE_NAME = missing/debug.log`)
 	if m.GetLogger("database").GetLevel() != log.NONE {
 		t.Fatal("unexpected fallback")
 	}
-	m.GetLogger("default").Log(0, log.INFO, "still-running")
+	m.GetLogger("default").Log(0, log.Event{Level: log.INFO}, "still-running")
 	data, err := os.ReadFile("bescom.log")
 	if err != nil || !strings.Contains(string(data), "still-running") {
 		t.Fatalf("healthy output: %q, %v", data, err)

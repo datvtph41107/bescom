@@ -3,6 +3,8 @@
 <a id="build-dev-current"></a>
 ## BUILD-DEV — 2026-12-25
 
+- **Router logging · Start/End** — NewRequestInfoHandler chạy sau RequestContextHandler. Manager quản lý StartEvent và EndEvent, printer chọn Trace/Info/Warn. Chỉ ghi escaped path, bỏ query. LoggerImpl.Log nhận Event theo value, giữ caller tùy chọn và dùng một snapshot writer. Loại SendLogEvent. Cách gọi log.Info và log.Error giữ nguyên.
+
 - **HTTP · Response và JSON** — Chi đăng ký common.RequestContextHandler trước các route. APIContext nhúng *Base và dùng lại *Response. Theo [Gitea Base.JSON](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/services/context/base.go), handler chọn status và gửi một JSON hợp lệ rồi return. Base.JSON giữ application/json của BESCOM, commit status trước Encode, ghi lỗi qua modules/log và không gửi response thay thế. WrittenSize đo số byte Write chấp nhận.
 
 - **Logging · process lifecycle** — Thay phần tạm hoãn tích hợp log của D02. setting.Load nạp INI một lần và cấu hình logger trước các consumer. main gọi log.GetManager().Close() sau RunMainApp, trước os.Exit. Lỗi mở hoặc đóng writer báo qua stderr, giữ exit code của command. Khi quá hạn shutdown, event chưa hoàn tất có thể mất. Không reload.
