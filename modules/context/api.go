@@ -35,7 +35,8 @@ func (ctx *APIContext) APIError(status int, msg string) {
 }
 
 func (ctx *APIContext) apiError(skip, status int, msg string) {
-	if status == http.StatusInternalServerError {
+	// Server failures can carry internal details: log them, publish only the status.
+	if status >= http.StatusInternalServerError {
 		log.ErrorWithSkip(skip+1, "APIError: %s", msg)
 
 		msg = http.StatusText(status)
