@@ -1,13 +1,16 @@
 package v1
 
 import (
+	"github.com/datvtph41107/bescom/models/db"
 	"github.com/datvtph41107/bescom/modules/context"
 	"github.com/datvtph41107/bescom/routers/api/v1/misc"
+	"github.com/datvtph41107/bescom/routers/api/v1/user"
 
 	"github.com/go-chi/chi/v5"
 )
 
-func Routes(version string) *chi.Mux {
+// Routes mounts database routes only when an engine is given.
+func Routes(version string, engine db.Engine) *chi.Mux {
 	r := chi.NewRouter()
 
 	r.NotFound(context.APIHandler(notFound))
@@ -16,6 +19,12 @@ func Routes(version string) *chi.Mux {
 
 	r.Get("/version", showVersion)
 	r.Head("/version", showVersion)
+
+	if engine != nil {
+		showProfile := context.APIHandler(user.PublicProfile(engine))
+		r.Get("/profiles/{username}", showProfile)
+		r.Head("/profiles/{username}", showProfile)
+	}
 
 	return r
 }

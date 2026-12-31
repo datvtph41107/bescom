@@ -33,7 +33,7 @@ func TestPanicBoundary(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			app.Reset()
 			route.Reset()
-			router := NormalRoutes("test")
+			router := NormalRoutes("test", nil)
 			router.Get("/panic", func(w http.ResponseWriter, _ *http.Request) {
 				if tc.written != 0 {
 					w.WriteHeader(tc.written)

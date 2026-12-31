@@ -10,7 +10,7 @@ import (
 )
 
 func TestNormalRoutes(t *testing.T) {
-	router := NormalRoutes("test")
+	router := NormalRoutes("test", nil)
 	for _, tc := range []struct {
 		method, path string
 		status       int
@@ -47,7 +47,7 @@ func TestNormalRoutes(t *testing.T) {
 
 func TestHead(t *testing.T) {
 	// Use a real HTTP server because ResponseRecorder retains handler writes for HEAD.
-	server := httptest.NewServer(NormalRoutes("test"))
+	server := httptest.NewServer(NormalRoutes("test", nil))
 	defer server.Close()
 	for _, path := range []string{"/", "/api/v1/version"} {
 		resp, err := server.Client().Head(server.URL + path)
@@ -66,7 +66,7 @@ func TestHead(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	router := NormalRoutes("1.2.3")
+	router := NormalRoutes("1.2.3", nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/version", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)

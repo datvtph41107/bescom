@@ -12,7 +12,7 @@ import (
 func TestSharedResponse(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/probe", nil)
 	rec := httptest.NewRecorder()
-	router := routers.NormalRoutes("test")
+	router := routers.NormalRoutes("test", nil)
 	router.Get("/probe", func(w http.ResponseWriter, r *http.Request) {
 		resp := w.(*context.Response)
 		context.APIHandler(func(ctx *context.APIContext) {
@@ -29,7 +29,7 @@ func TestSharedResponse(t *testing.T) {
 }
 
 func TestRouterResponse(t *testing.T) {
-	router := routers.NormalRoutes("test")
+	router := routers.NormalRoutes("test", nil)
 	for _, tc := range []struct {
 		method, path string
 		status       int

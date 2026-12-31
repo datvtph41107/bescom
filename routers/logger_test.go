@@ -18,7 +18,7 @@ func TestRouterLogging(t *testing.T) {
 		log.EventWriter{Mode: log.WriterMode{Level: log.TRACE}, Output: &trace},
 	)
 	t.Cleanup(func() { logger.ReplaceAllWriters() })
-	router := NormalRoutes("test")
+	router := NormalRoutes("test", nil)
 	router.Get("/empty", func(http.ResponseWriter, *http.Request) {})
 	for _, tc := range []struct{ method, path, status string }{
 		{"GET", "/api/v1/version", "200 OK"},
@@ -44,7 +44,7 @@ func TestRouterPropagatesPanic(t *testing.T) {
 	logger := log.GetLogger("router")
 	logger.ReplaceAllWriters(log.EventWriter{Mode: log.WriterMode{Level: log.INFO}, Output: &out})
 	t.Cleanup(func() { logger.ReplaceAllWriters() })
-	router := NormalRoutes("test")
+	router := NormalRoutes("test", nil)
 	router.Get("/panic", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		panic(http.ErrAbortHandler)

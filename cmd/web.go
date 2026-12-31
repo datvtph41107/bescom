@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 
+	"github.com/datvtph41107/bescom/models/db"
 	"github.com/datvtph41107/bescom/modules/graceful"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
@@ -38,7 +39,20 @@ func prepareWeb(ctx context.Context, _ *cli.Command) (context.Context, error) {
 }
 
 func runWeb(ctx context.Context, c *cli.Command) error {
-	webRoutes := routers.NormalRoutes(c.Root().Version)
+	// A nil interface, not a nil pool, tells the router that there is no database.
+	var engine db.Engine
+	if setting.Database.URL != "" {
+		pool, err := db.Open(ctx)
+		if err != nil {
+			return err
+		}
+		// Runs after listen has drained the requests that still use connections.
+		defer pool.Close()
+		log.Info("Connected to the database")
+		engine = pool
+	}
+
+	webRoutes := routers.NormalRoutes(c.Root().Version, engine)
 	return listen(ctx, webRoutes)
 }
 
