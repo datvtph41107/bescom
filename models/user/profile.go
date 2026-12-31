@@ -21,13 +21,24 @@ type PublicProfile struct {
 	GithubUsername  string
 }
 
-// Keep in step with GetPublicProfile in db/query/account/user_profiles.sql.
+// The SQL of GetPublicProfile in db/query/account/user_profiles.sql. A test
+// compares both until sqlc output is part of the build.
 const getPublicProfile = `
-SELECT u.username, u.display_name, p.bio, p.website, p.twitter_username, p.github_username
+SELECT
+    u.username::text AS username,
+    u.display_name,
+    p.bio,
+    p.website,
+    p.twitter_username,
+    p.github_username
 FROM user_profiles p
 JOIN users u ON u.id = p.user_id
 WHERE p.is_public
-    AND u.id = (SELECT id FROM users WHERE username = $1)
+    AND u.id = (
+        SELECT id
+        FROM users
+        WHERE username = $1::text
+    )
     AND u.email_verified_at IS NOT NULL`
 
 // GetPublicProfile returns util.ErrNotExist for a missing, private or unverified

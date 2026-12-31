@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/datvtph41107/bescom/models/db"
@@ -60,6 +61,7 @@ func openTestDatabase(t *testing.T) db.Engine {
 		separator = "&"
 	}
 	setting.Database.URL = url + separator + "search_path=" + schema
+	setting.Database.QueryTimeout = 10 * time.Second
 	setting.Database.LogSQL, setting.Database.SlowQueryThreshold = true, time.Minute
 	pool, err := db.Open(t.Context())
 	if err != nil {
@@ -107,4 +109,27 @@ func TestDatabaseRoutesNeedAnEngine(t *testing.T) {
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d", rec.Code)
 	}
+}
+
+// blockedEngine stands for an exhausted pool or a locked table.
+type blockedEngine struct{}
+
+func (blockedEngine) Query(ctx context.Context, _ string, _ ...any) (pgx.Rows, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestDatabaseRouteHasDeadline(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		old := setting.Database
+		defer func() { setting.Database = old }()
+		setting.Database.QueryTimeout = 2 * time.Second
+
+		start := time.Now()
+		rec := httptest.NewRecorder()
+		NormalRoutes("test", blockedEngine{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/profiles/lan", nil))
+		if rec.Code != http.StatusInternalServerError || time.Since(start) != 2*time.Second {
+			t.Fatalf("status=%d after %v", rec.Code, time.Since(start))
+		}
+	})
 }
