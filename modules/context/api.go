@@ -1,7 +1,6 @@
 package context
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/datvtph41107/bescom/modules/log"
@@ -9,35 +8,15 @@ import (
 )
 
 type APIContext struct {
-	Resp http.ResponseWriter
-	Req  *http.Request
+	*Base
 }
 
 func APIHandler(handler func(*APIContext)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		handler(&APIContext{
-			Resp: w,
-			Req:  r,
-		})
+		handler(&APIContext{Base: NewBaseContext(w, r)})
 	}
 }
 
-func (ctx *APIContext) JSON(status int, data any) {
-	body, err := json.Marshal(data)
-	if err != nil {
-		status = http.StatusInternalServerError
-		body = []byte(`{"message":"Internal Server Error"}`)
-	}
-
-	ctx.Resp.Header().Set("Content-Type", "application/json")
-	ctx.Resp.WriteHeader(status)
-
-	_, _ = ctx.Resp.Write(append(body, '\n'))
-}
-
-/**
- * Description: Error Context
- */
 type APIError struct {
 	Message string `json:"message"`
 }

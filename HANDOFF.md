@@ -2,6 +2,10 @@
 
 <a id="current"></a>
 
+### HTTP · RequestContextHandler
+
+Base 6cd4360. routers/init.go gắn middleware tại router gốc. routers/common/middleware.go chia sẻ writer cho handler thường, Chi và API. modules/context/{response,base,api}.go dùng chung trạng thái và một implementation JSON. Đã kiểm tra GET, HEAD, 404, 405, lỗi ghi dở, caller APIError, race, vet, build và chạy process. Middleware chưa thêm recovery, tracing hay router log. Handler chịu trách nhiệm return sau JSON. Nếu handler không ghi gì, WrittenStatus vẫn là 0 trước khi net/http hoàn tất request.
+
 ### Logging · writer options
 
 Base build-dev c58a2e564e016f1eaaea9a42ffbb4cc3a5d2fff7 cùng patch bescom-logging-through-settings.patch. modules/setting/log.go đọc route và giữ lỗi trong startup. modules/log/manager.go quản lý output mở thành công qua WriterOption trong event_writer*.go. Giữ nguyên INI. Đã chạy go test, race shuffle 10 lần, vet, build và kiểm tra process với file lỗi. BenchmarkLogStartup/shared tăng từ 47 lên 49 allocs/op, BenchmarkLogEvent dùng io.Discard giữ 11 allocs/op. Chưa hỗ trợ sửa writer khi đang chạy. Tiếp theo kiểm chứng router trên request thật.

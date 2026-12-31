@@ -31,7 +31,8 @@ func TestAPIErrorUsesConfiguredManager(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp := httptest.NewRecorder()
-	ctx := context.APIContext{Resp: resp}
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	ctx := context.APIContext{Base: context.NewBaseContext(resp, req)}
 	_, _, line, _ := runtime.Caller(0)
 	ctx.APIError(http.StatusInternalServerError, "database unavailable")
 	if err := log.GetManager().Close(); err != nil {

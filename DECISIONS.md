@@ -3,6 +3,8 @@
 <a id="build-dev-current"></a>
 ## BUILD-DEV — 2026-12-25
 
+- **HTTP · Response và JSON** — Chi đăng ký common.RequestContextHandler trước các route. APIContext nhúng *Base và dùng lại *Response. Theo [Gitea Base.JSON](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/services/context/base.go), handler chọn status và gửi một JSON hợp lệ rồi return. Base.JSON giữ application/json của BESCOM, commit status trước Encode, ghi lỗi qua modules/log và không gửi response thay thế. WrittenSize đo số byte Write chấp nhận.
+
 - **Logging · process lifecycle** — Thay phần tạm hoãn tích hợp log của D02. setting.Load nạp INI một lần và cấu hình logger trước các consumer. main gọi log.GetManager().Close() sau RunMainApp, trước os.Exit. Lỗi mở hoặc đóng writer báo qua stderr, giữ exit code của command. Khi quá hạn shutdown, event chưa hoàn tất có thể mất. Không reload.
 
 - **Logging · shared writer** — Manager giữ cùng logger theo tên subsystem. Trong startup tuần tự, setting chuyển TYPE thành WriterOption, tra GetSharedWriter và gọi NewSharedWriter khi thiếu. Manager chỉ giữ writer mở thành công. logSetup nhớ tên lỗi trong một lần nạp để tránh báo lặp. Một tên được mở tối đa một lần, kể cả khi mở lỗi. ReplaceAllWriters cập nhật writer và ngưỡng tối thiểu cùng lúc. Manager đóng tài nguyên sau khi dừng producer.

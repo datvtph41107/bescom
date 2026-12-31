@@ -4,7 +4,7 @@
 
 ## Logging · consumers
 
-Đã kiểm tra writer dùng chung và lỗi mở file tại setting.Load, đóng Manager tại main. Tiếp theo kiểm tra hành vi Router Logger trên request thật với route tắt và writer dùng chung. Access, database, rotation và reload chưa tích hợp.
+Đã gắn RequestContextHandler tại router gốc. Tiếp theo đặt RequestInfoHandler sau nó, đọc WrittenStatus từ writer hiện có và kiểm tra event completed với logger.router.MODE tắt hoặc dùng chung writer. Access, database, rotation và reload chưa tích hợp.
 
 ## Application Lifecycle & Graceful Shutdown
 
