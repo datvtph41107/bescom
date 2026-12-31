@@ -2,6 +2,7 @@ package context_test
 
 import (
 	"bytes"
+	stdcontext "context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -59,6 +60,32 @@ func TestAPIErrorAuto(t *testing.T) {
 		}
 		if logged := strings.Contains(app.String(), "api_test.go"); logged != tc.logged {
 			t.Errorf("%v: log %q", tc.err, app.String())
+		}
+	}
+}
+
+func TestAPIErrorAutoLogsClientDepartureAsDebug(t *testing.T) {
+	var app bytes.Buffer
+	logger := log.GetLogger(log.DEFAULT)
+	logger.ReplaceAllWriters(log.EventWriter{Mode: log.WriterMode{Level: log.DEBUG}, Output: &app})
+	t.Cleanup(func() { logger.ReplaceAllWriters() })
+	canceled, cancel := stdcontext.WithCancel(t.Context())
+	cancel()
+	expired, cancelExpired := stdcontext.WithTimeout(t.Context(), 0)
+	defer cancelExpired()
+	for _, tc := range []struct {
+		ctx  stdcontext.Context
+		want string
+	}{
+		{canceled, "[D] APIError: client left: "},
+		{expired, "[E] APIError: "},
+	} {
+		app.Reset()
+		req := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(tc.ctx)
+		ctx := context.APIContext{Base: context.NewBaseContext(httptest.NewRecorder(), req)}
+		ctx.APIErrorAuto(tc.ctx.Err())
+		if got := app.String(); !strings.Contains(got, tc.want) || !strings.Contains(got, " modules/context/api_test.go:") {
+			t.Errorf("%v: got %q, want %q", tc.ctx.Err(), got, tc.want)
 		}
 	}
 }

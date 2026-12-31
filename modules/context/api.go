@@ -1,6 +1,8 @@
 package context
 
 import (
+	"context"
+	"errors"
 	"net/http"
 
 	"github.com/datvtph41107/bescom/modules/log"
@@ -39,6 +41,13 @@ func (ctx *APIContext) APIError(status int, msg string) {
 func (ctx *APIContext) APIErrorAuto(err error) {
 	if msg, code := util.ErrorUnwrapForUser(err); code != 0 {
 		ctx.apiError(1, code, msg)
+		return
+	}
+	// The client left, so the server did not fail. An expired deadline is
+	// different: the server was too slow and that stays an error.
+	if errors.Is(ctx.Req.Context().Err(), context.Canceled) {
+		log.Log(1, log.DEBUG, "APIError: client left: %v", err)
+		ctx.JSON(http.StatusInternalServerError, APIError{Message: http.StatusText(http.StatusInternalServerError)})
 		return
 	}
 	ctx.apiError(1, http.StatusInternalServerError, err.Error())
