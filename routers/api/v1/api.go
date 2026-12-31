@@ -1,8 +1,6 @@
 package v1
 
 import (
-	"net/http"
-
 	"github.com/datvtph41107/bescom/modules/context"
 	"github.com/datvtph41107/bescom/routers/api/v1/misc"
 
@@ -23,5 +21,5 @@ func Routes(version string) *chi.Mux {
 }
 
 func notFound(ctx *context.APIContext) {
-	ctx.Error(http.StatusNotFound, "Not Found")
+	ctx.APIErrorNotFound()
 }
