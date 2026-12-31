@@ -48,3 +48,21 @@ func (q *Queries) GetPublicProfile(ctx context.Context, username string) (GetPub
 	)
 	return i, err
 }
+
+const upsertUserProfile = `-- name: UpsertUserProfile :exec
+INSERT INTO user_profiles (user_id, occupation)
+VALUES ($1, $2)
+ON CONFLICT (user_id) DO UPDATE
+SET
+    occupation = EXCLUDED.occupation
+`
+
+type UpsertUserProfileParams struct {
+	UserID     int64
+	Occupation string
+}
+
+func (q *Queries) UpsertUserProfile(ctx context.Context, arg UpsertUserProfileParams) error {
+	_, err := q.db.Exec(ctx, upsertUserProfile, arg.UserID, arg.Occupation)
+	return err
+}

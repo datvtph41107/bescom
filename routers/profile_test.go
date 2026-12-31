@@ -3,16 +3,15 @@ package routers
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"github.com/datvtph41107/bescom/db"
+	"github.com/datvtph41107/bescom/db/dbtest"
 	"github.com/datvtph41107/bescom/db/sqlc"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"
@@ -20,48 +19,20 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// openTestDatabase applies the migrations that the profile needs in a throwaway schema.
 func openTestDatabase(t *testing.T) *db.Store {
 	t.Helper()
-	url := os.Getenv("BESCOM_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("BESCOM_TEST_DATABASE_URL is not set")
-	}
-	conn, err := pgx.Connect(t.Context(), url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	schema := fmt.Sprintf("bescom_test_%d", time.Now().UnixNano())
-	t.Cleanup(func() {
-		_, _ = conn.Exec(context.Background(), "DROP SCHEMA "+schema+" CASCADE")
-		_ = conn.Close(context.Background())
-	})
-	setup := []string{"CREATE SCHEMA " + schema, "SET search_path TO " + schema}
-	for _, name := range []string{"000001_create_users", "000002_create_user_profiles"} {
-		sql, err := os.ReadFile("../db/migrations/" + name + ".up.sql")
-		if err != nil {
-			t.Fatal(err)
-		}
-		setup = append(setup, string(sql))
-	}
-	setup = append(setup, `
+	url := dbtest.URL(t)
+	if _, err := dbtest.Connect(t, url).Exec(t.Context(), `
 		INSERT INTO users (display_name, email, username, email_verified_at) VALUES
 			('Lan', 'lan@example.test', 'lan', now()), ('Private', 'p@example.test', 'hidden', now()), ('New', 'n@example.test', 'unverified', NULL);
 		INSERT INTO user_profiles (user_id, occupation, is_public, bio)
-			SELECT id, 'learner', username <> 'hidden', 'Hello' FROM users`)
-	for _, sql := range setup {
-		if _, err := conn.Exec(t.Context(), sql); err != nil {
-			t.Fatal(err)
-		}
+			SELECT id, 'learner', username <> 'hidden', 'Hello' FROM users`); err != nil {
+		t.Fatal(err)
 	}
 
 	old := setting.Database
 	t.Cleanup(func() { setting.Database = old })
-	separator := "?"
-	if strings.Contains(url, "?") {
-		separator = "&"
-	}
-	setting.Database.URL = url + separator + "search_path=" + schema
+	setting.Database.URL = url
 	setting.Database.QueryTimeout = 10 * time.Second
 	setting.Database.LogSQL, setting.Database.SlowQueryThreshold = true, time.Minute
 	pool, err := db.Open(t.Context())
