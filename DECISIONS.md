@@ -3,6 +3,10 @@
 <a id="build-dev-current"></a>
 ## BUILD-DEV — 2026-12-25
 
+- **BUILD-D21 / BỎ TẦNG MODELS · demo-build-dev** — Chiều phụ thuộc là `cmd → routers → services → db → modules`, có test kiểm tra. `models` chỉ lặp lại SQL, struct và phép đọc mà `sqlc` sinh. Service đặt ý nghĩa cho `pgx.ErrNoRows`, vì cùng kết quả đó là 404, 401 hoặc 409 tùy use case. Thay phần `models` của D17 và phần SQL trong Go của D19. Xem [hướng dẫn tầng database](docs/engineering/database-guide.md).
+
+- **BUILD-D22 / SQLC VÀ TRANSACTION · demo-build-dev** — `sqlc` ghim v1.32.0 qua `go run`, không cần trình biên dịch C. Commit `db/sqlc`, thay quy định không theo dõi code sinh trước đây, để clone mới build được. Code viết tay nằm ở `db`, tách khỏi code sinh. Giữ `Store` và `ExecTx` của nhánh `dev`. Không mang theo `query_name.go`, method viết đè để theo dõi pool và interface `Querier`, vì mỗi truy vấn mới lại phải sửa tay. Kiểu lỗi commit và bắt buộc TLS chờ nhu cầu. **Trạng thái:** `db/sqlc` đang là bản viết tay cho hai truy vấn, chờ chạy `make sqlc` lần đầu.
+
 - **BUILD-D17 / TẦNG VÀ LỖI · demo-build-dev** — Áp dụng chiều phụ thuộc `cmd → routers → services → models → modules`. Model đổi "không có dòng" thành `util.ErrNotExist`. Service và model không ghi log. `APIErrorAuto` công khai lỗi an toàn, còn lại ghi log và trả 500. Mọi mã 5xx đều ẩn chi tiết, rộng hơn Gitea vì Gitea chỉ ẩn 500. Client bỏ đi ghi mức Debug, quá hạn vẫn là lỗi. Giữ 405 của Chi vì handler riêng làm mất `Allow`. Xem lại dạng lỗi JSON khi có client cần phân biệt lỗi cùng status.
 
 - **BUILD-D18 / PANIC · demo-build-dev** — `RequestContextHandler` ở ngoài cùng bắt panic, ghi stack và trả 500. Nếu response đã bắt đầu thì ngắt kết nối thay vì ghi thêm body. `http.ErrAbortHandler` giữ nguyên ý nghĩa. Thay phần "chưa thêm recovery" của mục HTTP.

@@ -2,9 +2,15 @@
 
 <a id="current"></a>
 
+### demo-build-dev · tầng database
+
+Base 069956e. Bỏ `models`. `db` giữ pool, `Store`, `ExecTx` và log truy vấn, `db/sqlc` dành cho code sinh. Log in tên truy vấn. Thêm `db/dbtest`, test migration up, down, up và test chiều import. Endpoint và response không đổi.
+
+Kiểm trên Linux, Go 1.27.5, PostgreSQL 16: vet, race, từng commit. Test `ExecTx` gồm commit, lỗi, panic, client bỏ đi trước, giữa và trong truy vấn, với pool một kết nối. Chưa chạy `sqlc generate` và `sqlc diff` vì máy kiểm không có `sqlc`. Chưa kiểm PostgreSQL 17. Chưa có use case nào gọi `ExecTx`.
+
 ### demo-build-dev · core base backend
 
-Base build-dev a4056fb. Nối đủ `cmd → routers → services → models → modules` với PostgreSQL qua hồ sơ công khai. Thêm bắt panic, `APIErrorAuto`, thời hạn cho route database, log truy vấn, thông báo khởi động và dừng. Trách nhiệm từng tầng nằm trong [Core base backend](docs/engineering/core-base.md).
+Base build-dev a4056fb. Nối đủ các tầng với PostgreSQL qua hồ sơ công khai. Thêm bắt panic, `APIErrorAuto`, thời hạn cho route database, log truy vấn, thông báo khởi động và dừng. Trách nhiệm từng tầng nằm trong [Core base backend](docs/engineering/core-base.md).
 
 Kiểm trên Linux, Go 1.27.5, `go.mod` và `go.sum` của repo: build, vet, test, race. Chạy binary với PostgreSQL 16 đã áp dụng 23 migration, gồm các ca bảng bị khóa, pool hết kết nối, client bỏ đi, database dừng rồi chạy lại, sai mật khẩu. Chưa kiểm trên PostgreSQL 17 của docker-compose, chưa kiểm frontend. Chưa có luồng ghi dữ liệu.
 

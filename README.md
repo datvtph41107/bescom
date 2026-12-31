@@ -10,7 +10,7 @@ make test
 ./bin/bescom web
 ```
 
-With the sample `conf/app.ini`, `GET http://127.0.0.1:3000/` returns the welcome message and `GET http://127.0.0.1:3000/api/v1/version` returns `{"version":"development"}`. See [startup, route ownership and checks](docs/engineering/build-dev.md). [Core base backend](docs/engineering/core-base.md) covers layers, errors, logs, the database and how to add a use case.
+With the sample `conf/app.ini`, `GET http://127.0.0.1:3000/` returns the welcome message and `GET http://127.0.0.1:3000/api/v1/version` returns `{"version":"development"}`. See [startup, route ownership and checks](docs/engineering/build-dev.md). [Core base backend](docs/engineering/core-base.md) covers layers, errors, logs and how to add a use case. [Database guide](docs/engineering/database-guide.md) covers SQL, sqlc, transactions and migrations.
 
 ## Historical dev checkpoints
 

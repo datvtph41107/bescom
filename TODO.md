@@ -4,9 +4,10 @@
 
 ## demo-build-dev · việc tiếp theo
 
-1. Review nhánh này theo [Core base backend](docs/engineering/core-base.md). Chạy `make test` và một lần với `BESCOM_TEST_DATABASE_URL`.
-2. Đưa `sqlc` vào build trước truy vấn thứ hai. Chốt cách sinh code vì D03 đang tách build khỏi sqlc.
-3. Use case tiếp theo là đăng nhập và phiên, vì Workspace cần biết người dùng.
+1. Chạy `make sqlc` lần đầu, rồi `make test`, `make test-db`, `make sqlc-check`. Commit `db/sqlc`. Bản hiện tại là code viết tay cho hai truy vấn.
+2. Review theo [Core base backend](docs/engineering/core-base.md) và [Tầng database](docs/engineering/database-guide.md).
+3. Quyết định ràng buộc `UNIQUE` cho `username` và `email` trước khi làm đăng ký.
+4. Use case tiếp theo là đăng nhập và phiên, vì Workspace cần biết người dùng. Đây là nơi đầu tiên dùng `Store.ExecTx`.
 
 Request ID, access log, queue, xoay file và slow detector chưa làm. Điều kiện mở lại nằm trong cùng tài liệu.
 

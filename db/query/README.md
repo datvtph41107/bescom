@@ -1,6 +1,6 @@
 # SQL queries
 
-Start from the `q.Method` call in Go and search for `-- name: Method` here. Each annotation identifies one SQLC method. The query directories are registered in [`sqlc.yaml`](../../sqlc.yaml). The generated methods share the `db` Go package.
+Start from the `q.Method` call in Go and search for `-- name: Method` here. Each annotation identifies one SQLC method. The query directories are registered in [`sqlc.yaml`](../../sqlc.yaml). The generated methods share the `sqlc` Go package. Read the [database guide](../../docs/engineering/database-guide.md) before adding a query. File names below that are not on this branch belong to `dev`.
 
 | Directory | Responsibility | Examples |
 |---|---|---|
@@ -11,7 +11,7 @@ Start from the `q.Method` call in Go and search for `-- name: Method` here. Each
 | [`workspace`](workspace) | Workspace ownership, grants, resource bindings and notes | `GetWorkspaceRole`, `AttachOwnedResource`, `DeleteOwnWorkspaceNote` |
 | [`resource`](resource) | Content and ownership of Resources | `GetOwnResource`, `DeleteUnusedOwnedResource` |
 
-Retention queries live alongside the state they remove. For example, `PurgeSessions` lives in `session/user_sessions.sql` and `PurgeTeamInvitations` lives in `team/team_invitations.sql`. [`retention.go`](../../retention.go) schedules the batches. Advisory locks for identity changes run in the transaction implementation in [`exec_tx.go`](../sqlc/exec_tx.go). The calling operations choose their key and keep the read after lock acquisition in a separate statement.
+Retention queries live alongside the state they remove. For example, `PurgeSessions` lives in `session/user_sessions.sql` and `PurgeTeamInvitations` lives in `team/team_invitations.sql`. [`retention.go`](../../retention.go) schedules the batches. Advisory locks for identity changes run inside a transaction. On `dev` they live in `db/sqlc/exec_tx.go`. The calling operations choose their key and keep the read after lock acquisition in a separate statement.
 
 ## Read a write query
 
