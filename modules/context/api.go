@@ -34,6 +34,16 @@ func (ctx *APIContext) APIError(status int, msg string) {
 	ctx.apiError(1, status, msg)
 }
 
+// APIErrorAuto publishes errors marked safe in modules/util. Any other error is
+// an internal failure: it is logged and the client only learns the status.
+func (ctx *APIContext) APIErrorAuto(err error) {
+	if msg, code := util.ErrorUnwrapForUser(err); code != 0 {
+		ctx.apiError(1, code, msg)
+		return
+	}
+	ctx.apiError(1, http.StatusInternalServerError, err.Error())
+}
+
 func (ctx *APIContext) apiError(skip, status int, msg string) {
 	// Server failures can carry internal details: log them, publish only the status.
 	if status >= http.StatusInternalServerError {
