@@ -89,7 +89,7 @@ migrate -path db/migrations -database "postgres://root:secret@127.0.0.1:5432/bes
 
 Thêm `URL` vào `[database]` để bật database. Khi `URL` trống, server vẫn chạy và không có route cần database. Khi `URL` có mà không kết nối được trong 5 giây, server dừng với exit 1. Không commit mật khẩu thật.
 
-`QUERY_TIMEOUT`, mặc định 2 giây, tính cả thời gian chờ kết nối trong pool. Khi nhận SIGINT hoặc SIGTERM, server chờ request đang chạy tối đa 6 giây, đóng pool rồi đóng log.
+`QUERY_TIMEOUT`, mặc định 2 giây, tính cả thời gian chờ kết nối trong pool. Giữ giá trị này dưới 6 giây, để request đang chạy kịp xong khi server dừng.
 
 ## Kiểm thử
 
@@ -99,6 +99,32 @@ DATABASE_URL="postgres://root:secret@127.0.0.1:5432/bescom?sslmode=disable" make
 ```
 
 Lệnh thứ hai chạy thêm test qua đủ các tầng với PostgreSQL. Mỗi test tạo schema riêng, chạy đủ migration rồi xóa, không đụng dữ liệu có sẵn.
+
+## Vòng đời
+
+Thứ mở trước sống lâu hơn thứ dùng nó. Thứ tự này nằm ngay trong cấu trúc hàm, nên không cần nơi đăng ký:
+
+```text
+main        mở log ............................. đóng log
+  runWeb    mở pool ................. đóng pool   (defer)
+    listen  nhận request ... chờ request xong
+      request   ctx
+        transaction   ExecTx
+```
+
+| Bảo đảm | Nơi giữ |
+|---|---|
+| Request đã nhận thì được trả lời | `graceful.ServeHTTP`: ngừng nhận mới, chờ tối đa 6 giây |
+| Tài nguyên chỉ đóng khi không còn ai dùng | Hàm mở thì hàm đó `defer` đóng |
+| Transaction không ghi dở | `ExecTx` và PostgreSQL |
+| Process chắc chắn dừng | `limitStop` trong `cmd`: 10 giây sau tín hiệu thì thoát với exit 1 và ghi vị trí của mọi goroutine |
+| Việc đã hứa với người dùng không mất | Ghi vào database trong cùng transaction |
+
+Tín hiệu thứ hai dừng process ngay. Client có 5 giây để gửi xong request, nên hãy đọc và kiểm tra đầu vào trước khi mở transaction.
+
+**Việc làm sau khi trả lời**, như gửi mail: service ghi việc đó vào database cùng transaction. Một worker đọc và làm. Service không tự chạy goroutine, vì goroutine mất theo process còn dòng trong database thì không. Worker có thể làm lại một việc sau sự cố, nên việc đó phải chịu được làm hai lần. [`layers_test.go`](../../layers_test.go) không cho `services` và `routers` dùng `go` hoặc `context.Background()`.
+
+**Khi có worker đầu tiên**, `runWeb` chạy nó cạnh HTTP server bằng `errgroup`. Hợp đồng của một phần chạy lâu là `func(ctx context.Context) error`: chạy đến khi `ctx` xong, rồi trả về sau khi đã dọn phần của mình.
 
 ## Thêm một use case
 

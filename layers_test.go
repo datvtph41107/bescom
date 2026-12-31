@@ -1,6 +1,7 @@
 package main
 
 import (
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"io/fs"
@@ -47,6 +48,38 @@ func TestLayers(t *testing.T) {
 		})
 		if err != nil || files == 0 {
 			t.Errorf("%s: read %d files: %v", dir, files, err)
+		}
+	}
+}
+
+// A goroutine started for a request is lost with the process. Work that must happen
+// later is written to the database. See docs/engineering/core-base.md.
+func TestRequestsStartNoBackgroundWork(t *testing.T) {
+	for _, dir := range []string{"services/", "routers/"} {
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return err
+			}
+			files := token.NewFileSet()
+			file, err := parser.ParseFile(files, path, nil, 0)
+			if err != nil {
+				return err
+			}
+			ast.Inspect(file, func(n ast.Node) bool {
+				switch n := n.(type) {
+				case *ast.GoStmt:
+					t.Errorf("%s: starts a goroutine", files.Position(n.Pos()))
+				case *ast.SelectorExpr:
+					if x, ok := n.X.(*ast.Ident); ok && x.Name == "context" && (n.Sel.Name == "Background" || n.Sel.Name == "TODO") {
+						t.Errorf("%s: context.%s ignores the request", files.Position(n.Pos()), n.Sel.Name)
+					}
+				}
+				return true
+			})
+			return nil
+		})
+		if err != nil {
+			t.Error(err)
 		}
 	}
 }

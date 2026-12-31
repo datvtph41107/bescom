@@ -96,3 +96,33 @@ func TestServeReportsAcceptFailure(t *testing.T) {
 		t.Fatalf("accept failure: %v", err)
 	}
 }
+
+// The server keeps running here: no shutdown frees the handler.
+func TestUnfinishedBodyReleasesHandler(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		client, server := net.Pipe()
+		defer client.Close()
+		ln := &pipeListener{conns: make(chan net.Conn, 1), closed: make(chan struct{})}
+		ln.conns <- server
+		ctx, stop := context.WithCancel(t.Context())
+		start, released, served := time.Now(), make(chan time.Duration, 1), make(chan error, 1)
+		go func() {
+			served <- ServeHTTP(ctx, ln, http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				if _, err := io.ReadAll(r.Body); err != nil {
+					released <- time.Since(start)
+				}
+			}))
+		}()
+		if _, err := io.WriteString(client, "POST / HTTP/1.1\r\nHost: bescom\r\nContent-Length: 100\r\n\r\nabc"); err != nil {
+			t.Fatal(err)
+		}
+		if got := <-released; got != readTimeout {
+			t.Errorf("handler released after %v, want %v", got, readTimeout)
+		}
+		go func() { _, _ = io.Copy(io.Discard, client) }()
+		stop()
+		if err := <-served; err != nil {
+			t.Error(err)
+		}
+	})
+}

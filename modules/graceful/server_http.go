@@ -8,7 +8,9 @@ import (
 	"time"
 )
 
-const readHeaderTimeout = 5 * time.Second
+// readTimeout covers the headers and the body, so a client that stops sending
+// cannot hold a handler.
+const readTimeout = 5 * time.Second
 
 func ServeHTTP(
 	ctx context.Context,
@@ -23,9 +25,9 @@ func ServeHTTP(
 	}
 
 	server := &http.Server{
-		Handler:           handler,
-		ReadHeaderTimeout: readHeaderTimeout,
-		IdleTimeout:       time.Minute,
+		Handler:     handler,
+		ReadTimeout: readTimeout,
+		IdleTimeout: time.Minute,
 	}
 
 	return serve(ctx, server, ln)

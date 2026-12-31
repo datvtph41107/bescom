@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const shutdownTimeout = readHeaderTimeout + time.Second
+const shutdownTimeout = readTimeout + time.Second
 
 func serve(
 	ctx context.Context,

@@ -28,6 +28,12 @@ func usageError(_ context.Context, _ *cli.Command, err error, _ bool) error {
 func RunMainApp(app *cli.Command, args ...string) int {
 	ctx, stop := installSignals()
 	defer stop()
+	// The first signal asks the process to stop. A second one kills it.
+	context.AfterFunc(ctx, stop)
+
+	finished := make(chan struct{})
+	defer close(finished)
+	go limitStop(ctx, finished, exitLate)
 
 	if err := app.Run(ctx, args); err != nil {
 		fmt.Fprintln(app.ErrWriter, err)
