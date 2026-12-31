@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/datvtph41107/bescom/modules/log"
@@ -106,6 +107,10 @@ func loadLogModeByName(cfg *ini.File, name string, level log.Level) (log.WriterM
 	}
 	switch kind {
 	case "console":
+		mode.Colorize = log.CanColorStderr
+		if value, err := strconv.ParseBool(keys["COLORIZE"]); err == nil {
+			mode.Colorize = value
+		}
 		return mode, log.WriterConsoleOption{}
 	case "file":
 		filename := keys["FILE_NAME"]

@@ -122,3 +122,30 @@ func TestLogInvalidWriters(t *testing.T) {
 		}
 	}
 }
+
+func TestColorizeAppliesToConsole(t *testing.T) {
+	old := log.CanColorStderr
+	defer func() { log.CanColorStderr = old }()
+	for _, tc := range []struct {
+		terminal bool
+		keys     string
+		want     bool
+	}{
+		{true, "", true},
+		{false, "", false},
+		{true, "COLORIZE = false", false},
+		{false, "COLORIZE = true", true},
+	} {
+		log.CanColorStderr = tc.terminal
+		cfg, err := ini.Load([]byte("[log.console]\n" + tc.keys))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if mode, _ := loadLogModeByName(cfg, "console", log.INFO); mode.Colorize != tc.want {
+			t.Errorf("terminal=%v %q: Colorize=%v", tc.terminal, tc.keys, mode.Colorize)
+		}
+		if mode, _ := loadLogModeByName(cfg, "file", log.INFO); mode.Colorize {
+			t.Error("file writer has colors")
+		}
+	}
+}

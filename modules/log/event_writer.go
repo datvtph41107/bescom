@@ -3,7 +3,8 @@ package log
 import "io"
 
 type WriterMode struct {
-	Level Level
+	Level    Level
+	Colorize bool
 }
 
 // WriterOption identifies the output type and knows how to open it.

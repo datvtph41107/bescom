@@ -54,8 +54,8 @@ func (t *queryTracer) write(level log.Level, label, sql string, elapsed time.Dur
 	if level < t.logger.GetLevel() {
 		return
 	}
-	t.logger.Log(0, log.Event{Level: level, Caller: "Database"}, "%s %s - %s%s",
-		label, statement(sql), log.Milliseconds(elapsed), suffix)
+	t.logger.Log(0, log.Event{Level: level, Caller: "Database"}, "%s %s - %v%s",
+		label, statement(sql), log.ColoredTime(elapsed), suffix)
 }
 
 // statement folds a query onto one line. The comment that sqlc puts first becomes a

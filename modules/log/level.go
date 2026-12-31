@@ -48,6 +48,24 @@ func (l Level) String() string {
 	return "info"
 }
 
+func (l Level) colors() []ColorAttribute {
+	switch l {
+	case TRACE:
+		return []ColorAttribute{Bold, FgCyan}
+	case DEBUG:
+		return []ColorAttribute{Bold, FgBlue}
+	case INFO:
+		return []ColorAttribute{Bold, FgGreen}
+	case WARN:
+		return []ColorAttribute{Bold, FgYellow}
+	case ERROR:
+		return []ColorAttribute{Bold, FgRed}
+	case FATAL:
+		return []ColorAttribute{Bold, BgRed}
+	}
+	return []ColorAttribute{Bold}
+}
+
 func LevelFromString(level string) Level {
 	if l, ok := toLevel[strings.ToLower(level)]; ok && l != UNDEFINED {
 		return l

@@ -94,17 +94,26 @@ func (l *LoggerImpl) Log(skip int, event Event, format string, v ...any) {
 			}
 		}
 	}
-	event.MsgSimpleText = fmt.Sprintf(format, v...)
-	set.send(&event)
+	event.MsgSimpleText = fmt.Sprintf(format, withoutColors(v)...)
+	set.send(&event, format, v)
 }
 
-func (set *writerSet) send(event *Event) {
-	data := EventFormatTextMessage(event)
+func (set *writerSet) send(event *Event, format string, args []any) {
+	// Writers that agree on colors share one formatted line.
+	var plain, colored []byte
 
 	for _, w := range set.writers {
 		if event.Level < w.Mode.Level {
 			continue
 		}
+		line := &plain
+		if w.Mode.Colorize {
+			line = &colored
+		}
+		if *line == nil {
+			*line = EventFormatTextMessage(w.Mode, event, format, args...)
+		}
+		data := *line
 
 		n, err := w.Output.Write(data)
 

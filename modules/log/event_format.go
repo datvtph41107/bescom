@@ -3,6 +3,7 @@ package log
 import (
 	"fmt"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -16,25 +17,44 @@ type Event struct {
 
 	Level Level
 
-	MsgSimpleText string
+	MsgSimpleText string // The message without colors.
 }
 
-func EventFormatTextMessage(event *Event) []byte {
-	timestamp := event.Time.Format("2006/01/02 15:04:05")
-	level := strings.ToUpper(event.Level.String()[:1])
-	if event.Filename == "" {
-		return fmt.Appendf(nil, "%s %s [%s] %s\n", timestamp, event.Caller, level, event.MsgSimpleText)
+// EventFormatTextMessage makes one line. Colors never change its text.
+func EventFormatTextMessage(mode WriterMode, event *Event, msgFormat string, msgArgs ...any) []byte {
+	buf := make([]byte, 0, 256)
+	add := func(s string, colors ...ColorAttribute) {
+		if mode.Colorize {
+			buf = appendColor(buf, colors...)
+		}
+		buf = append(buf, s...)
+		if mode.Colorize {
+			buf = appendColor(buf, Reset)
+		}
+		buf = append(buf, ' ')
 	}
 
+	add(event.Time.Format("2006/01/02 15:04:05"), FgCyan)
+	add(source(event), FgGreen)
+	add("["+strings.ToUpper(event.Level.String()[:1])+"]", event.Level.colors()...)
+
+	// Reuse the text when it has no colors, so that every writer shows the same
+	// message even if an argument would print differently the second time.
+	if mode.Colorize && hasColor(msgArgs) {
+		buf = fmt.Appendf(buf, msgFormat, msgArgs...)
+	} else {
+		buf = append(buf, event.MsgSimpleText...)
+	}
+	return append(buf, '\n')
+}
+
+func source(event *Event) string {
+	if event.Filename == "" {
+		return event.Caller
+	}
 	caller := path.Base(event.Caller)
 	if _, short, found := strings.Cut(caller, "."); found {
 		caller = short
 	}
-	return fmt.Appendf(nil, "%s %s:%d:%s() [%s] %s\n",
-		timestamp, event.Filename, event.Line, caller, level, event.MsgSimpleText)
-}
-
-// Milliseconds keeps one unit for every duration, so lines compare at a glance.
-func Milliseconds(d time.Duration) string {
-	return fmt.Sprintf("%.1fms", float64(d.Microseconds())/1000)
+	return event.Filename + ":" + strconv.Itoa(event.Line) + ":" + caller + "()"
 }

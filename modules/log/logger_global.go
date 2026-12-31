@@ -5,7 +5,7 @@ const DEFAULT = "default"
 var manager = NewManager()
 
 func init() {
-	GetLogger(DEFAULT).ReplaceAllWriters(NewEventWriterConsole("console", WriterMode{Level: INFO}))
+	GetLogger(DEFAULT).ReplaceAllWriters(NewEventWriterConsole("console", WriterMode{Level: INFO, Colorize: CanColorStderr}))
 }
 
 func GetManager() *LoggerManager {

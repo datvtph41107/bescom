@@ -22,13 +22,13 @@ func logPrinter(logger *log.LoggerImpl) logPrinterFunc {
 		switch trigger {
 		case StartEvent:
 			if logger.GetLevel() <= log.TRACE {
-				logRequest(log.TRACE, "router: started %s %s for %s",
-					req.Method, req.URL.EscapedPath(), req.RemoteAddr)
+				logRequest(log.TRACE, "router: started %v %s for %s",
+					log.ColoredMethod(req.Method), req.URL.EscapedPath(), req.RemoteAddr)
 			}
 		case EndEvent:
 			if record.panicked {
-				logRequest(log.WARN, "router: failed %s %s for %s, panic in %s @ %s",
-					req.Method, req.URL.EscapedPath(), req.RemoteAddr, log.Milliseconds(time.Since(record.startTime)), routePattern(req))
+				logRequest(log.WARN, "router: failed %v %s for %s, panic in %v @ %s",
+					log.ColoredMethod(req.Method), req.URL.EscapedPath(), req.RemoteAddr, log.ColoredTime(time.Since(record.startTime)), routePattern(req))
 				return
 			}
 			if logger.GetLevel() > log.INFO {
@@ -36,8 +36,8 @@ func logPrinter(logger *log.LoggerImpl) logPrinterFunc {
 			}
 			w, ok := record.respWriter.(statusProvider)
 			if !ok {
-				logRequest(log.INFO, "router: completed %s %s for %s, status unknown in %s @ %s",
-					req.Method, req.URL.EscapedPath(), req.RemoteAddr, log.Milliseconds(time.Since(record.startTime)), routePattern(req))
+				logRequest(log.INFO, "router: completed %v %s for %s, status unknown in %v @ %s",
+					log.ColoredMethod(req.Method), req.URL.EscapedPath(), req.RemoteAddr, log.ColoredTime(time.Since(record.startTime)), routePattern(req))
 				return
 			}
 			status := w.WrittenStatus()
@@ -45,9 +45,9 @@ func logPrinter(logger *log.LoggerImpl) logPrinterFunc {
 			if status == 0 {
 				status = http.StatusOK
 			}
-			logRequest(log.INFO, "router: completed %s %s for %s, %d %s in %s @ %s",
-				req.Method, req.URL.EscapedPath(), req.RemoteAddr,
-				status, http.StatusText(status), log.Milliseconds(time.Since(record.startTime)), routePattern(req))
+			logRequest(log.INFO, "router: completed %v %s for %s, %v %v in %v @ %s",
+				log.ColoredMethod(req.Method), req.URL.EscapedPath(), req.RemoteAddr,
+				log.ColoredStatus(status, status), log.ColoredStatus(status, http.StatusText(status)), log.ColoredTime(time.Since(record.startTime)), routePattern(req))
 		}
 	}
 }

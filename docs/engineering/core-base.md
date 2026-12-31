@@ -70,6 +70,8 @@ Goroutine do handler tạo không nằm trong vùng bắt panic. Nơi tạo goro
 ```
 
 - Đường dẫn file tính từ gốc repo, vì nhiều package có file trùng tên.
+- Console có màu khi `stderr` là terminal: mức log, method, status và thời gian, theo bảng màu của Gitea. File, pipe và systemd nhận đúng nội dung đó, không có mã màu. `COLORIZE` trong `[log.console]` ghi đè. Trên Windows mặc định tắt, còn WSL thì bật.
+- Nơi gọi chỉ đánh dấu giá trị bằng `log.ColoredMethod`, `log.ColoredStatus` hoặc `log.ColoredTime`. Writer quyết định có tô hay không.
 - Thời gian luôn là `ms`, như [Gitea](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/log/color_router.go).
 - Phần sau `@` là route khớp. Nó phân biệt dữ liệu không tồn tại với gọi sai đường dẫn, nhưng không chứng minh handler đã chạy.
 - Router log không in query string. Database log không in tham số và thông báo của driver. Đây là hai chỗ cố ý khác Gitea.
