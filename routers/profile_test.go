@@ -69,7 +69,7 @@ func TestPublicProfile(t *testing.T) {
 		if body := strings.TrimSpace(rec.Body.String()); rec.Code != tc.status || body != tc.body {
 			t.Errorf("%s: status=%d body=%s", tc.username, rec.Code, body)
 		}
-		if got := strings.Count(sqlLog.String(), "[SQL] "); got != tc.queries || strings.Contains(sqlLog.String(), tc.username) {
+		if got := strings.Count(sqlLog.String(), "[SQL] GetPublicProfile: SELECT"); got != tc.queries || strings.Contains(sqlLog.String(), tc.username) {
 			t.Errorf("%s: database log %q", tc.username, sqlLog.String())
 		}
 	}

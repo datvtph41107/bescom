@@ -55,7 +55,19 @@ func (t *queryTracer) write(level log.Level, label, sql string, elapsed time.Dur
 		return
 	}
 	t.logger.Log(0, log.Event{Level: level, Caller: "Database"}, "%s %s - %s%s",
-		label, strings.Join(strings.Fields(sql), " "), log.Milliseconds(elapsed), suffix)
+		label, statement(sql), log.Milliseconds(elapsed), suffix)
+}
+
+// statement folds a query onto one line. The comment that sqlc puts first becomes a
+// plain name, because it would comment out everything after it on that line.
+func statement(sql string) string {
+	prefix := ""
+	if query, ok := strings.CutPrefix(sql, "-- name: "); ok {
+		header, body, _ := strings.Cut(query, "\n")
+		name, _, _ := strings.Cut(header, " ")
+		prefix, sql = name+": ", body
+	}
+	return prefix + strings.Join(strings.Fields(sql), " ")
 }
 
 // errorLabel omits driver messages because they can quote argument values.
