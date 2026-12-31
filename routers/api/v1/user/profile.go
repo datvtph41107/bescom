@@ -3,7 +3,7 @@ package user
 import (
 	"net/http"
 
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/context"
 	"github.com/datvtph41107/bescom/modules/structs"
 	user_service "github.com/datvtph41107/bescom/services/user"

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/util"
 
 	"github.com/jackc/pgx/v5"

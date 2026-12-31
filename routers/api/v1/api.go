@@ -1,7 +1,7 @@
 package v1
 
 import (
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/context"
 	"github.com/datvtph41107/bescom/modules/setting"
 	"github.com/datvtph41107/bescom/routers/api/v1/misc"

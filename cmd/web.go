@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"runtime"
 
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/graceful"
 	"github.com/datvtph41107/bescom/modules/log"
 	"github.com/datvtph41107/bescom/modules/setting"

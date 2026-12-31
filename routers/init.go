@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	"github.com/datvtph41107/bescom/modules/web/routing"
 	apiv1 "github.com/datvtph41107/bescom/routers/api/v1"
 	"github.com/datvtph41107/bescom/routers/common"

@@ -3,7 +3,7 @@ package user
 import (
 	"context"
 
-	"github.com/datvtph41107/bescom/models/db"
+	"github.com/datvtph41107/bescom/db"
 	user_model "github.com/datvtph41107/bescom/models/user"
 	"github.com/datvtph41107/bescom/modules/util"
 )
