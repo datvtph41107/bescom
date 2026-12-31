@@ -18,6 +18,7 @@ func Load() error {
 
 	initAllLoggers(cfg)
 	loadServerFrom(cfg)
+	loadDatabaseFrom(cfg)
 
 	return nil
 }

@@ -1,0 +1,50 @@
+package db
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/datvtph41107/bescom/modules/log"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+)
+
+func TestQueryTracer(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		logSQL  bool
+		elapsed time.Duration
+		err     error
+		want    string
+	}{
+		{"fast query stays quiet", false, time.Millisecond, nil, ""},
+		{"LOG_SQL", true, time.Millisecond, nil, "[I] [SQL] SELECT $1 - 1ms"},
+		{"slow", false, time.Second, nil, "[W] [Slow SQL] SELECT $1 - 1s"},
+		{"server error", false, 0, &pgconn.PgError{Code: "22P02", Message: "invalid input: private"}, "[E] [Failed SQL] SELECT $1 - 0s, SQLSTATE 22P02"},
+		{"driver error", false, 0, errors.New("cannot encode private"), "[E] [Failed SQL] SELECT $1 - 0s, *errors.errorString"},
+		{"client left", false, 0, context.Canceled, "[W] [Canceled SQL] SELECT $1 - 0s"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var out bytes.Buffer
+				tracer := &queryTracer{
+					logger: log.NewLoggerWithWriters(log.EventWriter{Mode: log.WriterMode{Level: log.INFO}, Output: &out}),
+					logSQL: tc.logSQL, slow: time.Second,
+				}
+				ctx := tracer.TraceQueryStart(t.Context(), nil, pgx.TraceQueryStartData{SQL: "SELECT\n\t$1", Args: []any{"private"}})
+				time.Sleep(tc.elapsed)
+				tracer.TraceQueryEnd(ctx, nil, pgx.TraceQueryEndData{Err: tc.err})
+				got := strings.TrimSpace(out.String())
+				if !strings.HasSuffix(got, tc.want) || (tc.want == "") != (got == "") || strings.Contains(got, "private") {
+					t.Fatalf("got %q, want suffix %q", got, tc.want)
+				}
+			})
+		})
+	}
+}
