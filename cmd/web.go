@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"runtime"
 
 	"github.com/datvtph41107/bescom/models/db"
 	"github.com/datvtph41107/bescom/modules/graceful"
@@ -38,7 +39,20 @@ func prepareWeb(ctx context.Context, _ *cli.Command) (context.Context, error) {
 	return ctx, setting.Load()
 }
 
+// showWebStartupMessage says what is running and from where, so a wrong binary,
+// directory or config file is visible even when a later startup step fails.
+func showWebStartupMessage(version string) {
+	log.Info("BESCOM version: %s built with %s", version, runtime.Version())
+	log.Info("* WorkPath: %s", setting.WorkPath)
+	log.Info("* ConfigFile: %s", setting.ConfigFile)
+	if setting.Database.URL == "" {
+		log.Info("* Database: not configured, its routes are off")
+	}
+}
+
 func runWeb(ctx context.Context, c *cli.Command) error {
+	showWebStartupMessage(c.Root().Version)
+
 	// A nil interface, not a nil pool, tells the router that there is no database.
 	var engine db.Engine
 	if setting.Database.URL != "" {

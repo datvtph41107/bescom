@@ -74,8 +74,14 @@ func TestWebLoggingLifecycle(t *testing.T) {
 			if tc.port == 0 && bytes.Count(data, []byte("HTTP server stopped")) != 1 {
 				t.Fatalf("shutdown log: %s", data)
 			}
-			if tc.port != 0 && len(data) != 0 {
-				t.Fatalf("logged before successful bind: %s", data)
+			if tc.port != 0 && bytes.Contains(data, []byte("Listening on")) {
+				t.Fatalf("announced an address before binding it: %s", data)
+			}
+			// The startup message must also help when a later step fails.
+			for _, want := range []string{"BESCOM version: test built with go", "* ConfigFile: " + setting.ConfigFile, "* Database: not configured"} {
+				if bytes.Count(data, []byte(want)) != 1 {
+					t.Fatalf("missing %q: %s", want, data)
+				}
 			}
 		})
 	}
