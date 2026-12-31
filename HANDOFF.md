@@ -2,6 +2,12 @@
 
 <a id="current"></a>
 
+### demo-build-dev · core base backend
+
+Base build-dev a4056fb. Nối đủ `cmd → routers → services → models → modules` với PostgreSQL qua hồ sơ công khai. Thêm bắt panic, `APIErrorAuto`, thời hạn cho route database, log truy vấn, thông báo khởi động và dừng. Trách nhiệm từng tầng nằm trong [Core base backend](docs/engineering/core-base.md).
+
+Kiểm trên Linux, Go 1.27.5, `go.mod` và `go.sum` của repo: build, vet, test, race. Chạy binary với PostgreSQL 16 đã áp dụng 23 migration, gồm các ca bảng bị khóa, pool hết kết nối, client bỏ đi, database dừng rồi chạy lại, sai mật khẩu. Chưa kiểm trên PostgreSQL 17 của docker-compose, chưa kiểm frontend. Chưa có luồng ghi dữ liệu.
+
 ### Router Logger · Start/End
 
 Base build-dev 232c163. modules/web/routing và routers/init.go theo dõi request. modules/log giữ một snapshot khi format và dispatch. Đã chạy race 5 lần, vet, build và process HTTP thật với console Info, file Trace và router tắt. Handler panic ghi Warn rồi truyền panic lên ngoài. Chưa theo dõi slow request, handler metadata, streaming hoặc reload.

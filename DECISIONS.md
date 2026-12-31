@@ -3,6 +3,14 @@
 <a id="build-dev-current"></a>
 ## BUILD-DEV — 2026-12-25
 
+- **BUILD-D17 / TẦNG VÀ LỖI · demo-build-dev** — Áp dụng chiều phụ thuộc `cmd → routers → services → models → modules`. Model đổi "không có dòng" thành `util.ErrNotExist`. Service và model không ghi log. `APIErrorAuto` công khai lỗi an toàn, còn lại ghi log và trả 500. Mọi mã 5xx đều ẩn chi tiết, rộng hơn Gitea vì Gitea chỉ ẩn 500. Client bỏ đi ghi mức Debug, quá hạn vẫn là lỗi. Giữ 405 của Chi vì handler riêng làm mất `Allow`. Xem lại dạng lỗi JSON khi có client cần phân biệt lỗi cùng status.
+
+- **BUILD-D18 / PANIC · demo-build-dev** — `RequestContextHandler` ở ngoài cùng bắt panic, ghi stack và trả 500. Nếu response đã bắt đầu thì ngắt kết nối thay vì ghi thêm body. `http.ErrAbortHandler` giữ nguyên ý nghĩa. Thay phần "chưa thêm recovery" của mục HTTP.
+
+- **BUILD-D19 / DATABASE · demo-build-dev** — Thay phần "no database" của phạm vi trước. `[database] URL` trống thì server chạy không có database. Có URL mà không kết nối được thì dừng. `QUERY_TIMEOUT` tính cả chờ pool lẫn truy vấn. Log truy vấn không ghi tham số. SQL của hồ sơ nằm trong Go và có test so với `db/query`, giữ D03 cho tới khi quyết định đưa sqlc vào build.
+
+- **BUILD-D20 / OUTPUT LOG · demo-build-dev** — Một khuôn dòng như Gitea: đường dẫn từ gốc repo, thời gian theo `ms`, route khớp sau `@`. Ghi đồng bộ ra console hoặc file. Queue, xoay file, đổi cấu hình khi đang chạy nằm ngoài giai đoạn này theo chỉ đạo của chủ dự án.
+
 - **Router logging · Start/End** — NewRequestInfoHandler chạy sau RequestContextHandler. Manager quản lý StartEvent và EndEvent, printer chọn Trace/Info/Warn. Chỉ ghi escaped path, bỏ query. LoggerImpl.Log nhận Event theo value, giữ caller tùy chọn và dùng một snapshot writer. Loại SendLogEvent. Cách gọi log.Info và log.Error giữ nguyên.
 
 - **HTTP · Response và JSON** — Chi đăng ký common.RequestContextHandler trước các route. APIContext nhúng *Base và dùng lại *Response. Theo [Gitea Base.JSON](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/services/context/base.go), handler chọn status và gửi một JSON hợp lệ rồi return. Base.JSON giữ application/json của BESCOM, commit status trước Encode, ghi lỗi qua modules/log và không gửi response thay thế. WrittenSize đo số byte Write chấp nhận.
@@ -34,7 +42,7 @@
 
 - **BUILD-D14 / ENGINEERING JUDGMENT · 2026-12-28** — [Đối chiếu dự án tham chiếu](docs/engineering/engineering-constitution.md#reference-decisions) từ consumer, cơ chế, nguồn gốc thiết kế và điều kiện BESCOM. Chọn Adopt, Adapt, Defer hoặc Reject khi cần ra quyết định. Chi phí truy vết phải tương xứng với rủi ro. Kiểm bằng phản ví dụ có thể đổi kết luận. Xem lại nếu quy ước biến thành thủ tục hoặc dẫn đến áp dụng thiết kế thiếu requirement. Chỉ thay hướng dẫn, giữ D06 và D07 trên nhánh.
 
-- **BUILD-D13 / SETTINGS · tích hợp sau D14** — [Server settings](docs/engineering/build-dev.md#settings-checkpoint) thay phần Config cục bộ và port bắt buộc của D03, D05, D06. Giữ file bắt buộc và loopback 127.0.0.1. Nạp một lần trước khi phục vụ. Nếu thiếu hoặc để trống HTTP_PORT, dùng 8080. Sai tên key cũng có thể kích hoạt mặc định. Port 0 cho OS chọn cổng. Go phân giải port và báo lỗi bind. Xem lại package state khi cần reload hoặc nhiều cấu hình đồng thời.
+- **BUILD-D13 / SETTINGS · tích hợp sau D14** — [Server settings](docs/engineering/build-dev.md#settings-checkpoint) thay phần Config cục bộ và port bắt buộc của D03, D05, D06. Giữ file bắt buộc. Nạp một lần trước khi phục vụ. Từ c58a2e5, HTTP_ADDR cấu hình được và mặc định là 0.0.0.0. Nếu thiếu hoặc để trống HTTP_PORT, dùng 3000. Sai tên key cũng có thể kích hoạt mặc định. Port 0 cho OS chọn cổng. Go phân giải port và báo lỗi bind. Xem lại package state khi cần reload hoặc nhiều cấu hình đồng thời.
 
 - **BUILD-D16 / CONFIGURATION & WEB BOOTSTRAP** — [Web command](cmd/web.go) dùng ArgValidator để chặn đối số dư trước Before. prepareWeb nạp INI trước Action. Giữ D07. Chạy qua CLI vì gọi thẳng runWeb bỏ qua initialization. [Kiểm thử](cmd/main_test.go) phân biệt thời điểm dừng với thông báo trả về. Xem lại nếu thêm validator cấp cha hoặc chia sẻ preparation giữa nhiều command.
 

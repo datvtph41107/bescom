@@ -2,13 +2,13 @@
 
 <a id="current"></a>
 
-## Logging · consumers
+## demo-build-dev · việc tiếp theo
 
-Đã kiểm tra Router Logger Start/End, writer dùng chung và tắt riêng router. Tiếp theo xác định handler metadata cho route thường, 404 và 405 trước khi thêm slow detector. Access, database, rotation và reload chưa tích hợp.
+1. Review nhánh này theo [Core base backend](docs/engineering/core-base.md). Chạy `make test` và một lần với `BESCOM_TEST_DATABASE_URL`.
+2. Đưa `sqlc` vào build trước truy vấn thứ hai. Chốt cách sinh code vì D03 đang tách build khỏi sqlc.
+3. Use case tiếp theo là đăng nhập và phiên, vì Workspace cần biết người dùng.
 
-## Application Lifecycle & Graceful Shutdown
-
-Review [HTTP shutdown](docs/engineering/build-dev.md#http-shutdown-review-draft) và hai test trong modules/graceful/server_test.go. Chốt thời gian chờ và cách xử lý connection còn mở khi quá hạn. Chưa có nhu cầu điều phối nhiều server.
+Request ID, access log, queue, xoay file và slow detector chưa làm. Điều kiện mở lại nằm trong cùng tài liệu.
 
 ## Historical dev queue (inactive on build-dev)
 

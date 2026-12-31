@@ -11,20 +11,20 @@ The operator starts a local web server from the repository root. The client can 
 1. [main.go](../../main.go) supplies the build version (default `development`) and exit status.
 2. [cmd/main.go](../../cmd/main.go) registers web as the default urfave command. Help and version work without INI.
 3. In [cmd/web.go](../../cmd/web.go), `rejectWebArgs` runs as the web command's ArgValidator. On normal dispatch it rejects extra arguments before root and web Before hooks. The web Before hook `prepareWeb` calls [setting.Load](../../modules/setting/setting.go) once. The working directory determines where `conf/app.ini` is read. A missing or malformed file prevents the action from starting.
-4. [server.go](../../modules/setting/server.go) defines the fixed IPv4 loopback constant `setting.HTTPAddr` and loads `setting.HTTPPort`. The INI cannot override the host. After preparation, `runWeb` joins the address and port and passes `c.Root().Version` to [NormalRoutes](../../routers/init.go). Chi registers the home handler and mounts [API v1](../../routers/api/v1/api.go). [misc.Version](../../routers/api/v1/misc/version.go) captures the build string when routes are assembled. No version key or mutable package state is needed.
+4. [server.go](../../modules/setting/server.go) loads `setting.HTTPAddr` and `setting.HTTPPort`, with defaults `0.0.0.0` and `3000`. After preparation, `runWeb` joins the address and port and passes `c.Root().Version` and the optional database engine to [NormalRoutes](../../routers/init.go). Chi registers the home handler and mounts [API v1](../../routers/api/v1/api.go). [misc.Version](../../routers/api/v1/misc/version.go) captures the build string when routes are assembled. No version key or mutable package state is needed.
 5. `listen(ctx, handler)` joins the configured host and port and binds before printing the listener address. A bind failure propagates to the CLI with exit code 1. The server owns the listener through Serve and has a 5-second header read timeout. Stop local development with Ctrl+C.
 
 ## HTTP shutdown (review draft)
 
 RunMainApp registers signals for one CLI invocation through installSignals in cmd/helper.go. It translates SIGINT (Ctrl+C) and SIGTERM into context cancellation. Both request the same shutdown. Repeated signals during draining do not accelerate it. Other signals keep their default behavior. The CLI passes the context through to web, reports a failure once and returns status 1. The root ExitErrHandler leaves returned command errors to RunMainApp, including cli.Exit errors. Its deferred stop runs before main receives the status. Only main calls os.Exit in BESCOM. A successful command returns normally.
 
-The web command binds, sets ReadHeaderTimeout on a fresh http.Server and hands the configured server and listener to [graceful.Serve](../../modules/graceful/server.go). The server closes admission and waits for active HTTP requests. The request contexts remain independent of the stop signal. Serve returning early on an Accept failure also initiates cleanup. The caller waits for the shutdown result on both paths. Only http.ErrServerClosed from Serve is expected. Other Serve errors and shutdown failures propagate together.
+The web command binds, sets ReadHeaderTimeout on a fresh http.Server and hands the configured server and listener to [graceful.ServeHTTP](../../modules/graceful/server_http.go). The server closes admission and waits for active HTTP requests. The request contexts remain independent of the stop signal. Serve returning early on an Accept failure also initiates cleanup. The caller waits for the shutdown result on both paths. Only http.ErrServerClosed from Serve is expected. Other Serve errors and shutdown failures propagate together.
 
-Provisional policy for review: allow five seconds to drain, then call Close and report the deadline error. This is independent of ReadHeaderTimeout. Closing sockets does not guarantee termination of arbitrary handler code. No hijacked connections or additional services are managed.
+Allow six seconds to drain, one more than ReadHeaderTimeout, then call Close and report the deadline error. Closing sockets does not guarantee termination of arbitrary handler code. No hijacked connections or additional services are managed.
 
 [Gitea's Unix manager](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/modules/graceful/manager_unix.go) also routes both signals to one shutdown operation. Its [server](https://github.com/go-gitea/gitea/blob/79184a52881f0234945855c0b641c824133f63a9/modules/graceful/server.go#L149-L164) waits for active connections. BESCOM delegates that wait to net/http. Revisit coordination when another independently running resource needs ordered shutdown.
 
-Run `go test -race . ./modules/graceful` on Linux. The subprocess tests send real signals. The package tests hold a handler across listener closure and exercise completion, deadline and Accept failure.
+Run `go test -race ./cmd ./modules/graceful` on Linux. The cmd test sends a real SIGTERM. The package tests hold a handler across listener closure and exercise completion, deadline and Accept failure with a virtual clock.
 
 ## Settings checkpoint
 
@@ -32,7 +32,7 @@ The default command receives unknown names too. Both `bescom typo` and `bescom w
 
 ### BUILD-D13 · Server settings
 
-The file is required. The section and key are optional. [Gitea's server loader](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/server.go#L149-L155) uses a package variable and a string default. BESCOM keeps its own default of `8080`. An empty value also selects this default. A misspelled key can therefore silently select 8080. Check the address printed after binding.
+The file is required. The section and key are optional. [Gitea's server loader](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/modules/setting/server.go#L149-L155) uses a package variable and a string default. BESCOM uses the same defaults, `0.0.0.0` and `3000`. An empty value also selects the default. A misspelled key can therefore silently select 3000. Check the address printed after binding.
 
 Load once during web preparation before starting concurrent readers. Treat package settings as read-only afterwards. Tests changing these values must restore them and run serially. Revisit shared state if concurrent configurations or live reload become necessary.
 
@@ -42,13 +42,11 @@ When adding an option, start with its consumer. Decide what omission means, decl
 
 | Test | What it proves |
 | --- | --- |
-| [TestLoadServerFrom](../../modules/setting/server_test.go) | In-memory INI covers overrides, defaults and values handed to the listener. |
-| [TestLoad and TestLoadErrors](../../modules/setting/setting_test.go) | Startup reads the file relative to the working directory, ignores the environment override and propagates file and parsing errors. |
-| [TestWebListener](../../cmd/web_test.go) | The web command attempts to bind the exact configured address and returns a listener error for an invalid port. |
+| [TestServerDefaults](../../modules/setting/setting_test.go) | In-memory INI covers overrides and defaults. |
+| [TestLoadUsesOnlyTheFile and TestLoadErrors](../../modules/setting/setting_test.go) | Startup reads the file relative to the working directory, ignores the environment and reports a malformed file without quoting it. |
+| [TestWebLoggingLifecycle](../../cmd/web_logging_test.go) | An occupied port returns a listener error and never announces an address. |
 
-The test holds a real socket on 127.0.0.1 and writes its assigned port to a temporary INI. The web command must report that exact address in use. Keeping the socket open avoids a race between selecting and reusing a port. A child process bounds the test if a regression starts a server on a different address. The five-second deadline applies only to this test.
-
-For a successful startup, compare the printed address with the intended port before requesting the version endpoint. An HTTP 200 alone cannot prove which port was configured. Keep the loopback address fixed and add a new setting only when a consumer needs it.
+For a successful startup, compare the printed address with the intended port before requesting the version endpoint. An HTTP 200 alone cannot prove which port was configured. Add a new setting only when a consumer needs it.
 
 ## BUILD-D07 — CLI diagnostics
 
@@ -60,7 +58,7 @@ Compared with ba64caf, `bescom --wat` and `bescom web --wat` now produce one lin
 
 Keep the startup and router split seen in Gitea [cmd/web.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/cmd/web.go#L230) and [routers/init.go](https://github.com/go-gitea/gitea/blob/fab4e500b9f56b928569a22847f72e62b1bd2c11/routers/init.go#L178). Use explicit values as in SimpleBank [main.go](https://github.com/techschool/simplebank/blob/97f000fe58ad01a0774179ffa8884ac7784cf263/main.go). A single configuration consumer needs neither a provider nor a CLI Before hook.
 
-The standard Go handler interface is sufficient here. Chi supports mounting the API group directly. Register HEAD explicitly so Chi includes both GET and HEAD in Allow on a method mismatch. Default 404 and 405 bodies are router-specific. No JSON error format is promised. A custom router wrapper, APIContext and reflection can wait for shared behavior.
+The standard Go handler interface is sufficient here. Chi supports mounting the API group directly. Register HEAD explicitly so Chi includes both GET and HEAD in Allow on a method mismatch. Default 404 and 405 bodies are router-specific. Errors below `/api/v1` other than 405 are JSON with a `message`. A custom router wrapper and reflection can wait for shared behavior.
 
 ## Verification and learning tasks
 
@@ -76,7 +74,7 @@ make test
 Use a second terminal for these requests with the sample port.
 
 ```sh
-url=http://127.0.0.1:8080
+url=http://127.0.0.1:3000
 curl -i "$url/"
 curl -i "$url/api/v1/version"
 curl -I "$url/api/v1/version"
@@ -96,4 +94,4 @@ curl -i "$url/unknown"
 
 ## Scope and preservation
 
-The preserved [dev snapshot](https://github.com/datvtph41107/bescom/tree/93beb790c9c1452f3a24ca6668ed9f3de6b711e2) contains the prior backend. SQL, frontend, deployment files and modules/log and modules/util remain outside the active path. No .env, environment override, database, migrations, deployment or logger integration. Tests target the active packages listed in the Makefile. This checkpoint covers local development only.
+The preserved [dev snapshot](https://github.com/datvtph41107/bescom/tree/93beb790c9c1452f3a24ca6668ed9f3de6b711e2) contains the prior backend. Frontend and deployment files remain outside the active path. No .env or environment override. `make test` runs every Go package. Database, layers, errors and logs are described in [Core base backend](core-base.md). This checkpoint covers local development only.
